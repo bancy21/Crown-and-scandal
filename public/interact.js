@@ -171,11 +171,24 @@
         }
         return;
       }
+      if (action.type === 'walk_yacht' && playerCtrl && castle) {
+        if (playerCtrl.getTransport && playerCtrl.getTransport()) {
+          playerCtrl.exitTransport({ ontoDeck: true });
+        }
+        if (typeof playerCtrl.walkOnYachtDeck === 'function') {
+          playerCtrl.walkOnYachtDeck();
+        } else if (castle.superyacht && typeof castle.superyacht.localToWorld === 'function') {
+          const deckPt = castle.superyacht.localToWorld(0, 1.94, -6.5);
+          playerCtrl.teleport(deckPt.x, deckPt.z, castle.superyacht.group.rotation.y || 0, deckPt.y);
+        }
+        toast('Welcome aboard your 39m Royal Superyacht — explore the pool, salon, bar, banquet & canopy bed!');
+        return;
+      }
       if (action.type === 'board_boat' && playerCtrl && castle && Array.isArray(castle.boats)) {
         const bt = castle.boats.find(function (b) { return b.id === action.boatId; });
         if (bt && typeof playerCtrl.enterBoat === 'function') {
           playerCtrl.enterBoat(bt);
-          toast((bt.isYacht ? 'Piloting ' : 'Rowing ') + bt.title + ' across Riviera Bay!');
+          toast((bt.isYacht ? 'Piloting ' : 'Rowing ') + bt.title + ' — steer with stick or WASD!');
         }
         return;
       }
@@ -185,6 +198,22 @@
       }
       if (action.type === 'boat_passengers' && window.CrownCommands && typeof window.CrownCommands.openBoatPassengersSheet === 'function') {
         window.CrownCommands.openBoatPassengersSheet(action.boatId);
+        return;
+      }
+      if (action.type === 'board_jet' && playerCtrl && castle && Array.isArray(castle.jets)) {
+        const jt = castle.jets.find(function (j) { return j.id === action.jetId; }) || castle.jets[0];
+        if (jt && typeof playerCtrl.enterJet === 'function') {
+          playerCtrl.enterJet(jt);
+          toast('Piloting ' + jt.title + ' — stick/WASD to taxi & climb into the sky!');
+        }
+        return;
+      }
+      if ((action.type === 'jet_captain_flight' || action.type === 'jet_charter') && window.CrownCommands && typeof window.CrownCommands.openJetCaptainSheet === 'function') {
+        window.CrownCommands.openJetCaptainSheet(action.jetId);
+        return;
+      }
+      if (action.type === 'jet_passengers' && window.CrownCommands && typeof window.CrownCommands.openJetPassengersSheet === 'function') {
+        window.CrownCommands.openJetPassengersSheet(action.jetId);
         return;
       }
       if (action.type === 'call_to_meal' && window.CrownCommands && typeof window.CrownCommands.callGroupToMeal === 'function') {
@@ -208,12 +237,19 @@
     function getNearest(pos) {
       if (!pos) return null;
       let best = null;
+      let bestPriority = -1;
       let bestDist = Infinity;
 
       for (let i = 0; i < actors.length; i++) {
         const act = actors[i];
         const dA = Math.hypot(pos.x - act.mesh.root.position.x, pos.z - act.mesh.root.position.z);
-        if (Math.abs(pos.y - act.mesh.root.position.y) < 2.2 && dA < 3.4 && dA < bestDist) {
+        const actorPrio = 1;
+        if (
+          Math.abs(pos.y - act.mesh.root.position.y) < 2.2 &&
+          dA < 3.4 &&
+          (actorPrio > bestPriority || (actorPrio === bestPriority && dA < bestDist))
+        ) {
+          bestPriority = actorPrio;
           bestDist = dA;
           best = {
             kind: 'actor',
@@ -238,6 +274,7 @@
         const item = catalog[uniqueIds[j]];
         if (item.isDirectoryOnly || /_entry$|_plot_visit$|_dir$/.test(item.id)) continue;
         const dy = Math.abs(pos.y - (item.y || 0));
+        const maxDy = item.isBoatSpot ? 3.2 : 2.4;
         let d;
         if (item.bounds) {
           const b = item.bounds;
@@ -247,7 +284,13 @@
         } else {
           d = Math.hypot(pos.x - item.x, pos.z - item.z);
         }
-        if (dy < 2.4 && d < (item.radius || 3.4) && d < bestDist) {
+        const prio = item.isZoneFallback ? 0 : 1;
+        if (
+          dy < maxDy &&
+          d < (item.radius || 3.4) &&
+          (prio > bestPriority || (prio === bestPriority && d < bestDist))
+        ) {
+          bestPriority = prio;
           bestDist = d;
           best = {
             kind: 'object',

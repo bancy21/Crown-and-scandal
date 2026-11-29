@@ -76,7 +76,7 @@
     }
   }
 
-  function applySwimLocomotion(actor, dt, elapsedSec, swimPhase, moveWeight, baseLeg) {
+  function applySwimLocomotion(actor, dt, elapsedSec, swimPhase, moveWeight, baseLeg, swimStyle) {
     if (!actor) return;
     const t = elapsedSec || 0;
     const s = 10;
@@ -85,10 +85,64 @@
       actor.contactShadow.visible = false;
     }
 
+    const style = swimStyle || 'freestyle';
     const mv = Math.min(1, Math.max(0, moveWeight || 0));
-    const rigRotX = -Math.PI * 0.43 * mv;
-    const rigY = (-baseLeg * 0.44 + Math.sin(t * 2.4) * 0.035) * (1 - mv) + (0.14 + Math.sin(swimPhase) * 0.04) * mv;
     const tread = t * 3.4;
+
+    let rigRotX = -Math.PI * 0.41 * mv;
+    let rigY = (-baseLeg * 0.34 + Math.sin(t * 2.4) * 0.035) * (1 - mv) + (0.22 + Math.sin(swimPhase) * 0.04) * mv;
+    let kickL = mv > 0.1 ? Math.sin(swimPhase * 2.0) * 0.34 : Math.sin(tread) * 0.28;
+    let kickR = -kickL;
+    let kneeL = 0.25;
+    let kneeR = 0.25;
+    let armLX = mv > 0.1 ? -2.3 + Math.cos(swimPhase) * 0.55 : -1.05 + Math.sin(tread) * 0.18;
+    let armRX = mv > 0.1 ? -2.3 + Math.cos(swimPhase + Math.PI) * 0.55 : -1.05 - Math.sin(tread) * 0.18;
+    let armSpreadL = mv > 0.1 ? 0.22 + Math.abs(Math.sin(swimPhase)) * 0.42 : 0.45 + Math.cos(tread) * 0.16;
+    let armSpreadR = armSpreadL;
+    let bodyRoll = Math.sin(swimPhase) * 0.09 * mv;
+    let bodyPitch = 0;
+    let headPitch = 0.66 * mv - 0.04 * (1 - mv);
+    let headYaw = mv > 0.1 ? Math.sin(swimPhase) * 0.14 * mv : Math.sin(t * 0.9) * 0.12;
+
+    if (style === 'backstroke') {
+      // Face-up backstroke glide & windmill overhead arms + crisp flutter kick
+      const idleBack = Math.max(0.28, mv);
+      rigRotX = Math.PI * (0.33 + 0.08 * mv);
+      rigY = 0.26 + Math.sin(swimPhase * 0.8 + t * 1.4) * 0.032;
+      kickL = mv > 0.1 ? Math.sin(swimPhase * 2.2) * 0.32 : Math.sin(tread) * 0.22;
+      kickR = -kickL;
+      kneeL = 0.16;
+      kneeR = 0.16;
+      armLX = mv > 0.1 ? 2.05 + Math.cos(swimPhase) * 0.72 : 1.15 + Math.sin(t * 2.0) * 0.22;
+      armRX = mv > 0.1 ? 2.05 + Math.cos(swimPhase + Math.PI) * 0.72 : 1.15 - Math.sin(t * 2.0) * 0.22;
+      armSpreadL = mv > 0.1 ? 0.26 + Math.abs(Math.sin(swimPhase)) * 0.36 : 0.62 + Math.cos(t * 1.8) * 0.12;
+      armSpreadR = mv > 0.1 ? 0.26 + Math.abs(Math.sin(swimPhase + Math.PI)) * 0.36 : armSpreadL;
+      bodyRoll = Math.sin(swimPhase) * 0.16 * idleBack;
+      headPitch = -0.34;
+      headYaw = Math.sin(t * 0.8) * 0.07;
+    } else if (style === 'butterfly') {
+      // Symmetrical twin-arm butterfly sweep + dolphin body wave + buoyant breath lift
+      const surge = Math.sin(swimPhase);
+      const lift = Math.max(0, surge);
+      rigRotX = -Math.PI * 0.38 * mv + Math.cos(swimPhase) * 0.16 * mv;
+      rigY = (-baseLeg * 0.30 + Math.sin(t * 2.6) * 0.04) * (1 - mv) + (0.24 + lift * 0.15) * mv;
+      const dolphinKick = mv > 0.1 ? Math.sin(swimPhase * 2.0) * 0.42 : Math.sin(tread) * 0.24;
+      kickL = dolphinKick;
+      kickR = dolphinKick;
+      const kneeBend = mv > 0.1 ? 0.26 + Math.max(0, -Math.cos(swimPhase * 2.0)) * 0.36 : 0.25;
+      kneeL = kneeBend;
+      kneeR = kneeBend;
+      const bfArmX = mv > 0.1 ? -2.25 + Math.cos(swimPhase) * 0.88 : -1.25 + Math.sin(tread) * 0.28;
+      armLX = bfArmX;
+      armRX = bfArmX;
+      const bfSpread = mv > 0.1 ? 0.34 + (1 - Math.cos(swimPhase)) * 0.36 : 0.56 + Math.cos(tread) * 0.22;
+      armSpreadL = bfSpread;
+      armSpreadR = bfSpread;
+      bodyRoll = 0;
+      bodyPitch = -Math.cos(swimPhase) * 0.12 * mv;
+      headPitch = (0.64 - lift * 0.34) * mv - 0.04 * (1 - mv);
+      headYaw = Math.sin(t * 0.7) * 0.06 * (1 - mv);
+    }
 
     actor.rig.position.x = damp(actor.rig.position.x, 0, s, dt);
     actor.rig.position.y = damp(actor.rig.position.y, rigY, s, dt);
@@ -97,30 +151,25 @@
     actor.rig.rotation.y = damp(actor.rig.rotation.y, 0, s, dt);
     actor.rig.rotation.z = damp(actor.rig.rotation.z, 0, s, dt);
 
-    const kick = mv > 0.1 ? Math.sin(swimPhase * 2.0) * 0.34 : Math.sin(tread) * 0.28;
-    actor.leftLeg.rotation.x = damp(actor.leftLeg.rotation.x, kick, 14, dt);
+    actor.leftLeg.rotation.x = damp(actor.leftLeg.rotation.x, kickL, 14, dt);
     actor.leftLeg.rotation.z = damp(actor.leftLeg.rotation.z, -0.05, s, dt);
-    actor.rightLeg.rotation.x = damp(actor.rightLeg.rotation.x, -kick, 14, dt);
+    actor.rightLeg.rotation.x = damp(actor.rightLeg.rotation.x, kickR, 14, dt);
     actor.rightLeg.rotation.z = damp(actor.rightLeg.rotation.z, 0.05, s, dt);
 
-    if (actor.leftKnee) actor.leftKnee.rotation.x = damp(actor.leftKnee.rotation.x, 0.25, 12, dt);
-    if (actor.rightKnee) actor.rightKnee.rotation.x = damp(actor.rightKnee.rotation.x, 0.25, 12, dt);
-
-    const armLX = mv > 0.1 ? -2.3 + Math.cos(swimPhase) * 0.55 : -1.05 + Math.sin(tread) * 0.18;
-    const armRX = mv > 0.1 ? -2.3 + Math.cos(swimPhase + Math.PI) * 0.55 : -1.05 - Math.sin(tread) * 0.18;
-    const armSpread = mv > 0.1 ? 0.22 + Math.abs(Math.sin(swimPhase)) * 0.42 : 0.45 + Math.cos(tread) * 0.16;
+    if (actor.leftKnee) actor.leftKnee.rotation.x = damp(actor.leftKnee.rotation.x, kneeL, 12, dt);
+    if (actor.rightKnee) actor.rightKnee.rotation.x = damp(actor.rightKnee.rotation.x, kneeR, 12, dt);
 
     actor.leftArm.rotation.x = damp(actor.leftArm.rotation.x, armLX, 12, dt);
-    actor.leftArm.rotation.z = damp(actor.leftArm.rotation.z, -armSpread, 12, dt);
+    actor.leftArm.rotation.z = damp(actor.leftArm.rotation.z, -armSpreadL, 12, dt);
     actor.rightArm.rotation.x = damp(actor.rightArm.rotation.x, armRX, 12, dt);
-    actor.rightArm.rotation.z = damp(actor.rightArm.rotation.z, armSpread, 12, dt);
+    actor.rightArm.rotation.z = damp(actor.rightArm.rotation.z, armSpreadR, 12, dt);
 
     actor.bodyGroup.position.y = damp(actor.bodyGroup.position.y, baseLeg, 12, dt);
-    actor.bodyGroup.rotation.x = damp(actor.bodyGroup.rotation.x, 0, s, dt);
-    actor.bodyGroup.rotation.z = damp(actor.bodyGroup.rotation.z, Math.sin(swimPhase) * 0.08 * mv, s, dt);
+    actor.bodyGroup.rotation.x = damp(actor.bodyGroup.rotation.x, bodyPitch, s, dt);
+    actor.bodyGroup.rotation.z = damp(actor.bodyGroup.rotation.z, bodyRoll, s, dt);
 
-    actor.headGroup.rotation.x = damp(actor.headGroup.rotation.x, 0.62 * mv - 0.05 * (1 - mv), s, dt);
-    actor.headGroup.rotation.y = damp(actor.headGroup.rotation.y, Math.sin(t * 0.9) * 0.12 * (1 - mv), s, dt);
+    actor.headGroup.rotation.x = damp(actor.headGroup.rotation.x, headPitch, s, dt);
+    actor.headGroup.rotation.y = damp(actor.headGroup.rotation.y, headYaw, s, dt);
 
     if (actor.skirtMesh) {
       actor.skirtMesh.rotation.x = damp(actor.skirtMesh.rotation.x, 0.08, s, dt);
@@ -479,8 +528,8 @@
     } else if (poseName === 'swim') {
       if (actor.contactShadow) actor.contactShadow.visible = false;
       const stroke = t * 3.4;
-      rigRotX = -Math.PI * 0.44;
-      rigY = (typeof cfg.rigOffsetY === 'number' ? cfg.rigOffsetY : 0.18) + Math.sin(stroke) * 0.05;
+      rigRotX = -Math.PI * 0.42;
+      rigY = (typeof cfg.rigOffsetY === 'number' ? cfg.rigOffsetY : 0.24) + Math.sin(stroke) * 0.045;
       hipLX = Math.sin(stroke * 2) * 0.28;
       hipRX = -Math.sin(stroke * 2) * 0.28;
       kneeLX = 0.22;
@@ -489,7 +538,7 @@
       armRX = -2.35 + Math.cos(stroke + Math.PI) * 0.45;
       armLZ = -0.25 - Math.abs(Math.sin(stroke)) * 0.4;
       armRZ = 0.25 + Math.abs(Math.sin(stroke)) * 0.4;
-      headRotX = 0.58;
+      headRotX = 0.66;
       skirtScaleX = 0.85;
       skirtScaleZ = 0.45;
     } else if (poseName === 'swim_float') {
@@ -514,7 +563,7 @@
     } else if (poseName === 'swim_splash') {
       if (actor.contactShadow) actor.contactShadow.visible = false;
       const sp = t * 4.4;
-      rigY = -baseLeg * 0.42 + Math.sin(sp) * 0.045;
+      rigY = -baseLeg * 0.34 + Math.sin(sp) * 0.045;
       hipLX = Math.sin(sp * 1.4) * 0.34;
       hipRX = -Math.sin(sp * 1.4) * 0.34;
       kneeLX = 0.35;
@@ -526,11 +575,29 @@
       bodyRotZ = Math.sin(sp * 0.5) * 0.08;
       headRotX = -0.12;
       headRotY = Math.sin(sp * 0.7) * 0.22;
-    } else if (poseName === 'swim_dive' || poseName === 'snorkel') {
+    } else if (poseName === 'snorkel') {
       if (actor.contactShadow) actor.contactShadow.visible = false;
       const glide = t * 3.1;
-      rigRotX = -Math.PI * 0.49;
-      rigY = (typeof cfg.rigOffsetY === 'number' ? cfg.rigOffsetY : -0.12) + Math.sin(glide * 0.8) * 0.04;
+      rigRotX = -Math.PI * 0.42;
+      rigY = (typeof cfg.rigOffsetY === 'number' ? cfg.rigOffsetY : 0.16) + Math.sin(glide * 0.8) * 0.035;
+      hipLX = Math.sin(glide * 1.8) * 0.24;
+      hipRX = -Math.sin(glide * 1.8) * 0.24;
+      kneeLX = 0.22 + Math.max(0, Math.cos(glide * 1.8)) * 0.24;
+      kneeRX = 0.22 + Math.max(0, -Math.cos(glide * 1.8)) * 0.24;
+      const sweep = Math.sin(glide) * 0.52;
+      armLX = -2.35 + Math.cos(glide) * 0.35;
+      armRX = -2.35 + Math.cos(glide) * 0.35;
+      armLZ = -0.22 - Math.abs(sweep) * 0.6;
+      armRZ = 0.22 + Math.abs(sweep) * 0.6;
+      headRotX = 0.56;
+      headRotY = Math.sin(t * 1.1) * 0.14;
+      skirtScaleX = 0.84;
+      skirtScaleZ = 0.44;
+    } else if (poseName === 'swim_dive') {
+      if (actor.contactShadow) actor.contactShadow.visible = false;
+      const glide = t * 3.1;
+      rigRotX = -Math.PI * 0.48;
+      rigY = (typeof cfg.rigOffsetY === 'number' ? cfg.rigOffsetY : 0.04) + Math.sin(glide * 0.8) * 0.04;
       hipLX = Math.sin(glide * 1.8) * 0.26;
       hipRX = -Math.sin(glide * 1.8) * 0.26;
       kneeLX = 0.22 + Math.max(0, Math.cos(glide * 1.8)) * 0.28;

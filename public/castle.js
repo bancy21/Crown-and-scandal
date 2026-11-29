@@ -353,6 +353,8 @@
     let upperFloors = null;
     let townMod = null;
     let oceanMod = null;
+    let superyachtMod = null;
+    let hedgeMazeMod = null;
 
     // Walkable Height across Courtyard, Grass Parterres, 1F-7F Palace Suites, Town Lots, Pool & Hotel
     function groundHeightAt(x, z, currentY) {
@@ -424,19 +426,31 @@
         }
       }
 
+      // Walkable 39m Luxury Superyacht (Gangway, Infinity Pool, Al-Fresco, Salon, Canopy Suite, Upper Helipad)
+      if (superyachtMod) {
+        const syH = superyachtMod.groundHeightAtYacht(x, z, yNow);
+        if (typeof syH === 'number') return syH;
+      }
+
       // Riviera Marina, Beaches, Islands & Underwater Seabed
       if (oceanMod) {
         const ocH = oceanMod.groundHeightAtOcean(x, z, yNow);
         if (typeof ocH === 'number') return ocH;
       }
-      if (yNow < 2.0 && Math.abs(x) <= 2.6 && z >= 51.8 && z <= 67.0) {
+      if (yNow < 2.0 && Math.abs(x) <= 2.65 && z >= 51.8 && z <= 78.5) {
         return 0.26;
       }
       if (yNow < 2.0 && z >= 51.8 && z <= 59.4) {
         return 0.03;
       }
-      if (yNow < 1.5 && z > 59.4 && z <= 240 && Math.abs(x) <= 258) {
-        return -0.35;
+      if (hedgeMazeMod && hedgeMazeMod.bounds && yNow < 1.5) {
+        const hb = hedgeMazeMod.bounds;
+        if (x >= hb.minX && x <= hb.maxX && z >= hb.minZ && z <= hb.maxZ) {
+          return Math.hypot(x - -28.0, z - 34.0) <= 1.85 ? 0.16 : 0.12;
+        }
+      }
+      if (yNow < 1.5 && z > 59.4 && z <= 240 && Math.abs(x) <= 318) {
+        return -0.14;
       }
 
       return 0;
@@ -498,7 +512,7 @@
       const cfg = opts || {};
       const wallsOnly = Boolean(cfg.wallsOnly);
       const maxZBound = (cfg.ignoreEntityId || cfg.excludePools) ? 50.2 : 238;
-      let rx = THREE.MathUtils.clamp(nx, -258, 258);
+      let rx = THREE.MathUtils.clamp(nx, -258, 318);
       let rz = THREE.MathUtils.clamp(nz, -56, maxZBound);
 
       if (upperFloors && yNow >= 13.2 && Math.abs(nx) <= 34 && nz <= -13) {
@@ -606,6 +620,11 @@
         }
       }
 
+      if (superyachtMod && res.z > 50.0 && yNow >= 0.4) {
+        const syRes = superyachtMod.resolveYachtCollision(res.x, res.z, radius, yNow);
+        if (syRes) return syRes;
+      }
+
       if (oceanMod && res.z > 50.5 && yNow < 2.5) {
         res = oceanMod.resolveOceanObstacles(res.x, res.z, radius, false);
       }
@@ -662,6 +681,10 @@
           return false;
         }
       }
+      // Keep cars OFF the Versailles Royal Hedge Maze
+      if (x >= -34.6 - r && x <= -21.4 + r && z >= 28.8 - r && z <= 39.2 + r) {
+        return false;
+      }
       // Waterfront Riviera Boulevard (z = 48.0, width 5.6 + curb lip)
       if (x >= -158.0 && x <= 158.0 && z >= 44.8 && z <= 50.8) return true;
       // Château Side Lanes (x = -44.0 and x = 44.0)
@@ -706,11 +729,11 @@
       let best = null;
       let bestDistSq = Infinity;
       const roadZs = [48.0, 19.2, 0.0, -10.5];
-      const roadXs = [-218.0, -186.0, -153.5, -123.5, -95.0, -67.0, -44.0, 44.0, 67.0, 92.5, 120.5, 156.5, 190.0, 222.0];
+      const roadXs = [-218.0, -186.0, -153.5, -123.5, -95.0, -67.0, -44.0, 44.0, 67.0, 92.5, 120.5, 156.5, 190.0, 222.0, 253.0];
       for (let i = 0; i < roadZs.length; i++) {
         const rz = roadZs[i];
         const minX = rz === -10.5 ? -154.0 : -236.0;
-        const maxX = rz === -10.5 ? 156.0 : 238.0;
+        const maxX = rz === -10.5 ? 156.0 : 254.0;
         const rx = THREE.MathUtils.clamp(x, minX, maxX);
         if (isDrivableSurface(rx, rz, 0.2)) {
           const dSq = (rx - x) * (rx - x) + (rz - z) * (rz - z);
@@ -1284,8 +1307,8 @@
     scene.add(foreshoreSlope);
 
     const timberPierMat = new THREE.MeshStandardMaterial({ color: 0x8e6340, roughness: 0.78 });
-    const yachtPier = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.24, 15.0), timberPierMat);
-    yachtPier.position.set(0, 0.14, 59.5);
+    const yachtPier = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.24, 26.5), timberPierMat);
+    yachtPier.position.set(0, 0.14, 65.2);
     yachtPier.receiveShadow = true;
     scene.add(yachtPier);
 
@@ -1300,33 +1323,42 @@
 
     const boatsList = [];
     if (kit) {
-      const yacht = kit.buildRoyalYacht('riviera_royal_yacht');
-      yacht.position.set(5.4, -0.42, 65.5);
-      yacht.rotation.y = Math.PI * 0.42;
+      let yacht = null;
+      if (window.CrownSuperyacht && typeof window.CrownSuperyacht.buildSuperyacht === 'function') {
+        superyachtMod = window.CrownSuperyacht.buildSuperyacht(scene, THREE, {
+          id: 'riviera_royal_yacht',
+          title: 'Riviera Royal Superyacht',
+          registerSpot: registerSpot,
+          tagInteractable: tagInteractable,
+        });
+        yacht = superyachtMod.group;
+      } else {
+        yacht = kit.buildRoyalYacht('riviera_royal_yacht');
+      }
+      yacht.position.set(24.5, -0.42, 76.0);
+      yacht.rotation.y = Math.PI * 0.5;
       yacht.userData.noMerge = true;
       yacht.userData.noFreeze = true;
       scene.add(yacht);
       tagInteractable(yacht, 'riviera_royal_yacht');
-      boatsList.push({
-        id: 'riviera_royal_yacht',
-        title: 'Riviera Royal Superyacht',
-        isYacht: true,
-        baseWaterY: -0.42,
-        phase: 0.4,
-        x: 5.4,
-        z: 65.5,
-        yaw: Math.PI * 0.42,
-        group: yacht,
-      });
-      registerSpot({
+      if (superyachtMod) superyachtMod.syncSpotTransforms();
+      const yachtSpot = {
         id: 'riviera_royal_yacht',
         title: 'Riviera Royal Superyacht',
         floor: 0,
         category: 'town',
         shortcut: true,
-        x: 3.0, y: 0.14, z: 65.5,
-        radius: 7.2,
+        isBoatSpot: true,
+        x: 2.5, y: 0.26, z: 76.0,
+        radius: 10.5,
         actions: [
+          {
+            id: 'yacht_walk_aboard',
+            label: 'Walk Inside Superyacht & Suites',
+            hint: 'Explore Aft Infinity Pool, Al-Fresco Deck, Salon, Crystal Bar, 16-Seat Banquet & Canopy Bed!',
+            type: 'walk_yacht',
+            boatId: 'riviera_royal_yacht',
+          },
           {
             id: 'yacht_pilot',
             label: 'Take Helm & Pilot Royal Superyacht',
@@ -1343,8 +1375,8 @@
           },
           {
             id: 'yacht_board_friends',
-            label: 'Invite Friends Aboard Yacht (Up to 4 Guests)',
-            hint: 'Seat friends on bow sunbeds & aft champagne lounge to cruise together!',
+            label: 'Invite Friends Aboard Yacht (Up to 16 Guests)',
+            hint: 'Seat up to 16 guests across sunbeds, salon, champagne bar & banquet hall!',
             type: 'boat_passengers',
             boatId: 'riviera_royal_yacht',
           },
@@ -1362,13 +1394,27 @@
             },
           },
         ],
+      };
+      registerSpot(yachtSpot);
+      boatsList.push({
+        id: 'riviera_royal_yacht',
+        title: 'Riviera Royal Superyacht',
+        isYacht: true,
+        baseWaterY: -0.42,
+        phase: 0.4,
+        x: 24.5,
+        z: 76.0,
+        yaw: Math.PI * 0.5,
+        group: yacht,
+        spot: yachtSpot,
+        superyacht: superyachtMod,
       });
 
-      // Interactive Wooden Rowboats along Riviera Beach
+      // Interactive Wooden Rowboats along Riviera Beach & Marina Slip
       [
-        { id: 'riviera_rowboat_west', title: 'Ivory Cedar Rowboat (West)', x: -14, z: 61.2, yaw: 0.15, hull: 0xf6efe2, phase: 0.8 },
-        { id: 'riviera_rowboat_east', title: 'Sapphire Cedar Rowboat (East)', x: 15, z: 61.2, yaw: -0.18, hull: 0x2a5c8a, phase: 2.1 },
-        { id: 'riviera_rowboat_villa', title: 'Crimson Riviera Rowboat (Villa Shore)', x: 79.6, z: 61.2, yaw: 0.08, hull: 0x9e2b3e, phase: 3.4 },
+        { id: 'riviera_rowboat_west', title: 'Ivory Cedar Rowboat (West)', x: -17.6, z: 64.5, spotX: -14.2, spotY: 0.26, spotZ: 64.5, yaw: 0.08, hull: 0xf6efe2, phase: 0.8 },
+        { id: 'riviera_rowboat_east', title: 'Sapphire Cedar Rowboat (East)', x: 15, z: 61.2, spotX: 15, spotY: 0.03, spotZ: 59.2, yaw: -0.18, hull: 0x2a5c8a, phase: 2.1 },
+        { id: 'riviera_rowboat_villa', title: 'Crimson Riviera Rowboat (Villa Shore)', x: 79.6, z: 61.2, spotX: 79.6, spotY: 0.03, spotZ: 59.2, yaw: 0.08, hull: 0x9e2b3e, phase: 3.4 },
       ].forEach(function (rbCfg) {
         if (typeof kit.buildRowboat !== 'function') return;
         const rb = kit.buildRowboat(rbCfg.hull, rbCfg.id);
@@ -1378,25 +1424,15 @@
         rb.userData.noFreeze = true;
         scene.add(rb);
         tagInteractable(rb, rbCfg.id);
-        boatsList.push({
-          id: rbCfg.id,
-          title: rbCfg.title,
-          isYacht: false,
-          baseWaterY: -0.40,
-          phase: rbCfg.phase,
-          x: rbCfg.x,
-          z: rbCfg.z,
-          yaw: rbCfg.yaw,
-          group: rb,
-        });
-        registerSpot({
+        const rbSpot = {
           id: rbCfg.id,
           title: rbCfg.title,
           floor: 0,
           category: 'town',
           shortcut: rbCfg.id === 'riviera_rowboat_west',
-          x: rbCfg.x, y: 0.03, z: rbCfg.z - 2.0,
-          radius: 4.8,
+          isBoatSpot: true,
+          x: rbCfg.spotX, y: rbCfg.spotY, z: rbCfg.spotZ,
+          radius: 5.8,
           actions: [
             {
               id: 'row_' + rbCfg.id,
@@ -1419,14 +1455,29 @@
               instant: true,
               onInstant: function (actCtx) {
                 if (actCtx && actCtx.playerCtrl) {
-                  actCtx.playerCtrl.teleport(rbCfg.x + 2.4, 62.6, 0, -0.35);
-                  if (oceanMod) oceanMod.triggerSplash(rbCfg.x + 2.4, 62.6, 1.25);
+                  const sx = rbCfg.x > -24 && rbCfg.x < -4 ? -17.6 : rbCfg.x + 2.4;
+                  const sz = rbCfg.x > -24 && rbCfg.x < -4 ? 72.5 : 62.6;
+                  actCtx.playerCtrl.teleport(sx, sz, 0, -0.14);
+                  if (oceanMod) oceanMod.triggerSplash(sx, sz, 1.25);
                   if (window.CrownNeeds) window.CrownNeeds.applyBoost({ fun: 12, hygiene: 10 });
                   actCtx.toast('Changed into swimwear and dove into Riviera Ocean!');
                 }
               },
             },
           ],
+        };
+        registerSpot(rbSpot);
+        boatsList.push({
+          id: rbCfg.id,
+          title: rbCfg.title,
+          isYacht: false,
+          baseWaterY: -0.40,
+          phase: rbCfg.phase,
+          x: rbCfg.x,
+          z: rbCfg.z,
+          yaw: rbCfg.yaw,
+          group: rb,
+          spot: rbSpot,
         });
       });
 
@@ -1437,6 +1488,7 @@
         floor: 0,
         category: 'town',
         shortcut: true,
+        isZoneFallback: true,
         x: 0, y: 0.03, z: 60.5,
         bounds: { minX: -165, maxX: 165, minZ: 58.6, maxZ: 74 },
         radius: 3.0,
@@ -1449,7 +1501,7 @@
             onInstant: function (actCtx) {
               if (actCtx && actCtx.playerCtrl) {
                 const pxNow = actCtx.playerCtrl.actor.root.position.x || 8;
-                actCtx.playerCtrl.teleport(pxNow, 63.2, 0, -0.35);
+                actCtx.playerCtrl.teleport(pxNow, 63.2, 0, -0.14);
                 if (oceanMod) oceanMod.triggerSplash(pxNow, 63.2, 1.3);
                 if (window.CrownNeeds) window.CrownNeeds.applyBoost({ fun: 14, hygiene: 10 });
                 actCtx.toast('Swimming in Riviera Ocean! Move with stick/WASD.');
@@ -1461,7 +1513,7 @@
             label: 'Snorkel Along Turquoise Shallows',
             hint: '+22 Fun/s & +14 Hygiene/s with underwater reef view!',
             pose: 'snorkel',
-            anchor: { x: 14, y: -0.58, z: 65.5, yaw: 0, rigOffsetY: -0.1, floorY: -0.58, exitX: 14, exitZ: 57.6, exitYaw: Math.PI },
+            anchor: { x: 14, y: -0.16, z: 65.5, yaw: 0, rigOffsetY: 0.16, floorY: -0.16, exitX: 14, exitZ: 57.6, exitYaw: Math.PI },
             rates: { fun: 22, hygiene: 14, composure: 8 },
             statusText: 'Snorkeling through crystal-clear Riviera shallows...',
           },
@@ -1470,7 +1522,7 @@
             label: 'Float on Back Under Sun',
             hint: '+14 Energy/s, +16 Fun/s & +10 Poise/s',
             pose: 'swim_float',
-            anchor: { x: 8, y: -0.35, z: 64.5, yaw: 0, rigOffsetY: 0.08, floorY: -0.35, exitX: 8, exitZ: 57.6, exitYaw: Math.PI },
+            anchor: { x: 8, y: -0.16, z: 64.5, yaw: 0, rigOffsetY: 0.16, floorY: -0.16, exitX: 8, exitZ: 57.6, exitYaw: Math.PI },
             rates: { energy: 14, fun: 16, composure: 10, hygiene: 10 },
             statusText: 'Floating peacefully on the warm Riviera waves...',
           },
@@ -1479,7 +1531,7 @@
             label: 'Splash & Play in the Waves',
             hint: '+22 Fun/s & +12 Hygiene/s',
             pose: 'swim_splash',
-            anchor: { x: 5.5, y: -0.35, z: 61.8, yaw: Math.PI, rigOffsetY: -0.45, floorY: -0.35, exitX: 5.5, exitZ: 57.6, exitYaw: Math.PI },
+            anchor: { x: 5.5, y: -0.14, z: 61.8, yaw: Math.PI, rigOffsetY: -0.32, floorY: -0.14, exitX: 5.5, exitZ: 57.6, exitYaw: Math.PI },
             rates: { fun: 22, hygiene: 12 },
             statusText: 'Splashing joyfully in the Riviera surf...',
           },
@@ -1789,7 +1841,7 @@
     const tint = new THREE.Color();
     const outerHouses = [
       [-248, 8], [-250, 20], [-248, 34], [-246, -10], [-252, -24], [-178, -22],
-      [248, 8], [250, 20], [248, 34], [246, -10], [252, -24], [178, -22],
+      [314, 8], [316, 20], [314, 34], [312, -10], [314, -24], [178, -22],
     ];
     const hwMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.78 });
     const hrMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.68 });
@@ -2083,6 +2135,24 @@
         addCircle(sharedColliders, ax, az, 0.72);
       });
     });
+
+    if (window.CrownPart2 && typeof window.CrownPart2.buildHedgeMaze === 'function') {
+      hedgeMazeMod = window.CrownPart2.buildHedgeMaze({
+        THREE: THREE,
+        kit: kit,
+        scene: scene,
+        sharedColliders: sharedColliders,
+        boxwoodMat: boxwoodMat,
+        whiteMarbleMat: whiteMarbleMat,
+        goldMat: goldMat,
+        ivoryMat: ivoryMat,
+        grassMat: grassMat,
+        addBox: addBox,
+        addCircle: addCircle,
+        tagInteractable: tagInteractable,
+        registerSpot: registerSpot,
+      });
+    }
 
     const flowerMesh = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.4, 0), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.72 }), flowerPositions.length);
     const flowerPal = [0xf2c94c, 0xeb8da7, 0xfff0cc, 0xd4a442, 0xe8a2b8, 0xb886c9];
@@ -3155,6 +3225,9 @@
         registerSpot: registerSpot,
         localToWorld: localToWorld,
       });
+      if (hedgeMazeMod && hedgeMazeMod.spot && Array.isArray(townMod.townDirectory)) {
+        townMod.townDirectory.push(hedgeMazeMod.spot);
+      }
     }
 
     // Merge static geometry across palace floors, cottages, palace shell, and exterior landscape buckets
@@ -3237,7 +3310,7 @@
       return Math.abs(pos.x) <= 30.8 && pos.z <= -17.2 && pos.z >= -38.8;
     }
 
-    function updateCutaway(playerPos, floorMode) {
+    function updateCutaway(playerPos, floorMode, camPos) {
       const mode = floorMode || 'auto';
       const inside = isInsidePalace(playerPos);
 
@@ -3249,7 +3322,10 @@
       }
 
       if (townMod) {
-        townMod.updateTownCutaway(playerPos);
+        townMod.updateTownCutaway(playerPos, camPos, mode);
+      }
+      if (superyachtMod) {
+        superyachtMod.updateYachtCutaway(playerPos);
       }
 
       if (mode === 'exterior' || (mode === 'auto' && !inside)) {
@@ -3306,6 +3382,12 @@
       if (upperFloors && typeof upperFloors.isInUpperPool === 'function' && upperFloors.isInUpperPool(pos)) {
         return true;
       }
+      if (superyachtMod) {
+        if (superyachtMod.isInYachtPool(pos)) return true;
+        // Dry gangway, swim steps, and yacht decks keep player out of ocean swim underneath
+        if (typeof superyachtMod.isOnDryYacht === 'function' && superyachtMod.isOnDryYacht(pos)) return false;
+        if (superyachtMod.isOnYachtFootprint(pos.x, pos.z) && pos.y >= 0.15) return false;
+      }
       if (townMod && Array.isArray(townMod.poolZones) && pos.y < 1.5) {
         for (let p = 0; p < townMod.poolZones.length; p++) {
           const pz = townMod.poolZones[p];
@@ -3321,8 +3403,8 @@
         pos.y < 1.2 &&
         pos.z >= 59.4 &&
         pos.z <= 238 &&
-        Math.abs(pos.x) <= 258 &&
-        !(Math.abs(pos.x) <= 2.75 && pos.z <= 67.2)
+        Math.abs(pos.x) <= 318 &&
+        !(Math.abs(pos.x) <= 2.75 && pos.z <= 78.6)
       ) {
         return true;
       }
@@ -3332,6 +3414,7 @@
     function isNearWaterZone(pos) {
       if (!pos) return false;
       if (isInPool(pos)) return true;
+      if (superyachtMod && superyachtMod.isNearYachtWater(pos)) return true;
       // 5F Rosewater Spa Thermal Plunge & Lounge Deck
       if (pos.y >= 18.2 && pos.y < 23.2 && pos.x >= -26.5 && pos.x <= -13.5 && pos.z >= -38.2 && pos.z <= -26.0) {
         return true;
@@ -3434,6 +3517,9 @@
         bt.group.rotation.z = Math.sin(elapsedSec * 1.3 + (bt.phase || 0)) * 0.03 * waveAmp;
         bt.group.rotation.x = Math.cos(elapsedSec * 1.1 + (bt.phase || 0)) * 0.02 * waveAmp;
       }
+      if (superyachtMod) {
+        superyachtMod.update(elapsedSec, Boolean(activeBoat && activeBoat.isYacht));
+      }
       if (oceanMod) {
         oceanMod.update(elapsedSec, activeTransport, playerPos, envInfo);
       }
@@ -3443,6 +3529,9 @@
     }
 
     function detectZone(pos) {
+      if (superyachtMod && superyachtMod.isOnYachtFootprint(pos.x, pos.z) && pos.y >= 0.18) {
+        return 'Riviera Royal Superyacht (Decks & Suites)';
+      }
       if (upperFloors && pos.y >= 13.2 && isInsidePalace(pos)) {
         const upZone = upperFloors.detectUpperZone(pos);
         if (upZone) return upZone;
@@ -3514,7 +3603,9 @@
     function dispose() {
       textures.forEach(function (t) { t.dispose(); });
       if (oceanMod && typeof oceanMod.dispose === 'function') oceanMod.dispose();
+      if (superyachtMod && typeof superyachtMod.dispose === 'function') superyachtMod.dispose();
       if (townMod && typeof townMod.dispose === 'function') townMod.dispose();
+      if (hedgeMazeMod && typeof hedgeMazeMod.dispose === 'function') hedgeMazeMod.dispose();
       if (kit) kit.dispose();
     }
 
@@ -3530,6 +3621,7 @@
       isInPool: isInPool,
       isNearWaterZone: isNearWaterZone,
       ocean: oceanMod,
+      superyacht: superyachtMod,
       getWaveHeight: function (x, z, t) {
         const amp = oceanMod && oceanMod.weatherState ? oceanMod.weatherState.waveAmp : 1.0;
         return oceanMod ? oceanMod.getWaveHeight(x, z, t, amp) : 0;
@@ -3554,6 +3646,7 @@
       vehicles: townMod ? townMod.vehicles : [],
       horses: townMod ? townMod.horses : [],
       boats: boatsList,
+      jets: townMod && townMod.jets ? townMod.jets : [],
       townDirectory: townMod ? townMod.townDirectory : [],
       townDoors: townMod ? townMod.townDoors : [],
       toggleDoor: townMod && townMod.toggleDoor,

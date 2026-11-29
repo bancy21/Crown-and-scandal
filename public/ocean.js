@@ -17,7 +17,7 @@
     // Negative / zero = dry shore, Marina pier, or Island interior; Positive = depth in meters (0..4.5)
     if (z <= 58.5) return 0.0;
     // Central Yacht Pier
-    if (Math.abs(x) <= 2.75 && z <= 67.2) return 0.0;
+    if (Math.abs(x) <= 2.75 && z <= 78.6) return 0.0;
     // Marina Timber Boardwalk & Slips
     if (x >= -24.5 && x <= -5.2 && z <= 59.6) return 0.0;
     if ((Math.abs(x - -22.0) <= 1.15 || Math.abs(x - -13.5) <= 1.15 || Math.abs(x - -6.5) <= 1.15) && z <= 70.2) {
@@ -248,8 +248,8 @@
       '  foamColor = mix(foamColor, vec3(0.75, 0.87, 0.98), uMoonMix * 0.7);',
       '  col = mix(col, foamColor, totalFoam);',
       '',
-      '  // Crystal-clear semi-transparency right along shallow sandy beaches so seabed shows through',
-      '  float alpha = mix(0.74, 0.97, smoothstep(0.0, 0.22, depth));',
+      // Crystal-clear translucent sapphire water so swimmers, swimwear, coral & fish show through cleanly
+      '  float alpha = mix(0.36, 0.72, smoothstep(0.0, 0.38, depth));',
       '  alpha = max(alpha, totalFoam);',
       '',
       '  // Match scene exponential squared fog smoothly toward horizon',
@@ -266,7 +266,7 @@
       vertexShader: oceanVertexShader,
       fragmentShader: oceanFragmentShader,
       transparent: true,
-      depthWrite: true,
+      depthWrite: false,
     });
 
     // Near high-detail LOD ocean plane + seamless Far Horizon skirt
@@ -276,6 +276,7 @@
     nearGeo.rotateX(-Math.PI / 2);
     const nearOceanMesh = new THREE.Mesh(nearGeo, oceanMat);
     nearOceanMesh.position.set(0, -0.35, 186);
+    nearOceanMesh.renderOrder = 2;
     nearOceanMesh.frustumCulled = false;
     oceanGroup.add(nearOceanMesh);
 
@@ -285,6 +286,7 @@
     farGeo.rotateX(-Math.PI / 2);
     const farOceanMesh = new THREE.Mesh(farGeo, farOceanMat);
     farOceanMesh.position.set(0, -0.44, 436);
+    farOceanMesh.renderOrder = 1;
     farOceanMesh.frustumCulled = false;
     oceanGroup.add(farOceanMesh);
 
@@ -470,6 +472,13 @@
       radius: 4.5,
       actions: [
         {
+          id: 'marina_pilot_yacht',
+          label: 'Take Helm & Pilot Royal Superyacht',
+          hint: 'Board & steer the Royal Superyacht yourself across Riviera Bay!',
+          type: 'board_boat',
+          boatId: 'riviera_royal_yacht',
+        },
+        {
           id: 'marina_captain_cruise',
           label: 'Have Captain Henri Sail Yacht (Autopilot)',
           hint: 'Choose Private Island, Sunset Cruise, Beach Club or Lighthouse Cove',
@@ -622,7 +631,7 @@
           label: 'Snorkel Over Coral Reef & Tropical Fish',
           hint: 'Automatic swimwear · +24 Fun/s & +16 Hygiene/s!',
           pose: 'snorkel',
-          anchor: { x: 122, y: -0.55, z: 73.5, yaw: 0, rigOffsetY: -0.1, floorY: -0.55, exitX: 122, exitZ: 58.2, exitYaw: Math.PI },
+          anchor: { x: 122, y: -0.16, z: 73.5, yaw: 0, rigOffsetY: 0.16, floorY: -0.16, exitX: 122, exitZ: 58.2, exitYaw: Math.PI },
           rates: { fun: 24, hygiene: 16, composure: 10 },
           statusText: 'Snorkeling over vivid corals & tropical fish in Cove d’Azur...',
         },
@@ -631,7 +640,7 @@
           label: 'Free-Dive Into Turquoise Shallows',
           hint: 'Glide underwater beside coral gardens!',
           pose: 'swim_dive',
-          anchor: { x: 124.5, y: -1.35, z: 77.5, yaw: 0.4, rigOffsetY: -0.1, floorY: -1.35, exitX: 122, exitZ: 58.2, exitYaw: Math.PI },
+          anchor: { x: 124.5, y: -0.78, z: 77.5, yaw: 0.4, rigOffsetY: 0.04, floorY: -0.78, exitX: 122, exitZ: 58.2, exitYaw: Math.PI },
           rates: { fun: 26, hygiene: 14 },
           statusText: 'Diving beneath crystal-blue Riviera waves...',
         },
@@ -958,11 +967,11 @@
     // -----------------------------------------------------------
     function groundHeightAtOcean(x, z, yNow) {
       if (yNow >= 2.6) return null;
-      // Central Yacht Pier
-      if (Math.abs(x) <= 2.6 && z >= 51.8 && z <= 67.0) return 0.26;
+      // Central Yacht Pier (extended cleanly to z = 78.5 for Superyacht Gangway)
+      if (Math.abs(x) <= 2.65 && z >= 51.8 && z <= 78.5) return 0.26;
       // Marina Timber Boardwalk & 3 Pier Fingers
-      if (x >= -24.5 && x <= -5.2 && z >= 53.5 && z <= 59.6) return 0.26;
-      if ((Math.abs(x - -22.0) <= 1.25 || Math.abs(x - -13.5) <= 1.25 || Math.abs(x - -6.5) <= 1.25) && z >= 59.0 && z <= 70.2) {
+      if (x >= -24.5 && x <= -4.5 && z >= 53.5 && z <= 59.9) return 0.26;
+      if ((Math.abs(x - -22.0) <= 1.25 || Math.abs(x - -13.5) <= 1.25 || Math.abs(x - -6.5) <= 1.25) && z >= 59.0 && z <= 70.4) {
         return 0.26;
       }
       // Paloma Beach Club Deck
@@ -985,7 +994,7 @@
       }
       // Golden Sandy Beach
       if (z >= 51.8 && z <= 59.2) return 0.03;
-      // Deep Ocean Seabed (characters swim at surface -0.35 via player.js buoyancy, seabed prevents walking on deep floor!)
+      // Deep Ocean Seabed (characters swim at surface via player.js buoyancy, seabed prevents walking on deep floor!)
       if (z > 59.2 && Math.abs(x) <= 295) {
         const depth = getWaterDepth(x, z);
         return -0.38 - Math.min(4.2, depth);
@@ -996,8 +1005,8 @@
     function isInOceanWater(pos) {
       if (!pos || pos.y >= 1.25 || pos.z < 59.2 || Math.abs(pos.x) > 295) return false;
       // Exclude dry piers, marina boardwalk & private island dry ground
-      if (Math.abs(pos.x) <= 2.75 && pos.z <= 67.2) return false;
-      if (pos.x >= -24.5 && pos.x <= -5.2 && pos.z <= 59.6) return false;
+      if (Math.abs(pos.x) <= 2.75 && pos.z <= 78.6) return false;
+      if (pos.x >= -24.5 && pos.x <= -4.5 && pos.z <= 59.9) return false;
       if ((Math.abs(pos.x - -22.0) <= 1.25 || Math.abs(pos.x - -13.5) <= 1.25 || Math.abs(pos.x - -6.5) <= 1.25) && pos.z <= 70.4) return false;
       if (Math.abs(pos.x - 122) <= 1.4 && pos.z <= 66.8) return false;
       if (Math.abs(pos.x - ISLAND_DOR.dockX) <= 2.25 && pos.z >= 145.4 && pos.z <= 156.5) return false;
@@ -1057,11 +1066,25 @@
             z = isl.z + (dz / d) * minD;
           }
         }
-        // Keep clear of Marina Finger Piers
-        if (x >= -24.5 - r && x <= -4.5 + r && z < 71.2 + r) {
-          if (x < -14.5) x = -24.5 - r;
-          else if (z > 68.0) z = 71.2 + r;
-          else x = -4.5 + r;
+        // Keep clear of Marina Quay & 3 individual Finger Piers (allowing boats inside slips!)
+        if (x >= -24.5 - r && x <= -4.5 + r && z < 59.9 + r) {
+          z = 59.9 + r;
+        }
+        const marinaFingers = [-22.0, -13.5, -6.5];
+        for (let fi = 0; fi < marinaFingers.length; fi++) {
+          const fx = marinaFingers[fi];
+          const cx = Math.max(fx - 1.15, Math.min(fx + 1.15, x));
+          const cz = Math.max(59.6, Math.min(70.4, z));
+          const dx = x - cx;
+          const dz = z - cz;
+          const dSq = dx * dx + dz * dz;
+          if (dSq < r * r && dSq > 0.00001) {
+            const d = Math.sqrt(dSq);
+            x = cx + (dx / d) * r;
+            z = cz + (dz / d) * r;
+          } else if (dSq <= 0.00001) {
+            z = 70.4 + r;
+          }
         }
       }
       return { x: x, z: z };
@@ -1272,11 +1295,11 @@
       dispose: dispose,
       dockDestinations: [
         { id: 'marina', title: 'Royal Riviera Marina', x: -10.5, z: 75.5, yaw: Math.PI, dockX: -10.5, dockZ: 68.5, dockY: 0.26 },
-        { id: 'pier', title: 'Central Yacht Pier', x: 5.5, z: 68.5, yaw: Math.PI * 0.42, dockX: 0.0, dockZ: 65.0, dockY: 0.26 },
-        { id: 'ile_dor', title: 'Île d’Or Private Island', x: 62.0, z: 141.0, yaw: 0, dockX: 62.0, dockZ: 152.5, dockY: 0.37 },
-        { id: 'lighthouse', title: 'Sapphire Lighthouse Isle', x: -51.5, z: 145.0, yaw: -Math.PI * 0.5, dockX: -62.5, dockZ: 145.0, dockY: 0.37 },
-        { id: 'coral_cove', title: 'Cove d’Azur Coral Reef', x: 118.0, z: 74.0, yaw: Math.PI * 0.35, dockX: 122.0, dockZ: 64.5, dockY: 0.27 },
-        { id: 'sunset_loop', title: 'Grand Sunset Bay Cruise', x: 0.0, z: 145.0, yaw: -Math.PI * 0.5, dockX: 5.5, dockZ: 65.0, dockY: 0.26 },
+        { id: 'pier', title: 'Central Yacht Pier', x: 24.5, z: 76.0, yaw: Math.PI * 0.5, dockX: 0.0, dockZ: 74.0, dockY: 0.26 },
+        { id: 'ile_dor', title: 'Île d’Or Private Island', x: 62.0, z: 136.0, yaw: 0, dockX: 62.0, dockZ: 152.5, dockY: 0.37 },
+        { id: 'lighthouse', title: 'Sapphire Lighthouse Isle', x: -46.0, z: 145.0, yaw: -Math.PI * 0.5, dockX: -62.5, dockZ: 145.0, dockY: 0.37 },
+        { id: 'coral_cove', title: 'Cove d’Azur Coral Reef', x: 118.0, z: 78.0, yaw: Math.PI * 0.35, dockX: 122.0, dockZ: 64.5, dockY: 0.27 },
+        { id: 'sunset_loop', title: 'Grand Sunset Bay Cruise', x: 0.0, z: 145.0, yaw: -Math.PI * 0.5, dockX: 24.5, dockZ: 76.0, dockY: 0.26 },
       ],
     };
   }

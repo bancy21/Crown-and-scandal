@@ -29,6 +29,9 @@
     const addCircle = ctx.addCircle;
     const addWallX = ctx.addWallX;
     const addWallZ = ctx.addWallZ;
+    const buildPiercedWallX = ctx.buildPiercedWallX;
+    const buildPiercedWallZ = ctx.buildPiercedWallZ;
+    const clearWindowMat = ctx.clearWindowMat || glassMat;
     const placeBed = ctx.placeBed;
     const placeToilet = ctx.placeToilet;
     const placeVanitySink = ctx.placeVanitySink;
@@ -297,18 +300,13 @@
       const wg = new THREE.Group();
       wg.position.set(wx, wy, wz);
       wg.rotation.y = rotY || 0;
-      const frame = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(1.72, 2.55, 0.22)), darkIronMat);
-      frame.position.y = 1.45;
-      const arch = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.86, 0.86, 0.22, 12)), darkIronMat);
-      arch.rotation.x = Math.PI * 0.5;
-      arch.position.y = 2.72;
-      const pane = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(1.48, 2.4, 0.24)), glassMat);
-      pane.position.y = 1.45;
-      wg.add(frame, arch, pane);
+      const arch = new THREE.Mesh(keepGeo(new THREE.TorusGeometry(0.95, 0.08, 8, 16, Math.PI)), darkIronMat);
+      arch.position.y = 2.95;
+      wg.add(arch);
       if (hasCurtains) {
-        [-0.78, 0.78].forEach(function (cx) {
-          const drape = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(0.30, 2.95, 0.16)), crimsonVelvetMat);
-          drape.position.set(cx, 1.55, 0.15);
+        [-1.18, 1.18].forEach(function (cx) {
+          const drape = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(0.26, 2.55, 0.14)), crimsonVelvetMat);
+          drape.position.set(cx, 1.98, 0.08);
           wg.add(drape);
         });
       }
@@ -499,11 +497,51 @@
     floor1Mesh.receiveShadow = true;
     hotelGroup.add(floor1Mesh);
 
-    // 1F Exterior Walls (Entrance Doorway on West Wall at z = hotelZ = 9.8)
-    addWallX(hotelGroup, sharedColliders, 0, wallH1, zN, xL, xR, null, 0, 0.34, limestoneMat);
-    addWallX(hotelGroup, sharedColliders, 0, wallH1, zS, xL, xR, null, 0, 0.34, limestoneMat);
-    addWallZ(hotelGroup, sharedColliders, 0, wallH1, xR, zN, zS, null, 0, 0.34, limestoneMat);
-    addWallZ(hotelGroup, sharedColliders, 0, wallH1, xL, zN, zS, hotelZ, 3.2, 0.34, limestoneMat);
+    // 1F Exterior Walls (0..0.78m permanent sill + pierced transparent windows + directional cutaway walls)
+    const h1WallN = new THREE.Group();
+    const h1WallS = new THREE.Group();
+    const h1WallE = new THREE.Group();
+    const h1WallW = new THREE.Group();
+    hotelGroup.add(h1WallN, h1WallS, h1WallE, h1WallW);
+
+    buildPiercedWallX({
+      sillGrp: hotelGroup, wallGrp: h1WallN, colList: sharedColliders,
+      yBase: 0, wallH: wallH1, sillH: 0.78, coord: zN, minSpan: xL, maxSpan: xR, thick: 0.34,
+      wallMat: limestoneMat, glassMat: clearWindowMat,
+      gaps: [
+        { type: 'window', center: 135.4, w: 2.2, bottom: 0.95, top: 3.15 },
+        { type: 'window', center: 149.2, w: 2.6, bottom: 1.15, top: 3.15 },
+      ],
+    });
+    buildPiercedWallX({
+      sillGrp: hotelGroup, wallGrp: h1WallS, colList: sharedColliders,
+      yBase: 0, wallH: wallH1, sillH: 0.78, coord: zS, minSpan: xL, maxSpan: xR, thick: 0.34,
+      wallMat: limestoneMat, glassMat: clearWindowMat,
+      gaps: [
+        { type: 'window', center: 136.2, w: 2.1, bottom: 0.78, top: 3.15 },
+        { type: 'window', center: 140.4, w: 2.1, bottom: 0.78, top: 3.15 },
+        { type: 'window', center: 144.6, w: 2.1, bottom: 0.78, top: 3.15 },
+      ],
+    });
+    buildPiercedWallZ({
+      sillGrp: hotelGroup, wallGrp: h1WallE, colList: sharedColliders,
+      yBase: 0, wallH: wallH1, sillH: 0.78, coord: xR, minSpan: zN, maxSpan: zS, thick: 0.34,
+      wallMat: limestoneMat, glassMat: clearWindowMat,
+      gaps: [
+        { type: 'window', center: 6.4, w: 2.6, bottom: 1.35, top: 3.15 },
+        { type: 'window', center: 13.8, w: 2.2, bottom: 1.45, top: 3.15 },
+      ],
+    });
+    buildPiercedWallZ({
+      sillGrp: hotelGroup, wallGrp: h1WallW, colList: sharedColliders,
+      yBase: 0, wallH: wallH1, sillH: 0.78, coord: xL, minSpan: zN, maxSpan: zS, thick: 0.34,
+      wallMat: limestoneMat, glassMat: clearWindowMat,
+      gaps: [
+        { type: 'window', center: 5.8, w: 2.4, bottom: 0.78, top: 3.15 },
+        { type: 'door', center: hotelZ, w: 3.2, top: 3.05 },
+        { type: 'window', center: 13.8, w: 2.4, bottom: 0.78, top: 3.15 },
+      ],
+    });
 
     // Entrance Hinged Brass & Glass Double Doors + Front Montieri Canopy + Crest
     if (kit && typeof kit.buildHingedDoors === 'function') {
@@ -514,7 +552,7 @@
         frameMat: darkIronMat,
         leafColor: 0x241d1c,
         handleMat: brassMat,
-        glassMat: glassMat,
+        glassMat: clearWindowMat,
         filigree: true,
       });
       entDoors.group.position.set(xL, y1, hotelZ);
@@ -540,7 +578,7 @@
       }
     }
 
-    // West Entrance Portico Marquee & "MONTIERI" Plaque
+    // West Entrance Portico Marquee & "MONTIERI" Plaque (attached to h1WallW so stepping inside never leaves a floating canopy!)
     const marquee = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(1.9, 0.24, 4.4)), darkIronMat);
     marquee.position.set(xL - 0.95, 3.7, hotelZ);
     marquee.castShadow = true;
@@ -548,26 +586,31 @@
     marqueeTrim.position.set(xL - 0.95, 3.84, hotelZ);
     const marqueePlaque = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(0.12, 0.85, 2.5)), plaqueMat);
     marqueePlaque.position.set(xL - 1.9, 4.18, hotelZ);
-    hotelGroup.add(marquee, marqueeTrim, marqueePlaque);
+    h1WallW.add(marquee, marqueeTrim, marqueePlaque);
 
-    // Tall Arched Windows along South Restaurant Wall
-    [136.2, 139.6, 143.0].forEach(function (wx) {
-      addArchWindow(hotelGroup, wx, y1, zS + 0.08, 0, true);
+    // Tall Arched Iron Crowns & Velvet Drapes around South Restaurant Windows (cut away cleanly with h1WallS)
+    [136.2, 140.4, 144.6].forEach(function (wx) {
+      addArchWindow(h1WallS, wx, y1, zS + 0.08, 0, true);
     });
 
-    // Corinthian Atrium Columns
+    // Corinthian Atrium Columns (split cleanly between 1F and 2F for crisp floor cutaway)
     [
       [136.2, 6.8], [136.2, 12.2],
       [140.4, 6.8], [140.4, 12.2],
     ].forEach(function (cp) {
-      const col = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.24, 0.28, wallH1 + wallH2 - 0.3, 12)), ivoryMat);
-      col.position.set(cp[0], y1 + (wallH1 + wallH2) * 0.5 - 0.1, cp[1]);
-      const cap = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(0.68, 0.26, 0.68)), brassMat);
-      cap.position.set(cp[0], y1 + wallH1 + wallH2 - 0.35, cp[1]);
+      const col1 = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.24, 0.28, wallH1 - 0.14, 12)), ivoryMat);
+      col1.position.set(cp[0], y1 + (wallH1 - 0.14) * 0.5, cp[1]);
       const base = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(0.68, 0.24, 0.68)), onyxMat);
       base.position.set(cp[0], y1 + 0.12, cp[1]);
-      hotelGroup.add(col, cap, base);
+      hotelGroup.add(col1, base);
+
+      const col2 = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.24, 0.25, wallH2 - 0.2, 12)), ivoryMat);
+      col2.position.set(cp[0], y2 + (wallH2 - 0.2) * 0.5 - 0.1, cp[1]);
+      const cap = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(0.68, 0.26, 0.68)), brassMat);
+      cap.position.set(cp[0], y2 + wallH2 - 0.35, cp[1]);
+      hotel2Grp.add(col2, cap);
       addCircle(sharedColliders, cp[0], cp[1], 0.4);
+      addCircle(hotel2Colliders, cp[0], cp[1], 0.4);
     });
 
     // Central 3-Tier Marble Atrium Fountain (`x = 137.4, z = 9.8`)
@@ -979,18 +1022,52 @@
     // -----------------------------------------------------------
     // 3. HOTEL 2F SUITES, MEZZANINE OVERLOOK & THERMAL ROSE JACUZZI SPA (y2 = 4.54)
     // -----------------------------------------------------------
-    // Exterior Walls for 2F (in hotel2Grp so 2F appears cleanly!)
-    const w2N = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(hotelW, wallH2, 0.30)), limestoneMat);
-    w2N.position.set(hotelX, y2 + wallH2 * 0.5, zN);
-    const w2S = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(hotelW, wallH2, 0.30)), limestoneMat);
-    w2S.position.set(hotelX, y2 + wallH2 * 0.5, zS);
-    const w2W = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(0.30, wallH2, hotelD)), limestoneMat);
-    w2W.position.set(xL, y2 + wallH2 * 0.5, hotelZ);
-    const w2E = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(0.30, wallH2, hotelD)), limestoneMat);
-    w2E.position.set(xR, y2 + wallH2 * 0.5, hotelZ);
-    hotel2Grp.add(w2N, w2S, w2W, w2E);
+    // Exterior Walls for 2F (low 0.78m sill + pierced arched windows + directional cutaway walls!)
+    const h2WallN = new THREE.Group();
+    const h2WallS = new THREE.Group();
+    const h2WallE = new THREE.Group();
+    const h2WallW = new THREE.Group();
+    hotel2Grp.add(h2WallN, h2WallS, h2WallE, h2WallW);
+
+    buildPiercedWallX({
+      sillGrp: hotel2Grp, wallGrp: h2WallN, colList: null,
+      yBase: y2, wallH: wallH2, sillH: 0.78, coord: zN, minSpan: xL, maxSpan: xR, thick: 0.30,
+      wallMat: limestoneMat, glassMat: clearWindowMat,
+      gaps: [
+        { type: 'window', center: 138.0, w: 2.6, bottom: 0.78, top: 3.15 },
+        { type: 'window', center: 149.4, w: 2.6, bottom: 0.78, top: 3.15 },
+      ],
+    });
+    buildPiercedWallX({
+      sillGrp: hotel2Grp, wallGrp: h2WallS, colList: null,
+      yBase: y2, wallH: wallH2, sillH: 0.78, coord: zS, minSpan: xL, maxSpan: xR, thick: 0.30,
+      wallMat: limestoneMat, glassMat: clearWindowMat,
+      gaps: [
+        { type: 'window', center: 136.2, w: 2.2, bottom: 0.78, top: 3.15 },
+        { type: 'window', center: 141.6, w: 2.2, bottom: 0.78, top: 3.15 },
+        { type: 'window', center: 149.4, w: 2.4, bottom: 0.78, top: 3.15 },
+      ],
+    });
+    buildPiercedWallZ({
+      sillGrp: hotel2Grp, wallGrp: h2WallE, colList: null,
+      yBase: y2, wallH: wallH2, sillH: 0.78, coord: xR, minSpan: zN, maxSpan: zS, thick: 0.30,
+      wallMat: limestoneMat, glassMat: clearWindowMat,
+      gaps: [
+        { type: 'window', center: 6.4, w: 2.4, bottom: 0.78, top: 3.15 },
+        { type: 'window', center: 12.6, w: 2.6, bottom: 0.78, top: 3.15 },
+      ],
+    });
+    buildPiercedWallZ({
+      sillGrp: hotel2Grp, wallGrp: h2WallW, colList: null,
+      yBase: y2, wallH: wallH2, sillH: 0.78, coord: xL, minSpan: zN, maxSpan: zS, thick: 0.30,
+      wallMat: limestoneMat, glassMat: clearWindowMat,
+      gaps: [
+        { type: 'window', center: 6.2, w: 2.6, bottom: 0.78, top: 3.15 },
+        { type: 'window', center: 13.4, w: 2.6, bottom: 0.78, top: 3.15 },
+      ],
+    });
     [136.2, 141.6, 149.4].forEach(function (wx) {
-      addArchWindow(hotel2Grp, wx, y2, zS + 0.08, 0, true);
+      addArchWindow(h2WallS, wx, y2, zS + 0.08, 0, true);
     });
 
     // 2F Floor Slabs leaving Open Atrium Well (x: 135.6..140.4, z: 7.4..11.6) & 1F->2F Stair Opening (x: 141.4..145.4, z: 7.5..9.3)
@@ -1049,11 +1126,11 @@
       addBox(hotel2Colliders, (s2X0 + s2X1) * 0.5 + 0.15, s2Z + zOff, 4.3, 0.16);
     });
 
-    // Partition Walls on 2F: Suite 201 (South), Suite 202 (North-East), Thermal Rose Spa (South-East)
-    addWallX(hotel2Grp, hotel2Colliders, y2, wallH2 - 0.1, 11.8, 133.4, 147.6, 138.2, 1.8, 0.22, limestoneMat);
-    addWallZ(hotel2Grp, hotel2Colliders, y2, wallH2 - 0.1, 147.6, 9.4, zS, 11.0, 1.6, 0.22, limestoneMat);
-    addWallX(hotel2Grp, hotel2Colliders, y2, wallH2 - 0.1, 9.4, 147.6, xR, null, 0, 0.22, limestoneMat);
-    addWallZ(hotel2Grp, hotel2Colliders, y2, wallH2 - 0.1, 147.6, zN, 9.4, 7.8, 1.5, 0.22, limestoneMat);
+    // Partition Walls on 2F (2.75m architectural height for crisp visibility): Suite 201, Suite 202, Thermal Rose Spa
+    addWallX(hotel2Grp, hotel2Colliders, y2, 2.75, 11.8, 133.4, 147.6, 138.2, 1.8, 0.22, limestoneMat);
+    addWallZ(hotel2Grp, hotel2Colliders, y2, 2.75, 147.6, 9.4, zS, 11.0, 1.6, 0.22, limestoneMat);
+    addWallX(hotel2Grp, hotel2Colliders, y2, 2.75, 9.4, 147.6, xR, null, 0, 0.22, limestoneMat);
+    addWallZ(hotel2Grp, hotel2Colliders, y2, 2.75, 147.6, zN, 9.4, 7.8, 1.5, 0.22, limestoneMat);
 
     // 2F Crimson Imperial Suite 201 (`x = 133.4..147.6, z = 11.8..16.0`)
     const rug201 = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(4.2, 0.02, 3.0)), persianMat);
@@ -1221,15 +1298,41 @@
     // -----------------------------------------------------------
     // 4. HOTEL 3F ROYAL DOME PENTHOUSE SUITE 301 & ROOFTOP SKY BAR (y3 = 8.94)
     // -----------------------------------------------------------
-    const w3N = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(hotelW, wallH3, 0.30)), limestoneMat);
-    w3N.position.set(hotelX, y3 + wallH3 * 0.5, zN);
-    const w3S = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(12.6, wallH3, 0.30)), limestoneMat);
-    w3S.position.set(139.5, y3 + wallH3 * 0.5, zS);
-    const w3W = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(0.30, wallH3, hotelD)), limestoneMat);
-    w3W.position.set(xL, y3 + wallH3 * 0.5, hotelZ);
-    hotel3Grp.add(w3N, w3S, w3W);
+    // 3F Exterior Walls (directional cutaway + panoramic windows; East terrace stays open-air!)
+    const h3WallN = new THREE.Group();
+    const h3WallS = new THREE.Group();
+    const h3WallW = new THREE.Group();
+    hotel3Grp.add(h3WallN, h3WallS, h3WallW);
+
+    buildPiercedWallX({
+      sillGrp: hotel3Grp, wallGrp: h3WallN, colList: null,
+      yBase: y3, wallH: wallH3, sillH: 0.78, coord: zN, minSpan: xL, maxSpan: xR, thick: 0.30,
+      wallMat: limestoneMat, glassMat: clearWindowMat,
+      gaps: [
+        { type: 'window', center: 137.5, w: 2.6, bottom: 0.78, top: 3.1 },
+        { type: 'window', center: 148.6, w: 2.8, bottom: 0.78, top: 3.1 },
+      ],
+    });
+    buildPiercedWallX({
+      sillGrp: hotel3Grp, wallGrp: h3WallS, colList: null,
+      yBase: y3, wallH: wallH3, sillH: 0.78, coord: zS, minSpan: xL, maxSpan: 145.8, thick: 0.30,
+      wallMat: limestoneMat, glassMat: clearWindowMat,
+      gaps: [
+        { type: 'window', center: 136.2, w: 2.4, bottom: 0.78, top: 3.1 },
+        { type: 'window', center: 141.6, w: 2.4, bottom: 0.78, top: 3.1 },
+      ],
+    });
+    buildPiercedWallZ({
+      sillGrp: hotel3Grp, wallGrp: h3WallW, colList: null,
+      yBase: y3, wallH: wallH3, sillH: 0.78, coord: xL, minSpan: zN, maxSpan: zS, thick: 0.30,
+      wallMat: limestoneMat, glassMat: clearWindowMat,
+      gaps: [
+        { type: 'window', center: 6.2, w: 2.6, bottom: 0.78, top: 3.1 },
+        { type: 'window', center: 12.2, w: 2.8, bottom: 0.78, top: 3.1 },
+      ],
+    });
     [136.2, 141.6].forEach(function (wx) {
-      addArchWindow(hotel3Grp, wx, y3, zS + 0.08, 0, true);
+      addArchWindow(h3WallS, wx, y3, zS + 0.08, 0, true);
     });
 
     // 3F Floor Slabs leaving 2F->3F Stairwell Hatch (x: 141.6..146.6, z: 5.0..6.6) open
@@ -1258,9 +1361,9 @@
       addBox(hotel3Colliders, g.x, g.z, g.w + 0.1, g.d + 0.14);
     });
 
-    // Penthouse Partition Walls (z = 6.8 doorway at 137.8; x = 145.6 doorway to Sky Bar at z = 8.4)
-    addWallX(hotel3Grp, hotel3Colliders, y3, wallH3 - 0.1, 6.8, 133.4, 145.6, 137.8, 1.8, 0.22, limestoneMat);
-    addWallZ(hotel3Grp, hotel3Colliders, y3, wallH3 - 0.1, 145.6, 6.8, zS, 8.6, 1.8, 0.22, limestoneMat);
+    // Penthouse Partition Walls (2.75m interior height for clear visibility)
+    addWallX(hotel3Grp, hotel3Colliders, y3, 2.75, 6.8, 133.4, 145.6, 137.8, 1.8, 0.22, limestoneMat);
+    addWallZ(hotel3Grp, hotel3Colliders, y3, 2.75, 145.6, 6.8, zS, 8.6, 1.8, 0.22, limestoneMat);
 
     // Penthouse Royal Dome Canopy Bed on Raised Cream Dais (`x = 141.4, z = 12.2`)
     const dais = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(2.35, 2.55, 0.22, 24)), creamVelvetMat);
@@ -1447,13 +1550,23 @@
     walkableFloors.push({ minX: xL, maxX: xR, minZ: zN, maxZ: zS, y: y1 });
 
     cutaways.push({
-      minX: xL - 0.6,
+      minX: xL - 0.9,
       maxX: xR + 0.6,
       minZ: zN - 0.6,
       maxZ: zS + 0.6,
+      cx: hotelX,
+      cz: hotelZ,
+      wallN: h1WallN,
+      wallS: h1WallS,
+      wallE: h1WallE,
+      wallW: h1WallW,
       upperGrp: hotel2Grp,
+      upperWalls: { wallN: h2WallN, wallS: h2WallS, wallE: h2WallE, wallW: h2WallW },
       floor3Grp: hotel3Grp,
+      floor3Walls: { wallN: h3WallN, wallS: h3WallS, wallE: null, wallW: h3WallW },
       roofGrp: hotelRoofGrp,
+      y2Thresh: 2.6,
+      y3Thresh: 7.2,
     });
 
     townZones.push({

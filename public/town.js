@@ -246,13 +246,219 @@
       return carSpot;
     }
 
+    const clearWindowMat = kit.keepMat(new THREE.MeshPhysicalMaterial({
+      color: 0xdff2fa,
+      roughness: 0.08,
+      metalness: 0.06,
+      clearcoat: 0.9,
+      transparent: true,
+      opacity: 0.26,
+      depthWrite: false,
+    }));
+    const windowFrameMat = kit.keepMat(new THREE.MeshStandardMaterial({
+      color: 0x2a2d34,
+      roughness: 0.44,
+      metalness: 0.48,
+    }));
+
+    function buildPiercedWallSeg(opts) {
+      const axis = opts.axis; // 'x' (constant z, spans x) or 'z' (constant x, spans z)
+      const sillGrp = opts.sillGrp;
+      const wallGrp = opts.wallGrp;
+      const colList = opts.colList;
+      const yBase = opts.yBase || 0;
+      const wallH = opts.wallH || 3.6;
+      const sillH = typeof opts.sillH === 'number' ? Math.min(opts.sillH, wallH) : Math.min(0.78, wallH);
+      const coord = opts.coord;
+      const minSpan = Math.min(opts.minSpan, opts.maxSpan);
+      const maxSpan = Math.max(opts.minSpan, opts.maxSpan);
+      const thick = opts.thick || 0.28;
+      const wMat = opts.wallMat || ivoryMat;
+      const gMat = opts.glassMat || clearWindowMat;
+      const fMat = opts.frameMat || windowFrameMat;
+      const doCast = Boolean(opts.castShadow);
+      const gaps = Array.isArray(opts.gaps) ? opts.gaps.slice() : [];
+
+      gaps.sort(function (a, b) {
+        return (a.center - a.w * 0.5) - (b.center - b.w * 0.5);
+      });
+
+      function addOrientedBox(targetGrp, wSpan, hSpan, posSpan, posY) {
+        if (!targetGrp || wSpan <= 0.03 || hSpan <= 0.03) return;
+        const bw = axis === 'x' ? wSpan : thick;
+        const bd = axis === 'x' ? thick : wSpan;
+        const bx = axis === 'x' ? posSpan : coord;
+        const bz = axis === 'x' ? coord : posSpan;
+        const m = new THREE.Mesh(new THREE.BoxGeometry(bw, hSpan, bd), wMat);
+        m.position.set(bx, posY, bz);
+        m.castShadow = doCast;
+        m.receiveShadow = true;
+        targetGrp.add(m);
+      }
+
+      function addOrientedCol(cSpan, cWidth) {
+        if (!colList || cWidth <= 0.05) return;
+        if (axis === 'x') {
+          addBox(colList, cSpan, coord, cWidth, thick + 0.1, true);
+        } else {
+          addBox(colList, coord, cSpan, thick + 0.1, cWidth, true);
+        }
+      }
+
+      function addOrientedMesh(targetGrp, wSpan, hSpan, tSpan, posSpan, posY, mat) {
+        if (!targetGrp || wSpan <= 0.01 || hSpan <= 0.01) return;
+        const bw = axis === 'x' ? wSpan : tSpan;
+        const bd = axis === 'x' ? tSpan : wSpan;
+        const bx = axis === 'x' ? posSpan : coord;
+        const bz = axis === 'x' ? coord : posSpan;
+        const m = new THREE.Mesh(new THREE.BoxGeometry(bw, hSpan, bd), mat);
+        m.position.set(bx, posY, bz);
+        targetGrp.add(m);
+      }
+
+      let cur = minSpan;
+      for (let i = 0; i < gaps.length; i++) {
+        const g = gaps[i];
+        const g0 = Math.max(cur, g.center - g.w * 0.5);
+        const g1 = Math.min(maxSpan, g.center + g.w * 0.5);
+        if (g1 <= g0 + 0.1) continue;
+
+        if (g0 - cur > 0.06) {
+          const pw = g0 - cur;
+          const pc = cur + pw * 0.5;
+          if (sillH > 0.02) {
+            addOrientedBox(sillGrp, pw, sillH, pc, yBase + sillH * 0.5);
+          }
+          if (wallH - sillH > 0.02) {
+            addOrientedBox(wallGrp, pw, wallH - sillH, pc, yBase + sillH + (wallH - sillH) * 0.5);
+          }
+          addOrientedCol(pc, pw);
+        }
+
+        const gw = g1 - g0;
+        const gc = (g0 + g1) * 0.5;
+        if (g.type === 'door') {
+          const doorTop = Math.min(wallH, g.top || 2.75);
+          if (wallH - doorTop > 0.04) {
+            addOrientedBox(wallGrp, gw, wallH - doorTop, gc, yBase + doorTop + (wallH - doorTop) * 0.5);
+          }
+        } else {
+          // Pierced transparent window bay
+          const winBot = typeof g.bottom === 'number' ? Math.max(0.18, g.bottom) : sillH;
+          const winTop = typeof g.top === 'number' ? Math.min(wallH - 0.14, g.top) : Math.max(winBot + 0.85, wallH - 0.42);
+          if (sillH > 0.02) {
+            const baseSillTop = Math.min(sillH, winBot);
+            addOrientedBox(sillGrp, gw, baseSillTop, gc, yBase + baseSillTop * 0.5);
+            if (winBot > sillH + 0.02) {
+              addOrientedBox(wallGrp, gw, winBot - sillH, gc, yBase + sillH + (winBot - sillH) * 0.5);
+            }
+          } else if (winBot > 0.02) {
+            addOrientedBox(sillGrp, gw, winBot, gc, yBase + winBot * 0.5);
+          }
+          if (wallH - winTop > 0.04) {
+            addOrientedBox(wallGrp, gw, wallH - winTop, gc, yBase + winTop + (wallH - winTop) * 0.5);
+          }
+          const wh = winTop - winBot;
+          if (wh > 0.2) {
+            const wy = yBase + winBot + wh * 0.5;
+            addOrientedMesh(wallGrp, gw - 0.04, wh, 0.045, gc, wy, gMat);
+            // Slim window frame & mullions
+            addOrientedMesh(wallGrp, gw, 0.07, thick + 0.04, gc, yBase + winBot + 0.03, fMat);
+            addOrientedMesh(wallGrp, gw, 0.07, thick + 0.04, gc, yBase + winTop - 0.03, fMat);
+            addOrientedMesh(wallGrp, 0.07, wh, thick + 0.03, g0 + 0.035, wy, fMat);
+            addOrientedMesh(wallGrp, 0.07, wh, thick + 0.03, g1 - 0.035, wy, fMat);
+            if (gw >= 1.9 && g.mullions !== false) {
+              const mCount = Math.max(1, Math.floor(gw / 1.55));
+              for (let mi = 1; mi <= mCount; mi++) {
+                const mx = g0 + (mi / (mCount + 1)) * gw;
+                addOrientedMesh(wallGrp, 0.05, wh, 0.08, mx, wy, fMat);
+              }
+            }
+          }
+          addOrientedCol(gc, gw);
+        }
+        cur = g1;
+      }
+
+      if (maxSpan - cur > 0.06) {
+        const pw = maxSpan - cur;
+        const pc = cur + pw * 0.5;
+        if (sillH > 0.02) {
+          addOrientedBox(sillGrp, pw, sillH, pc, yBase + sillH * 0.5);
+        }
+        if (wallH - sillH > 0.02) {
+          addOrientedBox(wallGrp, pw, wallH - sillH, pc, yBase + sillH + (wallH - sillH) * 0.5);
+        }
+        addOrientedCol(pc, pw);
+      }
+    }
+
+    function buildPiercedWallX(opts) {
+      opts.axis = 'x';
+      return buildPiercedWallSeg(opts);
+    }
+
+    function buildPiercedWallZ(opts) {
+      opts.axis = 'z';
+      return buildPiercedWallSeg(opts);
+    }
+
+    function buildAutoWallGaps(spanLen, center, hasDoor, doorW, wallH, allowWindows, customWindows, isAllGlass) {
+      const gaps = [];
+      if (hasDoor) {
+        gaps.push({ type: 'door', center: center, w: doorW, top: Math.min(wallH - 0.2, 2.75) });
+      }
+      if (Array.isArray(customWindows)) {
+        for (let i = 0; i < customWindows.length; i++) {
+          gaps.push(customWindows[i]);
+        }
+        return gaps;
+      }
+      if (isAllGlass) {
+        const gTop = Math.max(1.5, wallH - 0.25);
+        if (hasDoor) {
+          const leftW = spanLen * 0.5 - doorW * 0.5 - 0.6;
+          if (leftW >= 1.2) {
+            gaps.push({ type: 'window', center: center - doorW * 0.5 - 0.3 - leftW * 0.5, w: leftW, bottom: 0.25, top: gTop });
+            gaps.push({ type: 'window', center: center + doorW * 0.5 + 0.3 + leftW * 0.5, w: leftW, bottom: 0.25, top: gTop });
+          }
+        } else {
+          gaps.push({ type: 'window', center: center, w: Math.max(1.5, spanLen - 0.8), bottom: 0.25, top: gTop });
+        }
+        return gaps;
+      }
+      if (!allowWindows || spanLen < 6.4 || wallH < 2.6) return gaps;
+      const wTop = Math.min(wallH - 0.42, 2.85);
+      if (hasDoor) {
+        const wingW = spanLen * 0.5 - doorW * 0.5;
+        if (wingW >= 2.6) {
+          const winW = Math.min(3.8, wingW - 1.0);
+          const off = doorW * 0.5 + wingW * 0.5;
+          gaps.push({ type: 'window', center: center - off, w: winW, bottom: 0.78, top: wTop });
+          gaps.push({ type: 'window', center: center + off, w: winW, bottom: 0.78, top: wTop });
+        }
+      } else if (spanLen >= 13.5) {
+        const winW = Math.min(3.6, (spanLen - 4.0) * 0.36);
+        gaps.push({ type: 'window', center: center - spanLen * 0.25, w: winW, bottom: 0.78, top: wTop });
+        gaps.push({ type: 'window', center: center + spanLen * 0.25, w: winW, bottom: 0.78, top: wTop });
+      } else {
+        const winW = Math.min(4.2, spanLen - 2.6);
+        if (winW >= 1.6) {
+          gaps.push({ type: 'window', center: center, w: winW, bottom: 0.78, top: wTop });
+        }
+      }
+      return gaps;
+    }
+
     /**
-     * Sims-4 Enterable Architectural Lot Builder
+     * Sims-4 Enterable Architectural Lot Builder (Pierced Windows + Directional Cutaway Walls)
      */
     function addEnterableLot(cfg) {
       const w = cfg.w;
       const d = cfg.d;
       const wallH = cfg.wallH || 3.6;
+      const roofBaseY = typeof cfg.roofY === 'number' ? cfg.roofY : wallH;
+      const sillH = typeof cfg.sillH === 'number' ? cfg.sillH : (cfg.wallMat === glassMat ? 0.25 : 0.78);
       const cx = cfg.x;
       const cz = cfg.z;
       const baseFloorY = 0.12;
@@ -268,17 +474,83 @@
       townGroup.add(floor);
 
       const wallMat = cfg.wallMat || ivoryMat;
+      const isAllGlass = wallMat === glassMat;
+      const allowWindows = cfg.windows !== false;
+      const customWins = cfg.windowGaps || {};
       const doorW = cfg.doorW || 2.6;
       const doorFace = cfg.doorFace || 'S';
-      addWallX(townGroup, sharedColliders, 0, wallH, cz - d * 0.5, cx - w * 0.5, cx + w * 0.5, doorFace.indexOf('N') !== -1 ? cx : null, doorW, 0.28, wallMat);
-      addWallX(townGroup, sharedColliders, 0, wallH, cz + d * 0.5, cx - w * 0.5, cx + w * 0.5, doorFace.indexOf('S') !== -1 ? cx : null, doorW, 0.28, wallMat);
-      addWallZ(townGroup, sharedColliders, 0, wallH, cx - w * 0.5, cz - d * 0.5, cz + d * 0.5, doorFace.indexOf('W') !== -1 ? cz : null, doorW, 0.28, wallMat);
-      addWallZ(townGroup, sharedColliders, 0, wallH, cx + w * 0.5, cz - d * 0.5, cz + d * 0.5, doorFace.indexOf('E') !== -1 ? cz : null, doorW, 0.28, wallMat);
+
+      const wallNGrp = new THREE.Group();
+      const wallSGrp = new THREE.Group();
+      const wallEGrp = new THREE.Group();
+      const wallWGrp = new THREE.Group();
+      townGroup.add(wallNGrp, wallSGrp, wallEGrp, wallWGrp);
+
+      buildPiercedWallX({
+        sillGrp: townGroup,
+        wallGrp: wallNGrp,
+        colList: sharedColliders,
+        yBase: 0,
+        wallH: wallH,
+        sillH: sillH,
+        coord: cz - d * 0.5,
+        minSpan: cx - w * 0.5,
+        maxSpan: cx + w * 0.5,
+        thick: 0.28,
+        wallMat: isAllGlass ? ivoryMat : wallMat,
+        glassMat: clearWindowMat,
+        gaps: buildAutoWallGaps(w, cx, doorFace.indexOf('N') !== -1, doorW, wallH, allowWindows, customWins.N, isAllGlass),
+      });
+      buildPiercedWallX({
+        sillGrp: townGroup,
+        wallGrp: wallSGrp,
+        colList: sharedColliders,
+        yBase: 0,
+        wallH: wallH,
+        sillH: sillH,
+        coord: cz + d * 0.5,
+        minSpan: cx - w * 0.5,
+        maxSpan: cx + w * 0.5,
+        thick: 0.28,
+        wallMat: isAllGlass ? ivoryMat : wallMat,
+        glassMat: clearWindowMat,
+        gaps: buildAutoWallGaps(w, cx, doorFace.indexOf('S') !== -1, doorW, wallH, allowWindows, customWins.S, isAllGlass),
+      });
+      buildPiercedWallZ({
+        sillGrp: townGroup,
+        wallGrp: wallWGrp,
+        colList: sharedColliders,
+        yBase: 0,
+        wallH: wallH,
+        sillH: sillH,
+        coord: cx - w * 0.5,
+        minSpan: cz - d * 0.5,
+        maxSpan: cz + d * 0.5,
+        thick: 0.28,
+        wallMat: isAllGlass ? ivoryMat : wallMat,
+        glassMat: clearWindowMat,
+        gaps: buildAutoWallGaps(d, cz, doorFace.indexOf('W') !== -1, doorW, wallH, allowWindows, customWins.W, isAllGlass),
+      });
+      buildPiercedWallZ({
+        sillGrp: townGroup,
+        wallGrp: wallEGrp,
+        colList: sharedColliders,
+        yBase: 0,
+        wallH: wallH,
+        sillH: sillH,
+        coord: cx + w * 0.5,
+        minSpan: cz - d * 0.5,
+        maxSpan: cz + d * 0.5,
+        thick: 0.28,
+        wallMat: isAllGlass ? ivoryMat : wallMat,
+        glassMat: clearWindowMat,
+        gaps: buildAutoWallGaps(d, cz, doorFace.indexOf('E') !== -1, doorW, wallH, allowWindows, customWins.E, isAllGlass),
+      });
 
       // Articulated Swinging Entrance Doors on every town building doorway (open automatically on foot OR when driving up!)
       if (!cfg.noDoors && typeof kit.buildHingedDoors === 'function') {
         const doorLeafCol = cfg.doorColor || (wallMat === clubDarkMat ? 0x2b1d36 : 0xfaf2e4);
-        const doorFrame = wallMat === brickMat || wallMat === clubDarkMat ? ivoryMat : wallMat;
+        const doorFrame = wallMat === brickMat || wallMat === clubDarkMat ? ivoryMat : (isAllGlass ? ivoryMat : wallMat);
         for (let fi = 0; fi < doorFace.length; fi++) {
           const df = doorFace[fi];
           let dpx = cx;
@@ -296,6 +568,7 @@
             frameMat: doorFrame,
             leafColor: doorLeafCol,
             handleMat: goldMat,
+            glassMat: clearWindowMat,
             filigree: doorW >= 2.2,
           });
           doorsObj.group.position.set(dpx, baseFloorY, dpz);
@@ -321,35 +594,14 @@
         }
       }
 
-      if (cfg.windows !== false) {
-        const shutMat = cfg.shutterMat || kit.palette.fabricColors.sapphire;
-        if (doorFace.indexOf('S') === -1) {
-          const wbS = kit.buildWindowBox(shutMat);
-          wbS.position.set(cx, 1.75, cz + d * 0.5 + 0.17);
-          townGroup.add(wbS);
-        } else if (w >= 10.5) {
-          [-w * 0.28, w * 0.28].forEach(function (wx) {
-            const wb = kit.buildWindowBox(shutMat);
-            wb.position.set(cx + wx, 1.85, cz + d * 0.5 + 0.17);
-            townGroup.add(wb);
-          });
-        }
-        if (doorFace.indexOf('E') === -1) {
-          const wbE = kit.buildWindowBox(shutMat);
-          wbE.rotation.y = Math.PI * 0.5;
-          wbE.position.set(cx + w * 0.5 + 0.17, 1.75, cz);
-          townGroup.add(wbE);
-        }
-      }
-
       const roofGrp = new THREE.Group();
       if (cfg.flatRoof) {
         const slab = new THREE.Mesh(new THREE.BoxGeometry(w + 0.8, 0.45, d + 0.8), cfg.roofMat || slateRoofMat);
-        slab.position.set(cx, wallH + 0.22, cz);
+        slab.position.set(cx, roofBaseY + 0.22, cz);
         slab.castShadow = true;
         roofGrp.add(slab);
         const cornice = new THREE.Mesh(new THREE.BoxGeometry(w + 1.1, 0.18, d + 1.1), ivoryMat);
-        cornice.position.set(cx, wallH + 0.48, cz);
+        cornice.position.set(cx, roofBaseY + 0.48, cz);
         roofGrp.add(cornice);
       } else {
         const gable = kit.buildGableRoof(w, d, cfg.pitchH || 2.15, cfg.roofMat || terracottaMat, ivoryMat, {
@@ -357,7 +609,7 @@
           dormer: Boolean(cfg.dormer),
           cupola: Boolean(cfg.cupola),
         });
-        gable.position.set(cx, wallH - 0.02, cz);
+        gable.position.set(cx, roofBaseY - 0.02, cz);
         roofGrp.add(gable);
       }
       townGroup.add(roofGrp);
@@ -390,7 +642,16 @@
         maxX: cx + w * 0.5 + 0.6,
         minZ: cz - d * 0.5 - 0.6,
         maxZ: cz + d * 0.5 + 0.6,
+        cx: cx,
+        cz: cz,
         roofGrp: roofGrp,
+        wallN: wallNGrp,
+        wallS: wallSGrp,
+        wallE: wallEGrp,
+        wallW: wallWGrp,
+        y2Thresh: cfg.y2Thresh,
+        y3Thresh: cfg.y3Thresh,
+        y4Thresh: cfg.y4Thresh,
       });
 
       townZones.push({
@@ -448,7 +709,18 @@
       registerSpot(dirEntry);
       townDirectory.push(dirEntry);
 
-      return { cx: cx, cz: cz, y: baseFloorY, w: w, d: d, roofGrp: roofGrp };
+      return {
+        cx: cx,
+        cz: cz,
+        y: baseFloorY,
+        w: w,
+        d: d,
+        roofGrp: roofGrp,
+        wallNGrp: wallNGrp,
+        wallSGrp: wallSGrp,
+        wallEGrp: wallEGrp,
+        wallWGrp: wallWGrp,
+      };
     }
 
     function addPicketYard(cx, cz, frontEdgeX, minZ, maxZ) {
@@ -1474,97 +1746,53 @@
     placeVanitySink(townGroup, sharedColliders, { id: 'hs_sink', title: 'High School Washroom Sink', floor: 0, rustic: true, x: hs.cx - 6.0, y: hs.y, z: hs.cz + 4.5, yaw: Math.PI });
     townDirectory.push(ctx.spots ? ctx.spots.hs_classroom : { id: 'hs_classroom', title: 'Académie Couronne High School', category: 'schools', actions: [] });
 
-    // 6B) Crown University & Conservatory (x = 106.5, z = 9.5) — FIXED 1-ARG buildGrandPiano!
-    const uni = addEnterableLot({
-      id: 'plot_university',
-      title: 'Crown University & Conservatory',
-      signTitle: 'Crown University',
-      signColor: '#4c2638',
-      subtitle: 'Debate podium, grand piano hall, washroom & archive',
-      dirCategory: 'schools',
-      x: 106.5, z: 9.5, w: 17.6, d: 11.2,
-      wallH: 4.4,
-      pitchH: 2.5,
-      cupola: true,
-      dormer: true,
-      chimney: false,
-      doorFace: 'S',
-      doorW: 3.0,
-      floorMat: marbleMat, wallMat: ivoryMat, roofMat: slateRoofMat,
-      shutterMat: kit.palette.fabricColors.crimson,
-    });
-    const uniPorch = kit.buildFrontPorch(6.6, 2.2, ivoryMat);
-    uniPorch.position.set(uni.cx, 0, uni.cz + uni.d * 0.5 + 1.1);
-    townGroup.add(uniPorch);
-
-    const podium = kit.buildDebatePodium('uni_debate_podium');
-    podium.position.set(uni.cx - 3.6, uni.y, uni.cz - 3.6);
-    townGroup.add(podium);
-    tagInteractable(podium, 'uni_debate_podium');
-    addBox(sharedColliders, uni.cx - 3.6, uni.cz - 3.6, 1.3, 0.9);
-    registerSpot({
-      id: 'uni_debate_podium',
-      title: 'University Diplomacy & Law Podium',
-      floor: 0,
-      category: 'schools',
-      shortcut: true,
-      x: uni.cx - 3.6, y: uni.y, z: uni.cz - 3.6,
-      radius: 3.6,
-      actions: [{
-        id: 'uni_speech', label: 'Deliver Royal Debate Lecture (+₡150)', hint: '+28 Poise, +6 Clout & +₡150 Stipend', instant: true,
-        onInstant: function (actCtx) {
-          actCtx.game.money = (actCtx.game.money || 0) + 150;
-          if (window.CrownNeeds) window.CrownNeeds.applyBoost({ composure: 28, fun: 14 });
-          recordDispatchGossip(actCtx, 'Standing ovation! Princess captivated Crown University Lecture Hall.', 6, 0);
-          actCtx.toast('Brilliant speech at Crown University! (+₡150, +6 Clout)');
-        },
-      }],
-    });
-
-    const uniPiano = kit.buildGrandPiano('uni_conservatory_piano');
-    uniPiano.position.set(uni.cx + 4.4, uni.y, uni.cz - 2.8);
-    uniPiano.rotation.y = -Math.PI * 0.3;
-    townGroup.add(uniPiano);
-    tagInteractable(uniPiano, 'uni_conservatory_piano');
-    addBox(sharedColliders, uni.cx + 4.4, uni.cz - 2.8, 2.2, 2.0);
-    registerSpot({
-      id: 'uni_conservatory_piano',
-      title: 'Conservatory Concert Grand Piano',
-      floor: 0,
-      category: 'schools',
-      x: uni.cx + 4.4, y: uni.y, z: uni.cz - 2.8,
-      radius: 3.6,
-      actions: [{
-        id: 'uni_play_piano', label: 'Perform Chopin Concerto at Conservatory', hint: '+18 Fun/s & +14 Poise/s', pose: 'piano',
-        anchor: { x: uni.cx + 3.2, y: uni.y + 0.08, z: uni.cz - 1.5, yaw: -Math.PI * 0.3, rigOffsetY: -0.45, floorY: uni.y, exitX: uni.cx + 2.0, exitZ: uni.cz + 1.0, exitYaw: 0 },
-        rates: { fun: 18, composure: 14 }, statusText: 'Performing concert piano inside Crown Conservatory...',
-      }],
-    });
-
-    const uniShelf = kit.buildBookshelf('uni_honors_library', false);
-    uniShelf.position.set(uni.cx - 6.8, uni.y, uni.cz + 1.5);
-    uniShelf.rotation.y = Math.PI * 0.5;
-    townGroup.add(uniShelf);
-    tagInteractable(uniShelf, 'uni_honors_library');
-    addBox(sharedColliders, uni.cx - 6.8, uni.cz + 1.5, 0.7, 1.8);
-    registerSpot({
-      id: 'uni_honors_library',
-      title: 'University Honors Archive Shelves',
-      floor: 0,
-      category: 'schools',
-      x: uni.cx - 6.8, y: uni.y, z: uni.cz + 1.5,
-      radius: 3.4,
-      actions: [{
-        id: 'uni_study_finals', label: 'Study Honors Thesis (Read Archive)', hint: '+16 Poise/s & +8 Fun/s', pose: 'read',
-        anchor: { x: uni.cx - 5.8, y: uni.y, z: uni.cz + 1.5, yaw: -Math.PI * 0.5, floorY: uni.y, exitX: uni.cx - 4.8, exitZ: uni.cz + 1.5, exitYaw: 0 },
-        rates: { composure: 16, fun: 8 }, statusText: 'Researching royal jurisprudence at Crown University...',
-      }],
-    });
-    placeToilet(townGroup, sharedColliders, { id: 'uni_toilet', title: 'University Hall Restroom Toilet', floor: 0, rustic: false, x: uni.cx + 7.2, y: uni.y, z: uni.cz + 4.1, yaw: -Math.PI * 0.5 });
-    placeVanitySink(townGroup, sharedColliders, { id: 'uni_sink', title: 'University Hall Marble Vanity', floor: 0, rustic: false, x: uni.cx + 5.2, y: uni.y, z: uni.cz + 4.4, yaw: Math.PI });
-    const uniChand = kit.buildChandelier(0.95);
-    uniChand.position.set(uni.cx, uni.y + 3.6, uni.cz);
-    uni.roofGrp.add(uniChand);
+    // 6B) Crown University, Cathedral Library & Clock Tower + Cherry Blossom Quad (Delegated to university.js)
+    let universityMod = null;
+    if (window.CrownUniversity && typeof window.CrownUniversity.build === 'function') {
+      universityMod = window.CrownUniversity.build({
+        THREE: THREE,
+        kit: kit,
+        townGroup: townGroup,
+        sharedColliders: sharedColliders,
+        walkableFloors: walkableFloors,
+        cutaways: cutaways,
+        townZones: townZones,
+        townDirectory: townDirectory,
+        townDoors: townDoors,
+        dynamicNodes: dynamicNodes,
+        ivoryMat: ivoryMat,
+        marbleMat: marbleMat,
+        whiteMarbleMat: whiteMarbleMat,
+        parquetMat: parquetMat,
+        brickMat: brickMat,
+        slateRoofMat: slateRoofMat,
+        goldMat: goldMat,
+        glassMat: clearWindowMat,
+        clearWindowMat: clearWindowMat,
+        sidewalkMat: sidewalkMat,
+        asphaltMat: asphaltMat,
+        roadLineMat: roadLineMat,
+        driveMat: driveMat,
+        boxwoodMat: boxwoodMat,
+        addBox: addBox,
+        addCircle: addCircle,
+        addWallX: addWallX,
+        addWallZ: addWallZ,
+        buildPiercedWallX: buildPiercedWallX,
+        buildPiercedWallZ: buildPiercedWallZ,
+        placeToilet: placeToilet,
+        placeVanitySink: placeVanitySink,
+        placeSofa: placeSofa,
+        placeArmchair: placeArmchair,
+        tagInteractable: tagInteractable,
+        registerSpot: registerSpot,
+        addEnterableLot: addEnterableLot,
+        addStreetStrip: addStreetStrip,
+        registerDrivableCar: registerDrivableCar,
+        recordDispatchGossip: recordDispatchGossip,
+        spots: ctx.spots,
+      });
+    }
 
     // 6C) CROWN UNIVERSITY NORTH CAMPUS — HONORS DORMITORIES & CLOCK TOWER (x = 106.5, z = -23.0)
     const uniN = addEnterableLot({
@@ -2154,27 +2382,8 @@
     });
     townDirectory.push(ctx.spots ? ctx.spots.azure_pool_swim : { id: 'azure_pool_swim', title: 'Villa Azure Swimming Pool', category: 'town', x: poolX, y: 0.24, z: poolZ, actions: [] });
 
-    // Riviera Campus Quad Lawn (x = 106.5, z = 27.6)
-    const quadPad = new THREE.Mesh(new THREE.BoxGeometry(19.0, 0.08, 11.4), sidewalkMat);
-    quadPad.position.set(106.5, 0.04, 27.6);
-    townGroup.add(quadPad);
-    const quadGazebo = kit.buildGazebo('campus_quad_gazebo');
-    quadGazebo.position.set(106.5, 0.08, 27.6);
-    townGroup.add(quadGazebo);
-    tagInteractable(quadGazebo, 'campus_quad_gazebo');
-    registerSpot({
-      id: 'campus_quad_gazebo',
-      title: 'University Campus Quad Pavilion',
-      floor: 0,
-      category: 'schools',
-      x: 106.5, y: 0.08, z: 27.6,
-      radius: 4.5,
-      actions: [{
-        id: 'quad_study', label: 'Study & Sketch at Campus Pavilion', hint: '+14 Poise/s & +10 Fun/s', pose: 'sit_read',
-        anchor: { x: 105.0, y: 0.54, z: 27.6, yaw: Math.PI * 0.5, rigOffsetY: -0.44, floorY: 0.08, exitX: 106.5, exitZ: 31.2, exitYaw: 0 },
-        rates: { composure: 14, fun: 10, energy: 8 }, statusText: 'Studying beneath the University Quad Pavilion...',
-      }],
-    });
+    // Cherry Blossom University Quad is built inside university.js (at x = 106.5, z = 27.6)
+
 
     // GRAND HÔTEL MONTIERI PARIS (3-STOREY + COURTYARD VALET PARKING, delegated to hotel.js)
     let hotelMod = null;
@@ -2196,7 +2405,8 @@
         whiteMarbleMat: whiteMarbleMat,
         parquetMat: parquetMat,
         goldMat: goldMat,
-        glassMat: glassMat,
+        glassMat: clearWindowMat,
+        clearWindowMat: clearWindowMat,
         slateRoofMat: slateRoofMat,
         waterMat: waterMat,
         boxwoodMat: boxwoodMat,
@@ -2204,6 +2414,8 @@
         addCircle: addCircle,
         addWallX: addWallX,
         addWallZ: addWallZ,
+        buildPiercedWallX: buildPiercedWallX,
+        buildPiercedWallZ: buildPiercedWallZ,
         placeBed: placeBed,
         placeToilet: placeToilet,
         placeVanitySink: placeVanitySink,
@@ -2422,6 +2634,52 @@
       });
     }
 
+    let part2Mod = null;
+    if (window.CrownPart2 && typeof window.CrownPart2.buildTownPart2 === 'function') {
+      part2Mod = window.CrownPart2.buildTownPart2({
+        THREE: THREE,
+        kit: kit,
+        townGroup: townGroup,
+        sharedColliders: sharedColliders,
+        walkableFloors: walkableFloors,
+        cutaways: cutaways,
+        townZones: townZones,
+        townDirectory: townDirectory,
+        townDoors: townDoors,
+        dynamicNodes: dynamicNodes,
+        ivoryMat: ivoryMat,
+        marbleMat: marbleMat,
+        whiteMarbleMat: whiteMarbleMat,
+        parquetMat: parquetMat,
+        goldMat: goldMat,
+        glassMat: clearWindowMat,
+        clearWindowMat: clearWindowMat,
+        slateRoofMat: slateRoofMat,
+        boxwoodMat: boxwoodMat,
+        sidewalkMat: sidewalkMat,
+        asphaltMat: asphaltMat,
+        terracottaMat: terracottaMat,
+        pastelPinkWall: pastelPinkWall,
+        butterWallMat: butterWallMat,
+        tileFloorMat: tileFloorMat,
+        addBox: addBox,
+        addCircle: addCircle,
+        addWallX: addWallX,
+        addWallZ: addWallZ,
+        buildPiercedWallX: buildPiercedWallX,
+        buildPiercedWallZ: buildPiercedWallZ,
+        placeToilet: placeToilet,
+        placeVanitySink: placeVanitySink,
+        placeSofa: placeSofa,
+        tagInteractable: tagInteractable,
+        registerSpot: registerSpot,
+        addEnterableLot: addEnterableLot,
+        addStreetStrip: addStreetStrip,
+        recordDispatchGossip: recordDispatchGossip,
+        spots: ctx.spots,
+      });
+    }
+
     // Tag animated nodes and spatially batch static town geometry for low draw calls + frustum culling
     danceFloor.userData.noMerge = true;
     dynamicNodes.push(danceFloor);
@@ -2476,23 +2734,33 @@
         return !(m.userData && (m.userData.interactId || m.userData.noMerge));
       };
       const cutawaySet = new Set();
+      function registerCutawayBranch(grp) {
+        if (!grp || cutawaySet.has(grp)) return;
+        cutawaySet.add(grp);
+        kit.mergeStaticGroup(grp, { filter: nonInteractFilter });
+        grp.userData.noMerge = true;
+      }
+      function registerWallQuad(wq) {
+        if (!wq) return;
+        registerCutawayBranch(wq.wallN);
+        registerCutawayBranch(wq.wallS);
+        registerCutawayBranch(wq.wallE);
+        registerCutawayBranch(wq.wallW);
+      }
       for (let i = 0; i < cutaways.length; i++) {
         const c = cutaways[i];
-        if (c.roofGrp) {
-          cutawaySet.add(c.roofGrp);
-          kit.mergeStaticGroup(c.roofGrp, { filter: nonInteractFilter });
-          c.roofGrp.userData.noMerge = true;
-        }
-        if (c.upperGrp) {
-          cutawaySet.add(c.upperGrp);
-          kit.mergeStaticGroup(c.upperGrp, { filter: nonInteractFilter });
-          c.upperGrp.userData.noMerge = true;
-        }
-        if (c.floor3Grp) {
-          cutawaySet.add(c.floor3Grp);
-          kit.mergeStaticGroup(c.floor3Grp, { filter: nonInteractFilter });
-          c.floor3Grp.userData.noMerge = true;
-        }
+        // Merge directional sub-walls BEFORE merging parent floor groups so noMerge keeps them independently toggleable
+        registerCutawayBranch(c.wallN);
+        registerCutawayBranch(c.wallS);
+        registerCutawayBranch(c.wallE);
+        registerCutawayBranch(c.wallW);
+        registerWallQuad(c.upperWalls);
+        registerWallQuad(c.floor3Walls);
+        registerWallQuad(c.floor4Walls);
+        registerCutawayBranch(c.roofGrp);
+        registerCutawayBranch(c.upperGrp);
+        registerCutawayBranch(c.floor3Grp);
+        registerCutawayBranch(c.floor4Grp);
       }
 
       function hasSpecialDescendant(node) {
@@ -2537,6 +2805,14 @@
     }
 
     function groundHeightAtTown(x, z, yNow) {
+      if (universityMod && typeof universityMod.groundHeightAtUniversity === 'function') {
+        const uh = universityMod.groundHeightAtUniversity(x, z, yNow);
+        if (typeof uh === 'number') return uh;
+      }
+      if (part2Mod && typeof part2Mod.groundHeightAtPart2 === 'function') {
+        const p2h = part2Mod.groundHeightAtPart2(x, z, yNow);
+        if (typeof p2h === 'number') return p2h;
+      }
       if (expansionMod && typeof expansionMod.groundHeightAtExpansion === 'function') {
         const eh = expansionMod.groundHeightAtExpansion(x, z, yNow);
         if (typeof eh === 'number') return eh;
@@ -2560,26 +2836,105 @@
       return null;
     }
 
-    function updateTownCutaway(playerPos) {
+    function setWallQuadVisibility(wq, hideN, hideS, hideE, hideW) {
+      if (!wq) return;
+      if (wq.wallN) wq.wallN.visible = !hideN;
+      if (wq.wallS) wq.wallS.visible = !hideS;
+      if (wq.wallE) wq.wallE.visible = !hideE;
+      if (wq.wallW) wq.wallW.visible = !hideW;
+    }
+
+    function updateTownCutaway(playerPos, camPos, floorMode) {
+      const mode = floorMode || 'auto';
+      const forceExterior = mode === 'exterior';
+      const forcedLevel = mode !== 'auto' && /^[1-7]f$/.test(mode) ? parseInt(mode.charAt(0), 10) : 0;
+
       for (let i = 0; i < cutaways.length; i++) {
         const c = cutaways[i];
-        const inside =
+        const inside = !forceExterior &&
           playerPos.x >= c.minX && playerPos.x <= c.maxX &&
           playerPos.z >= c.minZ && playerPos.z <= c.maxZ;
-        if (c.floor3Grp) {
-          c.upperGrp.visible = !inside || playerPos.y >= 2.2;
-          c.floor3Grp.visible = !inside || playerPos.y >= 7.2;
-          c.roofGrp.visible = !inside;
-        } else if (c.upperGrp && c.roofGrp) {
-          c.upperGrp.visible = !inside || playerPos.y >= 2.2;
-          c.roofGrp.visible = !inside;
-        } else if (c.roofGrp) {
-          c.roofGrp.visible = !inside;
+
+        if (!inside) {
+          if (c.roofGrp) c.roofGrp.visible = true;
+          if (c.upperGrp) c.upperGrp.visible = true;
+          if (c.floor3Grp) c.floor3Grp.visible = true;
+          if (c.floor4Grp) c.floor4Grp.visible = true;
+          setWallQuadVisibility(c, false, false, false, false);
+          setWallQuadVisibility(c.upperWalls, false, false, false, false);
+          setWallQuadVisibility(c.floor3Walls, false, false, false, false);
+          setWallQuadVisibility(c.floor4Walls, false, false, false, false);
+          continue;
         }
+
+        const maxFloor = c.floor4Grp ? 4 : c.floor3Grp ? 3 : c.upperGrp ? 2 : 1;
+        const y2T = typeof c.y2Thresh === 'number' ? c.y2Thresh : 2.2;
+        const y3T = typeof c.y3Thresh === 'number' ? c.y3Thresh : 6.4;
+        const y4T = typeof c.y4Thresh === 'number' ? c.y4Thresh : 10.0;
+
+        let activeFloor = 1;
+        if (forcedLevel > 0) {
+          activeFloor = Math.min(maxFloor, forcedLevel);
+        } else if (c.floor4Grp && playerPos.y >= y4T) {
+          activeFloor = 4;
+        } else if (c.floor3Grp && playerPos.y >= y3T) {
+          activeFloor = 3;
+        } else if (c.upperGrp && playerPos.y >= y2T) {
+          activeFloor = 2;
+        }
+
+        const bMinX = c.minX + 0.6;
+        const bMaxX = c.maxX - 0.6;
+        const bMinZ = c.minZ + 0.6;
+        const bMaxZ = c.maxZ - 0.6;
+        const cx = typeof c.cx === 'number' ? c.cx : (bMinX + bMaxX) * 0.5;
+        const cz = typeof c.cz === 'number' ? c.cz : (bMinZ + bMaxZ) * 0.5;
+
+        let hideN = false;
+        let hideS = false;
+        let hideE = false;
+        let hideW = false;
+        if (!camPos || (camPos.y - playerPos.y > 10.5)) {
+          hideN = true;
+          hideS = true;
+          hideE = true;
+          hideW = true;
+        } else {
+          hideN = camPos.z < bMinZ + 0.8 || (camPos.z < playerPos.z - 0.9 && camPos.z < cz);
+          hideS = camPos.z > bMaxZ - 0.8 || (camPos.z > playerPos.z + 0.9 && camPos.z > cz);
+          hideW = camPos.x < bMinX + 0.8 || (camPos.x < playerPos.x - 0.9 && camPos.x < cx);
+          hideE = camPos.x > bMaxX - 0.8 || (camPos.x > playerPos.x + 0.9 && camPos.x > cx);
+          if (!hideN && !hideS && !hideE && !hideW) {
+            if (Math.abs(camPos.z - playerPos.z) >= Math.abs(camPos.x - playerPos.x)) {
+              if (camPos.z >= playerPos.z) hideS = true; else hideN = true;
+            } else {
+              if (camPos.x >= playerPos.x) hideE = true; else hideW = true;
+            }
+          }
+        }
+
+        if (c.roofGrp) c.roofGrp.visible = false;
+        if (c.upperGrp) c.upperGrp.visible = activeFloor >= 2;
+        if (c.floor3Grp) c.floor3Grp.visible = activeFloor >= 3;
+        if (c.floor4Grp) c.floor4Grp.visible = activeFloor >= 4;
+
+        // Cut away exterior walls on the active floor; keep lower-floor exterior walls up to support upper floors
+        setWallQuadVisibility(c, activeFloor === 1 && hideN, activeFloor === 1 && hideS, activeFloor === 1 && hideE, activeFloor === 1 && hideW);
+        setWallQuadVisibility(c.upperWalls, activeFloor === 2 && hideN, activeFloor === 2 && hideS, activeFloor === 2 && hideE, activeFloor === 2 && hideW);
+        setWallQuadVisibility(c.floor3Walls, activeFloor === 3 && hideN, activeFloor === 3 && hideS, activeFloor === 3 && hideE, activeFloor === 3 && hideW);
+        setWallQuadVisibility(c.floor4Walls, activeFloor === 4 && hideN, activeFloor === 4 && hideS, activeFloor === 4 && hideE, activeFloor === 4 && hideW);
       }
     }
 
     function detectTownZone(pos) {
+      if (universityMod && typeof universityMod.detectZone === 'function') {
+        const uz = universityMod.detectZone(pos);
+        if (uz) return uz;
+      }
+      if (part2Mod && typeof part2Mod.detectZonePart2 === 'function') {
+        const p2z = part2Mod.detectZonePart2(pos);
+        if (p2z) return p2z;
+      }
       if (hotelMod && typeof hotelMod.detectZone === 'function') {
         const hz = hotelMod.detectZone(pos);
         if (hz) return hz;
@@ -2600,6 +2955,12 @@
     }
 
     function isOnUpperFloor(x, z, yNow) {
+      if (universityMod && typeof universityMod.isOnUpperFloor === 'function' && universityMod.isOnUpperFloor(x, z, yNow)) {
+        return true;
+      }
+      if (part2Mod && typeof part2Mod.isOnUpperFloor === 'function' && part2Mod.isOnUpperFloor(x, z, yNow)) {
+        return true;
+      }
       if (expansionMod && typeof expansionMod.isOnUpperFloor === 'function' && expansionMod.isOnUpperFloor(x, z, yNow)) {
         return true;
       }
@@ -2610,6 +2971,14 @@
     }
 
     function resolveUpperCollision(nx, nz, radius, yNow) {
+      if (universityMod && typeof universityMod.resolveUpperCollision === 'function') {
+        const ur = universityMod.resolveUpperCollision(nx, nz, radius, yNow);
+        if (ur) return ur;
+      }
+      if (part2Mod && typeof part2Mod.resolveUpperCollision === 'function') {
+        const p2r = part2Mod.resolveUpperCollision(nx, nz, radius, yNow);
+        if (p2r) return p2r;
+      }
       if (expansionMod && typeof expansionMod.resolveUpperCollision === 'function') {
         const er = expansionMod.resolveUpperCollision(nx, nz, radius, yNow);
         if (er) return er;
@@ -2884,6 +3253,12 @@
           pr.mesh.position.y = 0.29 + Math.sin(elapsedSec * 2.0) * 0.025;
         }
       }
+      if (universityMod && typeof universityMod.update === 'function') {
+        universityMod.update(elapsedSec);
+      }
+      if (part2Mod && typeof part2Mod.update === 'function') {
+        part2Mod.update(elapsedSec, activeTransport);
+      }
     }
 
     return {
@@ -2892,21 +3267,30 @@
       detectTownZone: detectTownZone,
       isOnUpperFloor: isOnUpperFloor,
       resolveUpperCollision: resolveUpperCollision,
-      isExtraDrivable: expansionMod && typeof expansionMod.isExtraDrivable === 'function' ? expansionMod.isExtraDrivable : null,
+      isExtraDrivable: function (x, z, r) {
+        return Boolean(
+          (universityMod && typeof universityMod.isExtraDrivable === 'function' && universityMod.isExtraDrivable(x, z, r)) ||
+          (expansionMod && typeof expansionMod.isExtraDrivable === 'function' && expansionMod.isExtraDrivable(x, z, r)) ||
+          (part2Mod && typeof part2Mod.isExtraDrivable === 'function' && part2Mod.isExtraDrivable(x, z, r))
+        );
+      },
       toggleDoor: toggleDoor,
       townDirectory: townDirectory,
       townDoors: townDoors,
       vehicles: vehicles,
       cruisers: cruisers,
       horses: horsesList,
+      jets: part2Mod && part2Mod.jets ? part2Mod.jets : [],
       poolZones: poolZones,
       dynamicNodes: dynamicNodes,
       update: update,
       dispose: function () {
+        if (universityMod && typeof universityMod.dispose === 'function') universityMod.dispose();
         if (hospitalMod && typeof hospitalMod.dispose === 'function') hospitalMod.dispose();
         if (bakeryMod && typeof bakeryMod.dispose === 'function') bakeryMod.dispose();
         if (hotelMod && typeof hotelMod.dispose === 'function') hotelMod.dispose();
         if (expansionMod && typeof expansionMod.dispose === 'function') expansionMod.dispose();
+        if (part2Mod && typeof part2Mod.dispose === 'function') part2Mod.dispose();
       },
     };
   }

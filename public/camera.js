@@ -160,7 +160,7 @@
       state.targetDistance = state.mode === 'topdown' ? 17 : state.mode === 'scenic' ? 24 : 7.8;
     }
 
-    function update(delta, targetPos, groundHeightAt, snap) {
+    function update(delta, targetPos, groundHeightAt, snap, transportKind) {
       const dt = Math.min(Math.max(delta || 0.016, 0.001), 0.1);
       const smooth = snap ? 1 : 1 - Math.exp(-9 * dt);
 
@@ -172,10 +172,11 @@
       state.pitch += (state.targetPitch - state.pitch) * smooth;
       state.distance += (state.targetDistance - state.distance) * smooth;
 
+      const effDist = transportKind === 'jet' ? Math.max(state.distance, 15.8) : state.distance;
       _focus.set(targetPos.x, targetPos.y + 1.42, targetPos.z);
 
-      const horizDist = Math.cos(state.pitch) * state.distance;
-      const vertDist = Math.sin(state.pitch) * state.distance;
+      const horizDist = Math.cos(state.pitch) * effDist;
+      const vertDist = Math.sin(state.pitch) * effDist;
 
       _desiredCam.set(
         _focus.x + Math.sin(state.yaw) * horizDist,

@@ -2519,6 +2519,7 @@
     let swimwearPreferred = false;
     let swimPhase = 0;
     let swimMode = 'swim'; // 'swim' | 'snorkel' | 'dive'
+    let swimStyle = 'freestyle'; // 'freestyle' | 'backstroke' | 'butterfly'
     let transportListener = null;
     let movementLocked = false;
 
@@ -2547,9 +2548,9 @@
       if (movementLocked) speedMag = 0;
     }
 
-    function notifyTransport() {
+    function notifyTransport(eventInfo) {
       if (typeof transportListener === 'function') {
-        transportListener(transport);
+        transportListener(transport, eventInfo || null);
       }
     }
 
@@ -2651,8 +2652,9 @@
     function enterCar(carDef, carOpts) {
       if (!carDef || !carDef.group) return;
       if (currentActivity) clearActivityPose(false);
-      const keepPassengers = carOpts && Array.isArray(carOpts.passengers) ? carOpts.passengers.slice() : (transport && transport.kind === 'car' && Array.isArray(transport.passengers) ? transport.passengers.slice() : []);
-      if (transport) exitTransport();
+      const sameCar = Boolean(transport && transport.kind === 'car' && transport.entity && transport.entity.id === carDef.id);
+      const keepPassengers = carOpts && Array.isArray(carOpts.passengers) ? carOpts.passengers.slice() : (sameCar && Array.isArray(transport.passengers) ? transport.passengers.slice() : []);
+      if (transport) exitTransport({ switchingToKind: 'car', switchingToId: carDef.id });
       const cd = carDef.group.userData && carDef.group.userData.carDoors;
       if (cd) {
         cd.doorBurstTimer = 1.25;
@@ -2670,7 +2672,7 @@
       };
       inWater = false;
       speedMag = 0;
-      notifyTransport();
+      notifyTransport({ action: 'enter', kind: 'car', entity: carDef, sameEntity: sameCar });
     }
 
     function setChauffeurRide(carDef, chauffeurNpc, waypoints, destTitle, onArrive) {
@@ -2710,7 +2712,19 @@
       for (let i = 0; i < transport.passengers.length; i++) {
         usedSeats[transport.passengers[i].seatKey] = true;
       }
-      const seatOrder = transport.chauffeur ? ['rearRight', 'rearLeft'] : ['frontPass', 'rearRight', 'rearLeft'];
+      const seatOrder = transport.chauffeur
+        ? [
+            'rearRight', 'rearLeft',
+            'convoy1_frontPass', 'convoy1_rearRight', 'convoy1_rearLeft', 'convoy1_driver',
+            'convoy2_frontPass', 'convoy2_rearRight', 'convoy2_rearLeft', 'convoy2_driver',
+            'convoy3_frontPass', 'convoy3_rearRight', 'convoy3_rearLeft', 'convoy3_driver',
+          ]
+        : [
+            'frontPass', 'rearRight', 'rearLeft',
+            'convoy1_frontPass', 'convoy1_rearRight', 'convoy1_rearLeft', 'convoy1_driver',
+            'convoy2_frontPass', 'convoy2_rearRight', 'convoy2_rearLeft', 'convoy2_driver',
+            'convoy3_frontPass', 'convoy3_rearRight', 'convoy3_rearLeft', 'convoy3_driver',
+          ];
       let chosenSeat = null;
       for (let i = 0; i < seatOrder.length; i++) {
         if (!usedSeats[seatOrder[i]]) {
@@ -2769,7 +2783,7 @@
       const keepPassengers = boatOpts && Array.isArray(boatOpts.passengers)
         ? boatOpts.passengers.slice()
         : (sameBoat && Array.isArray(transport.passengers) ? transport.passengers.slice() : []);
-      if (transport) exitTransport();
+      if (transport) exitTransport({ switchingToKind: 'boat', switchingToId: boatDef.id });
       transport = {
         kind: 'boat',
         entity: boatDef,
@@ -2785,7 +2799,7 @@
       swimMode = 'swim';
       speedMag = 0;
       syncSwimwearState(boatDef.group.position, false);
-      notifyTransport();
+      notifyTransport({ action: 'enter', kind: 'boat', entity: boatDef, sameEntity: sameBoat });
     }
 
     function setYachtCaptainCruise(boatDef, captainNpc, waypoints, destTitle, onArrive) {
@@ -2827,11 +2841,16 @@
       if (!Array.isArray(transport.passengers)) transport.passengers = [];
       if (transport.passengers.some(function (p) { return p.id === passengerDef.id; })) return true;
       const isYacht = Boolean(transport.entity && transport.entity.isYacht);
-      const seatOrder = isYacht ? ['sunbedL', 'loungeL', 'loungeR', 'sunbedR'] : ['stern', 'bow'];
+      const seatOrder = isYacht
+        ? [
+            'sunbedL', 'sunbedR', 'alfrescoL1', 'alfrescoR1', 'alfrescoL2', 'alfrescoR2',
+            'salon1', 'salon2', 'salon3', 'bar1', 'bar2', 'bar3',
+            'banquet1', 'banquet2', 'banquet3', 'banquet4', 'upperSun1', 'upperSun2',
+          ]
+        : ['stern', 'bow'];
       const usedSeats = {};
       if (transport.captain) {
         usedSeats.captain = true;
-        usedSeats.sunbedR = true;
       }
       for (let i = 0; i < transport.passengers.length; i++) {
         usedSeats[transport.passengers[i].seatKey] = true;
@@ -2870,6 +2889,105 @@
         : [];
     }
 
+    function enterJet(jetDef) {
+      if (!jetDef || !jetDef.group) return;
+      if (currentActivity) clearActivityPose(false);
+      if (transport) exitTransport({ switchingToKind: 'jet' });
+      transport = {
+        kind: 'jet',
+        entity: jetDef,
+        speed: 0,
+        vSpeed: 0,
+        steer: 0,
+        roll: 0,
+        pitch: 0,
+        fanRot: 0,
+        airborne: false,
+        passengers: [],
+        captain: null,
+        captainRoute: null,
+      };
+      inWater = false;
+      speedMag = 0;
+      if (actor.contactShadow) actor.contactShadow.visible = false;
+      notifyTransport({ action: 'enter', transport: transport });
+    }
+
+    function setJetCaptainFlight(jetDef, captainActor, waypoints, destTitle, onArrive) {
+      if (!jetDef || !jetDef.group) return;
+      if (!transport || transport.kind !== 'jet' || transport.entity !== jetDef) {
+        enterJet(jetDef);
+      }
+      transport.captain = captainActor || null;
+      transport.captainRoute = {
+        active: true,
+        waypoints: Array.isArray(waypoints) ? waypoints : [],
+        idx: 0,
+        destTitle: destTitle || 'Scenic Tour',
+        onArrive: onArrive || null,
+      };
+      notifyTransport();
+    }
+
+    function takeJetControl() {
+      if (!transport || transport.kind !== 'jet') return false;
+      if (transport.captainRoute) transport.captainRoute.active = false;
+      transport.captain = null;
+      notifyTransport();
+      return true;
+    }
+
+    function addJetPassenger(guest) {
+      if (!transport || transport.kind !== 'jet' || !guest) return false;
+      if (!Array.isArray(transport.passengers)) transport.passengers = [];
+      for (let i = 0; i < transport.passengers.length; i++) {
+        if (transport.passengers[i].id === guest.id) return true;
+      }
+      const seatOrder = [
+        'vip2', 'vip3', 'vip4', 'vip5', 'vip6', 'vip7', 'vip8',
+        'vip9', 'vip10', 'vip11', 'vip12', 'vip13', 'vip14', 'vip1',
+      ];
+      if (transport.passengers.length >= seatOrder.length) return false;
+      const used = {};
+      for (let j = 0; j < transport.passengers.length; j++) used[transport.passengers[j].seatKey] = true;
+      let chosenSeat = seatOrder[transport.passengers.length];
+      for (let k = 0; k < seatOrder.length; k++) {
+        if (!used[seatOrder[k]]) {
+          chosenSeat = seatOrder[k];
+          break;
+        }
+      }
+      transport.passengers.push({
+        id: guest.id,
+        name: guest.name || 'VIP Guest',
+        actor: guest.actor || null,
+        npcRef: guest.npcRef || null,
+        seatKey: chosenSeat,
+      });
+      if (guest.actor && guest.actor.contactShadow) guest.actor.contactShadow.visible = false;
+      notifyTransport();
+      return true;
+    }
+
+    function removeJetPassenger(guestId) {
+      if (!transport || transport.kind !== 'jet' || !Array.isArray(transport.passengers)) return false;
+      for (let i = 0; i < transport.passengers.length; i++) {
+        if (transport.passengers[i].id === guestId) {
+          const rm = transport.passengers.splice(i, 1)[0];
+          if (rm && rm.actor && rm.actor.contactShadow) rm.actor.contactShadow.visible = true;
+          notifyTransport();
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function getJetPassengers() {
+      return transport && transport.kind === 'jet' && Array.isArray(transport.passengers)
+        ? transport.passengers
+        : [];
+    }
+
     function mountHorse(horseDef) {
       if (!horseDef || !horseDef.group) return;
       if (currentActivity) clearActivityPose(false);
@@ -2889,14 +3007,14 @@
 
     function resolveNearestBoatDock(gx, gz) {
       const docks = [
-        { name: 'Royal Riviera Marina', x: -10.5, z: 66.5, y: 0.26, yaw: Math.PI },
-        { name: 'Riviera Yacht Pier', x: 0.0, z: 65.0, y: 0.26, yaw: Math.PI },
-        { name: 'Île d’Or Private Island Dock', x: 62.0, z: 152.5, y: 0.37, yaw: 0 },
-        { name: 'Sapphire Lighthouse Pier', x: -62.5, z: 145.0, y: 0.37, yaw: -Math.PI * 0.5 },
-        { name: 'Cove d’Azur Coral Pier', x: 122.0, z: 64.5, y: 0.27, yaw: Math.PI },
-        { name: 'Paloma Beach Club Shore', x: -35.0, z: 57.6, y: 0.21, yaw: Math.PI },
+        { name: 'Royal Riviera Marina', x: -13.5, z: 65.5, y: 0.26, yaw: Math.PI, axis: 'z' },
+        { name: 'Riviera Yacht Pier', x: 0.0, z: 75.5, y: 0.26, yaw: Math.PI * 0.5, axis: 'z' },
+        { name: 'Île d’Or Private Island Dock', x: 62.0, z: 152.5, y: 0.37, yaw: 0, axis: 'z' },
+        { name: 'Sapphire Lighthouse Pier', x: -62.5, z: 145.0, y: 0.37, yaw: -Math.PI * 0.5, axis: 'x' },
+        { name: 'Cove d’Azur Coral Pier', x: 122.0, z: 64.5, y: 0.27, yaw: Math.PI, axis: 'z' },
+        { name: 'Paloma Beach Club Shore', x: -35.0, z: 57.6, y: 0.21, yaw: Math.PI, axis: 'shore' },
       ];
-      let best = { name: 'Riviera Sandy Beach', x: THREE.MathUtils.clamp(gx, -162, 162), z: 57.6, y: 0.03, yaw: Math.PI };
+      let best = { name: 'Riviera Sandy Beach', x: THREE.MathUtils.clamp(gx, -162, 162), z: 57.6, y: 0.03, yaw: Math.PI, axis: 'shore' };
       let bestDist = Math.hypot(gx - best.x, gz - best.z);
       for (let i = 0; i < docks.length; i++) {
         const d = Math.hypot(gx - docks[i].x, gz - docks[i].z);
@@ -2908,7 +3026,39 @@
       return best;
     }
 
-    function exitTransport() {
+    function walkOnYachtDeck(optionalPassengers) {
+      const sy = worldApi && worldApi.superyacht;
+      if (!sy || typeof sy.localToWorld !== 'function') return false;
+      const deckYaw = sy.group && sy.group.rotation ? (sy.group.rotation.y || 0) : 0;
+      const aftPt = sy.localToWorld(0, 1.94, -6.5);
+      inWater = false;
+      swimMode = 'swim';
+      if (currentActivity) clearActivityPose(false);
+      actor.root.position.set(aftPt.x, aftPt.y, aftPt.z);
+      actor.root.rotation.y = deckYaw;
+      if (actor.contactShadow) actor.contactShadow.visible = true;
+      const deckSlots = [
+        [-2.4, 1.94, -7.2], [2.4, 1.94, -7.2], [-2.4, 1.94, -5.6], [2.4, 1.94, -5.6],
+        [2.2, 1.98, -2.1], [-1.7, 1.98, 1.8], [1.7, 1.98, 1.8], [-1.6, 1.98, 5.2],
+        [1.6, 1.98, 5.2], [-1.5, 2.02, 14.8], [1.5, 2.02, 14.8], [-2.5, 1.44, -12.5],
+        [2.5, 1.44, -12.5], [-2.0, 4.77, -6.8], [2.0, 4.77, -6.8], [0.0, 2.16, 9.2],
+      ];
+      if (Array.isArray(optionalPassengers)) {
+        for (let pi = 0; pi < optionalPassengers.length; pi++) {
+          const ps = optionalPassengers[pi];
+          if (ps && ps.actor && ps.actor.root) {
+            const ds = deckSlots[pi % deckSlots.length];
+            const dp = sy.localToWorld(ds[0], ds[1], ds[2]);
+            ps.actor.root.position.set(dp.x, dp.y, dp.z);
+            ps.actor.root.rotation.y = deckYaw;
+            if (ps.actor.contactShadow) ps.actor.contactShadow.visible = true;
+          }
+        }
+      }
+      return true;
+    }
+
+    function exitTransport(exitOpts) {
       if (!transport) return;
       const ent = transport.entity;
       const wasKind = transport.kind;
@@ -2924,6 +3074,35 @@
       const grpPos = ent && ent.group ? ent.group.position : actor.root.position;
       const yaw = ent && ent.group ? ent.group.rotation.y : actor.root.rotation.y;
       if (wasKind === 'boat') {
+        if (ent && ent.spot && !ent.isYacht) {
+          ent.spot.x = grpPos.x;
+          ent.spot.z = grpPos.z;
+          ent.spot.y = 0.2;
+        }
+        const ontoYachtDeck = Boolean(
+          ent && ent.isYacht && (
+            (exitOpts && exitOpts.ontoDeck) ||
+            (Math.hypot(grpPos.x - 24.5, grpPos.z - 76.0) > 14.0 && !(exitOpts && exitOpts.forceShore))
+          )
+        );
+        if (ontoYachtDeck && walkOnYachtDeck(oldPassengers)) {
+          if (oldCaptain && oldCaptain.mesh && oldCaptain.mesh.root && worldApi.superyacht) {
+            const cp = worldApi.superyacht.localToWorld(0, 4.77, 0.18);
+            oldCaptain.mesh.root.position.set(cp.x, cp.y, cp.z);
+            if (oldCaptain.mesh.contactShadow) oldCaptain.mesh.contactShadow.visible = true;
+          }
+          notifyTransport({
+            action: 'exit',
+            wasKind: wasKind,
+            ontoDeck: true,
+            entity: ent,
+            passengers: oldPassengers,
+            chauffeur: oldChauffeur,
+            captain: oldCaptain,
+            switchingToKind: exitOpts && exitOpts.switchingToKind,
+          });
+          return;
+        }
         const dockPt = resolveNearestBoatDock(grpPos.x, grpPos.z);
         const by = worldApi.groundHeightAt(dockPt.x, dockPt.z, dockPt.y + 0.2);
         actor.root.position.set(dockPt.x, by, dockPt.z);
@@ -2931,14 +3110,26 @@
         for (let pi = 0; pi < oldPassengers.length; pi++) {
           const ps = oldPassengers[pi];
           if (ps && ps.actor && ps.actor.root) {
-            const ox = dockPt.x + ((pi % 2 === 0 ? 1 : -1) * (1.1 + Math.floor(pi / 2) * 0.9));
-            const oz = dockPt.z - 0.8 - pi * 0.45;
+            let ox = dockPt.x;
+            let oz = dockPt.z;
+            if (dockPt.axis === 'z') {
+              ox = dockPt.x + (pi % 2 === 0 ? 0.55 : -0.55);
+              oz = dockPt.z - 0.95 - Math.floor(pi / 2) * 0.95;
+            } else if (dockPt.axis === 'x') {
+              ox = dockPt.x - 0.95 - Math.floor(pi / 2) * 0.95;
+              oz = dockPt.z + (pi % 2 === 0 ? 0.55 : -0.55);
+            } else {
+              ox = dockPt.x + ((pi % 2 === 0 ? 1 : -1) * (1.1 + Math.floor(pi / 2) * 0.9));
+              oz = dockPt.z - 0.8 - pi * 0.45;
+            }
             ps.actor.root.position.set(ox, worldApi.groundHeightAt(ox, oz, dockPt.y + 0.2), oz);
             if (ps.actor.contactShadow) ps.actor.contactShadow.visible = true;
           }
         }
         if (oldCaptain && oldCaptain.mesh && oldCaptain.mesh.root) {
-          oldCaptain.mesh.root.position.set(dockPt.x - 1.35, worldApi.groundHeightAt(dockPt.x - 1.35, dockPt.z, dockPt.y + 0.2), dockPt.z);
+          const cx = dockPt.axis === 'z' ? dockPt.x - 0.65 : dockPt.x - 1.35;
+          const cz = dockPt.axis === 'z' ? dockPt.z - 1.45 : dockPt.z;
+          oldCaptain.mesh.root.position.set(cx, worldApi.groundHeightAt(cx, cz, dockPt.y + 0.2), cz);
           if (oldCaptain.mesh.contactShadow) oldCaptain.mesh.contactShadow.visible = true;
         }
         if (ent && ent.group && ent.group.userData) {
@@ -2946,7 +3137,67 @@
           if (ent.group.userData.oarR) ent.group.userData.oarR.rotation.set(0, 0, 0);
         }
         if (actor.contactShadow) actor.contactShadow.visible = true;
-        notifyTransport();
+        notifyTransport({
+          action: 'exit',
+          wasKind: wasKind,
+          entity: ent,
+          passengers: oldPassengers,
+          chauffeur: oldChauffeur,
+          captain: oldCaptain,
+          switchingToKind: exitOpts && exitOpts.switchingToKind,
+        });
+        return;
+      }
+      if (wasKind === 'jet') {
+        const homeX = ent && typeof ent.homeX === 'number' ? ent.homeX : 278.0;
+        const homeY = ent && typeof ent.homeY === 'number' ? ent.homeY : 0.04;
+        const homeZ = ent && typeof ent.homeZ === 'number' ? ent.homeZ : 34.0;
+        const homeYaw = ent && typeof ent.homeYaw === 'number' ? ent.homeYaw : Math.PI;
+        if (ent && ent.group) {
+          ent.group.position.set(homeX, homeY, homeZ);
+          ent.group.rotation.set(0, homeYaw, 0);
+          if (ent.group.userData) {
+            if (ent.group.userData.airstair) ent.group.userData.airstair.visible = true;
+            if (ent.group.userData.landingGear) ent.group.userData.landingGear.visible = true;
+          }
+          ent.x = homeX;
+          ent.y = homeY;
+          ent.z = homeZ;
+          ent.yaw = homeYaw;
+        }
+        if (ent && ent.spot) {
+          ent.spot.x = homeX;
+          ent.spot.y = homeY;
+          ent.spot.z = homeZ;
+        }
+        const disembarkX = 274.2;
+        const disembarkZ = 34.0;
+        actor.root.position.set(disembarkX, worldApi.groundHeightAt(disembarkX, disembarkZ, 0.2), disembarkZ);
+        actor.root.rotation.set(0, -Math.PI * 0.5, 0);
+        for (let pi = 0; pi < oldPassengers.length; pi++) {
+          const ps = oldPassengers[pi];
+          if (ps && ps.actor && ps.actor.root) {
+            const ox = disembarkX - 0.9 - Math.floor(pi / 2) * 0.85;
+            const oz = disembarkZ + (pi % 2 === 0 ? -1.1 : 1.1);
+            ps.actor.root.position.set(ox, worldApi.groundHeightAt(ox, oz, 0.2), oz);
+            ps.actor.root.rotation.set(0, -Math.PI * 0.5, 0);
+            if (ps.actor.contactShadow) ps.actor.contactShadow.visible = true;
+          }
+        }
+        if (oldCaptain && oldCaptain.mesh && oldCaptain.mesh.root) {
+          oldCaptain.mesh.root.position.set(275.4, worldApi.groundHeightAt(275.4, 31.6, 0.2), 31.6);
+          if (oldCaptain.mesh.contactShadow) oldCaptain.mesh.contactShadow.visible = true;
+        }
+        if (actor.contactShadow) actor.contactShadow.visible = true;
+        notifyTransport({
+          action: 'exit',
+          wasKind: wasKind,
+          entity: ent,
+          passengers: oldPassengers,
+          chauffeur: oldChauffeur,
+          captain: oldCaptain,
+          switchingToKind: exitOpts && exitOpts.switchingToKind,
+        });
         return;
       }
       const sideOff = wasKind === 'car' ? (oldChauffeur ? 1.65 : -1.65) : -1.25;
@@ -2981,7 +3232,15 @@
         ent.group.position.y = ent.baseY || 0.03;
       }
       if (actor.contactShadow) actor.contactShadow.visible = true;
-      notifyTransport();
+      notifyTransport({
+        action: 'exit',
+        wasKind: wasKind,
+        entity: ent,
+        passengers: oldPassengers,
+        chauffeur: oldChauffeur,
+        captain: oldCaptain,
+        switchingToKind: exitOpts && exitOpts.switchingToKind,
+      });
     }
 
     function setCanterBoost(val) {
@@ -2997,6 +3256,16 @@
 
     function getSwimMode() {
       return swimMode;
+    }
+
+    function setSwimStyle(nextStyle) {
+      swimStyle = nextStyle === 'backstroke' || nextStyle === 'butterfly' ? nextStyle : 'freestyle';
+      swimMode = 'swim';
+      return swimStyle;
+    }
+
+    function getSwimStyle() {
+      return swimStyle;
     }
 
     function exitPool() {
@@ -3140,7 +3409,7 @@
         const fwdZ = Math.cos(grp.rotation.y);
         const curX = grp.position.x;
         const curZ = grp.position.z;
-        const nextX = THREE.MathUtils.clamp(curX + fwdX * transport.speed * dt, -158, 158);
+        const nextX = THREE.MathUtils.clamp(curX + fwdX * transport.speed * dt, -242, 266);
         const nextZ = THREE.MathUtils.clamp(curZ + fwdZ * transport.speed * dt, -52.0, 50.2);
         let resolved = worldApi.resolveCollision(nextX, nextZ, 1.35, 0, {
           prevX: curX,
@@ -3250,7 +3519,7 @@
 
         const fwdX = Math.sin(grp.rotation.y);
         const fwdZ = Math.cos(grp.rotation.y);
-        const nextX = THREE.MathUtils.clamp(grp.position.x + fwdX * transport.speed * dt, -158, 158);
+        const nextX = THREE.MathUtils.clamp(grp.position.x + fwdX * transport.speed * dt, -246, 266);
         const nextZ = THREE.MathUtils.clamp(grp.position.z + fwdZ * transport.speed * dt, -52.0, 50.2);
         const resolved = worldApi.resolveCollision(nextX, nextZ, 0.72, 0, {
           prevX: grp.position.x,
@@ -3374,27 +3643,28 @@
 
         const fwdX = Math.sin(grp.rotation.y);
         const fwdZ = Math.cos(grp.rotation.y);
-        const minZWater = isYacht ? 64.2 : 59.8;
+        const minZWater = isYacht ? 71.0 : 59.8;
         let nextX = THREE.MathUtils.clamp(grp.position.x + fwdX * transport.speed * dt, -188, 188);
         let nextZ = THREE.MathUtils.clamp(grp.position.z + fwdZ * transport.speed * dt, minZWater, 234);
-        // Keep boats clear of the central Yacht Pier
-        const pierHalfW = isYacht ? 5.2 : 3.4;
-        if (Math.abs(nextX) < pierHalfW && nextZ < 68.4) {
+        // Keep boats clear of the extended central Yacht Pier
+        const pierHalfW = isYacht ? 7.2 : 3.2;
+        const pierMaxZ = isYacht ? 82.0 : 79.5;
+        if (Math.abs(nextX) < pierHalfW && nextZ < pierMaxZ) {
           if (Math.abs(grp.position.x) >= pierHalfW) {
             nextX = grp.position.x >= 0 ? pierHalfW : -pierHalfW;
           } else {
-            nextZ = 68.4;
+            nextZ = pierMaxZ;
           }
         }
         if (typeof worldApi.resolveOceanBoat === 'function') {
-          const bRes = worldApi.resolveOceanBoat(nextX, nextZ, isYacht ? 2.4 : 0.95);
+          const bRes = worldApi.resolveOceanBoat(nextX, nextZ, isYacht ? 4.8 : 0.95);
           nextX = bRes.x;
           nextZ = bRes.z;
         }
         // Sample 3D ocean waves at bow, stern, port, starboard for authentic pitch & roll buoyancy
         const wFn = typeof worldApi.getWaveHeight === 'function' ? worldApi.getWaveHeight : null;
         const wCenter = wFn ? wFn(nextX, nextZ, tNow) : Math.sin(tNow * 2.1 + (bt.phase || 0)) * 0.055;
-        const span = isYacht ? 4.2 : 1.3;
+        const span = isYacht ? 6.4 : 1.3;
         const wBow = wFn ? wFn(nextX + fwdX * span, nextZ + fwdZ * span, tNow) : wCenter;
         const wStern = wFn ? wFn(nextX - fwdX * span, nextZ - fwdZ * span, tNow) : wCenter;
         const wPort = wFn ? wFn(nextX - fwdZ * 1.4, nextZ + fwdX * 1.4, tNow) : wCenter;
@@ -3408,6 +3678,11 @@
         bt.x = nextX;
         bt.z = nextZ;
         bt.yaw = grp.rotation.y;
+        if (bt.spot) {
+          bt.spot.x = nextX;
+          bt.spot.z = nextZ;
+          bt.spot.y = 0.2;
+        }
 
         if (ud.helmWheel) {
           ud.helmWheel.rotation.z = -transport.steer * 1.65;
@@ -3450,6 +3725,157 @@
         }
         syncSwimwearState(actor.root.position, false);
         updateLivingSkin(actor, tNow, window.CrownGame && window.CrownGame.needs, false, speedMag);
+      } else if (transport && transport.kind === 'jet' && transport.entity && transport.entity.group) {
+        const jt = transport.entity;
+        const grp = jt.group;
+        const ud = grp.userData || {};
+        const capRoute = transport.captainRoute;
+        const hasAutoFlight = Boolean(capRoute && capRoute.active && capRoute.waypoints && capRoute.waypoints.length);
+
+        if (len > 0.45 && hasAutoFlight) {
+          capRoute.active = false;
+          transport.captain = null;
+          notifyTransport();
+        }
+
+        if (hasAutoFlight && capRoute.active) {
+          const wp = capRoute.waypoints[capRoute.idx];
+          if (wp) {
+            const dx = wp.x - grp.position.x;
+            const dy = (typeof wp.y === 'number' ? wp.y : grp.position.y) - grp.position.y;
+            const dz = wp.z - grp.position.z;
+            const distHz = Math.hypot(dx, dz);
+            const dist3d = Math.hypot(dx, dy, dz);
+            const isFinal = capRoute.idx >= capRoute.waypoints.length - 1;
+            const reachRad = isFinal ? 2.6 : 7.5;
+            if (dist3d <= reachRad) {
+              if (!isFinal) {
+                capRoute.idx++;
+              } else {
+                capRoute.active = false;
+                transport.speed = 0;
+                transport.vSpeed = 0;
+                transport.steer = 0;
+                transport.pitch = 0;
+                transport.roll = 0;
+                grp.position.set(jt.homeX || 278.0, jt.homeY || 0.04, jt.homeZ || 34.0);
+                grp.rotation.set(0, typeof wp.yaw === 'number' ? wp.yaw : (jt.homeYaw || Math.PI), 0);
+                if (typeof capRoute.onArrive === 'function') capRoute.onArrive(capRoute.destTitle);
+                notifyTransport();
+              }
+            } else {
+              const targetYaw = Math.atan2(dx, dz);
+              let angDiff = targetYaw - grp.rotation.y;
+              while (angDiff > Math.PI) angDiff -= Math.PI * 2;
+              while (angDiff < -Math.PI) angDiff += Math.PI * 2;
+              transport.steer += (THREE.MathUtils.clamp(angDiff, -0.8, 0.8) - transport.steer) * (1 - Math.exp(-6 * dt));
+              grp.rotation.y += angDiff * (1 - Math.exp(-3.2 * dt));
+              const goalSpd = wp.y > 2.5 ? 36.0 : (isFinal && distHz < 12 ? Math.max(5.0, distHz * 0.8) : 14.0);
+              transport.speed += (goalSpd - transport.speed) * (1 - Math.exp(-2.8 * dt));
+              const fwdX = Math.sin(grp.rotation.y);
+              const fwdZ = Math.cos(grp.rotation.y);
+              grp.position.x += fwdX * transport.speed * dt;
+              grp.position.z += fwdZ * transport.speed * dt;
+              const vFactor = Math.min(1, dt * 2.2);
+              const prevY = grp.position.y;
+              grp.position.y = Math.max(0.04, grp.position.y + dy * vFactor);
+              const climbPitch = THREE.MathUtils.clamp(-(grp.position.y - prevY) / Math.max(0.05, transport.speed * dt) * 1.4, -0.26, 0.24);
+              transport.pitch += (climbPitch - transport.pitch) * (1 - Math.exp(-5 * dt));
+              const targetRoll = grp.position.y > 1.2 ? -transport.steer * 0.42 : 0;
+              transport.roll += (targetRoll - transport.roll) * (1 - Math.exp(-5 * dt));
+            }
+          }
+        } else {
+          // Manual 3D Jet Piloting (stick/WASD accelerates & banks; holding W/Space lifts off above 14 m/s!)
+          const wantAscend = Boolean(keys.Space || (keys.KeyW && transport.speed > 13.5) || (joyVec.active && joyVec.y < -0.55 && transport.speed > 13.5));
+          const wantDescend = Boolean(keys.KeyC || keys.ControlLeft || (keys.KeyS && grp.position.y > 0.2));
+          if (len > 0.08) {
+            const clamped = Math.min(1, len);
+            const nx = inputX / len;
+            const nz = inputZ / len;
+            const sinY = Math.sin(cameraYaw);
+            const cosY = Math.cos(cameraYaw);
+            _moveDir.set(nx * cosY + nz * sinY, 0, -nx * sinY + nz * cosY).normalize();
+            const targetYaw = Math.atan2(_moveDir.x, _moveDir.z);
+            let angDiff = targetYaw - grp.rotation.y;
+            while (angDiff > Math.PI) angDiff -= Math.PI * 2;
+            while (angDiff < -Math.PI) angDiff += Math.PI * 2;
+            transport.steer += (THREE.MathUtils.clamp(angDiff, -0.8, 0.8) - transport.steer) * (1 - Math.exp(-7 * dt));
+            grp.rotation.y += angDiff * (1 - Math.exp(-2.8 * dt));
+            const maxJetSpd = (keys.ShiftLeft || keys.ShiftRight || len > 0.88) ? 48.0 : 32.0;
+            const targetSpd = maxJetSpd * clamped * Math.max(0.35, Math.cos(Math.min(1.2, Math.abs(angDiff))));
+            transport.speed += (targetSpd - transport.speed) * (1 - Math.exp(-2.4 * dt));
+          } else {
+            transport.steer += (0 - transport.steer) * (1 - Math.exp(-5 * dt));
+            const coastTarget = grp.position.y > 0.6 ? 18.0 : 0;
+            transport.speed += (coastTarget - transport.speed) * (1 - Math.exp(-1.8 * dt));
+          }
+
+          if (wantAscend && transport.speed > 12.0) {
+            transport.vSpeed += (9.5 - transport.vSpeed) * (1 - Math.exp(-4.0 * dt));
+          } else if (wantDescend || (grp.position.y > 0.1 && transport.speed < 13.0)) {
+            transport.vSpeed += (-7.5 - transport.vSpeed) * (1 - Math.exp(-4.0 * dt));
+          } else {
+            transport.vSpeed += (0 - transport.vSpeed) * (1 - Math.exp(-5.0 * dt));
+          }
+
+          const fwdX = Math.sin(grp.rotation.y);
+          const fwdZ = Math.cos(grp.rotation.y);
+          let nextX = grp.position.x + fwdX * transport.speed * dt;
+          let nextZ = grp.position.z + fwdZ * transport.speed * dt;
+          let nextY = grp.position.y + transport.vSpeed * dt;
+          if (nextY <= 0.04) {
+            nextY = 0.04;
+            transport.vSpeed = 0;
+            // On ground keep cleanly on Airfield apron & runway zone
+            nextX = THREE.MathUtils.clamp(nextX, 265.0, 302.0);
+            nextZ = THREE.MathUtils.clamp(nextZ, -46.0, 44.0);
+          } else {
+            nextY = THREE.MathUtils.clamp(nextY, 0.04, 44.0);
+            nextX = THREE.MathUtils.clamp(nextX, -295.0, 315.0);
+            nextZ = THREE.MathUtils.clamp(nextZ, -115.0, 236.0);
+          }
+          grp.position.set(nextX, nextY, nextZ);
+          const targetPitch = nextY > 0.25 ? THREE.MathUtils.clamp(-transport.vSpeed * 0.025, -0.26, 0.26) : 0;
+          const targetRoll = nextY > 0.6 ? -transport.steer * 0.42 : 0;
+          transport.pitch += (targetPitch - transport.pitch) * (1 - Math.exp(-5 * dt));
+          transport.roll += (targetRoll - transport.roll) * (1 - Math.exp(-5 * dt));
+        }
+
+        transport.airborne = grp.position.y > 0.45;
+        grp.rotation.x = transport.pitch;
+        grp.rotation.z = transport.roll;
+        jt.x = grp.position.x;
+        jt.y = grp.position.y;
+        jt.z = grp.position.z;
+        jt.yaw = grp.rotation.y;
+
+        if (ud.airstair) ud.airstair.visible = grp.position.y < 0.8;
+        if (ud.landingGear) ud.landingGear.visible = grp.position.y < 3.5;
+        transport.fanRot += dt * (4.0 + Math.abs(transport.speed) * 0.9);
+        if (Array.isArray(ud.fanRotors)) {
+          for (let fi = 0; fi < ud.fanRotors.length; fi++) ud.fanRotors[fi].rotation.z = transport.fanRot;
+        }
+
+        const seatsMap = ud.seats || {};
+        const capFlying = Boolean(transport.captain && hasAutoFlight && capRoute.active);
+        const sp = capFlying && seatsMap.vip1 ? seatsMap.vip1 : (seatsMap.cockpit || { x: 0, y: 1.15, z: 3.35 });
+        const cosRot = Math.cos(grp.rotation.y);
+        const sinRot = Math.sin(grp.rotation.y);
+        actor.root.position.set(
+          grp.position.x + sp.x * cosRot + sp.z * sinRot,
+          grp.position.y + sp.y - 0.14,
+          grp.position.z - sp.x * sinRot + sp.z * cosRot
+        );
+        actor.root.rotation.y = grp.rotation.y;
+        speedMag = Math.abs(transport.speed);
+        if (window.CrownAnim) {
+          window.CrownAnim.applyPose(actor, capFlying ? 'sofa' : 'drive', dt, tNow, {
+            steer: transport.steer,
+            rigOffsetY: -baseLeg * 0.60,
+          });
+        }
+        updateLivingSkin(actor, tNow, window.CrownGame && window.CrownGame.needs, false, speedMag);
       } else if (currentActivity && window.CrownAnim) {
         const isSwimAct = currentActivity.pose === 'swim' || currentActivity.pose === 'swim_float' || currentActivity.pose === 'swim_splash' || currentActivity.pose === 'swim_dive' || currentActivity.pose === 'snorkel';
         syncSwimwearState(actor.root.position, isSwimAct);
@@ -3466,7 +3892,7 @@
         const wasWater = inWater;
         inWater = Boolean(worldApi.isInPool && worldApi.isInPool(actor.root.position));
         const isSprinting = Boolean(keys.ShiftLeft || keys.ShiftRight || len > 0.88);
-        const maxSpeed = inWater ? (swimMode === 'dive' ? 4.2 : 3.6) : isSprinting ? 7.6 : 4.8;
+        const maxSpeed = inWater ? (swimMode === 'dive' ? 4.2 : swimStyle === 'butterfly' ? 4.0 : 3.6) : isSprinting ? 7.6 : 4.8;
 
         if (len > 0.08) {
           const clampedLen = Math.min(1, len);
@@ -3502,17 +3928,23 @@
           speedMag += (0 - speedMag) * (1 - Math.exp(-10 * dt));
         }
 
-        const inOceanNow = Boolean(actor.root.position.z >= 59.2 && worldApi.isInPool && worldApi.isInPool(actor.root.position));
+        const groundIfDry = worldApi.groundHeightAt(actor.root.position.x, actor.root.position.z, Math.max(actor.root.position.y, 0.35));
+        const inYachtPoolOnly = Boolean(worldApi.superyacht && typeof worldApi.superyacht.isInYachtPool === 'function' && worldApi.superyacht.isInYachtPool(actor.root.position));
+        const inOceanNow = Boolean(!inYachtPoolOnly && groundIfDry <= 0.12 && actor.root.position.z >= 59.2 && worldApi.isInPool && worldApi.isInPool(actor.root.position));
         if (inOceanNow) {
-          const seabedY = worldApi.groundHeightAt(actor.root.position.x, actor.root.position.z, 0);
+          const seabedY = worldApi.groundHeightAt(actor.root.position.x, actor.root.position.z, -0.45);
           const waveH = typeof worldApi.getWaveHeight === 'function' ? worldApi.getWaveHeight(actor.root.position.x, actor.root.position.z, tNow) : 0;
-          const targetSwimY = swimMode === 'dive' ? -1.45 : swimMode === 'snorkel' ? -0.68 + waveH * 0.35 : -0.35 + waveH * 0.55;
+          const targetSwimY = swimMode === 'dive'
+            ? -0.78
+            : swimMode === 'snorkel'
+              ? -0.16 + waveH * 0.35
+              : -0.14 + waveH * 0.45;
           actor.root.position.y = Math.max(seabedY + 0.35, targetSwimY);
         } else {
           actor.root.position.y = worldApi.groundHeightAt(
             actor.root.position.x,
             actor.root.position.z,
-            actor.root.position.y
+            groundIfDry > 0.12 ? Math.max(actor.root.position.y, groundIfDry) : actor.root.position.y
           );
         }
 
@@ -3528,9 +3960,11 @@
 
         const moveWeight = Math.min(1, speedMag / (inWater ? 2.4 : 4.2));
         if (inWater && (swimMode === 'dive' || swimMode === 'snorkel') && window.CrownAnim) {
-          window.CrownAnim.applyPose(actor, swimMode === 'dive' ? 'swim_dive' : 'snorkel', dt, tNow, { rigOffsetY: -0.1 });
+          window.CrownAnim.applyPose(actor, swimMode === 'dive' ? 'swim_dive' : 'snorkel', dt, tNow, {
+            rigOffsetY: swimMode === 'dive' ? 0.04 : 0.16,
+          });
         } else if (inWater && window.CrownAnim && typeof window.CrownAnim.applySwimLocomotion === 'function') {
-          window.CrownAnim.applySwimLocomotion(actor, dt, tNow, swimPhase, moveWeight, baseLeg);
+          window.CrownAnim.applySwimLocomotion(actor, dt, tNow, swimPhase, moveWeight, baseLeg, swimStyle);
         } else if (window.CrownAnim) {
           window.CrownAnim.applyLocomotion(actor, dt, tNow, walkPhase, moveWeight, baseLeg);
         }
@@ -3598,13 +4032,22 @@
       addBoatPassenger: addBoatPassenger,
       removeBoatPassenger: removeBoatPassenger,
       getBoatPassengers: getBoatPassengers,
+      enterJet: enterJet,
+      setJetCaptainFlight: setJetCaptainFlight,
+      takeJetControl: takeJetControl,
+      addJetPassenger: addJetPassenger,
+      removeJetPassenger: removeJetPassenger,
+      getJetPassengers: getJetPassengers,
       mountHorse: mountHorse,
+      walkOnYachtDeck: walkOnYachtDeck,
       exitTransport: exitTransport,
       getTransport: function () { return transport; },
       setTransportListener: setTransportListener,
       setCanterBoost: setCanterBoost,
       setSwimMode: setSwimMode,
       getSwimMode: getSwimMode,
+      setSwimStyle: setSwimStyle,
+      getSwimStyle: getSwimStyle,
       setSwimwearPreferred: setSwimwearPreferred,
       isInSwimwear: function () {
         return typeof actor.isInSwimwear === 'function' ? actor.isInSwimwear() : false;
