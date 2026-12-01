@@ -1590,15 +1590,15 @@
 
     // Asphalt Apron, Taxiway & Main Runway (x = 294.0, z = -46..+44)
     const runwayDarkMat = keepMat(new THREE.MeshStandardMaterial({ color: 0x2b303a, roughness: 0.84 }));
-    const apronMesh = new THREE.Mesh(new THREE.PlaneGeometry(24.0, 22.0), runwayDarkMat);
+    const apronMesh = new THREE.Mesh(new THREE.PlaneGeometry(22.5, 22.0), runwayDarkMat);
     apronMesh.rotation.x = -Math.PI / 2;
-    apronMesh.position.set(278.0, 0.028, 33.0);
+    apronMesh.position.set(277.25, 0.028, 33.0);
     apronMesh.receiveShadow = true;
     townGroup.add(apronMesh);
 
     const runwayMesh = new THREE.Mesh(new THREE.PlaneGeometry(11.0, 90.0), runwayDarkMat);
     runwayMesh.rotation.x = -Math.PI / 2;
-    runwayMesh.position.set(294.0, 0.03, -1.0);
+    runwayMesh.position.set(294.0, 0.028, -1.0);
     runwayMesh.receiveShadow = true;
     townGroup.add(runwayMesh);
 
@@ -1638,14 +1638,91 @@
     townGroup.add(rwLightInst);
 
     // -----------------------------------------------------------
-    // 2F. MULTI-PART 3D FLYABLE ROYAL PRIVATE JET (royal_private_jet)
+    // 2F. FLAGSHIP ULTRA-LUXURY ROYAL PRIVATE JET (royal_private_jet)
     //     Local +Z = Forward Nose so yaw = Math.PI aims North (-Z)
+    //     Local +X = Port (West/Terminal side when parked at 278,34)
     // -----------------------------------------------------------
-    const jetWhiteMat = keepMat(new THREE.MeshPhysicalMaterial({ color: 0xf7f5f0, roughness: 0.22, metalness: 0.16, clearcoat: 0.85 }));
+    const jetWhiteMat = keepMat(new THREE.MeshPhysicalMaterial({ color: 0xf9f7f2, roughness: 0.18, metalness: 0.14, clearcoat: 0.92, clearcoatRoughness: 0.12 }));
+    const jetWhiteDoubleMat = keepMat(new THREE.MeshPhysicalMaterial({ color: 0xf9f7f2, roughness: 0.18, metalness: 0.14, clearcoat: 0.92, clearcoatRoughness: 0.12, side: THREE.DoubleSide }));
     const jetGoldMat = goldMat;
-    const jetSlateMat = keepMat(new THREE.MeshStandardMaterial({ color: 0x263b5e, roughness: 0.35, metalness: 0.45 }));
-    const jetGlassMat = keepMat(new THREE.MeshPhysicalMaterial({ color: 0x162a42, roughness: 0.08, metalness: 0.65, clearcoat: 0.9 }));
-    const jetCrimsonMat = keepMat(new THREE.MeshStandardMaterial({ color: 0xa6263d, roughness: 0.45 }));
+    const jetSlateMat = keepMat(new THREE.MeshStandardMaterial({ color: 0x1c2f4d, roughness: 0.34, metalness: 0.48 }));
+    const jetGlassMat = keepMat(new THREE.MeshPhysicalMaterial({ color: 0x1a4870, emissive: 0x0b2238, emissiveIntensity: 0.22, roughness: 0.05, metalness: 0.35, clearcoat: 0.95, transparent: true, opacity: 0.54, side: THREE.DoubleSide }));
+    const jetCrimsonMat = keepMat(new THREE.MeshStandardMaterial({ color: 0x9b1f39, roughness: 0.52 }));
+    const jetWalnutMat = keepMat(new THREE.MeshStandardMaterial({ color: 0x5c3621, roughness: 0.32, metalness: 0.08 }));
+    const jetCreamMat = keepMat(new THREE.MeshStandardMaterial({ color: 0xf7efe2, roughness: 0.42 }));
+    const jetMarbleMat = whiteMarbleMat;
+    const jetSteelMat = keepMat(new THREE.MeshStandardMaterial({ color: 0xd8dee6, roughness: 0.22, metalness: 0.85 }));
+    const jetWarmLedMat = keepMat(new THREE.MeshStandardMaterial({ color: 0xfff0cc, emissive: 0xffd280, emissiveIntensity: 0.85, roughness: 0.3 }));
+
+    // Cockpit Avionics Glass Display Texture (SRGBColorSpace)
+    const avionicsTex = keepTex(makeCanvasSignTexture(THREE, 512, 192, function (g, cw, ch) {
+      g.fillStyle = '#091524';
+      g.fillRect(0, 0, cw, ch);
+      [24, 186, 348].forEach(function (sx, idx) {
+        g.fillStyle = '#0c233a';
+        g.fillRect(sx, 18, 140, 156);
+        g.strokeStyle = '#38bdf8';
+        g.lineWidth = 3;
+        g.strokeRect(sx, 18, 140, 156);
+        if (idx !== 1) {
+          g.fillStyle = '#1e78b4';
+          g.fillRect(sx + 10, 28, 120, 66);
+          g.fillStyle = '#6c4828';
+          g.fillRect(sx + 10, 94, 120, 68);
+          g.strokeStyle = '#ffffff';
+          g.lineWidth = 2;
+          g.beginPath();
+          g.moveTo(sx + 20, 94);
+          g.lineTo(sx + 120, 94);
+          g.stroke();
+          g.strokeStyle = '#4ade80';
+          g.strokeRect(sx + 54, 78, 32, 32);
+        } else {
+          g.strokeStyle = '#38bdf8';
+          g.beginPath();
+          g.arc(sx + 70, 98, 44, 0, Math.PI * 2);
+          g.stroke();
+          g.fillStyle = '#facc15';
+          g.fillRect(sx + 66, 92, 8, 14);
+          g.fillStyle = '#a7f3d0';
+          g.font = 'bold 14px monospace';
+          g.fillText('HDG 360', sx + 38, 38);
+          g.fillText('ALT 12000', sx + 28, 162);
+        }
+      });
+    }));
+    const jetAvionicsMat = keepMat(new THREE.MeshStandardMaterial({ map: avionicsTex, emissive: 0x1e6091, emissiveIntensity: 0.72, roughness: 0.2 }));
+
+    // Cabin OLED Sky-Cinema / Live Route Map Texture (SRGBColorSpace)
+    const cinemaTex = keepTex(makeCanvasSignTexture(THREE, 512, 256, function (g, cw, ch) {
+      const grad = g.createLinearGradient(0, 0, 0, ch);
+      grad.addColorStop(0, '#0d2542');
+      grad.addColorStop(1, '#134e6f');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, cw, ch);
+      g.fillStyle = 'rgba(130, 215, 165, 0.35)';
+      g.beginPath();
+      g.ellipse(150, 120, 95, 55, -0.2, 0, Math.PI * 2);
+      g.fill();
+      g.beginPath();
+      g.ellipse(365, 130, 82, 48, 0.25, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = '#facc15';
+      g.setLineDash([8, 6]);
+      g.lineWidth = 4;
+      g.beginPath();
+      g.moveTo(95, 145);
+      g.quadraticCurveTo(256, 56, 405, 128);
+      g.stroke();
+      g.setLineDash([]);
+      g.fillStyle = '#fff8e7';
+      g.font = 'bold 22px sans-serif';
+      g.fillText('CROWN AIRWAYS · FLIGHT CS-01', 26, 36);
+      g.fillStyle = '#9be7ff';
+      g.font = '18px monospace';
+      g.fillText('DEST: ILE D\'OR   MACH 0.88   ALT 38,000 FT', 26, 232);
+    }));
+    const jetCinemaMat = keepMat(new THREE.MeshStandardMaterial({ map: cinemaTex, emissive: 0x164266, emissiveIntensity: 0.65, roughness: 0.2 }));
 
     const jetGrp = new THREE.Group();
     jetGrp.position.set(278.0, 0.04, 34.0);
@@ -1654,101 +1731,582 @@
     jetGrp.userData.noFreeze = true;
     dynamicNodes.push(jetGrp);
 
-    // Extended Jumbo Fuselage Body + Tapered Cockpit Nose (+Z) + Tail Cone (-Z) for 14 VIPs
-    const fuselage = new THREE.Mesh(new THREE.CylinderGeometry(1.22, 1.22, 12.6, 16), jetWhiteMat);
-    fuselage.rotation.x = Math.PI * 0.5;
-    fuselage.position.set(0, 1.48, 0.3);
-    fuselage.castShadow = true;
-    jetGrp.add(fuselage);
+    // Sculpted Open-Top Lower Hull Belly Cradle (z = -5.6 to +6.4, hollow walkable floor at y = 1.05)
+    const bellyShape = new THREE.Shape();
+    bellyShape.moveTo(1.36, 1.05);
+    bellyShape.lineTo(1.12, 0.72);
+    bellyShape.lineTo(0.58, 0.34);
+    bellyShape.lineTo(0, 0.24);
+    bellyShape.lineTo(-0.58, 0.34);
+    bellyShape.lineTo(-1.12, 0.72);
+    bellyShape.lineTo(-1.36, 1.05);
+    bellyShape.lineTo(-1.18, 1.05);
+    bellyShape.lineTo(1.18, 1.05);
+    bellyShape.closePath();
+    const bellyGeo = new THREE.ExtrudeGeometry(bellyShape, { depth: 12.0, bevelEnabled: false, curveSegments: 6 });
+    bellyGeo.translate(0, 0, -5.6);
+    const bellyHull = new THREE.Mesh(bellyGeo, jetWhiteMat);
+    bellyHull.castShadow = true;
+    bellyHull.receiveShadow = true;
+    jetGrp.add(bellyHull);
 
-    const noseCone = new THREE.Mesh(new THREE.ConeGeometry(1.22, 2.9, 16), jetWhiteMat);
-    noseCone.rotation.x = Math.PI * 0.5;
-    noseCone.position.set(0, 1.48, 8.05);
-    jetGrp.add(noseCone);
+    // Starboard (-X) Lower Cabin Wall (full z = -5.6..+6.4, y = 1.05..1.84)
+    const starLowerShape = new THREE.Shape();
+    starLowerShape.moveTo(-1.36, 1.05);
+    starLowerShape.lineTo(-1.44, 1.84);
+    starLowerShape.lineTo(-1.30, 1.84);
+    starLowerShape.lineTo(-1.18, 1.05);
+    starLowerShape.closePath();
+    const starLowerGeo = new THREE.ExtrudeGeometry(starLowerShape, { depth: 12.0, bevelEnabled: false });
+    starLowerGeo.translate(0, 0, -5.6);
+    const starLowerWall = new THREE.Mesh(starLowerGeo, jetWhiteMat);
+    starLowerWall.castShadow = true;
+    starLowerWall.receiveShadow = true;
+    jetGrp.add(starLowerWall);
 
-    const tailCone = new THREE.Mesh(new THREE.ConeGeometry(1.22, 2.9, 16), jetWhiteMat);
-    tailCone.rotation.x = -Math.PI * 0.5;
-    tailCone.position.set(0, 1.54, -7.45);
-    jetGrp.add(tailCone);
+    // Port (+X) Lower Cabin Wall SPLIT AROUND VIP BOARDING DOORWAY (open doorway z = 4.55..5.65!)
+    const portLowerShape = new THREE.Shape();
+    portLowerShape.moveTo(1.36, 1.05);
+    portLowerShape.lineTo(1.44, 1.84);
+    portLowerShape.lineTo(1.30, 1.84);
+    portLowerShape.lineTo(1.18, 1.05);
+    portLowerShape.closePath();
+    const portAftGeo = new THREE.ExtrudeGeometry(portLowerShape, { depth: 10.15, bevelEnabled: false });
+    portAftGeo.translate(0, 0, -5.6);
+    const portAftWall = new THREE.Mesh(portAftGeo, jetWhiteMat);
+    portAftWall.castShadow = true;
+    portAftWall.receiveShadow = true;
+    jetGrp.add(portAftWall);
 
-    // Royal Gold & Crimson Livery Waist Stripes + Extended Panoramic Cabin Windows
-    [-1.20, 1.20].forEach(function (sx) {
-      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.14, 13.0), jetGoldMat);
-      stripe.position.set(sx, 1.38, 0.25);
-      jetGrp.add(stripe);
-      const winBand = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.36, 10.6), jetGlassMat);
-      winBand.position.set(sx, 1.74, 0.45);
-      jetGrp.add(winBand);
+    const portFwdGeo = new THREE.ExtrudeGeometry(portLowerShape, { depth: 0.75, bevelEnabled: false });
+    portFwdGeo.translate(0, 0, 5.65);
+    const portFwdWall = new THREE.Mesh(portFwdGeo, jetWhiteMat);
+    portFwdWall.castShadow = true;
+    portFwdWall.receiveShadow = true;
+    jetGrp.add(portFwdWall);
+
+    // Continuous Upper Window Lintel / Header Band (y = 2.28..2.38, stays visible even when roofShell opens!)
+    [-1, 1].forEach(function (sideSign) {
+      const hdrShape = new THREE.Shape();
+      if (sideSign < 0) {
+        hdrShape.moveTo(-1.44, 2.28);
+        hdrShape.lineTo(-1.44, 2.38);
+        hdrShape.lineTo(-1.30, 2.38);
+        hdrShape.lineTo(-1.30, 2.28);
+      } else {
+        hdrShape.moveTo(1.44, 2.28);
+        hdrShape.lineTo(1.44, 2.38);
+        hdrShape.lineTo(1.30, 2.38);
+        hdrShape.lineTo(1.30, 2.28);
+      }
+      hdrShape.closePath();
+      const hdrGeo = new THREE.ExtrudeGeometry(hdrShape, { depth: 12.0, bevelEnabled: false });
+      hdrGeo.translate(0, 0, -5.6);
+      const hdrMesh = new THREE.Mesh(hdrGeo, jetWhiteMat);
+      hdrMesh.castShadow = true;
+      jetGrp.add(hdrMesh);
     });
 
-    // Visible Cream Leather VIP Lounge Chairs along both cabin aisles (7 rows x 2 sides = 14 VIP seats)
-    const vipChairMat = keepMat(new THREE.MeshStandardMaterial({ color: 0xf6efe2, roughness: 0.45 }));
-    for (let r = 0; r < 7; r++) {
-      const rz = 4.5 - r * 1.42;
-      [-0.62, 0.62].forEach(function (rx) {
-        const seatBase = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.14, 0.46), vipChairMat);
-        seatBase.position.set(rx, 0.96, rz);
-        jetGrp.add(seatBase);
+    // Gold Doorframe Posts & Swung-Open Boarding Door (z = 4.55..5.65 on Port +X)
+    [4.54, 5.66].forEach(function (dz) {
+      const dPost = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.24, 0.08), jetGoldMat);
+      dPost.position.set(1.37, 1.67, dz);
+      jetGrp.add(dPost);
+    });
+    const doorSill = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.045, 1.12), jetGoldMat);
+    doorSill.position.set(1.30, 1.04, 5.10);
+    jetGrp.add(doorSill);
+    const doorCarpet = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.025, 0.96), jetCrimsonMat);
+    doorCarpet.position.set(1.31, 1.06, 5.10);
+    jetGrp.add(doorCarpet);
+
+    const openCabinDoor = new THREE.Group();
+    openCabinDoor.position.set(1.42, 1.66, 5.66);
+    openCabinDoor.rotation.y = -0.35;
+    const doorLeaf = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.20, 0.88), jetWhiteMat);
+    doorLeaf.position.set(0.32, 0, 0.44);
+    doorLeaf.rotation.y = Math.PI * 0.5;
+    openCabinDoor.add(doorLeaf);
+    const doorWindow = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.34, 0.36), jetGlassMat);
+    doorWindow.position.set(0.32, 0.24, 0.44);
+    doorWindow.rotation.y = Math.PI * 0.5;
+    openCabinDoor.add(doorWindow);
+    const doorTrim = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.06, 0.88), jetGoldMat);
+    doorTrim.position.set(0.32, -0.08, 0.44);
+    doorTrim.rotation.y = Math.PI * 0.5;
+    openCabinDoor.add(doorTrim);
+    jetGrp.add(openCabinDoor);
+
+    // Aerodynamic Lathe Nose Cone (+Z) split cleanly so upper cowling opens with roofShell & never clips cockpit avionics
+    const nosePts = [
+      new THREE.Vector2(0.02, 2.95),
+      new THREE.Vector2(0.42, 2.55),
+      new THREE.Vector2(0.86, 1.90),
+      new THREE.Vector2(1.22, 1.05),
+      new THREE.Vector2(1.42, 0.0),
+    ];
+    const noseLowerGeo = new THREE.LatheGeometry(nosePts, 16, -Math.PI * 0.5, Math.PI);
+    noseLowerGeo.rotateX(Math.PI * 0.5);
+    const noseLowerCone = new THREE.Mesh(noseLowerGeo, jetWhiteDoubleMat);
+    noseLowerCone.position.set(0, 1.54, 6.38);
+    noseLowerCone.scale.set(1.0, 0.86, 1.0);
+    noseLowerCone.castShadow = true;
+    jetGrp.add(noseLowerCone);
+
+    const noseUpperGeo = new THREE.LatheGeometry(nosePts, 16, Math.PI * 0.5, Math.PI);
+    noseUpperGeo.rotateX(Math.PI * 0.5);
+    const noseUpperCone = new THREE.Mesh(noseUpperGeo, jetWhiteDoubleMat);
+    noseUpperCone.position.set(0, 1.54, 6.38);
+    noseUpperCone.scale.set(1.0, 0.86, 1.0);
+    noseUpperCone.castShadow = true;
+
+    const tailPts = [
+      new THREE.Vector2(0.04, 3.25),
+      new THREE.Vector2(0.36, 2.45),
+      new THREE.Vector2(0.84, 1.45),
+      new THREE.Vector2(1.24, 0.55),
+      new THREE.Vector2(1.42, 0.0),
+    ];
+    const tailGeo = new THREE.LatheGeometry(tailPts, 18);
+    tailGeo.rotateX(-Math.PI * 0.5);
+    const tailCone = new THREE.Mesh(tailGeo, jetWhiteMat);
+    tailCone.position.set(0, 1.72, -5.58);
+    jetGrp.add(tailCone);
+
+    // Exterior Livery Cheatlines + True See-Through Panoramic Framed Cabin Windows!
+    const starWinZ = [4.20, 2.85, 1.50, 0.15, -1.20, -2.55, -3.90];
+    const portWinZ = [3.70, 2.25, 0.80, -0.65, -2.10, -3.55];
+
+    [-1, 1].forEach(function (sideSign) {
+      const sx = sideSign * 1.455;
+      if (sideSign < 0) {
+        const goldStripe = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.10, 12.4), jetGoldMat);
+        goldStripe.position.set(sx, 1.56, 0.4);
+        jetGrp.add(goldStripe);
+        const navyStripe = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.085, 12.4), jetSlateMat);
+        navyStripe.position.set(sx, 1.43, 0.4);
+        jetGrp.add(navyStripe);
+      } else {
+        // Port side livery split cleanly around boarding doorway z = 4.55..5.65
+        const goldAft = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.10, 10.35), jetGoldMat);
+        goldAft.position.set(sx, 1.56, -0.62);
+        jetGrp.add(goldAft);
+        const navyAft = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.085, 10.35), jetSlateMat);
+        navyAft.position.set(sx, 1.43, -0.62);
+        jetGrp.add(navyAft);
+        const goldFwd = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.10, 0.95), jetGoldMat);
+        goldFwd.position.set(sx, 1.56, 6.12);
+        jetGrp.add(goldFwd);
+        const navyFwd = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.085, 0.95), jetSlateMat);
+        navyFwd.position.set(sx, 1.43, 6.12);
+        jetGrp.add(navyFwd);
+      }
+
+      // Solid aft & forward window-belt wall bulkheads + inter-window fuselage pillars
+      const winList = sideSign < 0 ? starWinZ : portWinZ;
+      const aftBlkZ0 = -5.60;
+      const aftBlkZ1 = winList[winList.length - 1] - 0.52;
+      const aftBlk = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.45, aftBlkZ1 - aftBlkZ0), jetWhiteMat);
+      aftBlk.position.set(sideSign * 1.37, 2.06, (aftBlkZ0 + aftBlkZ1) * 0.5);
+      jetGrp.add(aftBlk);
+
+      const fwdBlkZ0 = sideSign < 0 ? (winList[0] + 0.52) : 5.65;
+      const fwdBlkZ1 = 6.40;
+      const fwdBlk = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.45, fwdBlkZ1 - fwdBlkZ0), jetWhiteMat);
+      fwdBlk.position.set(sideSign * 1.37, 2.06, (fwdBlkZ0 + fwdBlkZ1) * 0.5);
+      jetGrp.add(fwdBlk);
+
+      if (sideSign > 0) {
+        const doorPreBlk = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.45, 4.55 - (winList[0] + 0.52)), jetWhiteMat);
+        doorPreBlk.position.set(1.37, 2.06, (4.55 + winList[0] + 0.52) * 0.5);
+        jetGrp.add(doorPreBlk);
+      }
+
+      for (let wi = 0; wi < winList.length; wi++) {
+        const wz = winList[wi];
+        // Translucent Sky-Tinted Panoramic Glass Pane
+        const pane = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.42, 0.98), jetGlassMat);
+        pane.position.set(sideSign * 1.40, 2.06, wz);
+        jetGrp.add(pane);
+        // Exterior & Interior Gold Window Bezels (top & bottom)
+        const sillGold = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.032, 1.02), jetGoldMat);
+        sillGold.position.set(sideSign * 1.385, 1.85, wz);
+        jetGrp.add(sillGold);
+        const topGold = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.028, 1.02), jetGoldMat);
+        topGold.position.set(sideSign * 1.385, 2.27, wz);
+        jetGrp.add(topGold);
+        // White Fuselage Pillar between adjacent windows
+        if (wi + 1 < winList.length) {
+          const zMid = (wz + winList[wi + 1]) * 0.5;
+          const pLen = Math.max(0.14, (wz - winList[wi + 1]) - 0.98);
+          const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.45, pLen), jetWhiteMat);
+          pillar.position.set(sideSign * 1.37, 2.06, zMid);
+          jetGrp.add(pillar);
+        }
+      }
+    });
+
+    // Permanent Wraparound Cockpit Windshields & Frames (visible open OR closed!)
+    const windCenter = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.52, 0.04), jetGlassMat);
+    windCenter.position.set(0, 2.10, 6.72);
+    windCenter.rotation.x = -0.52;
+    jetGrp.add(windCenter);
+    [-1, 1].forEach(function (sideSign) {
+      const windSide = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.48, 0.72), jetGlassMat);
+      windSide.position.set(sideSign * 1.04, 2.09, 6.50);
+      windSide.rotation.y = sideSign * 0.68;
+      windSide.rotation.z = -sideSign * 0.28;
+      jetGrp.add(windSide);
+      const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.54, 0.08), jetWhiteMat);
+      mullion.position.set(sideSign * 0.68, 2.10, 6.72);
+      mullion.rotation.x = -0.52;
+      jetGrp.add(mullion);
+    });
+    const centerMullion = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.54, 0.08), jetWhiteMat);
+    centerMullion.position.set(0, 2.10, 6.74);
+    centerMullion.rotation.x = -0.52;
+    jetGrp.add(centerMullion);
+    const cockpitBrow = new THREE.Mesh(new THREE.BoxGeometry(1.60, 0.10, 0.42), jetWhiteMat);
+    cockpitBrow.position.set(0, 2.34, 6.46);
+    jetGrp.add(cockpitBrow);
+
+    // Cutaway Upper Fuselage Roof Shell (starts at y = 2.38 on top of permanent window lintel)
+    const roofShell = new THREE.Group();
+    roofShell.userData.noMerge = true;
+    roofShell.userData.noFreeze = true;
+    roofShell.add(noseUpperCone);
+    const roofShape = new THREE.Shape();
+    roofShape.moveTo(1.44, 2.38);
+    roofShape.lineTo(1.24, 2.78);
+    roofShape.lineTo(0.72, 3.06);
+    roofShape.lineTo(0, 3.16);
+    roofShape.lineTo(-0.72, 3.06);
+    roofShape.lineTo(-1.24, 2.78);
+    roofShape.lineTo(-1.44, 2.38);
+    roofShape.lineTo(-1.30, 2.38);
+    roofShape.lineTo(-1.12, 2.70);
+    roofShape.lineTo(-0.62, 2.96);
+    roofShape.lineTo(0, 3.04);
+    roofShape.lineTo(0.62, 2.96);
+    roofShape.lineTo(1.12, 2.70);
+    roofShape.lineTo(1.30, 2.38);
+    roofShape.closePath();
+    const roofGeo = new THREE.ExtrudeGeometry(roofShape, { depth: 12.0, bevelEnabled: false, curveSegments: 6 });
+    roofGeo.translate(0, 0, -5.6);
+    const roofCanopy = new THREE.Mesh(roofGeo, jetWhiteMat);
+    roofCanopy.castShadow = true;
+    roofShell.add(roofCanopy);
+
+    const satcomDome = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 8), jetWhiteMat);
+    satcomDome.scale.set(0.75, 0.48, 2.1);
+    satcomDome.position.set(0, 3.18, -1.2);
+    roofShell.add(satcomDome);
+
+    const roofBeacon = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), jetCrimsonMat);
+    roofBeacon.position.set(0, 3.20, 1.4);
+    roofShell.add(roofBeacon);
+
+    jetGrp.add(roofShell);
+    jetGrp.userData.roofShell = roofShell;
+
+    // -----------------------------------------------------------
+    // LUXURY 4-ZONE CABIN INTERIOR (Floor y = 1.02)
+    // -----------------------------------------------------------
+    const cabinFloor = new THREE.Mesh(new THREE.BoxGeometry(2.24, 0.04, 11.6), jetWalnutMat);
+    cabinFloor.position.set(0, 1.01, 0.35);
+    cabinFloor.receiveShadow = true;
+    jetGrp.add(cabinFloor);
+
+    const aisleRunner = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.018, 9.8), jetCrimsonMat);
+    aisleRunner.position.set(0, 1.052, -0.25);
+    jetGrp.add(aisleRunner);
+
+    const runnerTrim = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.012, 9.86), jetGoldMat);
+    runnerTrim.position.set(0, 1.038, -0.25);
+    jetGrp.add(runnerTrim);
+
+    // Warm LED Cornice Valance Lights along both interior cabin walls
+    [-1.24, 1.24].forEach(function (lx) {
+      const led = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 10.6), jetWarmLedMat);
+      led.position.set(lx, 1.84, 0.25);
+      jetGrp.add(led);
+    });
+
+    // Cockpit Partition Pillars + Illuminated Glass Avionics Console + Dual Yokes & Pilot Chairs (z = 5.35..6.85)
+    [-0.86, 0.86].forEach(function (bx) {
+      const bWall = new THREE.Mesh(new THREE.BoxGeometry(0.72, 1.16, 0.12), jetWalnutMat);
+      bWall.position.set(bx, 1.62, 5.25);
+      jetGrp.add(bWall);
+    });
+    const glareDash = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.42, 0.54), jetSlateMat);
+    glareDash.position.set(0, 1.32, 6.72);
+    jetGrp.add(glareDash);
+    const avScreenMesh = new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.28, 0.04), jetAvionicsMat);
+    avScreenMesh.position.set(0, 1.44, 6.46);
+    avScreenMesh.rotation.x = -0.22;
+    jetGrp.add(avScreenMesh);
+    const pedestal = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.36, 0.62), jetSlateMat);
+    pedestal.position.set(0, 1.18, 6.32);
+    jetGrp.add(pedestal);
+    [-0.06, 0.06].forEach(function (tx) {
+      const throt = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.16, 6), jetSteelMat);
+      throt.position.set(tx, 1.42, 6.36);
+      throt.rotation.x = -0.3;
+      jetGrp.add(throt);
+    });
+
+    function buildExecutiveChair(px, pz, faceYaw, isPilot) {
+      const cg = new THREE.Group();
+      cg.position.set(px, 1.04, pz);
+      cg.rotation.y = faceYaw;
+      const cMat = isPilot ? jetSlateMat : jetCreamMat;
+      const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.20, 0.18, 10), jetGoldMat);
+      ped.position.y = 0.09;
+      cg.add(ped);
+      const cushion = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.14, 0.50), cMat);
+      cushion.position.y = 0.24;
+      cg.add(cushion);
+      const back = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.62, 0.13), cMat);
+      back.position.set(0, 0.56, -0.20);
+      back.rotation.x = -0.10;
+      cg.add(back);
+      const headR = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.18, 0.11), isPilot ? jetGoldMat : jetCreamMat);
+      headR.position.set(0, 0.92, -0.24);
+      cg.add(headR);
+      [-0.27, 0.27].forEach(function (ax) {
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.12, 0.44), jetWalnutMat);
+        arm.position.set(ax, 0.38, -0.02);
+        cg.add(arm);
       });
+      jetGrp.add(cg);
     }
 
-    // Wrap-around Cockpit Windshield
-    const windshield = new THREE.Mesh(new THREE.CylinderGeometry(0.96, 1.14, 1.22, 12, 1, false, -0.95, 1.9), jetGlassMat);
-    windshield.position.set(0, 1.80, 6.62);
-    windshield.rotation.x = 0.72;
-    jetGrp.add(windshield);
+    // Pilot & Co-Pilot Chairs + Dual Control Yokes
+    [-0.44, 0.44].forEach(function (px) {
+      buildExecutiveChair(px, 5.95, 0, true);
+      const yokeCol = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.03, 0.34, 8), jetSteelMat);
+      yokeCol.position.set(px, 1.24, 6.42);
+      yokeCol.rotation.x = -0.24;
+      jetGrp.add(yokeCol);
+      const yokeBar = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.018, 6, 12, Math.PI * 1.25), jetSlateMat);
+      yokeBar.position.set(px, 1.40, 6.38);
+      yokeBar.rotation.z = -0.38;
+      jetGrp.add(yokeBar);
+    });
 
-    // Swept Left & Right Wings + Gold Winglets
+    // Forward Galley & Marble Champagne Bar (z = 4.0..5.1)
+    const galleyCounterL = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.88, 1.10), jetWalnutMat);
+    galleyCounterL.position.set(-0.92, 1.48, 4.55);
+    jetGrp.add(galleyCounterL);
+    const galleyTopL = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.06, 1.14), jetMarbleMat);
+    galleyTopL.position.set(-0.92, 1.94, 4.55);
+    jetGrp.add(galleyTopL);
+    const espressoMach = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.32, 0.28), jetSteelMat);
+    espressoMach.position.set(-0.96, 2.12, 4.82);
+    jetGrp.add(espressoMach);
+    const iceBucket = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.09, 0.20, 12), jetSteelMat);
+    iceBucket.position.set(-0.88, 2.07, 4.35);
+    jetGrp.add(iceBucket);
+    const champBottle = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.042, 0.26, 10), jetGoldMat);
+    champBottle.position.set(-0.88, 2.20, 4.35);
+    champBottle.rotation.z = 0.22;
+    jetGrp.add(champBottle);
+    for (let fl = 0; fl < 3; fl++) {
+      const flute = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.01, 0.14, 8), jetGlassMat);
+      flute.position.set(-0.74, 2.04, 4.18 + fl * 0.12);
+      jetGrp.add(flute);
+    }
+
+    const galleyCounterR = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.88, 1.05), jetWalnutMat);
+    galleyCounterR.position.set(0.94, 1.48, 4.55);
+    jetGrp.add(galleyCounterR);
+    const galleyTopR = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.06, 1.09), jetMarbleMat);
+    galleyTopR.position.set(0.94, 1.94, 4.55);
+    jetGrp.add(galleyTopR);
+    const pastryTier = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.03, 12), jetGoldMat);
+    pastryTier.position.set(0.90, 2.00, 4.45);
+    jetGrp.add(pastryTier);
+    const pastryTop = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 0.16, 10), jetCreamMat);
+    pastryTop.position.set(0.90, 2.09, 4.45);
+    jetGrp.add(pastryTop);
+
+    // 8 VIP Quilted Leather Club Chairs (4 rows x 2 sides) + 4 Walnut Dining Tables w/ Brass Lamps
+    [
+      { z: 3.12, yaw: Math.PI },
+      { z: 1.62, yaw: 0 },
+      { z: 0.36, yaw: Math.PI },
+      { z: -1.12, yaw: 0 },
+    ].forEach(function (row) {
+      buildExecutiveChair(-0.82, row.z, row.yaw, false);
+      buildExecutiveChair(0.82, row.z, row.yaw, false);
+    });
+
+    [2.37, -0.38].forEach(function (tz) {
+      [-0.86, 0.86].forEach(function (tx) {
+        const tblPed = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 0.62, 8), jetGoldMat);
+        tblPed.position.set(tx, 1.35, tz);
+        jetGrp.add(tblPed);
+        const tblTop = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.05, 0.62), jetWalnutMat);
+        tblTop.position.set(tx, 1.67, tz);
+        jetGrp.add(tblTop);
+        const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, 0.16, 8), jetGoldMat);
+        lampBase.position.set(tx * 1.15, 1.77, tz);
+        jetGrp.add(lampBase);
+        const lampShade = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 0.11, 10), jetWarmLedMat);
+        lampShade.position.set(tx * 1.15, 1.88, tz);
+        jetGrp.add(lampShade);
+        [-0.14, 0.14].forEach(function (pzOff) {
+          const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.10, 0.02, 12), jetCreamMat);
+          plate.position.set(tx * 0.85, 1.71, tz + pzOff);
+          jetGrp.add(plate);
+        });
+      });
+    });
+
+    // Mid-Aft VIP Lounge Divan (Port) + Coffee Table + OLED Flight Cinema Screen (Starboard)
+    const vipSofaBase = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.34, 1.65), jetCrimsonMat);
+    vipSofaBase.position.set(-0.88, 1.21, -2.62);
+    jetGrp.add(vipSofaBase);
+    const vipSofaBack = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.48, 1.65), jetCrimsonMat);
+    vipSofaBack.position.set(-1.18, 1.54, -2.62);
+    jetGrp.add(vipSofaBack);
+    const coffeeTbl = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.05, 0.96), jetWalnutMat);
+    coffeeTbl.position.set(-0.24, 1.44, -2.62);
+    jetGrp.add(coffeeTbl);
+
+    const credenza = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.62, 1.60), jetWalnutMat);
+    credenza.position.set(0.98, 1.35, -2.62);
+    jetGrp.add(credenza);
+    const cinemaTv = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.62, 1.26), jetCinemaMat);
+    cinemaTv.position.set(1.16, 1.98, -2.62);
+    jetGrp.add(cinemaTv);
+
+    // Aft Master Stateroom Partition + Plush Silk Sleeper Daybed + En-Suite Marble Lavatory (z = -3.45..-5.5)
+    [-0.92, 0.92].forEach(function (bx) {
+      const aftDiv = new THREE.Mesh(new THREE.BoxGeometry(0.68, 1.18, 0.10), jetWalnutMat);
+      aftDiv.position.set(bx, 1.62, -3.52);
+      jetGrp.add(aftDiv);
+    });
+
+    const masterBedFrame = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.30, 1.42), jetWalnutMat);
+    masterBedFrame.position.set(-0.72, 1.19, -4.35);
+    jetGrp.add(masterBedFrame);
+    const masterMattress = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.14, 1.34), jetCreamMat);
+    masterMattress.position.set(-0.72, 1.38, -4.35);
+    jetGrp.add(masterMattress);
+    const masterThrow = new THREE.Mesh(new THREE.BoxGeometry(0.90, 0.06, 0.62), jetCrimsonMat);
+    masterThrow.position.set(-0.72, 1.44, -4.02);
+    jetGrp.add(masterThrow);
+    const masterPillow = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.12, 0.28), jetCreamMat);
+    masterPillow.position.set(-0.72, 1.48, -4.85);
+    jetGrp.add(masterPillow);
+
+    buildExecutiveChair(0.78, -4.22, -Math.PI * 0.5, false);
+
+    // En-Suite Aft Marble Vanity & Lavatory
+    const lavVanity = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.78, 0.48), jetMarbleMat);
+    lavVanity.position.set(0.66, 1.42, -5.22);
+    jetGrp.add(lavVanity);
+    const lavMirror = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.04, 16), jetWarmLedMat);
+    lavMirror.rotation.x = Math.PI * 0.5;
+    lavMirror.position.set(0.66, 2.06, -5.42);
+    jetGrp.add(lavMirror);
+    const lavToilet = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.16, 0.42, 12), jetMarbleMat);
+    lavToilet.position.set(-0.68, 1.24, -5.28);
+    jetGrp.add(lavToilet);
+
+    // -----------------------------------------------------------
+    // SWEPT TAPERED AIRFOIL WINGS, GOLD WINGLETS, T-TAIL & TURBOFANS
+    // -----------------------------------------------------------
+    const wingShapeR = new THREE.Shape();
+    wingShapeR.moveTo(0.0, 1.75);
+    wingShapeR.lineTo(6.95, -0.85);
+    wingShapeR.lineTo(6.95, -1.85);
+    wingShapeR.lineTo(0.0, -1.05);
+    wingShapeR.closePath();
+    const wingGeoR = new THREE.ExtrudeGeometry(wingShapeR, { depth: 0.18, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 1 });
+    wingGeoR.rotateX(Math.PI * 0.5);
+
+    const wingShapeL = new THREE.Shape();
+    wingShapeL.moveTo(0.0, 1.75);
+    wingShapeL.lineTo(0.0, -1.05);
+    wingShapeL.lineTo(-6.95, -1.85);
+    wingShapeL.lineTo(-6.95, -0.85);
+    wingShapeL.closePath();
+    const wingGeoL = new THREE.ExtrudeGeometry(wingShapeL, { depth: 0.18, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 1 });
+    wingGeoL.rotateX(Math.PI * 0.5);
+
+    const navStrobes = [];
+    const navRedMat = keepMat(new THREE.MeshBasicMaterial({ color: 0xff3b52 }));
+    const navGreenMat = keepMat(new THREE.MeshBasicMaterial({ color: 0x38f288 }));
+
     [-1, 1].forEach(function (side) {
-      const wing = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.18, 2.25), jetWhiteMat);
-      wing.position.set(side * 4.05, 1.04, 0.05);
-      wing.rotation.y = side * 0.28;
+      const wing = new THREE.Mesh(side === -1 ? wingGeoL : wingGeoR, jetWhiteMat);
+      wing.position.set(side * 1.12, 0.96, 0.45);
       wing.castShadow = true;
       jetGrp.add(wing);
 
-      const winglet = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.95, 0.82), jetGoldMat);
-      winglet.position.set(side * 7.55, 1.50, -0.92);
-      winglet.rotation.z = -side * 0.22;
+      const winglet = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.05, 0.88), jetGoldMat);
+      winglet.position.set(side * 8.10, 1.42, -0.92);
+      winglet.rotation.z = -side * 0.24;
+      winglet.rotation.x = -0.22;
       jetGrp.add(winglet);
 
-      // Horizontal Tailplane
-      const hStab = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.14, 1.05), jetWhiteMat);
-      hStab.position.set(side * 1.45, 3.25, -7.55);
-      hStab.rotation.y = side * 0.24;
+      const strobe = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), side === 1 ? navRedMat : navGreenMat);
+      strobe.position.set(side * 8.20, 1.88, -1.12);
+      jetGrp.add(strobe);
+      navStrobes.push(strobe);
+
+      // Swept Horizontal T-Tailplane
+      const hStab = new THREE.Mesh(new THREE.BoxGeometry(2.85, 0.12, 1.02), jetWhiteMat);
+      hStab.position.set(side * 1.48, 4.18, -8.12);
+      hStab.rotation.y = side * 0.28;
       jetGrp.add(hStab);
     });
 
-    // Vertical Tailfin + Royal Crest Emblem
-    const tailFin = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.55, 1.85), jetSlateMat);
-    tailFin.position.set(0, 2.95, -7.25);
-    tailFin.rotation.x = -0.34;
+    // Vertical Tailfin + Royal Crest
+    const tailFin = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.75, 2.05), jetSlateMat);
+    tailFin.position.set(0, 3.05, -7.45);
+    tailFin.rotation.x = -0.36;
     jetGrp.add(tailFin);
-    const finCrest = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.82, 0.82), jetCrimsonMat);
-    finCrest.position.set(0, 3.22, -7.35);
-    finCrest.rotation.x = -0.34;
+    const finCrest = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.92, 0.92), jetCrimsonMat);
+    finCrest.position.set(0, 3.25, -7.52);
+    finCrest.rotation.x = -0.36;
     jetGrp.add(finCrest);
+    const finGoldTrim = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.14, 1.85), jetGoldMat);
+    finGoldTrim.position.set(0, 2.35, -7.15);
+    finGoldTrim.rotation.x = -0.36;
+    jetGrp.add(finGoldTrim);
 
-    // Twin Aft-Mounted Turbofan Engines with Spinning Turbine Fan Blades!
+    // Twin Aft-Mounted Turbofan Engines with Spinning 10-Blade Fan Rotors + Exhaust Cones
     const fanRotors = [];
-    [-1.62, 1.62].forEach(function (ex) {
-      const pylon = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.18, 0.95), jetWhiteMat);
-      pylon.position.set(ex * 0.72, 1.66, -4.9);
+    [-1.82, 1.82].forEach(function (ex) {
+      const pylon = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.18, 1.05), jetWhiteMat);
+      pylon.position.set(ex * 0.72, 1.82, -4.95);
       jetGrp.add(pylon);
 
-      const nacelle = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.44, 2.2, 14), jetWhiteMat);
+      const nacelle = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.46, 2.45, 16), jetWhiteMat);
       nacelle.rotation.x = Math.PI * 0.5;
-      nacelle.position.set(ex, 1.68, -4.95);
+      nacelle.position.set(ex, 1.84, -5.05);
       jetGrp.add(nacelle);
 
-      const intakeRing = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.055, 8, 16), jetGoldMat);
-      intakeRing.position.set(ex, 1.68, -3.88);
+      const intakeRing = new THREE.Mesh(new THREE.TorusGeometry(0.49, 0.06, 8, 18), jetGoldMat);
+      intakeRing.position.set(ex, 1.84, -3.86);
       jetGrp.add(intakeRing);
 
+      const nozzleCone = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.58, 12), jetSlateMat);
+      nozzleCone.rotation.x = -Math.PI * 0.5;
+      nozzleCone.position.set(ex, 1.84, -6.48);
+      jetGrp.add(nozzleCone);
+
       const fanHub = new THREE.Group();
-      fanHub.position.set(ex, 1.68, -3.94);
-      for (let bi = 0; bi < 6; bi++) {
-        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.74, 0.04), jetSlateMat);
-        blade.rotation.z = (bi / 6) * Math.PI;
+      fanHub.position.set(ex, 1.84, -3.92);
+      const spinner = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.24, 10), jetSteelMat);
+      spinner.rotation.x = Math.PI * 0.5;
+      fanHub.add(spinner);
+      for (let bi = 0; bi < 10; bi++) {
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.84, 0.03), jetSlateMat);
+        blade.rotation.z = (bi / 10) * Math.PI;
         fanHub.add(blade);
       }
       fanHub.userData.noMerge = true;
@@ -1758,55 +2316,117 @@
       fanRotors.push(fanHub);
     });
 
-    // Landing Gear Struts + Tires + Boarding Airstair (retracted smoothly when airborne!)
+    // Retractable Tricycle Landing Gear Struts & Twin Tires
     const gearGrp = new THREE.Group();
     const tireMat = keepMat(new THREE.MeshStandardMaterial({ color: 0x191b20, roughness: 0.85 }));
     [
-      { x: 0, z: 6.4 },
-      { x: -1.45, z: -0.45 },
-      { x: 1.45, z: -0.45 },
+      { x: 0, z: 6.75 },
+      { x: -1.68, z: -0.45 },
+      { x: 1.68, z: -0.45 },
     ].forEach(function (lg) {
-      const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.75, 8), jetGoldMat);
-      strut.position.set(lg.x, 0.45, lg.z);
+      const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.62, 8), jetSteelMat);
+      strut.position.set(lg.x, 0.36, lg.z);
       gearGrp.add(strut);
-      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.16, 12), tireMat);
-      wheel.rotation.z = Math.PI * 0.5;
-      wheel.position.set(lg.x, 0.22, lg.z);
-      gearGrp.add(wheel);
+      [-0.10, 0.10].forEach(function (wx) {
+        const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.12, 12), tireMat);
+        wheel.rotation.z = Math.PI * 0.5;
+        wheel.position.set(lg.x + wx, 0.20, lg.z);
+        gearGrp.add(wheel);
+      });
     });
     jetGrp.add(gearGrp);
 
+    // VIP Red-Carpeted Walkable Boarding Airstair on Port/West (+X local -> faces Terminal East door!)
     const airstairGrp = new THREE.Group();
-    for (let st = 0; st < 4; st++) {
-      const step = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.08, 0.28), jetGoldMat);
-      step.position.set(-1.42 - st * 0.22, 0.92 - st * 0.24, 5.15);
-      airstairGrp.add(step);
+    for (let st = 0; st < 6; st++) {
+      const sx = 1.42 + st * 0.25;
+      const sy = 0.96 - st * 0.175;
+      const tread = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.06, 1.06), jetWhiteMat);
+      tread.position.set(sx, sy, 5.10);
+      airstairGrp.add(tread);
+      const carpetStep = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.025, 0.90), jetCrimsonMat);
+      carpetStep.position.set(sx, sy + 0.04, 5.10);
+      airstairGrp.add(carpetStep);
     }
+    [-0.56, 0.56].forEach(function (rzOff) {
+      const railBar = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 1.85, 8), jetGoldMat);
+      railBar.position.set(2.05, 1.08, 5.10 + rzOff);
+      railBar.rotation.z = 0.92;
+      airstairGrp.add(railBar);
+    });
     jetGrp.add(airstairGrp);
 
     jetGrp.userData.fanRotors = fanRotors;
+    jetGrp.userData.navStrobes = navStrobes;
     jetGrp.userData.airstair = airstairGrp;
     jetGrp.userData.landingGear = gearGrp;
+    jetGrp.userData.roofOverride = null;
     jetGrp.userData.seats = {
-      cockpit: { x: 0.0, y: 1.15, z: 6.15 },
-      vip1: { x: -0.62, y: 1.12, z: 4.50 },
-      vip2: { x: 0.62, y: 1.12, z: 4.50 },
-      vip3: { x: -0.62, y: 1.12, z: 3.08 },
-      vip4: { x: 0.62, y: 1.12, z: 3.08 },
-      vip5: { x: -0.62, y: 1.12, z: 1.66 },
-      vip6: { x: 0.62, y: 1.12, z: 1.66 },
-      vip7: { x: -0.62, y: 1.12, z: 0.24 },
-      vip8: { x: 0.62, y: 1.12, z: 0.24 },
-      vip9: { x: -0.62, y: 1.12, z: -1.18 },
-      vip10: { x: 0.62, y: 1.12, z: -1.18 },
-      vip11: { x: -0.62, y: 1.12, z: -2.60 },
-      vip12: { x: 0.62, y: 1.12, z: -2.60 },
-      vip13: { x: -0.62, y: 1.12, z: -4.02 },
-      vip14: { x: 0.62, y: 1.12, z: -4.02 },
+      cockpit: { x: -0.44, y: 1.06, z: 5.95, yawOffset: 0 },
+      copilot: { x: 0.44, y: 1.06, z: 5.95, yawOffset: 0 },
+      purser: { x: -0.22, y: 1.02, z: 4.45, yawOffset: Math.PI },
+      stewardess: { x: 0.20, y: 1.02, z: 1.80, yawOffset: Math.PI },
+      vip1: { x: -0.82, y: 1.14, z: 3.12, yawOffset: Math.PI },
+      vip2: { x: 0.82, y: 1.14, z: 3.12, yawOffset: Math.PI },
+      vip3: { x: -0.82, y: 1.14, z: 1.62, yawOffset: 0 },
+      vip4: { x: 0.82, y: 1.14, z: 1.62, yawOffset: 0 },
+      vip5: { x: -0.82, y: 1.14, z: 0.36, yawOffset: Math.PI },
+      vip6: { x: 0.82, y: 1.14, z: 0.36, yawOffset: Math.PI },
+      vip7: { x: -0.82, y: 1.14, z: -1.12, yawOffset: 0 },
+      vip8: { x: 0.82, y: 1.14, z: -1.12, yawOffset: 0 },
+      vip9: { x: -0.86, y: 1.16, z: -2.10, yawOffset: Math.PI * 0.5 },
+      vip10: { x: -0.86, y: 1.16, z: -2.62, yawOffset: Math.PI * 0.5 },
+      vip11: { x: -0.86, y: 1.16, z: -3.14, yawOffset: Math.PI * 0.5 },
+      vip12: { x: -0.72, y: 1.24, z: -4.15, yawOffset: Math.PI * 0.5 },
+      vip13: { x: -0.72, y: 1.24, z: -4.65, yawOffset: Math.PI * 0.5 },
+      vip14: { x: 0.78, y: 1.14, z: -4.22, yawOffset: -Math.PI * 0.5 },
     };
 
     townGroup.add(jetGrp);
     tagInteractable(jetGrp, 'royal_private_jet');
+
+    // Apron VIP Red Carpet Runner + Brass Velvet Stanchions + VIP Luggage Trolley + Ground Power Tug
+    const apronRunner = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.025, 1.45), jetCrimsonMat);
+    apronRunner.position.set(272.2, 0.044, 29.0);
+    townGroup.add(apronRunner);
+    for (let si = 0; si < 3; si++) {
+      [-0.82, 0.82].forEach(function (szOff) {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.09, 0.88, 8), jetGoldMat);
+        post.position.set(270.0 + si * 2.1, 0.46, 29.0 + szOff);
+        townGroup.add(post);
+      });
+    }
+
+    // Designer VIP Baggage Cart (x = 272.2, z = 36.4)
+    const bagCart = new THREE.Group();
+    bagCart.position.set(272.2, 0.04, 36.4);
+    const bagDeck = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.14, 0.95), jetGoldMat);
+    bagDeck.position.y = 0.28;
+    bagCart.add(bagDeck);
+    const trunk1 = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.42, 0.44), jetCrimsonMat);
+    trunk1.position.set(-0.34, 0.56, -0.14);
+    bagCart.add(trunk1);
+    const trunk2 = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.36, 0.42), jetCreamMat);
+    trunk2.position.set(0.36, 0.53, 0.12);
+    bagCart.add(trunk2);
+    const trunk3 = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.22, 12), jetGoldMat);
+    trunk3.position.set(0.34, 0.82, 0.12);
+    bagCart.add(trunk3);
+    townGroup.add(bagCart);
+    addBox(sharedColliders, 272.2, 36.4, 1.75, 1.15);
+
+    // Airfield GPU & Tow Tug Cart (x = 272.4, z = 24.4)
+    const gpuCart = new THREE.Group();
+    gpuCart.position.set(272.4, 0.04, 24.4);
+    const tugMat = keepMat(new THREE.MeshStandardMaterial({ color: 0xe6a825, roughness: 0.38, metalness: 0.25 }));
+    const gpuBody = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.72, 1.05), tugMat);
+    gpuBody.position.y = 0.48;
+    gpuCart.add(gpuBody);
+    const gpuCab = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.56, 0.92), jetSlateMat);
+    gpuCab.position.set(0.42, 1.06, 0);
+    gpuCart.add(gpuCab);
+    townGroup.add(gpuCart);
+    addBox(sharedColliders, 272.4, 24.4, 1.95, 1.25);
 
     const jetSpot = {
       id: 'royal_private_jet',
@@ -1816,37 +2436,59 @@
       shortcut: true,
       isJetSpot: true,
       x: 278.0, y: 0.04, z: 34.0,
-      radius: 8.5,
+      bounds: { minX: 275.1, maxX: 279.6, minZ: 27.9, maxZ: 40.5 },
+      radius: 4.8,
       actions: [
         {
           id: 'jet_pilot_manual',
-          label: 'Pilot Royal Private Jet Yourself',
-          hint: 'Accelerate down runway & fly anywhere over the Kingdom! (Space/W climbs)',
+          label: 'Drive / Pilot Royal Private Jet Yourself',
+          hint: 'Take the left cockpit yoke, taxi across the apron & hold Space/W (or Climb) to fly!',
           type: 'board_jet',
           jetId: 'royal_private_jet',
         },
         {
           id: 'jet_captain_tour',
-          label: 'Fly Scenic Tour w/ Captain Vance',
-          hint: 'VIP lounge seating while Captain Vance flies over Riviera & Palace!',
+          label: 'Fly Scenic Tour w/ Captain Vance & Full Crew',
+          hint: 'Take your VIP lounge seat while Vance & Damien fly & Camille serves champagne!',
           type: 'jet_captain_flight',
           jetId: 'royal_private_jet',
         },
         {
           id: 'jet_invite_friends',
           label: 'Invite Friends Aboard Private Jet (Up to 14 VIPs)',
-          hint: 'Seat up to 14 VIP guests in cream leather cabin chairs & fly together!',
+          hint: 'Seat 14 VIP guests across the leather club suites, sofa & stateroom!',
           type: 'jet_passengers',
           jetId: 'royal_private_jet',
         },
         {
+          id: 'jet_cabin_champagne',
+          label: 'Enjoy In-Flight Champagne & Macaron Service',
+          hint: 'Purser Camille & Amélie serve chilled vintage champagne · +28 Fun, +22 Hunger, +14 Poise',
+          instant: true,
+          onInstant: function (actCtx) {
+            if (window.CrownNeeds) window.CrownNeeds.applyBoost({ fun: 28, hunger: 22, composure: 14, energy: 8 });
+            actCtx.toast('Camille & Amélie poured vintage Riviera champagne & macarons!');
+          },
+        },
+        {
+          id: 'jet_toggle_roof',
+          label: 'Toggle Jet Cabin Roof Cutaway (Open / Closed)',
+          hint: 'Switch between open dollhouse view of the luxury cabin or closed sleek hull',
+          instant: true,
+          onInstant: function (actCtx) {
+            const curOv = jetGrp.userData.roofOverride;
+            jetGrp.userData.roofOverride = curOv === 'closed' ? 'open' : 'closed';
+            actCtx.toast(jetGrp.userData.roofOverride === 'closed' ? 'Private Jet roof closed for full exterior look.' : 'Private Jet cutaway opened — admire the cabin!');
+          },
+        },
+        {
           id: 'jet_photo_stair',
-          label: 'Paparazzi Airstair Pose (+₡0 / +4 Clout)',
+          label: 'Paparazzi Red-Carpet Airstair Pose (+4 Clout)',
           hint: '+22 Fun & Crown Dispatch Jet-Set Headline',
           instant: true,
           onInstant: function (actCtx) {
             if (window.CrownNeeds) window.CrownNeeds.applyBoost({ fun: 22, composure: 14 });
-            recordDispatchGossip(actCtx, 'Jet-set glamour! Princess photographed boarding the Royal Private Jet at Riviera Airfield.', 4, 1);
+            recordDispatchGossip(actCtx, 'Jet-set glamour! Princess photographed on the red-carpeted Royal Private Jet airstair.', 4, 1);
             actCtx.toast('Iconic airstair fashion shot captured! (+4 Clout)');
           },
         },
@@ -1920,6 +2562,22 @@
       if (x >= 227.0 && x <= 248.0 && ((z >= 23.5 && z <= 44.5) || (z >= 1.65 && z <= 15.15)) && yNow < 1.8) {
         return 0.09;
       }
+      // Royal Private Jet Walkable Boarding Airstair & Interior Cabin Floor
+      if (jetDef && jetDef.y < 0.25 && yNow < 2.3) {
+        const jCos = Math.cos(jetDef.yaw || 0);
+        const jSin = Math.sin(jetDef.yaw || 0);
+        const relX = x - jetDef.x;
+        const relZ = z - jetDef.z;
+        const locX = relX * jCos - relZ * jSin;
+        const locZ = relX * jSin + relZ * jCos;
+        if (locX >= 1.25 && locX <= 2.90 && locZ >= 4.48 && locZ <= 5.72 && yNow < 1.9) {
+          const tStair = THREE.MathUtils.clamp((2.82 - locX) / (2.82 - 1.32), 0, 1);
+          return 0.04 + tStair * (1.05 - 0.04);
+        }
+        if (Math.abs(locX) <= 1.32 && locZ >= -5.45 && locZ <= 6.25 && yNow >= 0.52) {
+          return 1.05;
+        }
+      }
       // Airfield Apron & Runway (y = 0.04)
       if (((x >= 266.0 && x <= 299.6 && z >= 22.0 && z <= 44.0) || (x >= 288.4 && x <= 299.6 && z >= -46.0 && z <= 44.0)) && yNow < 1.8) {
         return 0.04;
@@ -1979,18 +2637,57 @@
       return false;
     }
 
-    function update(elapsedSec, activeTransport) {
-      // Gently swing empty playground swings + rotate carousel
-      for (let si = 0; si < swingPivots.length; si++) {
-        swingPivots[si].rotation.x = Math.sin(elapsedSec * 1.8 + si * 1.4) * 0.24;
+    function update(elapsedSec, activeTransport, playerPos, floorMode) {
+      const hasP = Boolean(playerPos);
+      const px = hasP ? playerPos.x : 0;
+      const pz = hasP ? playerPos.z : 0;
+
+      // Gently swing playground swings + rotate carousel only when near Primary Playground
+      if (!hasP || ((px - -232.0) * (px - -232.0) + (pz - 9.5) * (pz - 9.5) < 5625)) {
+        for (let si = 0; si < swingPivots.length; si++) {
+          swingPivots[si].rotation.x = Math.sin(elapsedSec * 1.8 + si * 1.4) * 0.24;
+        }
+        carouselRotor.rotation.y = elapsedSec * 0.65;
       }
-      carouselRotor.rotation.y = elapsedSec * 0.65;
-      radarDish.rotation.y = elapsedSec * 1.1;
+
+      if (!hasP || ((px - 262.0) * (px - 262.0) + (pz - 11.0) * (pz - 11.0) < 14400)) {
+        radarDish.rotation.y = elapsedSec * 1.1;
+      }
 
       const activeJet = activeTransport && activeTransport.kind === 'jet' ? activeTransport.entity : null;
-      if (!activeJet) {
+      const dxJ = px - jetGrp.position.x;
+      const dzJ = pz - jetGrp.position.z;
+      const nearJet = !hasP || (dxJ * dxJ + dzJ * dzJ <= 484);
+
+      if (!activeJet && nearJet) {
         for (let fi = 0; fi < fanRotors.length; fi++) {
           fanRotors[fi].rotation.z = elapsedSec * 2.2;
+        }
+      }
+
+      if ((activeJet || nearJet) && Array.isArray(navStrobes)) {
+        const strobeOn = Math.sin(elapsedSec * 6.5) > 0.35;
+        for (let ni = 0; ni < navStrobes.length; ni++) {
+          navStrobes[ni].visible = strobeOn;
+        }
+      }
+
+      if (roofShell) {
+        const ov = jetGrp.userData && jetGrp.userData.roofOverride;
+        const distSqJ = dxJ * dxJ + dzJ * dzJ;
+        let showRoof = roofShell.visible;
+        if (ov === 'closed' || floorMode === 'exterior') {
+          showRoof = true;
+        } else if (ov === 'open' || activeJet === jetDef) {
+          showRoof = false;
+        } else if (hasP) {
+          if (distSqJ <= 400) showRoof = false;
+          else if (distSqJ >= 484) showRoof = true;
+        } else {
+          showRoof = true;
+        }
+        if (roofShell.visible !== showRoof) {
+          roofShell.visible = showRoof;
         }
       }
     }

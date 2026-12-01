@@ -172,7 +172,7 @@
       state.pitch += (state.targetPitch - state.pitch) * smooth;
       state.distance += (state.targetDistance - state.distance) * smooth;
 
-      const effDist = transportKind === 'jet' ? Math.max(state.distance, 15.8) : state.distance;
+      const effDist = transportKind === 'jet' ? Math.max(state.distance, 12.2) : state.distance;
       _focus.set(targetPos.x, targetPos.y + 1.42, targetPos.z);
 
       const horizDist = Math.cos(state.pitch) * effDist;

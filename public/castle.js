@@ -591,6 +591,50 @@
             }
           }
         }
+        if (yNow < 2.5 && Array.isArray(townMod.jets)) {
+          for (let j = 0; j < townMod.jets.length; j++) {
+            const jt = townMod.jets[j];
+            if (!jt || jt.y >= 1.5 || (cfg.ignoreEntityId && jt.id === cfg.ignoreEntityId)) continue;
+            const jCos = Math.cos(jt.yaw || 0);
+            const jSin = Math.sin(jt.yaw || 0);
+            const relX = res.x - jt.x;
+            const relZ = res.z - jt.z;
+            const locX = relX * jCos - relZ * jSin;
+            const locZ = relX * jSin + relZ * jCos;
+            const inDoorZ = locZ >= 4.52 && locZ <= 5.68;
+            if (yNow >= 0.52) {
+              // Climbing upper airstair or walking inside parked luxury cabin
+              if (locX >= 1.15 && locX <= 2.95 && locZ >= 4.44 && locZ <= 5.76) {
+                const cLZ = THREE.MathUtils.clamp(locZ, 4.62, 5.58);
+                res.x = jt.x + locX * jCos + cLZ * jSin;
+                res.z = jt.z - locX * jSin + cLZ * jCos;
+              } else if (Math.abs(locX) < 2.05 && locZ >= -5.85 && locZ <= 6.65) {
+                const maxLX = (inDoorZ && locX > 0.7) ? 2.95 : 1.02;
+                const cLX = THREE.MathUtils.clamp(locX, -1.02, maxLX);
+                const cLZ = THREE.MathUtils.clamp(locZ, -5.25, 6.08);
+                res.x = jt.x + cLX * jCos + cLZ * jSin;
+                res.z = jt.z - cLX * jSin + cLZ * jCos;
+              }
+            } else {
+              // Walking on apron outside: fuselage is solid EXCEPT open port airstair doorway
+              const inStairCorridor = locX > 0.90 && locZ >= 4.50 && locZ <= 5.70;
+              if (!inStairCorridor) {
+                const hx = 1.48 + radius;
+                const hz = 6.6 + radius;
+                if (Math.abs(locX) < hx && Math.abs(locZ) < hz) {
+                  const penX = hx - Math.abs(locX);
+                  const penZ = hz - Math.abs(locZ);
+                  let pushLX = locX;
+                  let pushLZ = locZ;
+                  if (penX < penZ) pushLX = (locX >= 0 ? 1 : -1) * hx;
+                  else pushLZ = (locZ >= 0 ? 1 : -1) * hz;
+                  res.x = jt.x + pushLX * jCos + pushLZ * jSin;
+                  res.z = jt.z - pushLX * jSin + pushLZ * jCos;
+                }
+              }
+            }
+          }
+        }
         if (cfg.excludePools && Array.isArray(townMod.poolZones)) {
           for (let p = 0; p < townMod.poolZones.length; p++) {
             const pz = townMod.poolZones[p];
@@ -3392,7 +3436,9 @@
         for (let p = 0; p < townMod.poolZones.length; p++) {
           const pz = townMod.poolZones[p];
           if (pos.x >= pz.minX && pos.x <= pz.maxX && pos.z >= pz.minZ && pos.z <= pz.maxZ) {
-            return true;
+            if (typeof pz.isPointInWater !== 'function' || pz.isPointInWater(pos.x, pos.z)) {
+              return true;
+            }
           }
         }
       }
@@ -3411,6 +3457,39 @@
       return false;
     }
 
+    function getWaterSurfaceY(pos, t) {
+      if (!pos) return null;
+      if (upperFloors && typeof upperFloors.isInUpperPool === 'function' && upperFloors.isInUpperPool(pos)) {
+        return 21.22;
+      }
+      if (superyachtMod && typeof superyachtMod.isInYachtPool === 'function' && superyachtMod.isInYachtPool(pos)) {
+        const yBase = superyachtMod.group ? superyachtMod.group.position.y : -0.42;
+        return yBase + 1.38;
+      }
+      if (townMod && Array.isArray(townMod.poolZones) && pos.y < 1.5) {
+        for (let p = 0; p < townMod.poolZones.length; p++) {
+          const pz = townMod.poolZones[p];
+          if (pos.x >= pz.minX && pos.x <= pz.maxX && pos.z >= pz.minZ && pos.z <= pz.maxZ) {
+            if (typeof pz.isPointInWater !== 'function' || pz.isPointInWater(pos.x, pos.z)) {
+              return typeof pz.y === 'number' ? pz.y : 0.20;
+            }
+          }
+        }
+      }
+      if (oceanMod && typeof oceanMod.isInOceanWater === 'function') {
+        if (oceanMod.isInOceanWater(pos)) {
+          const amp = oceanMod.weatherState ? oceanMod.weatherState.waveAmp : 1.0;
+          const wh = typeof oceanMod.getWaveHeight === 'function' ? oceanMod.getWaveHeight(pos.x, pos.z, t || 0, amp) : 0;
+          return -0.35 + wh;
+        }
+      } else if (pos.y < 1.2 && pos.z >= 59.4 && pos.z <= 238 && Math.abs(pos.x) <= 318) {
+        const amp = oceanMod && oceanMod.weatherState ? oceanMod.weatherState.waveAmp : 1.0;
+        const wh = oceanMod && typeof oceanMod.getWaveHeight === 'function' ? oceanMod.getWaveHeight(pos.x, pos.z, t || 0, amp) : 0;
+        return -0.35 + wh;
+      }
+      return null;
+    }
+
     function isNearWaterZone(pos) {
       if (!pos) return false;
       if (isInPool(pos)) return true;
@@ -3419,12 +3498,12 @@
       if (pos.y >= 18.2 && pos.y < 23.2 && pos.x >= -26.5 && pos.x <= -13.5 && pos.z >= -38.2 && pos.z <= -26.0) {
         return true;
       }
-      // Villa Azure Swimming Pool & Surrounding Lounger Deck
-      if (pos.y < 2.2 && pos.x >= 68.0 && pos.x <= 91.5 && pos.z >= 19.5 && pos.z <= 36.0) {
+      // Villa Azure Swimming Pool & Surrounding Lounger Deck (clear of surrounding N/W/E streets)
+      if (pos.y < 2.2 && pos.x >= 70.0 && pos.x <= 89.2 && pos.z >= 22.0 && pos.z <= 34.4) {
         return true;
       }
-      // Riviera Coastline, Beach, Beach Club, Piers, Marina, Islands & Ocean
-      if (pos.y < 3.0 && pos.z >= 50.8) {
+      // Riviera Coastline, Beach, Beach Club, Piers, Marina, Islands & Ocean (clear of Riviera Boulevard)
+      if (pos.y < 3.0 && pos.z >= 53.5) {
         return true;
       }
       return false;
@@ -3482,27 +3561,33 @@
       }
     })(scene, false);
 
-    function update(elapsedSec, activeTransport, playerPos, envInfo) {
+    function update(elapsedSec, activeTransport, playerPos, envInfo, floorMode) {
       waterUniforms.uWaterTime.value = elapsedSec;
       waterTex.offset.x = (elapsedSec * 0.028) % 1;
       waterTex.offset.y = (elapsedSec * 0.016) % 1;
       cloudGroup.position.x = Math.sin(elapsedSec * 0.015) * 28;
-      for (let f = 0; f < animatedFountains.length; f++) {
-        const ft = animatedFountains[f];
-        if (!ft.drops) continue;
-        for (let i = 0; i < 16; i++) {
-          const ang = (i / 16) * Math.PI * 2 + elapsedSec * (0.7 + f * 0.15);
-          const phase = (elapsedSec * 1.05 + i * 0.23 + f * 0.31) % 1;
-          const rad = 0.25 + phase * (ft.radius * 0.56);
-          const yDrop = 3.6 + (1 - Math.pow(phase * 2 - 1, 2)) * 1.4 - phase * 3.0;
-          _dropPos.set(Math.cos(ang) * rad, Math.max(0.45, yDrop), Math.sin(ang) * rad);
-          _mat4.makeTranslation(_dropPos.x, _dropPos.y, _dropPos.z);
-          ft.drops.setMatrixAt(i, _mat4);
+      const hasP = Boolean(playerPos);
+      const px = hasP ? playerPos.x : 0;
+      const pz = hasP ? playerPos.z : 0;
+      const nearGardens = !hasP || ((px * px + pz * pz) <= 4900);
+      if (nearGardens) {
+        for (let f = 0; f < animatedFountains.length; f++) {
+          const ft = animatedFountains[f];
+          if (!ft.drops) continue;
+          for (let i = 0; i < 16; i++) {
+            const ang = (i / 16) * Math.PI * 2 + elapsedSec * (0.7 + f * 0.15);
+            const phase = (elapsedSec * 1.05 + i * 0.23 + f * 0.31) % 1;
+            const rad = 0.25 + phase * (ft.radius * 0.56);
+            const yDrop = 3.6 + (1 - Math.pow(phase * 2 - 1, 2)) * 1.4 - phase * 3.0;
+            _dropPos.set(Math.cos(ang) * rad, Math.max(0.45, yDrop), Math.sin(ang) * rad);
+            _mat4.makeTranslation(_dropPos.x, _dropPos.y, _dropPos.z);
+            ft.drops.setMatrixAt(i, _mat4);
+          }
+          ft.drops.instanceMatrix.needsUpdate = true;
         }
-        ft.drops.instanceMatrix.needsUpdate = true;
-      }
-      for (let k = 0; k < palaceFlames.length; k++) {
-        palaceFlames[k].scale.y = 0.85 + Math.sin(elapsedSec * (9.0 + k * 2.2)) * 0.25;
+        for (let k = 0; k < palaceFlames.length; k++) {
+          palaceFlames[k].scale.y = 0.85 + Math.sin(elapsedSec * (9.0 + k * 2.2)) * 0.25;
+        }
       }
       if (showerSpray.visible) {
         showerSpray.rotation.y = elapsedSec * 6.0;
@@ -3512,6 +3597,7 @@
       for (let bi = 0; bi < boatsList.length; bi++) {
         const bt = boatsList[bi];
         if (!bt || !bt.group || bt === activeBoat) continue;
+        if (hasP && ((bt.x - px) * (bt.x - px) + (bt.z - pz) * (bt.z - pz) > 14400)) continue;
         const wH = oceanMod ? oceanMod.getWaveHeight(bt.x, bt.z, elapsedSec, waveAmp) : Math.sin(elapsedSec * 1.9 + (bt.phase || 0)) * 0.045;
         bt.group.position.y = (bt.baseWaterY || -0.40) + wH * 0.72;
         bt.group.rotation.z = Math.sin(elapsedSec * 1.3 + (bt.phase || 0)) * 0.03 * waveAmp;
@@ -3524,7 +3610,7 @@
         oceanMod.update(elapsedSec, activeTransport, playerPos, envInfo);
       }
       if (townMod) {
-        townMod.update(elapsedSec, activeTransport, playerPos);
+        townMod.update(elapsedSec, activeTransport, playerPos, floorMode);
       }
     }
 
@@ -3619,6 +3705,7 @@
       detectZone: detectZone,
       isInsidePalace: isInsidePalace,
       isInPool: isInPool,
+      getWaterSurfaceY: getWaterSurfaceY,
       isNearWaterZone: isNearWaterZone,
       ocean: oceanMod,
       superyacht: superyachtMod,

@@ -149,6 +149,22 @@
         arms: 0.92,
       },
     },
+    {
+      id: 'tailored-masc',
+      label: 'Tailored Masculine',
+      desc: 'Broad sculpted shoulders with straight athletic torso & stride',
+      sliders: {
+        height: 1.04,
+        legLength: 1.01,
+        shoulders: 1.13,
+        bust: 0.86,
+        waist: 0.92,
+        highHip: 0.88,
+        hips: 0.9,
+        thighs: 0.95,
+        arms: 1.03,
+      },
+    },
   ];
 
   const AGE_LOOKS = [
@@ -707,62 +723,114 @@
       ctx.fill();
     }
 
-    // 5. Symmetrical Satin Bra & High-Cut Panties (always hugs exact torso/high-hip/hip curves)
-    const lingGrad = ctx.createLinearGradient(rig.cx - f.bustHalf, j.bustY, rig.cx + f.bustHalf, j.hipL.y);
-    lingGrad.addColorStop(0, '#f4e6d8');
-    lingGrad.addColorStop(0.5, '#fffaf4');
-    lingGrad.addColorStop(1, '#dfd0c2');
+    // 5. Symmetrical Undergarments (masculine boxers vs satin lingerie)
+    const isMasc = rig.config.bodyType === 'tailored-masc' || Boolean(skin && skin.isMale);
 
-    ctx.strokeStyle = 'rgba(220, 198, 175, 0.92)';
-    ctx.lineWidth = Math.max(1.1, hr * 0.032);
-    [-1, 1].forEach(function (side) {
+    if (isMasc) {
+      // Subtle pectoral & collarbone athletic contour
+      [-1, 1].forEach(function (side) {
+        ctx.strokeStyle = rgba(skin.shadow, 0.36);
+        ctx.lineWidth = Math.max(1.0, hr * 0.032);
+        ctx.beginPath();
+        ctx.moveTo(rig.cx + side * hr * 0.08, j.bustY + hr * 0.16);
+        ctx.quadraticCurveTo(rig.cx + side * f.bustHalf * 0.56, j.bustY + hr * 0.28, rig.cx + side * f.bustHalf * 0.88, j.bustY + hr * 0.02);
+        ctx.stroke();
+      });
+
+      // Navel mark
+      ctx.fillStyle = rgba(skin.shadow, 0.36);
       ctx.beginPath();
-      ctx.moveTo(rig.cx + side * f.bustHalf * 0.56, j.bustY - hr * 0.24);
-      ctx.lineTo(rig.cx + side * f.shoulderHalf * 0.5, j.neckBase.y + hr * 0.14);
+      ctx.ellipse(rig.cx, j.waistL.y + hr * 0.18, hr * 0.032, hr * 0.048, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Tailored charcoal-slate boxer-briefs
+      const boxTopY = j.highHipL.y - hr * 0.06;
+      const boxBotY = j.hipL.y + f.thighHalf * 0.88;
+      const boxTopHalf = f.highHipHalf * 0.99;
+      const boxSideHalf = f.hipHalf * 0.99;
+      const boxGrad = ctx.createLinearGradient(rig.cx - boxSideHalf, boxTopY, rig.cx + boxSideHalf, boxBotY);
+      boxGrad.addColorStop(0, '#1e2128');
+      boxGrad.addColorStop(0.5, '#2d323c');
+      boxGrad.addColorStop(1, '#1a1d24');
+
+      ctx.fillStyle = boxGrad;
+      ctx.beginPath();
+      ctx.moveTo(rig.cx - boxTopHalf, boxTopY);
+      ctx.quadraticCurveTo(rig.cx, boxTopY + hr * 0.14, rig.cx + boxTopHalf, boxTopY);
+      ctx.lineTo(rig.cx + boxSideHalf, j.hipR.y + hr * 0.24);
+      ctx.lineTo(rig.cx + boxSideHalf * 0.94, boxBotY);
+      ctx.lineTo(rig.cx + hr * 0.12, boxBotY - hr * 0.04);
+      ctx.lineTo(rig.cx, j.hipL.y + f.thighHalf * 0.42);
+      ctx.lineTo(rig.cx - hr * 0.12, boxBotY - hr * 0.04);
+      ctx.lineTo(rig.cx - boxSideHalf * 0.94, boxBotY);
+      ctx.lineTo(rig.cx - boxSideHalf, j.hipL.y + hr * 0.24);
+      ctx.closePath();
+      ctx.fill();
+
+      // Elastic waistband trim
+      ctx.strokeStyle = 'rgba(204, 210, 224, 0.52)';
+      ctx.lineWidth = Math.max(1.2, hr * 0.045);
+      ctx.beginPath();
+      ctx.moveTo(rig.cx - boxTopHalf, boxTopY + hr * 0.02);
+      ctx.quadraticCurveTo(rig.cx, boxTopY + hr * 0.16, rig.cx + boxTopHalf, boxTopY + hr * 0.02);
       ctx.stroke();
-    });
+    } else {
+      const lingGrad = ctx.createLinearGradient(rig.cx - f.bustHalf, j.bustY, rig.cx + f.bustHalf, j.hipL.y);
+      lingGrad.addColorStop(0, '#f4e6d8');
+      lingGrad.addColorStop(0.5, '#fffaf4');
+      lingGrad.addColorStop(1, '#dfd0c2');
 
-    const braTopY = j.bustY - hr * 0.26;
-    const braBotY = j.bustY + hr * 0.38;
-    const braHalf = f.bustHalf * 0.98;
-    ctx.fillStyle = lingGrad;
-    ctx.beginPath();
-    ctx.moveTo(rig.cx - braHalf, braTopY + hr * 0.08);
-    ctx.quadraticCurveTo(rig.cx - braHalf * 0.5, braTopY - hr * 0.18, rig.cx, braTopY + hr * 0.26);
-    ctx.quadraticCurveTo(rig.cx + braHalf * 0.5, braTopY - hr * 0.18, rig.cx + braHalf, braTopY + hr * 0.08);
-    ctx.lineTo(rig.cx + braHalf * 0.93, braBotY);
-    ctx.quadraticCurveTo(rig.cx + braHalf * 0.45, braBotY + hr * 0.08, rig.cx, braBotY - hr * 0.02);
-    ctx.quadraticCurveTo(rig.cx - braHalf * 0.45, braBotY + hr * 0.08, rig.cx - braHalf * 0.93, braBotY);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(184, 137, 56, 0.62)';
-    ctx.lineWidth = Math.max(0.9, hr * 0.028);
-    ctx.stroke();
+      ctx.strokeStyle = 'rgba(220, 198, 175, 0.92)';
+      ctx.lineWidth = Math.max(1.1, hr * 0.032);
+      [-1, 1].forEach(function (side) {
+        ctx.beginPath();
+        ctx.moveTo(rig.cx + side * f.bustHalf * 0.56, j.bustY - hr * 0.24);
+        ctx.lineTo(rig.cx + side * f.shoulderHalf * 0.5, j.neckBase.y + hr * 0.14);
+        ctx.stroke();
+      });
 
-    // Navel mark
-    ctx.fillStyle = rgba(skin.shadow, 0.36);
-    ctx.beginPath();
-    ctx.ellipse(rig.cx, j.waistL.y + hr * 0.18, hr * 0.032, hr * 0.048, 0, 0, Math.PI * 2);
-    ctx.fill();
+      const braTopY = j.bustY - hr * 0.26;
+      const braBotY = j.bustY + hr * 0.38;
+      const braHalf = f.bustHalf * 0.98;
+      ctx.fillStyle = lingGrad;
+      ctx.beginPath();
+      ctx.moveTo(rig.cx - braHalf, braTopY + hr * 0.08);
+      ctx.quadraticCurveTo(rig.cx - braHalf * 0.5, braTopY - hr * 0.18, rig.cx, braTopY + hr * 0.26);
+      ctx.quadraticCurveTo(rig.cx + braHalf * 0.5, braTopY - hr * 0.18, rig.cx + braHalf, braTopY + hr * 0.08);
+      ctx.lineTo(rig.cx + braHalf * 0.93, braBotY);
+      ctx.quadraticCurveTo(rig.cx + braHalf * 0.45, braBotY + hr * 0.08, rig.cx, braBotY - hr * 0.02);
+      ctx.quadraticCurveTo(rig.cx - braHalf * 0.45, braBotY + hr * 0.08, rig.cx - braHalf * 0.93, braBotY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(184, 137, 56, 0.62)';
+      ctx.lineWidth = Math.max(0.9, hr * 0.028);
+      ctx.stroke();
 
-    // High-Cut Satin Panties tracking high-hip & lower-hip width
-    const pantTopY = j.highHipL.y - hr * 0.04;
-    const pantBotY = j.hipL.y + f.thighHalf * 0.58;
-    const pantTopHalf = f.highHipHalf * 0.99;
-    const pantSideHalf = f.hipHalf * 0.98;
-    ctx.fillStyle = lingGrad;
-    ctx.beginPath();
-    ctx.moveTo(rig.cx - pantTopHalf, pantTopY);
-    ctx.quadraticCurveTo(rig.cx, pantTopY + hr * 0.22, rig.cx + pantTopHalf, pantTopY);
-    ctx.lineTo(rig.cx + pantSideHalf, j.hipR.y + hr * 0.08);
-    ctx.quadraticCurveTo(rig.cx + pantSideHalf * 0.32, j.hipR.y + f.thighHalf * 0.25, rig.cx + hr * 0.16, pantBotY);
-    ctx.lineTo(rig.cx - hr * 0.16, pantBotY);
-    ctx.quadraticCurveTo(rig.cx - pantSideHalf * 0.32, j.hipL.y + f.thighHalf * 0.25, rig.cx - pantSideHalf, j.hipL.y + hr * 0.08);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(184, 137, 56, 0.62)';
-    ctx.lineWidth = Math.max(0.9, hr * 0.028);
-    ctx.stroke();
+      // Navel mark
+      ctx.fillStyle = rgba(skin.shadow, 0.36);
+      ctx.beginPath();
+      ctx.ellipse(rig.cx, j.waistL.y + hr * 0.18, hr * 0.032, hr * 0.048, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // High-Cut Satin Panties tracking high-hip & lower-hip width
+      const pantTopY = j.highHipL.y - hr * 0.04;
+      const pantBotY = j.hipL.y + f.thighHalf * 0.58;
+      const pantTopHalf = f.highHipHalf * 0.99;
+      const pantSideHalf = f.hipHalf * 0.98;
+      ctx.fillStyle = lingGrad;
+      ctx.beginPath();
+      ctx.moveTo(rig.cx - pantTopHalf, pantTopY);
+      ctx.quadraticCurveTo(rig.cx, pantTopY + hr * 0.22, rig.cx + pantTopHalf, pantTopY);
+      ctx.lineTo(rig.cx + pantSideHalf, j.hipR.y + hr * 0.08);
+      ctx.quadraticCurveTo(rig.cx + pantSideHalf * 0.32, j.hipR.y + f.thighHalf * 0.25, rig.cx + hr * 0.16, pantBotY);
+      ctx.lineTo(rig.cx - hr * 0.16, pantBotY);
+      ctx.quadraticCurveTo(rig.cx - pantSideHalf * 0.32, j.hipL.y + f.thighHalf * 0.25, rig.cx - pantSideHalf, j.hipL.y + hr * 0.08);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(184, 137, 56, 0.62)';
+      ctx.lineWidth = Math.max(0.9, hr * 0.028);
+      ctx.stroke();
+    }
 
     ctx.restore();
   }

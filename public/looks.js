@@ -141,12 +141,21 @@
     { id: 'burgundy-wine', label: 'Scandal Wine', hex: '#6e1c30', gloss: 0.24 },
     { id: 'mocha-satin', label: 'Chai Cashmere', hex: '#965c52', gloss: 0.34 },
     { id: 'coral-riviera', label: 'Riviera Coral', hex: '#cf5a52', gloss: 0.5 },
+    { id: 'plum-noir', label: 'Plum Noir', hex: '#4a1524', gloss: 0.34 },
+    { id: 'chocolate-nude', label: 'Chocolate Satin', hex: '#7a453c', gloss: 0.45 },
   ];
 
   const HIGHLIGHTERS = [
     { id: 'none', label: 'Natural Matte', hex: '#fff7ea', alpha: 0 },
     { id: 'pearl-glow', label: 'Pearl Dew', hex: '#fff2f4', alpha: 0.38 },
     { id: 'gold-leaf', label: 'Versailles Gold Leaf', hex: '#ffe3a8', alpha: 0.44 },
+  ];
+
+  const FACIAL_HAIR_STYLES = [
+    { id: 'none', label: 'Clean Shaven' },
+    { id: 'goatee-stache', label: 'Mustache & Goatee' },
+    { id: 'light-stubble', label: 'Designer Stubble' },
+    { id: 'trimmed-beard', label: 'Sculpted Full Beard' },
   ];
 
   const HAIR_STYLES = [
@@ -156,16 +165,23 @@
     { id: 'side-swept-curls', category: 'long', label: 'Gala Side Curls', desc: 'Lush volume swept over one shoulder' },
     { id: 'half-up-ribbon', category: 'long', label: 'Half-Up Royal', desc: 'Lifted half-crown with flowing waves' },
     { id: 'hollywood-blowout', category: 'long', label: 'Couture Blowout', desc: 'Bouncy layered salon waves' },
+    { id: 'boho-half-tendrils', category: 'long', label: 'Boho Half-Up Waves', desc: 'Long waves with wispy face-framing tendrils' },
+    { id: 'glossy-spiral-curls', category: 'long', label: 'Glossy Spiral Curls', desc: 'Rich spiral ringlets with swoop bang' },
     { id: 'marie-updo', category: 'updo', label: 'Court Chignon', desc: 'Sculpted royal updo with framing tendrils' },
     { id: 'braided-crown', category: 'updo', label: 'Imperial Plaits', desc: 'Woven royal halo braid & twin plaits' },
     { id: 'sleek-ponytail', category: 'updo', label: 'Runway High Pony', desc: 'Lifted crown tail with sculpted waves' },
     { id: 'romantic-bun', category: 'updo', label: 'Château Low Bun', desc: 'Soft parted chignon with loose wisps' },
     { id: 'milkmaid-braids', category: 'updo', label: 'Double Woven Crown', desc: 'Twinned braided crest around the head' },
+    { id: 'twin-buns-curled', category: 'updo', label: 'Curled Twin Puffs', desc: 'Playful half-up space buns with bouncy curls' },
+    { id: 'messy-high-halfbun', category: 'updo', label: 'Messy High Half-Bun', desc: 'Edgy top-knot with sleek long side tendrils' },
     { id: 'riviera-bob', category: 'short', label: 'Riviera French Bob', desc: 'Chic textured collar-length waves' },
     { id: 'couture-lob', category: 'short', label: 'Collarbone Lob', desc: 'Sleek angled long bob' },
     { id: 'wavy-curtain-shag', category: 'short', label: 'Curtain Layers', desc: 'Feathered shoulder-length layers' },
     { id: 'pixie-coiffure', category: 'short', label: 'Gamine Pixie', desc: 'Soft feathered crop framing cheekbones' },
     { id: 'slick-gala', category: 'short', label: 'Slicked-Back Gala', desc: 'Sleek editorial swept-back coiffure' },
+    { id: 'sleek-tucked-bob', category: 'short', label: 'Tucked Chin Bob', desc: 'Glossy chin-length bob tucked behind ears' },
+    { id: 'honey-curtain-shag', category: 'short', label: 'Curly Curtain Shag', desc: 'Voluminous layered curls with curtain fringe' },
+    { id: 'male-curl-fringe', category: 'short', label: 'Textured Curl Fringe', desc: 'Tapered crop with wavy curls falling forward' },
   ];
 
   const HAIR_COLOR_PRESETS = [
@@ -177,6 +193,9 @@
     { id: 'rosewood', label: 'Blush Rosewood', root: '#693c4a', tip: '#be7c8e', highlight: '#e7b1bf' },
     { id: 'silver-platinum', label: 'Silver Platinum', root: '#93919b', tip: '#e5e3eb', highlight: '#ffffff' },
     { id: 'burgundy', label: 'Velvet Burgundy', root: '#3c1622', tip: '#822741', highlight: '#b84c6a' },
+    { id: 'ginger-copper', label: 'Vivid Ginger', root: '#7c2e16', tip: '#c4572c', highlight: '#eb8f5e' },
+    { id: 'golden-blonde', label: 'Honey Gold', root: '#9c7838', tip: '#e3bd72', highlight: '#fff0be' },
+    { id: 'espresso-dark', label: 'Deep Espresso', root: '#241714', tip: '#3d2822', highlight: '#6b4d42' },
   ];
 
   const FACE_SLIDER_LIMITS = {
@@ -298,6 +317,7 @@
     const eyeObj = findById(EYE_COLORS, src.eyeColorId, 0);
 
     return {
+      gender: src.gender === 'male' ? 'male' : 'female',
       skinToneId: skinObj.id,
       undertone: undertoneObj.id,
       freckles: findById(FRECKLE_STYLES, src.freckles, 0).id,
@@ -305,6 +325,7 @@
       blush: findById(BLUSH_STYLES, src.blush, 1).id,
       blushIntensity: Number(clamp(src.blushIntensity !== undefined ? src.blushIntensity : 0.45, 0, 1).toFixed(2)),
       scar: findById(SCAR_STYLES, src.scar, 0).id,
+      facialHair: findById(FACIAL_HAIR_STYLES, src.facialHair, 0).id,
       eyeShape: findById(EYE_SHAPES, src.eyeShape, 0).id,
       eyeColorId: eyeObj.id,
       eyeColorHex: normalizeHex(src.eyeColorHex, eyeObj.hex),
@@ -377,6 +398,7 @@
     const under = findById(UNDERTONES, cfg.undertone, 1);
 
     return {
+      isMale: cfg.gender === 'male',
       base: mixHex(tone.base, under.shiftHex, under.weight),
       shadow: mixHex(tone.shadow, under.shiftHex, under.weight * 0.6),
       highlight: mixHex(tone.highlight, under.shiftHex, under.weight * 0.5),
@@ -769,11 +791,157 @@
           look.hairHighlightStrength
         );
       });
-    } else if (style === 'pixie-coiffure' || style === 'slick-gala') {
+    } else if (style === 'pixie-coiffure' || style === 'slick-gala' || style === 'male-curl-fringe') {
       ctx.fillStyle = grad;
       ctx.beginPath();
       ctx.ellipse(hc.x, hc.y - hr * 0.12, hr * 1.14, hr * 1.08, 0, 0, Math.PI * 2);
       ctx.fill();
+    } else if (style === 'boho-half-tendrils' || style === 'glossy-spiral-curls') {
+      const botY = j.bustY + hr * (style === 'glossy-spiral-curls' ? 2.85 : 2.65);
+      const spread = Math.max(hr * 2.02, f.shoulderHalf * 1.08);
+      ctx.fillStyle = deepShadow;
+      ctx.beginPath();
+      ctx.moveTo(hc.x - hr * 1.24, hc.y - hr * 0.15);
+      ctx.bezierCurveTo(hc.x - spread * 1.08, j.shoulderL.y, hc.x - spread * 1.02, botY - hr * 0.55, hc.x - spread * 0.82, botY);
+      ctx.quadraticCurveTo(hc.x, botY + hr * 0.5, hc.x + spread * 0.82, botY);
+      ctx.bezierCurveTo(hc.x + spread * 1.02, botY - hr * 0.55, hc.x + spread * 1.08, j.shoulderR.y, hc.x + hr * 1.24, hc.y - hr * 0.15);
+      ctx.closePath();
+      ctx.fill();
+
+      [-1, 1].forEach(function (side) {
+        drawWaveLock(
+          ctx,
+          hc.x + side * hr * 0.94,
+          hc.y - hr * 0.18,
+          hc.x + side * spread * 1.06,
+          j.shoulderL.y + hr * 0.2,
+          hc.x + side * spread * 0.68,
+          j.bustY + hr * 0.85,
+          hc.x + side * spread * 0.86,
+          botY - hr * 0.12,
+          hr * 0.6,
+          hr * 0.34,
+          grad,
+          deepShadow,
+          look.hairHighlightHex,
+          look.hairHighlightStrength
+        );
+        if (style === 'glossy-spiral-curls') {
+          drawWaveLock(
+            ctx,
+            hc.x + side * hr * 0.66,
+            hc.y + hr * 0.42,
+            hc.x + side * spread * 0.96,
+            j.bustY + hr * 0.45,
+            hc.x + side * spread * 1.02,
+            j.waistL.y,
+            hc.x + side * spread * 0.52,
+            botY - hr * 0.3,
+            hr * 0.52,
+            hr * 0.28,
+            grad,
+            deepShadow,
+            look.hairHighlightHex,
+            look.hairHighlightStrength
+          );
+        }
+      });
+    } else if (style === 'twin-buns-curled') {
+      // Half-up playful space buns on top + bouncy mid-length curled curtain behind
+      [-1, 1].forEach(function (side) {
+        const bx = hc.x + side * hr * 0.84;
+        const by = hc.y - hr * 1.04;
+        ctx.fillStyle = deepShadow;
+        ctx.beginPath();
+        ctx.arc(bx, by + hr * 0.04, hr * 0.48, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(bx, by, hr * 0.44, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      const botY = j.bustY + hr * 1.15;
+      [-1, 1].forEach(function (side) {
+        drawWaveLock(
+          ctx,
+          hc.x + side * hr * 0.96,
+          hc.y - hr * 0.15,
+          hc.x + side * hr * 1.56,
+          j.neckBase.y + hr * 0.25,
+          hc.x + side * hr * 1.48,
+          botY - hr * 0.35,
+          hc.x + side * hr * 0.98,
+          botY,
+          hr * 0.52,
+          hr * 0.3,
+          grad,
+          deepShadow,
+          look.hairHighlightHex,
+          look.hairHighlightStrength
+        );
+      });
+    } else if (style === 'messy-high-halfbun') {
+      // High edgy messy top-knot + sleek dark curtain behind shoulders
+      ctx.fillStyle = deepShadow;
+      ctx.beginPath();
+      ctx.ellipse(hc.x, hc.y - hr * 1.18, hr * 0.62, hr * 0.48, -0.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.ellipse(hc.x - hr * 0.04, hc.y - hr * 1.2, hr * 0.56, hr * 0.42, 0.08, 0, Math.PI * 2);
+      ctx.fill();
+      const botY = j.bustY + hr * 1.6;
+      const w = Math.max(hr * 1.44, f.shoulderHalf * 0.84);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(hc.x - hr * 1.08, hc.y - hr * 0.2);
+      ctx.bezierCurveTo(hc.x - w * 0.98, j.shoulderL.y, hc.x - w * 0.96, botY * 0.72, hc.x - w * 0.84, botY);
+      ctx.quadraticCurveTo(hc.x, botY + hr * 0.22, hc.x + w * 0.84, botY);
+      ctx.bezierCurveTo(hc.x + w * 0.96, botY * 0.72, hc.x + w * 0.98, j.shoulderR.y, hc.x + hr * 1.08, hc.y - hr * 0.2);
+      ctx.closePath();
+      ctx.fill();
+    } else if (style === 'sleek-tucked-bob') {
+      const botY = j.chin.y + hr * 0.38;
+      [-1, 1].forEach(function (side) {
+        drawWaveLock(
+          ctx,
+          hc.x + side * hr * 0.94,
+          hc.y - hr * 0.28,
+          hc.x + side * hr * 1.32,
+          hc.y + hr * 0.38,
+          hc.x + side * hr * 1.24,
+          botY - hr * 0.22,
+          hc.x + side * hr * 0.82,
+          botY,
+          hr * 0.42,
+          hr * 0.22,
+          grad,
+          deepShadow,
+          look.hairHighlightHex,
+          look.hairHighlightStrength
+        );
+      });
+    } else if (style === 'honey-curtain-shag') {
+      const botY = j.shoulderL.y + hr * 0.85;
+      [-1, 1].forEach(function (side) {
+        drawWaveLock(
+          ctx,
+          hc.x + side * hr * 0.98,
+          hc.y - hr * 0.2,
+          hc.x + side * hr * 1.66,
+          hc.y + hr * 0.55,
+          hc.x + side * hr * 1.62,
+          botY - hr * 0.3,
+          hc.x + side * hr * 1.02,
+          botY,
+          hr * 0.62,
+          hr * 0.34,
+          grad,
+          deepShadow,
+          look.hairHighlightHex,
+          look.hairHighlightStrength
+        );
+      });
     }
 
     ctx.restore();
@@ -1246,14 +1414,15 @@
         outerY = browY + hr * 0.04;
       }
 
-      const browThick =
+      const browThickBase =
         look.browStyle === 'feathered'
-          ? hr * 0.055
+          ? hr * 0.058
           : look.browStyle === 'sleek'
           ? hr * 0.034
-          : hr * 0.044;
+          : hr * 0.046;
+      const browThick = look.gender === 'male' ? browThickBase * 1.28 : browThickBase;
 
-      ctx.fillStyle = rgba(browColor, 0.88);
+      ctx.fillStyle = rgba(browColor, look.gender === 'male' ? 0.94 : 0.88);
       ctx.beginPath();
       ctx.moveTo(innerX, browY + browThick * 0.6);
       ctx.quadraticCurveTo(ex + side * eyeRx * 0.22, peakY - browThick * 0.6, outerBrowX, outerY);
@@ -1358,6 +1527,43 @@
     ctx.ellipse(hc.x, mouthY + lipH * 0.56, mouthW * 0.34, lipH * 0.2, 0, 0, Math.PI * 2);
     ctx.fill();
 
+    // 12. Masculine Facial Hair (Mustache, Goatee, Stubble, Sculpted Beard)
+    if (look.facialHair && look.facialHair !== 'none') {
+      const fhColor = mixHex(look.hairRootHex, '#18100d', 0.46);
+      if (look.facialHair === 'light-stubble' || look.facialHair === 'trimmed-beard') {
+        const isFull = look.facialHair === 'trimmed-beard';
+        ctx.fillStyle = rgba(fhColor, isFull ? 0.72 : 0.26);
+        ctx.beginPath();
+        ctx.moveTo(hc.x - cheekW * 0.88, hc.y + hr * 0.24);
+        ctx.bezierCurveTo(hc.x - jawW * 0.96, hc.y + hr * 0.72, hc.x - chinW * 1.05, chinY + hr * 0.02, hc.x, chinY + hr * 0.06);
+        ctx.bezierCurveTo(hc.x + chinW * 1.05, chinY + hr * 0.02, hc.x + jawW * 0.96, hc.y + hr * 0.72, hc.x + cheekW * 0.88, hc.y + hr * 0.24);
+        ctx.quadraticCurveTo(hc.x + mouthW * 1.15, mouthY - hr * 0.05, hc.x, mouthY - hr * 0.14);
+        ctx.quadraticCurveTo(hc.x - mouthW * 1.15, mouthY - hr * 0.05, hc.x - cheekW * 0.88, hc.y + hr * 0.24);
+        ctx.closePath();
+        ctx.fill();
+      }
+      if (look.facialHair === 'goatee-stache' || look.facialHair === 'trimmed-beard') {
+        // Crisp groomed mustache above upper lip
+        ctx.strokeStyle = rgba(fhColor, 0.88);
+        ctx.lineWidth = Math.max(1.8, hr * 0.062);
+        ctx.beginPath();
+        ctx.moveTo(hc.x - mouthW * 1.02, mouthY + hr * 0.02);
+        ctx.quadraticCurveTo(hc.x - mouthW * 0.42, mouthY - lipH * 1.48, hc.x, mouthY - lipH * 1.16);
+        ctx.quadraticCurveTo(hc.x + mouthW * 0.42, mouthY - lipH * 1.48, hc.x + mouthW * 1.02, mouthY + hr * 0.02);
+        ctx.stroke();
+
+        // Soul-patch + clean chin goatee
+        ctx.fillStyle = rgba(fhColor, 0.84);
+        ctx.beginPath();
+        ctx.moveTo(hc.x - mouthW * 0.36, mouthY + lipH * 1.45);
+        ctx.quadraticCurveTo(hc.x, mouthY + lipH * 1.85, hc.x + mouthW * 0.36, mouthY + lipH * 1.45);
+        ctx.lineTo(hc.x + mouthW * 0.62, chinY - hr * 0.02);
+        ctx.quadraticCurveTo(hc.x, chinY + hr * 0.06, hc.x - mouthW * 0.62, chinY - hr * 0.02);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
     ctx.restore();
   }
 
@@ -1421,9 +1627,37 @@
       ctx.quadraticCurveTo(hc.x - hr * 0.54, hc.y - hr * 0.78, hc.x - hr * 1.04, hc.y - hr * 0.06);
       ctx.closePath();
       ctx.fill();
+    } else if (style === 'male-curl-fringe') {
+      // Sculpted wavy top volume + organic curls across forehead
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(hc.x - hr * 1.02, hc.y - hr * 0.08);
+      ctx.bezierCurveTo(hc.x - hr * 1.08, hc.y - hr * 1.32, hc.x + hr * 1.08, hc.y - hr * 1.32, hc.x + hr * 1.02, hc.y - hr * 0.08);
+      ctx.quadraticCurveTo(hc.x + hr * 0.58, hc.y - hr * 0.54, hc.x, hc.y - hr * 0.44);
+      ctx.quadraticCurveTo(hc.x - hr * 0.58, hc.y - hr * 0.54, hc.x - hr * 1.02, hc.y - hr * 0.08);
+      ctx.closePath();
+      ctx.fill();
+      for (let c = -3; c <= 3; c++) {
+        const cxC = hc.x + c * hr * 0.26;
+        const cyC = hc.y - hr * (0.58 - Math.abs(c) * 0.04);
+        ctx.fillStyle = c % 2 === 0 ? grad : deepShadow;
+        ctx.beginPath();
+        ctx.ellipse(cxC, cyC, hr * 0.18, hr * 0.22, c * 0.14, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (style === 'sleek-tucked-bob') {
+      // Glossy blonde bob swept neatly behind ears (Look #2)
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(hc.x - hr * 1.06, hc.y - hr * 0.02);
+      ctx.bezierCurveTo(hc.x - hr * 1.1, hc.y - hr * 1.24, hc.x + hr * 1.1, hc.y - hr * 1.24, hc.x + hr * 1.06, hc.y - hr * 0.02);
+      ctx.quadraticCurveTo(hc.x + hr * 0.58, hc.y - hr * 0.72, hc.x + hr * 0.18, hc.y - hr * 0.8);
+      ctx.quadraticCurveTo(hc.x - hr * 0.58, hc.y - hr * 0.68, hc.x - hr * 1.06, hc.y - hr * 0.02);
+      ctx.closePath();
+      ctx.fill();
     } else {
-      // Full voluminous parted crown + graceful face-framing waves (matching Screenshot 1!)
-      const partShift = style === 'side-swept-curls' || style === 'couture-lob' ? hr * 0.28 : 0;
+      // Full voluminous parted crown + graceful face-framing waves / tendrils
+      const partShift = style === 'side-swept-curls' || style === 'couture-lob' || style === 'glossy-spiral-curls' ? hr * 0.28 : 0;
 
       // Crown roots dome
       ctx.fillStyle = grad;
@@ -1442,8 +1676,12 @@
         style === 'side-swept-curls' ||
         style === 'mermaid-curls' ||
         style === 'half-up-ribbon' ||
-        style === 'hollywood-blowout';
-      const frameEndY = isLong ? j.clavicleY + hr * 0.88 : hc.y + hr * 0.92;
+        style === 'hollywood-blowout' ||
+        style === 'boho-half-tendrils' ||
+        style === 'glossy-spiral-curls' ||
+        style === 'messy-high-halfbun';
+      const isCurtain = style === 'honey-curtain-shag' || style === 'wavy-curtain-shag';
+      const frameEndY = isLong ? j.clavicleY + hr * 0.88 : isCurtain ? hc.y + hr * 1.25 : hc.y + hr * 0.92;
 
       [-1, 1].forEach(function (side) {
         const rootX = hc.x + partShift + side * hr * 0.06;
@@ -1526,6 +1764,7 @@
     EYESHADOW_PALETTES: EYESHADOW_PALETTES,
     LIPSTICK_SHADES: LIPSTICK_SHADES,
     HIGHLIGHTERS: HIGHLIGHTERS,
+    FACIAL_HAIR_STYLES: FACIAL_HAIR_STYLES,
     HAIR_STYLES: HAIR_STYLES,
     HAIR_COLOR_PRESETS: HAIR_COLOR_PRESETS,
     FACE_SLIDER_LIMITS: FACE_SLIDER_LIMITS,

@@ -17,6 +17,8 @@
     { id: 'pearl-studs', label: 'Versailles Pearls' },
     { id: 'gold-chandelier', label: 'Gold Chandeliers' },
     { id: 'diamond-hoops', label: 'Diamond Drops' },
+    { id: 'gold-hoops', label: 'Gold Hoops' },
+    { id: 'gold-drops', label: 'Gold Pendant Drops' },
   ];
 
   const NECKLACES = [
@@ -25,6 +27,16 @@
     { id: 'diamond-choker', label: 'Imperial Choker' },
     { id: 'layered-pearls', label: 'Pearl Strand' },
     { id: 'gold-medallion', label: 'Sunburst Locket' },
+    { id: 'black-choker', label: 'Black Choker' },
+    { id: 'pearl-choker', label: 'Pearl Choker' },
+    { id: 'gold-charm-pendant', label: 'Gold Charm Necklace' },
+  ];
+
+  const BRACELETS = [
+    { id: 'none', label: 'No Bracelets' },
+    { id: 'gold-bangles', label: 'Stacked Gold Bangles' },
+    { id: 'cobalt-silver-cuffs', label: 'Cobalt & Silver Bangles' },
+    { id: 'layered-pearl-cuffs', label: 'Silver & Pearl Cuffs' },
   ];
 
   const GLOVES = [
@@ -47,6 +59,9 @@
     { id: 'riviera-sandals', label: 'Riviera Wedge Sandals' },
     { id: 'satin-mules', label: 'Bedroom Silk Mules' },
     { id: 'riding-boots', label: 'Equestrian Boots' },
+    { id: 'white-lace-boots', label: 'White Lace-Up Boots' },
+    { id: 'thigh-boots', label: 'Black Thigh-High Boots' },
+    { id: 'chunky-sneakers', label: 'Chunky Street Sneakers' },
     { id: 'barefoot', label: 'Barefoot' },
   ];
 
@@ -64,6 +79,7 @@
       crown: findById(CROWNS, src.crown, 1).id,
       earrings: findById(EARRINGS, src.earrings, 1).id,
       necklace: findById(NECKLACES, src.necklace, 1).id,
+      bracelets: findById(BRACELETS, src.bracelets, 0).id,
       gloves: findById(GLOVES, src.gloves, 0).id,
       eyewear: findById(EYEWEAR, src.eyewear, 0).id,
       shoes: findById(SHOES, src.shoes, 0).id,
@@ -75,6 +91,7 @@
       crown: 'sapphire-sovereign',
       earrings: 'sapphire-drops',
       necklace: 'sapphire-pendant',
+      bracelets: 'none',
       gloves: 'none',
       eyewear: 'none',
       shoes: 'royal-pumps',
@@ -139,6 +156,61 @@
           ctx.beginPath();
           ctx.ellipse(ank.x, ank.y + f.armThickness * 0.58, w * 0.82, f.armThickness * 0.34, 0, 0, Math.PI * 2);
           ctx.fill();
+        } else if (acc.shoes === 'white-lace-boots') {
+          const knee = side < 0 ? j.kneeL : j.kneeR;
+          const bootTopY = knee.y + (ank.y - knee.y) * 0.28;
+          ctx.fillStyle = '#f3f1ed';
+          ctx.beginPath();
+          ctx.moveTo(knee.x - f.armThickness * 1.0, bootTopY);
+          ctx.lineTo(ank.x - w, ank.y + f.armThickness * 0.92);
+          ctx.quadraticCurveTo(ank.x, ank.y + f.armThickness * 1.44, ank.x + w, ank.y + f.armThickness * 0.92);
+          ctx.lineTo(knee.x + f.armThickness * 1.0, bootTopY);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = '#c8c3bb';
+          ctx.lineWidth = Math.max(0.9, hr * 0.028);
+          ctx.stroke();
+          // Front cross-lacing + dark sole
+          ctx.fillStyle = '#252328';
+          ctx.fillRect(ank.x - w * 1.02, ank.y + f.armThickness * 0.92, w * 2.04, f.armThickness * 0.24);
+          ctx.strokeStyle = '#8b8691';
+          ctx.lineWidth = Math.max(0.8, hr * 0.022);
+          for (let li = 0; li < 4; li++) {
+            const ly = bootTopY + (ank.y - bootTopY) * (0.2 + li * 0.18);
+            ctx.beginPath();
+            ctx.moveTo(ank.x - w * 0.42, ly);
+            ctx.lineTo(ank.x + w * 0.42, ly + hr * 0.06);
+            ctx.moveTo(ank.x + w * 0.42, ly);
+            ctx.lineTo(ank.x - w * 0.42, ly + hr * 0.06);
+            ctx.stroke();
+          }
+        } else if (acc.shoes === 'thigh-boots') {
+          const hip = side < 0 ? j.hipL : j.hipR;
+          const knee = side < 0 ? j.kneeL : j.kneeR;
+          const bootTopY = hip.y + (knee.y - hip.y) * 0.56;
+          ctx.fillStyle = '#19181d';
+          ctx.beginPath();
+          ctx.moveTo(knee.x - f.thighHalf * 0.68, bootTopY);
+          ctx.lineTo(knee.x - f.armThickness * 0.96, knee.y);
+          ctx.lineTo(ank.x - w, ank.y + f.armThickness * 0.94);
+          ctx.quadraticCurveTo(ank.x, ank.y + f.armThickness * 1.48, ank.x + w, ank.y + f.armThickness * 0.94);
+          ctx.lineTo(knee.x + f.armThickness * 0.96, knee.y);
+          ctx.lineTo(knee.x + f.thighHalf * 0.68, bootTopY);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = '#3b3742';
+          ctx.lineWidth = Math.max(0.9, hr * 0.028);
+          ctx.stroke();
+        } else if (acc.shoes === 'chunky-sneakers') {
+          ctx.fillStyle = '#ece9e4';
+          ctx.beginPath();
+          ctx.ellipse(ank.x, ank.y + f.armThickness * 0.78, w * 1.12, f.armThickness * 0.58, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(ank.x - w * 1.1, ank.y + f.armThickness * 0.85, w * 2.2, f.armThickness * 0.34);
+          ctx.strokeStyle = '#b4b1aa';
+          ctx.lineWidth = Math.max(0.9, hr * 0.026);
+          ctx.strokeRect(ank.x - w * 1.1, ank.y + f.armThickness * 0.85, w * 2.2, f.armThickness * 0.34);
         } else {
           ctx.fillStyle = acc.shoes === 'ivory-slippers' ? '#f4ece2' : '#253966';
           ctx.beginPath();
@@ -237,8 +309,37 @@
             ctx.stroke();
           }
         });
+      } else if (acc.necklace === 'black-choker') {
+        const chokerH = hr * 0.16;
+        ctx.fillStyle = '#18151b';
+        ctx.beginPath();
+        ctx.moveTo(cx - neckW * 1.02, topNeckY + hr * 0.06);
+        ctx.quadraticCurveTo(cx, topNeckY + hr * 0.16, cx + neckW * 1.02, topNeckY + hr * 0.06);
+        ctx.lineTo(cx + neckW * 1.06, topNeckY + chokerH + hr * 0.06);
+        ctx.quadraticCurveTo(cx, topNeckY + chokerH + hr * 0.16, cx - neckW * 1.06, topNeckY + chokerH + hr * 0.06);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#cfd4de';
+        ctx.beginPath();
+        ctx.arc(cx, topNeckY + chokerH * 0.68 + hr * 0.08, Math.max(1.6, hr * 0.05), 0, Math.PI * 2);
+        ctx.fill();
+      } else if (acc.necklace === 'pearl-choker') {
+        const count = 8;
+        for (let i = 0; i < count; i++) {
+          const t = i / (count - 1);
+          const ang = (t - 0.5) * Math.PI * 0.78;
+          const px = cx + Math.sin(ang) * neckW * 1.06;
+          const py = topNeckY + hr * 0.14 + Math.cos(ang) * hr * 0.12;
+          ctx.fillStyle = '#fff9f2';
+          ctx.beginPath();
+          ctx.arc(px, py, Math.max(1.8, hr * 0.058), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(176, 152, 128, 0.52)';
+          ctx.lineWidth = 0.7;
+          ctx.stroke();
+        }
       } else {
-        // Delicate gold chain + Sapphire Pendant or Sunburst Medallion (like Screenshot 1)
+        // Delicate gold chain + Sapphire Pendant, Sunburst Medallion, or Gold Charm Pendant
         ctx.strokeStyle = '#d4af55';
         ctx.lineWidth = Math.max(1.1, hr * 0.032);
         ctx.beginPath();
@@ -248,17 +349,27 @@
 
         const py = dropY + hr * 0.16;
         ctx.fillStyle = '#d4af55';
-        ctx.beginPath();
-        ctx.ellipse(cx, py, hr * 0.11, hr * 0.14, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = acc.necklace === 'sapphire-pendant' ? '#2c61b0' : '#f7dc88';
-        ctx.beginPath();
-        ctx.ellipse(cx, py, hr * 0.068, hr * 0.095, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = 'rgba(255,255,255,0.85)';
-        ctx.beginPath();
-        ctx.arc(cx - hr * 0.02, py - hr * 0.03, Math.max(0.8, hr * 0.022), 0, Math.PI * 2);
-        ctx.fill();
+        if (acc.necklace === 'gold-charm-pendant') {
+          ctx.beginPath();
+          ctx.arc(cx, py, hr * 0.095, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fff6d1';
+          ctx.beginPath();
+          ctx.arc(cx, py, hr * 0.05, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.ellipse(cx, py, hr * 0.11, hr * 0.14, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = acc.necklace === 'sapphire-pendant' ? '#2c61b0' : '#f7dc88';
+          ctx.beginPath();
+          ctx.ellipse(cx, py, hr * 0.068, hr * 0.095, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.85)';
+          ctx.beginPath();
+          ctx.arc(cx - hr * 0.02, py - hr * 0.03, Math.max(0.8, hr * 0.022), 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
     }
 
@@ -273,7 +384,22 @@
         ctx.arc(ex, ey, Math.max(1.3, hr * 0.044), 0, Math.PI * 2);
         ctx.fill();
 
-        if (acc.earrings === 'sapphire-drops' || acc.earrings === 'diamond-drops' || acc.earrings === 'diamond-hoops') {
+        if (acc.earrings === 'gold-hoops') {
+          ctx.strokeStyle = '#e0b956';
+          ctx.lineWidth = Math.max(1.4, hr * 0.042);
+          ctx.beginPath();
+          ctx.arc(ex, ey + hr * 0.14, hr * 0.15, 0, Math.PI * 2);
+          ctx.stroke();
+        } else if (acc.earrings === 'gold-drops') {
+          ctx.fillStyle = '#e0b956';
+          ctx.beginPath();
+          ctx.ellipse(ex, ey + hr * 0.2, hr * 0.075, hr * 0.16, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fff3ca';
+          ctx.beginPath();
+          ctx.arc(ex, ey + hr * 0.15, hr * 0.032, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (acc.earrings === 'sapphire-drops' || acc.earrings === 'diamond-drops' || acc.earrings === 'diamond-hoops') {
           const dropY = ey + hr * 0.17;
           ctx.fillStyle = '#d4af55';
           ctx.beginPath();
@@ -296,6 +422,34 @@
           ctx.lineTo(ex - hr * 0.06, ey + hr * 0.22);
           ctx.lineTo(ex + hr * 0.06, ey + hr * 0.22);
           ctx.closePath();
+          ctx.stroke();
+        }
+      });
+    }
+
+    // 2b. Wrist Bracelets & Stacked Bangles
+    if (acc.bracelets !== 'none') {
+      [-1, 1].forEach(function (side) {
+        const wr = side < 0 ? j.wristL : j.wristR;
+        const elb = side < 0 ? j.elbowL : j.elbowR;
+        const dx = elb.x - wr.x;
+        const dy = elb.y - wr.y;
+        const halfW = f.armThickness * 0.62;
+        for (let b = 0; b < 4; b++) {
+          const t = 0.05 + b * 0.055;
+          const bx = wr.x + dx * t;
+          const by = wr.y + dy * t;
+          if (acc.bracelets === 'gold-bangles') {
+            ctx.strokeStyle = b % 2 === 0 ? '#dfb654' : '#c69334';
+          } else if (acc.bracelets === 'cobalt-silver-cuffs') {
+            ctx.strokeStyle = b % 2 === 0 ? '#2458b8' : '#dde3ee';
+          } else {
+            ctx.strokeStyle = b % 2 === 0 ? '#f8f5ef' : '#cfd5df';
+          }
+          ctx.lineWidth = Math.max(1.6, hr * 0.048);
+          ctx.beginPath();
+          ctx.moveTo(bx - halfW, by);
+          ctx.lineTo(bx + halfW, by);
           ctx.stroke();
         }
       });
@@ -447,7 +601,8 @@
 
     addGroup('Crowns & Tiaras', CROWNS, 'crown', 'cas-grid');
     addGroup('Earrings', EARRINGS, 'earrings', 'cas-grid');
-    addGroup('Necklaces', NECKLACES, 'necklace', 'cas-grid');
+    addGroup('Necklaces & Chokers', NECKLACES, 'necklace', 'cas-grid');
+    addGroup('Bracelets & Bangles', BRACELETS, 'bracelets', 'cas-grid');
     addGroup('Opera Gloves', GLOVES, 'gloves', 'cas-grid');
     addGroup('Eyewear', EYEWEAR, 'eyewear', 'cas-grid-3');
     addGroup('Footwear', SHOES, 'shoes', 'cas-grid');
@@ -457,6 +612,7 @@
     CROWNS: CROWNS,
     EARRINGS: EARRINGS,
     NECKLACES: NECKLACES,
+    BRACELETS: BRACELETS,
     GLOVES: GLOVES,
     EYEWEAR: EYEWEAR,
     SHOES: SHOES,

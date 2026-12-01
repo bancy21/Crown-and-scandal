@@ -68,6 +68,62 @@
       defaultTheme: 'noir-satin',
     },
     {
+      id: 'boho-ivory-maxi',
+      category: 'casual',
+      label: 'Ivory Halter & Tiered Maxi',
+      desc: 'Draped ivory cowl halter crop top with flowing tiered maxi skirt',
+      defaultTheme: 'ivory-gold',
+    },
+    {
+      id: 'shearling-flare-jeans',
+      category: 'casual',
+      label: 'Pastel Shearling & Flares',
+      desc: 'Pastel pink shearling collared zip jacket & low-rise flare denim',
+      defaultTheme: 'pastel-rose-denim',
+    },
+    {
+      id: 'argyle-mini-bolero',
+      category: 'casual',
+      label: 'Argyle Mini & Bolero',
+      desc: 'Blue diamond argyle halter mini dress with sheer pastel cardigan',
+      defaultTheme: 'periwinkle-argyle',
+    },
+    {
+      id: 'grunge-stripe-shorts',
+      category: 'casual',
+      label: 'Striped Knit & Fishnets',
+      desc: 'Off-shoulder striped knit top, studded shorts & diamond tights',
+      defaultTheme: 'grunge-charcoal',
+    },
+    {
+      id: 'midnight-butterfly-flares',
+      category: 'casual',
+      label: 'Cowl Halter & Cutout Flares',
+      desc: 'Black cowl halter crop top & low-rise silver butterfly flares',
+      defaultTheme: 'noir-satin',
+    },
+    {
+      id: 'cobalt-floral-sundress',
+      category: 'casual',
+      label: 'Cobalt Floral Midi Dress',
+      desc: 'Fitted cream sleeveless midi sundress with vivid cobalt florals',
+      defaultTheme: 'cobalt-ivory',
+    },
+    {
+      id: 'plaid-tiecrop-widejeans',
+      category: 'casual',
+      label: 'Plaid Tie-Crop & Wide Denim',
+      desc: 'Navy tartan tie-front crop top with light-wash pocket cargo jeans',
+      defaultTheme: 'plaid-denim',
+    },
+    {
+      id: 'chore-jacket-widejeans',
+      category: 'casual',
+      label: 'Utility Chore Jacket & Denim',
+      desc: 'Dark espresso boxy utility jacket over black tee & baggy slate jeans',
+      defaultTheme: 'espresso-slate',
+    },
+    {
       id: 'silk-robe-pajamas',
       category: 'pajamas',
       label: 'Silk Lounge Pajamas',
@@ -107,6 +163,12 @@
     { id: 'midnight-sapphire', label: 'Midnight Sapphire', primary: '#21355c', secondary: '#cfd7e8', accent: '#4d7ad1', trim: '#eaeff8' },
     { id: 'blush-rose', label: 'Versailles Rose', primary: '#c77087', secondary: '#d8b468', accent: '#f3cad5', trim: '#fff6f5' },
     { id: 'noir-satin', label: 'Noir & Champagne', primary: '#252026', secondary: '#d4af55', accent: '#9d7d43', trim: '#f4ebe1' },
+    { id: 'pastel-rose-denim', label: 'Pastel Rose & Denim', primary: '#eeb4c5', secondary: '#2d3f60', accent: '#f7eee8', trim: '#fff7f4' },
+    { id: 'periwinkle-argyle', label: 'Periwinkle Argyle', primary: '#a8cbe8', secondary: '#2f5f9e', accent: '#ffffff', trim: '#e6f1fa' },
+    { id: 'grunge-charcoal', label: 'Grunge Charcoal', primary: '#27262c', secondary: '#141418', accent: '#8c909c', trim: '#60636e' },
+    { id: 'cobalt-ivory', label: 'Cobalt & Ivory', primary: '#f3eee8', secondary: '#1c4fb8', accent: '#4e88e6', trim: '#dce8fa' },
+    { id: 'plaid-denim', label: 'Navy Plaid & Wash', primary: '#274375', secondary: '#7fa1c8', accent: '#e5e9f2', trim: '#1d2d4a' },
+    { id: 'espresso-slate', label: 'Espresso & Charcoal', primary: '#493125', secondary: '#4d525c', accent: '#1e1c20', trim: '#a68974' },
   ];
 
   let activeCategory = 'all';
@@ -885,7 +947,435 @@
       }
 
     // ---------------------------------------------------------
-    // 10. PAJAMAS: SILK LOUNGE PAJAMAS (Cami + Shorts)
+    // 10. CASUAL: IVORY HALTER CROP & TIERED MAXI SKIRT (Look #1)
+    // ---------------------------------------------------------
+    } else if (cfg.outfitId === 'boho-ivory-maxi') {
+      const topGrad = ctx.createLinearGradient(cx - f.bustHalf, j.neckBase.y, cx + f.bustHalf, j.waistL.y);
+      topGrad.addColorStop(0, col.trim);
+      topGrad.addColorStop(0.55, col.primary);
+      topGrad.addColorStop(1, col.primaryDark);
+
+      // Halter tie strap around neck
+      ctx.strokeStyle = col.primary;
+      ctx.lineWidth = Math.max(1.8, hr * 0.065);
+      [-1, 1].forEach(function (side) {
+        ctx.beginPath();
+        ctx.moveTo(cx + side * f.bustHalf * 0.62, topY + hr * 0.1);
+        ctx.lineTo(cx + side * f.neckHalf * 0.96, j.neck.y + hr * 0.18);
+        ctx.stroke();
+      });
+
+      // Cowl halter crop top stopping above midriff
+      const cropBotY = j.bustY + hr * 0.54;
+      ctx.fillStyle = topGrad;
+      ctx.beginPath();
+      ctx.moveTo(cx - f.bustHalf * 0.92, topY + hr * 0.08);
+      ctx.quadraticCurveTo(cx, topY + hr * 0.34, cx + f.bustHalf * 0.92, topY + hr * 0.08);
+      ctx.lineTo(cx + f.waistHalf * 1.02, cropBotY);
+      ctx.quadraticCurveTo(cx, cropBotY + hr * 0.14, cx - f.waistHalf * 1.02, cropBotY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Long tiered ivory maxi skirt with dark contrast waistband
+      const skirtTopY = j.highHipL.y - hr * 0.08;
+      const maxiHemY = j.ankleL.y + hr * 0.35;
+      const maxiFlare = skirtHipMax * 1.56;
+      const skGrad = ctx.createLinearGradient(cx - maxiFlare, skirtTopY, cx + maxiFlare, maxiHemY);
+      skGrad.addColorStop(0, col.trim);
+      skGrad.addColorStop(0.5, col.primary);
+      skGrad.addColorStop(1, col.primaryDark);
+
+      ctx.fillStyle = skGrad;
+      ctx.beginPath();
+      ctx.moveTo(cx - highHipW, skirtTopY);
+      ctx.lineTo(cx + highHipW, skirtTopY);
+      ctx.bezierCurveTo(cx + lowerHipW * 1.12, j.hipR.y, cx + maxiFlare * 1.05, j.kneeR.y, cx + maxiFlare, maxiHemY);
+      ctx.quadraticCurveTo(cx, maxiHemY + hr * 0.28, cx - maxiFlare, maxiHemY);
+      ctx.bezierCurveTo(cx - maxiFlare * 1.05, j.kneeL.y, cx - lowerHipW * 1.12, j.hipL.y, cx - highHipW, skirtTopY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Black waistband + waist piping + tier seams
+      ctx.fillStyle = '#1b181d';
+      ctx.fillRect(cx - highHipW, skirtTopY, highHipW * 2, hr * 0.22);
+      ctx.strokeStyle = rgba(col.primaryDark, 0.42);
+      ctx.lineWidth = Math.max(1.0, hr * 0.032);
+      [0.32, 0.64].forEach(function (frac) {
+        const ty = skirtTopY + (maxiHemY - skirtTopY) * frac;
+        const tw = highHipW + (maxiFlare - highHipW) * frac;
+        ctx.beginPath();
+        ctx.moveTo(cx - tw, ty);
+        ctx.quadraticCurveTo(cx, ty + hr * 0.14, cx + tw, ty);
+        ctx.stroke();
+      });
+
+    // ---------------------------------------------------------
+    // 11. CASUAL: PASTEL SHEARLING JACKET & FLARE JEANS (Look #2)
+    // ---------------------------------------------------------
+    } else if (cfg.outfitId === 'shearling-flare-jeans') {
+      // Dark wash low-rise flare jeans
+      const pantBotY = j.ankleL.y + hr * 0.28;
+      const denGrad = ctx.createLinearGradient(cx - lowerHipW, j.highHipL.y, cx + lowerHipW, pantBotY);
+      denGrad.addColorStop(0, col.secondary);
+      denGrad.addColorStop(0.6, mixHex(col.secondary, '#121a2d', 0.45));
+      denGrad.addColorStop(1, '#141b2c');
+
+      ctx.fillStyle = denGrad;
+      [-1, 1].forEach(function (side) {
+        const knee = side < 0 ? j.kneeL : j.kneeR;
+        const ank = side < 0 ? j.ankleL : j.ankleR;
+        const outTop = cx + side * highHipW * 1.02;
+        const outHip = cx + side * lowerHipW * 1.04;
+        ctx.beginPath();
+        ctx.moveTo(cx, j.highHipL.y);
+        ctx.lineTo(outTop, j.highHipL.y);
+        ctx.quadraticCurveTo(outHip, j.hipL.y + hr * 0.2, knee.x + side * f.armThickness * 1.15, knee.y);
+        ctx.lineTo(ank.x + side * f.armThickness * 1.65, pantBotY);
+        ctx.lineTo(ank.x - side * f.armThickness * 1.05, pantBotY);
+        ctx.lineTo(knee.x - side * f.armThickness * 0.92, knee.y);
+        ctx.lineTo(cx, j.hipL.y + f.thighHalf * 0.56);
+        ctx.closePath();
+        ctx.fill();
+      });
+
+      // Cream turtleneck inner top
+      ctx.fillStyle = col.accent;
+      ctx.beginPath();
+      ctx.moveTo(cx - f.neckHalf * 1.1, j.neck.y + hr * 0.08);
+      ctx.lineTo(cx + f.neckHalf * 1.1, j.neck.y + hr * 0.08);
+      ctx.lineTo(cx + f.bustHalf * 0.96, j.waistR.y + hr * 0.1);
+      ctx.lineTo(cx - f.bustHalf * 0.96, j.waistL.y + hr * 0.1);
+      ctx.closePath();
+      ctx.fill();
+
+      // Pastel pink cropped shearling sleeves + jacket
+      drawFittedSleeve(ctx, rig, -1, 0, 0.92, col.primary, col.primaryDark, col.trim);
+      drawFittedSleeve(ctx, rig, 1, 0, 0.92, col.primary, col.primaryDark, col.trim);
+
+      const jktGrad = ctx.createLinearGradient(cx - f.shoulderHalf, j.neckBase.y, cx + f.shoulderHalf, j.waistL.y);
+      jktGrad.addColorStop(0, col.primaryLight);
+      jktGrad.addColorStop(0.5, col.primary);
+      jktGrad.addColorStop(1, col.primaryDark);
+      [-1, 1].forEach(function (side) {
+        ctx.fillStyle = jktGrad;
+        ctx.beginPath();
+        ctx.moveTo(cx + side * f.neckHalf * 0.95, j.neckBase.y + hr * 0.08);
+        ctx.lineTo(cx + side * f.shoulderHalf * 0.85, j.shoulderL.y + hr * 0.08);
+        ctx.lineTo(cx + side * (f.waistHalf + pad), j.waistL.y + hr * 0.06);
+        ctx.lineTo(cx + side * hr * 0.1, j.waistL.y + hr * 0.06);
+        ctx.lineTo(cx + side * hr * 0.12, j.neckBase.y + hr * 0.25);
+        ctx.closePath();
+        ctx.fill();
+
+        // Fuzzy cream shearling lapel collar
+        ctx.fillStyle = col.trim;
+        ctx.beginPath();
+        ctx.ellipse(cx + side * f.neckHalf * 1.38, j.neckBase.y + hr * 0.3, hr * 0.34, hr * 0.22, side * 0.38, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+    // ---------------------------------------------------------
+    // 12. CASUAL: ARGYLE MINI DRESS & SHEER BOLERO (Look #3)
+    // ---------------------------------------------------------
+    } else if (cfg.outfitId === 'argyle-mini-bolero') {
+      const miniHemY = j.hipL.y + f.thighHalf * 1.48;
+      const miniFlare = lowerHipW * 1.16;
+      const drGrad = ctx.createLinearGradient(cx - miniFlare, topY, cx + miniFlare, miniHemY);
+      drGrad.addColorStop(0, col.primary);
+      drGrad.addColorStop(0.5, col.secondary);
+      drGrad.addColorStop(1, mixHex(col.secondary, '#10213d', 0.35));
+
+      ctx.fillStyle = drGrad;
+      ctx.beginPath();
+      ctx.moveTo(cx - f.bustHalf * 0.96, topY + hr * 0.08);
+      ctx.lineTo(cx + f.bustHalf * 0.96, topY + hr * 0.08);
+      ctx.lineTo(cx + f.waistHalf + pad, j.waistR.y);
+      ctx.bezierCurveTo(cx + highHipW, j.highHipR.y, cx + miniFlare, j.hipR.y + hr * 0.2, cx + miniFlare, miniHemY);
+      ctx.quadraticCurveTo(cx, miniHemY + hr * 0.18, cx - miniFlare, miniHemY);
+      ctx.bezierCurveTo(cx - miniFlare, j.hipL.y + hr * 0.2, cx - highHipW, j.highHipL.y, cx - f.waistHalf - pad, j.waistL.y);
+      ctx.closePath();
+      ctx.fill();
+
+      // Argyle diamond lattice motif
+      ctx.fillStyle = col.accent;
+      for (let row = 0; row < 4; row++) {
+        const dy = topY + hr * 0.48 + row * hr * 0.62;
+        const count = row % 2 === 0 ? 3 : 2;
+        for (let ci = 0; ci < count; ci++) {
+          const dx = cx + (ci - (count - 1) * 0.5) * hr * 0.68;
+          ctx.beginPath();
+          ctx.moveTo(dx, dy - hr * 0.26);
+          ctx.lineTo(dx + hr * 0.24, dy);
+          ctx.lineTo(dx, dy + hr * 0.26);
+          ctx.lineTo(dx - hr * 0.24, dy);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+
+      // Sheer pale blue cardigan sleeves
+      drawFittedSleeve(ctx, rig, -1, 0, 0.92, rgba(col.primary, 0.72), col.secondary, col.trim);
+      drawFittedSleeve(ctx, rig, 1, 0, 0.92, rgba(col.primary, 0.72), col.secondary, col.trim);
+
+    // ---------------------------------------------------------
+    // 13. CASUAL: STRIPED OFF-SHOULDER & STUDDED SHORTS (Look #4)
+    // ---------------------------------------------------------
+    } else if (cfg.outfitId === 'grunge-stripe-shorts') {
+      // Diamond fishnet tights across legs before shorts
+      ctx.strokeStyle = 'rgba(28, 25, 32, 0.42)';
+      ctx.lineWidth = 0.85;
+      [-1, 1].forEach(function (side) {
+        const hip = side < 0 ? j.hipL : j.hipR;
+        const knee = side < 0 ? j.kneeL : j.kneeR;
+        for (let k = 0; k < 5; k++) {
+          const y0 = hip.y + (knee.y - hip.y) * (k / 5);
+          ctx.beginPath();
+          ctx.moveTo(knee.x - f.armThickness * 1.1, y0);
+          ctx.lineTo(knee.x + f.armThickness * 1.1, y0 + hr * 0.22);
+          ctx.moveTo(knee.x + f.armThickness * 1.1, y0);
+          ctx.lineTo(knee.x - f.armThickness * 1.1, y0 + hr * 0.22);
+          ctx.stroke();
+        }
+      });
+
+      // Off-shoulder dark striped knit + long striped sleeves
+      drawFittedSleeve(ctx, rig, -1, 0.24, 0.96, col.primary, col.secondary, col.accent);
+      drawFittedSleeve(ctx, rig, 1, 0.24, 0.96, col.primary, col.secondary, col.accent);
+
+      const knitGrad = ctx.createLinearGradient(cx - f.bustHalf, topY, cx + f.bustHalf, j.waistL.y);
+      knitGrad.addColorStop(0, col.primary);
+      knitGrad.addColorStop(1, col.secondary);
+      ctx.fillStyle = knitGrad;
+      ctx.beginPath();
+      ctx.moveTo(cx - f.shoulderHalf * 0.96, j.shoulderL.y + hr * 0.16);
+      ctx.lineTo(cx + f.shoulderHalf * 0.96, j.shoulderR.y + hr * 0.16);
+      ctx.lineTo(cx + f.waistHalf + pad, j.waistR.y + hr * 0.08);
+      ctx.lineTo(cx - f.waistHalf - pad, j.waistL.y + hr * 0.08);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = rgba(col.accent, 0.42);
+      ctx.lineWidth = Math.max(1.2, hr * 0.045);
+      for (let s = 0; s < 4; s++) {
+        const sy = topY + hr * 0.18 + s * hr * 0.34;
+        ctx.beginPath();
+        ctx.moveTo(cx - f.bustHalf * 0.96, sy);
+        ctx.lineTo(cx + f.bustHalf * 0.96, sy);
+        ctx.stroke();
+      }
+
+      // Studded low-rise black denim micro-shorts
+      const shBotY = j.hipL.y + f.thighHalf * 0.85;
+      ctx.fillStyle = '#151418';
+      ctx.beginPath();
+      ctx.moveTo(cx - highHipW, j.highHipL.y);
+      ctx.lineTo(cx + highHipW, j.highHipR.y);
+      ctx.lineTo(cx + lowerHipW * 1.04, shBotY);
+      ctx.lineTo(cx + hr * 0.1, shBotY);
+      ctx.lineTo(cx, j.hipL.y + f.thighHalf * 0.46);
+      ctx.lineTo(cx - hr * 0.1, shBotY);
+      ctx.lineTo(cx - lowerHipW * 1.04, shBotY);
+      ctx.closePath();
+      ctx.fill();
+
+    // ---------------------------------------------------------
+    // 14. CASUAL: BLACK HALTER & BUTTERFLY FLARES (Look #5)
+    // ---------------------------------------------------------
+    } else if (cfg.outfitId === 'midnight-butterfly-flares') {
+      // Low-rise black flares with silver butterfly hip cutout accent
+      const pantBotY = j.ankleL.y + hr * 0.28;
+      ctx.fillStyle = '#19171d';
+      [-1, 1].forEach(function (side) {
+        const knee = side < 0 ? j.kneeL : j.kneeR;
+        const ank = side < 0 ? j.ankleL : j.ankleR;
+        const outTop = cx + side * highHipW * 1.02;
+        const outHip = cx + side * lowerHipW * 1.04;
+        ctx.beginPath();
+        ctx.moveTo(cx, j.highHipL.y + hr * 0.05);
+        ctx.lineTo(outTop, j.highHipL.y + hr * 0.05);
+        ctx.quadraticCurveTo(outHip, j.hipL.y + hr * 0.22, knee.x + side * f.armThickness * 1.15, knee.y);
+        ctx.lineTo(ank.x + side * f.armThickness * 1.65, pantBotY);
+        ctx.lineTo(ank.x - side * f.armThickness * 1.05, pantBotY);
+        ctx.lineTo(knee.x - side * f.armThickness * 0.92, knee.y);
+        ctx.lineTo(cx, j.hipL.y + f.thighHalf * 0.56);
+        ctx.closePath();
+        ctx.fill();
+      });
+
+      // Silver butterfly hip accent on right hip
+      ctx.strokeStyle = '#dbe0ec';
+      ctx.lineWidth = Math.max(1.1, hr * 0.036);
+      ctx.beginPath();
+      ctx.ellipse(cx + highHipW * 0.68, j.highHipR.y + hr * 0.2, hr * 0.12, hr * 0.07, -0.3, 0, Math.PI * 2);
+      ctx.ellipse(cx + highHipW * 0.68, j.highHipR.y + hr * 0.29, hr * 0.1, hr * 0.06, 0.3, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Black cowl halter crop top
+      ctx.strokeStyle = '#19171d';
+      ctx.lineWidth = Math.max(1.6, hr * 0.055);
+      [-1, 1].forEach(function (side) {
+        ctx.beginPath();
+        ctx.moveTo(cx + side * f.bustHalf * 0.58, topY + hr * 0.08);
+        ctx.lineTo(cx + side * f.neckHalf * 0.96, j.neck.y + hr * 0.18);
+        ctx.stroke();
+      });
+      const cropBotY = j.bustY + hr * 0.52;
+      ctx.fillStyle = '#1c1920';
+      ctx.beginPath();
+      ctx.moveTo(cx - f.bustHalf * 0.92, topY + hr * 0.08);
+      ctx.quadraticCurveTo(cx, topY + hr * 0.36, cx + f.bustHalf * 0.92, topY + hr * 0.08);
+      ctx.lineTo(cx + f.waistHalf * 1.0, cropBotY);
+      ctx.quadraticCurveTo(cx, cropBotY + hr * 0.14, cx - f.waistHalf * 1.0, cropBotY);
+      ctx.closePath();
+      ctx.fill();
+
+    // ---------------------------------------------------------
+    // 15. CASUAL: COBALT FLORAL SUNDRESS (Look #6)
+    // ---------------------------------------------------------
+    } else if (cfg.outfitId === 'cobalt-floral-sundress') {
+      const midiHemY = j.kneeL.y + (j.ankleL.y - j.kneeL.y) * 0.34;
+      const midiFlare = lowerHipW * 1.24;
+      const fGrad = ctx.createLinearGradient(cx - midiFlare, topY, cx + midiFlare, midiHemY);
+      fGrad.addColorStop(0, col.primaryLight);
+      fGrad.addColorStop(0.55, col.primary);
+      fGrad.addColorStop(1, col.primaryDark);
+
+      ctx.strokeStyle = col.primary;
+      ctx.lineWidth = Math.max(1.8, hr * 0.058);
+      [-1, 1].forEach(function (side) {
+        ctx.beginPath();
+        ctx.moveTo(cx + side * f.bustHalf * 0.62, topY + hr * 0.08);
+        ctx.lineTo(cx + side * f.shoulderHalf * 0.56, j.neckBase.y + hr * 0.14);
+        ctx.stroke();
+      });
+
+      ctx.fillStyle = fGrad;
+      ctx.beginPath();
+      ctx.moveTo(cx - f.bustHalf - pad, topY + hr * 0.08);
+      ctx.quadraticCurveTo(cx, topY + hr * 0.24, cx + f.bustHalf + pad, topY + hr * 0.08);
+      ctx.lineTo(cx + f.waistHalf + pad, j.waistR.y);
+      ctx.bezierCurveTo(cx + highHipW, j.highHipR.y, cx + midiFlare, j.hipR.y + hr * 0.4, cx + midiFlare, midiHemY);
+      ctx.quadraticCurveTo(cx, midiHemY + hr * 0.22, cx - midiFlare, midiHemY);
+      ctx.bezierCurveTo(cx - midiFlare, j.hipL.y + hr * 0.4, cx - highHipW, j.highHipL.y, cx - f.waistHalf - pad, j.waistL.y);
+      ctx.closePath();
+      ctx.fill();
+
+      // Vivid cobalt-blue botanical floral clusters
+      const blooms = [
+        [-0.4, 0.2], [0.42, 0.26], [-0.15, 0.45], [0.22, 0.58],
+        [-0.55, 0.72], [0.05, 0.82], [0.58, 0.78], [-0.36, 1.05], [0.34, 1.1],
+      ];
+      blooms.forEach(function (pt, idx) {
+        const bx = cx + pt[0] * hr;
+        const by = topY + hr * 0.35 + pt[1] * (midiHemY - topY) * 0.78;
+        ctx.fillStyle = idx % 2 === 0 ? col.secondary : col.accent;
+        ctx.beginPath();
+        ctx.ellipse(bx, by, hr * 0.22, hr * 0.15, idx * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+    // ---------------------------------------------------------
+    // 16. CASUAL: PLAID TIE-CROP & WIDE JEANS (Look #7)
+    // ---------------------------------------------------------
+    } else if (cfg.outfitId === 'plaid-tiecrop-widejeans') {
+      // Light-wash wide-leg low-rise jeans with darker waistband & cargo pockets
+      const pantBotY = j.ankleL.y + hr * 0.28;
+      const wGrad = ctx.createLinearGradient(cx - lowerHipW, j.highHipL.y, cx + lowerHipW, pantBotY);
+      wGrad.addColorStop(0, col.secondary);
+      wGrad.addColorStop(1, mixHex(col.secondary, '#dce8f6', 0.28));
+
+      ctx.fillStyle = wGrad;
+      [-1, 1].forEach(function (side) {
+        const knee = side < 0 ? j.kneeL : j.kneeR;
+        const ank = side < 0 ? j.ankleL : j.ankleR;
+        const outTop = cx + side * highHipW * 1.04;
+        const outHip = cx + side * lowerHipW * 1.08;
+        ctx.beginPath();
+        ctx.moveTo(cx, j.highHipL.y);
+        ctx.lineTo(outTop, j.highHipL.y);
+        ctx.lineTo(outHip, j.hipL.y + hr * 0.25);
+        ctx.lineTo(ank.x + side * f.armThickness * 1.72, pantBotY);
+        ctx.lineTo(ank.x - side * f.armThickness * 1.15, pantBotY);
+        ctx.lineTo(knee.x - side * f.armThickness * 0.96, knee.y);
+        ctx.lineTo(cx, j.hipL.y + f.thighHalf * 0.56);
+        ctx.closePath();
+        ctx.fill();
+      });
+      ctx.fillStyle = col.trim;
+      ctx.fillRect(cx - highHipW, j.highHipL.y, highHipW * 2, hr * 0.24);
+
+      // Navy plaid short-sleeve tie-front crop top
+      drawFittedSleeve(ctx, rig, -1, 0, 0.28, col.primary, col.trim, col.accent);
+      drawFittedSleeve(ctx, rig, 1, 0, 0.28, col.primary, col.trim, col.accent);
+      const cropBotY = j.bustY + hr * 0.5;
+      ctx.fillStyle = col.primary;
+      ctx.beginPath();
+      ctx.moveTo(cx - f.bustHalf * 0.98, j.shoulderL.y + hr * 0.14);
+      ctx.lineTo(cx + f.bustHalf * 0.98, j.shoulderR.y + hr * 0.14);
+      ctx.lineTo(cx + f.waistHalf + pad, cropBotY);
+      ctx.lineTo(cx - f.waistHalf - pad, cropBotY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = rgba(col.accent, 0.55);
+      ctx.lineWidth = Math.max(0.9, hr * 0.028);
+      for (let p = -2; p <= 2; p++) {
+        ctx.beginPath();
+        ctx.moveTo(cx + p * hr * 0.26, j.shoulderL.y + hr * 0.2);
+        ctx.lineTo(cx + p * hr * 0.26, cropBotY);
+        ctx.stroke();
+      }
+
+    // ---------------------------------------------------------
+    // 17. CASUAL: UTILITY CHORE JACKET & WIDE JEANS (Look #8 Male)
+    // ---------------------------------------------------------
+    } else if (cfg.outfitId === 'chore-jacket-widejeans') {
+      // Baggy washed charcoal-grey wide-leg jeans
+      const pantBotY = j.ankleL.y + hr * 0.28;
+      const gGrad = ctx.createLinearGradient(cx - lowerHipW, j.waistL.y, cx + lowerHipW, pantBotY);
+      gGrad.addColorStop(0, col.secondary);
+      gGrad.addColorStop(1, mixHex(col.secondary, '#262930', 0.45));
+
+      ctx.fillStyle = gGrad;
+      [-1, 1].forEach(function (side) {
+        const knee = side < 0 ? j.kneeL : j.kneeR;
+        const ank = side < 0 ? j.ankleL : j.ankleR;
+        ctx.beginPath();
+        ctx.moveTo(cx, j.waistL.y + hr * 0.12);
+        ctx.lineTo(cx + side * highHipW * 1.04, j.waistL.y + hr * 0.12);
+        ctx.lineTo(cx + side * lowerHipW * 1.08, j.hipL.y + hr * 0.3);
+        ctx.lineTo(ank.x + side * f.armThickness * 1.72, pantBotY);
+        ctx.lineTo(ank.x - side * f.armThickness * 1.15, pantBotY);
+        ctx.lineTo(knee.x - side * f.armThickness * 0.98, knee.y);
+        ctx.lineTo(cx, j.hipL.y + f.thighHalf * 0.54);
+        ctx.closePath();
+        ctx.fill();
+      });
+
+      // Black crew-neck tee inner layer
+      ctx.fillStyle = col.accent;
+      ctx.fillRect(cx - f.bustHalf * 0.85, j.neckBase.y + hr * 0.14, f.bustHalf * 1.7, j.waistL.y - j.neckBase.y + hr * 0.1);
+
+      // Espresso brown boxy utility chore jacket & sleeves
+      drawFittedSleeve(ctx, rig, -1, 0, 0.94, col.primary, '#261812', col.trim);
+      drawFittedSleeve(ctx, rig, 1, 0, 0.94, col.primary, '#261812', col.trim);
+      const jBot = j.highHipL.y + hr * 0.16;
+      const jW = Math.max(f.bustHalf, f.waistHalf) + pad * 1.4;
+      [-1, 1].forEach(function (side) {
+        ctx.fillStyle = col.primary;
+        ctx.beginPath();
+        ctx.moveTo(cx + side * f.neckHalf * 0.95, j.neckBase.y + hr * 0.08);
+        ctx.lineTo(cx + side * f.shoulderHalf * 0.94, j.shoulderL.y + hr * 0.08);
+        ctx.lineTo(cx + side * jW, jBot);
+        ctx.lineTo(cx + side * hr * 0.16, jBot);
+        ctx.lineTo(cx + side * hr * 0.18, j.neckBase.y + hr * 0.24);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = col.trim;
+        ctx.lineWidth = Math.max(0.9, hr * 0.028);
+        ctx.strokeRect(cx + side * hr * 0.42 - hr * 0.16, j.bustY + hr * 0.12, hr * 0.32, hr * 0.36);
+      });
+
+    // ---------------------------------------------------------
+    // 18. PAJAMAS: SILK LOUNGE PAJAMAS (Cami + Shorts)
     // ---------------------------------------------------------
     } else if (cfg.outfitId === 'silk-robe-pajamas') {
       const pjGrad = ctx.createLinearGradient(cx - skirtHipMax, topY, cx + skirtHipMax, j.hipL.y + f.thighHalf);

@@ -53,6 +53,7 @@
     const townDoors = [];
     const dynamicNodes = [];
     let lastTownElapsed = 0;
+    let villaPoolState = null;
 
     const asphaltMat = kit.keepMat(new THREE.MeshStandardMaterial({ color: 0x3b404b, roughness: 0.86 }));
     const sidewalkMat = kit.keepMat(new THREE.MeshStandardMaterial({ color: 0xded6c8, roughness: 0.68 }));
@@ -2183,62 +2184,47 @@
     placeToilet(townGroup, sharedColliders, { id: 'seam_toilet', title: 'Atelier Powder Toilet', floor: 0, rustic: false, x: seam.cx - 4.9, y: seam.y, z: seam.cz + 3.0, yaw: Math.PI * 0.5 });
     placeVanitySink(townGroup, sharedColliders, { id: 'seam_sink', title: 'Atelier Powder Sink', floor: 0, rustic: false, x: seam.cx - 3.8, y: seam.y, z: seam.cz + 1.6, yaw: 0 });
 
-    // SHOPPING PLACE (x = 106.5, z = 39.8)
-    const shop = addEnterableLot({
-      id: 'plot_shopping',
-      title: 'Galerie Royale Shopping Place',
-      signTitle: 'Shopping Place Galerie',
-      signColor: '#4a3520',
-      subtitle: 'Luxury boutiques, handbags, perfumes, jewels, cashier & washroom',
-      dirCategory: 'town',
-      x: 106.5, z: 39.8, w: 13.0, d: 8.2,
-      flatRoof: true, doorFace: 'S',
-      floorMat: marbleMat, wallMat: ivoryMat, roofMat: slateRoofMat,
-      shutterMat: kit.palette.fabricColors.champagne,
-    });
-    [-3.6, 0, 3.6].forEach(function (sx, si) {
-      const vitrine = new THREE.Group();
-      vitrine.position.set(shop.cx + sx, shop.y, shop.cz - 2.0);
-      kit.addMesh(vitrine, kit.g.cushion, kit.palette.ivory, 1.2, 0.95, 1.0, 0, 0.48, 0);
-      kit.addMesh(vitrine, kit.g.box1, kit.palette.crystal, 1.05, 0.65, 0.85, 0, 1.28, 0);
-      kit.addMesh(vitrine, kit.g.sphere1, [kit.palette.gold, kit.palette.fabricColors.rose, kit.palette.fabricColors.sapphire][si], 0.34, 0.28, 0.26, 0, 1.15, 0);
-      townGroup.add(vitrine);
-      addBox(sharedColliders, shop.cx + sx, shop.cz - 2.0, 1.3, 1.1);
-    });
-    const shopRug = kit.buildRug(3.6, 2.4, 'champagne');
-    shopRug.position.set(shop.cx, shop.y, shop.cz + 0.6);
-    townGroup.add(shopRug);
-    placeSofa(townGroup, sharedColliders, {
-      id: 'shop_lounge_sofa', title: 'Boutique Velvet Settee', floor: 0,
-      x: shop.cx, y: shop.y, z: shop.cz + 0.5, yaw: 0, tone: 'champagne', w: 2.3,
-    });
-    const cashWrap = kit.buildCashierCounter('shop_cashier', '#4a3520', 'GALERIE CASHIER');
-    cashWrap.position.set(shop.cx + 3.8, shop.y, shop.cz + 1.4);
-    townGroup.add(cashWrap);
-    tagInteractable(cashWrap, 'shop_cashier');
-    addBox(sharedColliders, shop.cx + 3.8, shop.cz + 1.4, 2.5, 0.9);
-    registerSpot({
-      id: 'shop_cashier',
-      title: 'Galerie Royale Luxury Boutique',
-      floor: 0,
-      category: 'town',
-      x: shop.cx + 3.8, y: shop.y, z: shop.cz + 1.4,
-      radius: 4.0,
-      actions: [{
-        id: 'buy_luxury_bag', label: 'Buy Designer Handbag & Perfume Set (₡90)', hint: '+30 Fun, +18 Poise & +5 Clout', instant: true,
-        onInstant: function (actCtx) {
-          if ((actCtx.game.money || 0) < 90) return actCtx.toast('Need ₡90 Crowns.');
-          actCtx.game.money -= 90;
-          if (window.CrownNeeds) window.CrownNeeds.applyBoost({ fun: 30, composure: 18 });
-          recordDispatchGossip(actCtx, 'Royal shopping spree at Galerie Royale turns every head!', 5, 0);
-          actCtx.toast('Luxury shopping bags secured! (+30 Fun, +5 Clout)');
-        },
-      }],
-    });
-    addWallZ(townGroup, sharedColliders, 0, 3.3, shop.cx - 3.0, shop.cz + 1.0, shop.cz + 4.0, shop.cz + 2.5, 1.2, 0.2, ivoryMat);
-    addWallX(townGroup, sharedColliders, 0, 3.3, shop.cz + 1.0, shop.cx - 6.4, shop.cx - 3.0, null, 0, 0.2, ivoryMat);
-    placeToilet(townGroup, sharedColliders, { id: 'shop_toilet', title: 'Galerie VIP Restroom Toilet', floor: 0, rustic: false, x: shop.cx - 5.4, y: shop.y, z: shop.cz + 3.0, yaw: Math.PI * 0.5 });
-    placeVanitySink(townGroup, sharedColliders, { id: 'shop_sink', title: 'Galerie VIP Restroom Sink', floor: 0, rustic: false, x: shop.cx - 4.2, y: shop.y, z: shop.cz + 1.6, yaw: 0 });
+    // GALERIE ROYALE GRAND SHOPPING MALL (4 Storeys + Covered Valet Garage + Skylight Atrium, x = 106.5, z = 39.0)
+    let mallMod = null;
+    if (window.CrownMall && typeof window.CrownMall.build === 'function') {
+      mallMod = window.CrownMall.build({
+        THREE: THREE,
+        kit: kit,
+        townGroup: townGroup,
+        sharedColliders: sharedColliders,
+        walkableFloors: walkableFloors,
+        cutaways: cutaways,
+        townZones: townZones,
+        townDirectory: townDirectory,
+        townDoors: townDoors,
+        dynamicNodes: dynamicNodes,
+        ivoryMat: ivoryMat,
+        marbleMat: marbleMat,
+        whiteMarbleMat: whiteMarbleMat,
+        parquetMat: parquetMat,
+        goldMat: goldMat,
+        glassMat: clearWindowMat,
+        clearWindowMat: clearWindowMat,
+        sidewalkMat: sidewalkMat,
+        asphaltMat: asphaltMat,
+        roadLineMat: roadLineMat,
+        boxwoodMat: boxwoodMat,
+        addBox: addBox,
+        addCircle: addCircle,
+        addWallX: addWallX,
+        addWallZ: addWallZ,
+        buildPiercedWallX: buildPiercedWallX,
+        buildPiercedWallZ: buildPiercedWallZ,
+        placeToilet: placeToilet,
+        placeVanitySink: placeVanitySink,
+        placeSofa: placeSofa,
+        placeArmchair: placeArmchair,
+        tagInteractable: tagInteractable,
+        registerSpot: registerSpot,
+        registerDrivableCar: registerDrivableCar,
+        recordDispatchGossip: recordDispatchGossip,
+      });
+    }
 
     // CLUB COURONNE PRIVÉ (18+, x = 133.6, z = 39.4)
     const club = addEnterableLot({
@@ -2299,51 +2285,516 @@
       ],
     });
 
-    // VILLA AZURE SWIMMING POOL (x = 79.6, z = 27.6)
+    // VILLA AZURE RESORT LAGOON SWIMMING POOL (x = 79.6, z = 27.6)
     const poolX = 79.6;
     const poolZ = 27.6;
-    const poolDeck = new THREE.Mesh(new THREE.BoxGeometry(19.0, 0.24, 12.2), poolDeckMat);
-    poolDeck.position.set(poolX, 0.12, poolZ);
+
+    // 2D helpers in local pool space (lx = x - poolX, lz = z - poolZ)
+    const lagoonPtsLocal = [
+      [-3.4, -3.2], [-1.6, -3.9], [0.6, -4.1], [3.0, -3.8], [5.1, -3.1], [6.2, -1.8],
+      [5.5, -0.4], [4.1, 0.45], [4.4, 1.35], [6.0, 2.25], [6.3, 3.75], [5.1, 4.95],
+      [2.9, 5.65], [0.4, 5.75], [-2.1, 5.45], [-4.2, 4.55], [-5.2, 2.95],
+      [-4.6, 1.55], [-3.5, 0.75], [-3.7, -0.15], [-4.9, -1.05], [-4.7, -2.35],
+    ];
+    function pointInLocalPoly(lx, lz, poly) {
+      let inside = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const xi = poly[i][0], zi = poly[i][1];
+        const xj = poly[j][0], zj = poly[j][1];
+        const intersect = ((zi > lz) !== (zj > lz)) && (lx < ((xj - xi) * (lz - zi)) / ((zj - zi) || 1e-6) + xi);
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+    function buildSmoothShapePts(ctrlPts, segsPerEdge) {
+      const vecs = ctrlPts.map(function (p) { return new THREE.Vector2(p[0], -p[1]); });
+      const curve = new THREE.SplineCurve(vecs.concat([vecs[0]]));
+      return curve.getSpacedPoints(ctrlPts.length * (segsPerEdge || 3));
+    }
+    const smoothLagoonPts2D = buildSmoothShapePts(lagoonPtsLocal, 3);
+    const lagoonPolyWorld = smoothLagoonPts2D.map(function (v) { return [v.x, -v.y]; });
+
+    // Iridescent Turquoise / Aqua / Lavender Glass Mosaic Texture
+    const mosaicCanvas = document.createElement('canvas');
+    mosaicCanvas.width = 256;
+    mosaicCanvas.height = 256;
+    const mCtx = mosaicCanvas.getContext('2d');
+    mCtx.fillStyle = '#127d91';
+    mCtx.fillRect(0, 0, 256, 256);
+    const tilePalette = ['#1ca3b8', '#22b8c9', '#38d0dc', '#5b9fe0', '#7e8be6', '#a48ee6', '#5de2dc', '#18889e'];
+    for (let ty = 0; ty < 16; ty++) {
+      for (let tx = 0; tx < 16; tx++) {
+        const idx = ((tx * 7 + ty * 13 + (tx ^ ty) * 5) % tilePalette.length);
+        mCtx.fillStyle = tilePalette[idx];
+        mCtx.fillRect(tx * 16 + 1, ty * 16 + 1, 14, 14);
+        mCtx.fillStyle = 'rgba(255,255,255,0.22)';
+        mCtx.fillRect(tx * 16 + 2, ty * 16 + 2, 12, 3);
+      }
+    }
+    const mosaicTex = new THREE.CanvasTexture(mosaicCanvas);
+    mosaicTex.colorSpace = THREE.SRGBColorSpace;
+    mosaicTex.wrapS = THREE.RepeatWrapping;
+    mosaicTex.wrapT = THREE.RepeatWrapping;
+    mosaicTex.repeat.set(6, 5);
+    const mosaicMat = kit.keepMat(new THREE.MeshStandardMaterial({
+      map: mosaicTex,
+      roughness: 0.18,
+      metalness: 0.16,
+    }));
+    const copingStoneMat = kit.keepMat(new THREE.MeshStandardMaterial({ color: 0xebe0cd, roughness: 0.56 }));
+    const darkTimberMat = kit.keepMat(new THREE.MeshStandardMaterial({ color: 0x2c2019, roughness: 0.62 }));
+    const darkRoofMat = kit.keepMat(new THREE.MeshStandardMaterial({ color: 0x1d1a1f, roughness: 0.72 }));
+    const warmOrbMat = kit.keepMat(new THREE.MeshStandardMaterial({
+      color: 0xfff3d4,
+      emissive: 0xffc66e,
+      emissiveIntensity: 1.55,
+      roughness: 0.22,
+    }));
+    const boulderMat = kit.keepMat(new THREE.MeshStandardMaterial({ color: 0x7c7468, roughness: 0.9 }));
+    const palmBarkMat = kit.keepMat(new THREE.MeshStandardMaterial({ color: 0x6f533a, roughness: 0.88 }));
+    const palmFrondMat = kit.keepMat(new THREE.MeshStandardMaterial({ color: 0x2e6f3d, roughness: 0.68, side: THREE.DoubleSide }));
+
+    // Extruded Travertine Patio Deck (y = 0 .. 0.24) with clean freeform lagoon cutout hole
+    const patioShape = new THREE.Shape();
+    patioShape.moveTo(-9.6, -6.7);
+    patioShape.lineTo(9.6, -6.7);
+    patioShape.lineTo(9.6, 5.7);
+    patioShape.lineTo(-9.6, 5.7);
+    patioShape.closePath();
+
+    const holePath = new THREE.Path();
+    smoothLagoonPts2D.forEach(function (pt, idx) {
+      if (idx === 0) holePath.moveTo(pt.x, pt.y);
+      else holePath.lineTo(pt.x, pt.y);
+    });
+    holePath.closePath();
+    patioShape.holes.push(holePath);
+
+    const patioGeo = new THREE.ExtrudeGeometry(patioShape, { depth: 0.24, bevelEnabled: false });
+    patioGeo.rotateX(-Math.PI / 2);
+    const poolDeck = new THREE.Mesh(patioGeo, poolDeckMat);
+    poolDeck.position.set(poolX, 0.0, poolZ);
     poolDeck.receiveShadow = true;
     townGroup.add(poolDeck);
-    walkableFloors.push({ minX: poolX - 9.5, maxX: poolX + 9.5, minZ: poolZ - 6.1, maxZ: poolZ + 6.1, y: 0.24 });
+    walkableFloors.push({ minX: poolX - 9.6, maxX: poolX + 9.6, minZ: poolZ - 5.7, maxZ: poolZ + 6.7, y: 0.24 });
 
-    const poolBasin = new THREE.Mesh(new THREE.BoxGeometry(10.8, 0.18, 6.4), waterMat);
-    poolBasin.position.set(poolX, 0.23, poolZ + 0.5);
-    townGroup.add(poolBasin);
-    const poolRim = new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.08, 7.0), whiteMarbleMat);
-    poolRim.position.set(poolX, 0.21, poolZ + 0.5);
-    townGroup.add(poolRim);
-    const poolExtras = kit.buildPoolExtras();
-    poolExtras.position.set(poolX, 0.24, poolZ + 0.5);
-    townGroup.add(poolExtras);
-    if (poolExtras.userData && poolExtras.userData.floatRing) {
-      poolFloatRings.push({ mesh: poolExtras.userData.floatRing, baseX: -2.4, baseZ: 0.6 });
+    // Sunken Lagoon Mosaic Floor (y = -0.68) & Inner Basin Wall
+    const floorShape = new THREE.Shape();
+    smoothLagoonPts2D.forEach(function (pt, idx) {
+      const sx = pt.x * 1.06;
+      const sy = pt.y * 1.06;
+      if (idx === 0) floorShape.moveTo(sx, sy);
+      else floorShape.lineTo(sx, sy);
+    });
+    floorShape.closePath();
+    const basinFloorGeo = new THREE.ExtrudeGeometry(floorShape, { depth: 0.14, bevelEnabled: false });
+    basinFloorGeo.rotateX(-Math.PI / 2);
+    const basinFloor = new THREE.Mesh(basinFloorGeo, mosaicMat);
+    basinFloor.position.set(poolX, -0.82, poolZ);
+    basinFloor.receiveShadow = true;
+    townGroup.add(basinFloor);
+
+    // Curved Basin Wall Ring + Iridescent Coping Trim
+    const wallRingShape = new THREE.Shape();
+    smoothLagoonPts2D.forEach(function (pt, idx) {
+      const ox = pt.x * 1.07;
+      const oy = pt.y * 1.07;
+      if (idx === 0) wallRingShape.moveTo(ox, oy);
+      else wallRingShape.lineTo(ox, oy);
+    });
+    wallRingShape.closePath();
+    wallRingShape.holes.push(holePath);
+    const basinWallGeo = new THREE.ExtrudeGeometry(wallRingShape, { depth: 0.92, bevelEnabled: false });
+    basinWallGeo.rotateX(-Math.PI / 2);
+    const basinWall = new THREE.Mesh(basinWallGeo, mosaicMat);
+    basinWall.position.set(poolX, -0.68, poolZ);
+    townGroup.add(basinWall);
+
+    const copingShape = new THREE.Shape();
+    smoothLagoonPts2D.forEach(function (pt, idx) {
+      const cx = pt.x * 1.09;
+      const cy = pt.y * 1.09;
+      if (idx === 0) copingShape.moveTo(cx, cy);
+      else copingShape.lineTo(cx, cy);
+    });
+    copingShape.closePath();
+    copingShape.holes.push(holePath);
+    const copingGeo = new THREE.ExtrudeGeometry(copingShape, { depth: 0.04, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.02, bevelSegments: 1, curveSegments: 8 });
+    copingGeo.rotateX(-Math.PI / 2);
+    const copingMesh = new THREE.Mesh(copingGeo, copingStoneMat);
+    copingMesh.position.set(poolX, 0.23, poolZ);
+    copingMesh.receiveShadow = true;
+    townGroup.add(copingMesh);
+
+    // 3 Wide Curved Iridescent Submerged Entry Steps in SW Bay
+    function buildCurvedStepMesh(cx, cz, radius, startAng, endAng, topY, depthH) {
+      const stShape = new THREE.Shape();
+      const segs = 14;
+      for (let i = 0; i <= segs; i++) {
+        const a = startAng + (endAng - startAng) * (i / segs);
+        const sx = cx + Math.cos(a) * radius;
+        const sy = -(cz + Math.sin(a) * radius);
+        if (i === 0) stShape.moveTo(sx, sy);
+        else stShape.lineTo(sx, sy);
+      }
+      const rIn = Math.max(0.35, radius - 0.72);
+      for (let i = segs; i >= 0; i--) {
+        const a = startAng + (endAng - startAng) * (i / segs);
+        stShape.lineTo(cx + Math.cos(a) * rIn, -(cz + Math.sin(a) * rIn));
+      }
+      stShape.closePath();
+      const gStep = new THREE.ExtrudeGeometry(stShape, { depth: depthH, bevelEnabled: false });
+      gStep.rotateX(-Math.PI / 2);
+      const mStep = new THREE.Mesh(gStep, mosaicMat);
+      mStep.position.set(poolX, topY - depthH, poolZ);
+      mStep.receiveShadow = true;
+      return mStep;
     }
-    tagInteractable(poolBasin, 'azure_pool_swim');
-    tagInteractable(poolRim, 'azure_pool_swim');
+    // Center of SW step arc in local space: (-2.7, 3.85) radiating out toward (-1.8, 4.95)
+    const stepArcCx = -2.35;
+    const stepArcCz = 3.95;
+    townGroup.add(buildCurvedStepMesh(stepArcCx, stepArcCz, 2.35, Math.PI * 0.15, Math.PI * 0.92, 0.06, 0.74));
+    townGroup.add(buildCurvedStepMesh(stepArcCx, stepArcCz, 1.72, Math.PI * 0.12, Math.PI * 0.94, -0.14, 0.54));
+    townGroup.add(buildCurvedStepMesh(stepArcCx, stepArcCz, 1.12, Math.PI * 0.08, Math.PI * 0.96, -0.38, 0.30));
+
+    function getVillaStepFloorY(x, z) {
+      const lx = x - poolX;
+      const lz = z - poolZ;
+      if (!pointInLocalPoly(lx, lz, lagoonPolyWorld)) return null;
+      const dx = lx - stepArcCx;
+      const dz = lz - stepArcCz;
+      const r = Math.hypot(dx, dz);
+      const ang = Math.atan2(dz, dx);
+      if (ang >= 0.12 && ang <= Math.PI * 0.96) {
+        if (r >= 1.68 && r <= 2.42) return 0.06;
+        if (r >= 1.08 && r < 1.68) return -0.14;
+        if (r >= 0.45 && r < 1.08) return -0.38;
+      }
+      return -0.68;
+    }
+
+    function isPointInVillaWater(x, z) {
+      const lx = x - poolX;
+      const lz = z - poolZ;
+      if (!pointInLocalPoly(lx, lz, lagoonPolyWorld)) return false;
+      const fy = getVillaStepFloorY(x, z);
+      // Step 1 (0.06) is shallow ankle-wade; Step 2 (-0.14), Step 3 (-0.38) and Deep Lagoon (-0.68) count as swimming water
+      return fy !== null && fy <= -0.10;
+    }
+
+    // Crystal-Clear Translucent Animated GLSL Lagoon Water Surface (y = 0.20)
+    const poolWaterUniforms = {
+      uTime: { value: 0 },
+      uShallowColor: { value: new THREE.Color(0x2fd6df) },
+      uDeepColor: { value: new THREE.Color(0x0b7991) },
+      uSkyColor: { value: new THREE.Color(0xffdcb0) },
+    };
+    const lagoonWaterShape = new THREE.Shape();
+    smoothLagoonPts2D.forEach(function (pt, idx) {
+      if (idx === 0) lagoonWaterShape.moveTo(pt.x, pt.y);
+      else lagoonWaterShape.lineTo(pt.x, pt.y);
+    });
+    lagoonWaterShape.closePath();
+    const lagoonWaterGeo = new THREE.ShapeGeometry(lagoonWaterShape, 10);
+    lagoonWaterGeo.rotateX(-Math.PI / 2);
+    const lagoonWaterMat = kit.keepMat(new THREE.ShaderMaterial({
+      uniforms: poolWaterUniforms,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      vertexShader: [
+        'uniform float uTime;',
+        'varying vec2 vWorldXZ;',
+        'varying float vWave;',
+        'void main() {',
+        '  vec4 wp = modelMatrix * vec4(position, 1.0);',
+        '  float w = sin(wp.x * 2.1 + uTime * 2.1) * 0.012 + cos(wp.z * 2.6 - uTime * 1.7) * 0.011 + sin((wp.x + wp.z) * 3.8 + uTime * 2.8) * 0.006;',
+        '  wp.y += w;',
+        '  vWorldXZ = wp.xz;',
+        '  vWave = w;',
+        '  gl_Position = projectionMatrix * viewMatrix * wp;',
+        '}',
+      ].join('\n'),
+      fragmentShader: [
+        'uniform float uTime;',
+        'uniform vec3 uShallowColor;',
+        'uniform vec3 uDeepColor;',
+        'uniform vec3 uSkyColor;',
+        'varying vec2 vWorldXZ;',
+        'varying float vWave;',
+        'void main() {',
+        '  float ripA = sin(vWorldXZ.x * 5.2 + uTime * 2.4) * cos(vWorldXZ.y * 4.8 - uTime * 1.9);',
+        '  float ripB = sin((vWorldXZ.x - vWorldXZ.y) * 6.5 + uTime * 3.1);',
+        '  float caustic = smoothstep(0.35, 0.95, 0.5 + 0.32 * ripA + 0.22 * ripB);',
+        '  float glint = pow(max(0.0, 0.52 + 0.48 * sin(vWorldXZ.x * 8.4 + uTime * 3.2) * cos(vWorldXZ.y * 7.6 - uTime * 2.7)), 10.0);',
+        '  vec3 col = mix(uDeepColor, uShallowColor, 0.52 + caustic * 0.35);',
+        '  col += uSkyColor * (glint * 0.55 + caustic * 0.08 + vWave * 2.2);',
+        '  float alpha = clamp(0.34 + glint * 0.24 + caustic * 0.06, 0.30, 0.58);',
+        '  gl_FragColor = vec4(col, alpha);',
+        '}',
+      ].join('\n'),
+    }));
+    const lagoonWaterMesh = new THREE.Mesh(lagoonWaterGeo, lagoonWaterMat);
+    lagoonWaterMesh.position.set(poolX, 0.20, poolZ);
+    lagoonWaterMesh.renderOrder = 3;
+    lagoonWaterMesh.userData.noMerge = true;
+    townGroup.add(lagoonWaterMesh);
+    tagInteractable(lagoonWaterMesh, 'azure_pool_swim');
+    tagInteractable(basinFloor, 'azure_pool_swim');
+    tagInteractable(copingMesh, 'azure_pool_swim');
+
+    // Resort Extras Group (floating orb lights + pastel swim ring + underwater light discs)
+    const poolExtras = new THREE.Group();
+    poolExtras.position.set(poolX, 0, poolZ);
+    poolExtras.userData.noMerge = true;
+    const floatRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.55, 0.16, 12, 24),
+      kit.keepMat(new THREE.MeshStandardMaterial({ color: 0xf4a9b8, roughness: 0.28 }))
+    );
+    floatRing.rotation.x = Math.PI * 0.5;
+    floatRing.position.set(1.4, 0.21, 1.8);
+    floatRing.userData.noMerge = true;
+    poolExtras.add(floatRing);
+    poolFloatRings.push({ mesh: floatRing, baseX: 1.4, baseZ: 1.8, worldX: poolX + 1.4, worldZ: poolZ + 1.8, waterY: 0.21 });
+
+    // Glowing floating water spheres + submerged turquoise cove lights
+    const floatingOrbs = [];
+    [[2.4, 0.19, -1.6, 0.18], [-1.2, 0.19, 0.4, 0.15]].forEach(function (fo) {
+      const orb = new THREE.Mesh(new THREE.SphereGeometry(fo[3], 14, 10), warmOrbMat);
+      orb.position.set(fo[0], fo[1], fo[2]);
+      orb.userData.noMerge = true;
+      poolExtras.add(orb);
+      floatingOrbs.push({ mesh: orb, baseY: fo[1], phase: fo[0] + fo[2] });
+    });
+    const underwaterOrbMat = kit.keepMat(new THREE.MeshStandardMaterial({
+      color: 0x9cf8ff,
+      emissive: 0x3ef0ff,
+      emissiveIntensity: 1.6,
+      roughness: 0.2,
+    }));
+    [[-1.8, -0.58, 2.2], [2.2, -0.58, -2.5], [3.4, -0.58, 2.8]].forEach(function (uw) {
+      const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.05, 12), underwaterOrbMat);
+      lamp.position.set(uw[0], uw[1], uw[2]);
+      poolExtras.add(lamp);
+    });
+    townGroup.add(poolExtras);
     tagInteractable(poolExtras, 'azure_pool_swim');
-    poolZones.push({ minX: poolX - 5.2, maxX: poolX + 5.2, minZ: poolZ - 2.6, maxZ: poolZ + 3.6, y: 0.24 });
-    townZones.push({ minX: poolX - 9.5, maxX: poolX + 9.5, minZ: poolZ - 6.1, maxZ: poolZ + 6.1, label: 'Villa Azure Swimming Pool' });
+
+    // Ringed Tropical Palm Trees + Curved Stone Planter Peninsulas + Glowing Garden Orbs
+    function buildLagoonPalm(px, pz, scaleH, tiltX, tiltZ) {
+      const palmGrp = new THREE.Group();
+      palmGrp.position.set(px, 0.24, pz);
+      const segs = 5;
+      let curX = 0, curY = 0, curZ = 0;
+      for (let s = 0; s < segs; s++) {
+        const t = s / segs;
+        const rBot = 0.22 * (1 - t * 0.42);
+        const rTop = 0.22 * (1 - (t + 0.18) * 0.42);
+        const segH = scaleH / segs;
+        const trunkSeg = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, segH * 1.06, 7), palmBarkMat);
+        curX += tiltX * t * 0.18;
+        curZ += tiltZ * t * 0.18;
+        curY = (s + 0.5) * segH;
+        trunkSeg.position.set(curX, curY, curZ);
+        trunkSeg.rotation.set(tiltZ * 0.12, 0, -tiltX * 0.12);
+        palmGrp.add(trunkSeg);
+      }
+      const crownY = scaleH;
+      for (let f = 0; f < 7; f++) {
+        const ang = (f / 7) * Math.PI * 2;
+        const frond = new THREE.Mesh(new THREE.ConeGeometry(0.32, 2.35, 4), palmFrondMat);
+        frond.scale.set(1.0, 1.0, 0.14);
+        frond.position.set(curX + Math.cos(ang) * 1.02, crownY + 0.15, curZ + Math.sin(ang) * 1.02);
+        frond.rotation.order = 'YXZ';
+        frond.rotation.y = -ang + Math.PI * 0.5;
+        frond.rotation.x = Math.PI * 0.36;
+        palmGrp.add(frond);
+      }
+      // Warm Amber Palm Trunk Uplight Fixture
+      const upOrb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 6), warmOrbMat);
+      upOrb.position.set(0.32, 0.16, 0.24);
+      palmGrp.add(upOrb);
+      townGroup.add(palmGrp);
+    }
+
+    buildLagoonPalm(poolX - 5.1, poolZ + 0.35, 5.4, 0.25, -0.15);
+    buildLagoonPalm(poolX + 5.2, poolZ + 0.65, 5.6, -0.22, -0.12);
+    buildLagoonPalm(poolX + 6.9, poolZ - 4.5, 5.9, -0.18, 0.18);
+    buildLagoonPalm(poolX + 1.8, poolZ - 4.9, 5.1, 0.12, 0.14);
+    buildLagoonPalm(poolX - 7.8, poolZ + 4.4, 4.8, 0.18, -0.14);
+
+    // Coastal Boulders & Glowing Spherical Garden Lamps on the Two Lagoon Peninsulas + Corners
+    [
+      [poolX - 4.3, poolZ + 0.4, 0.42], [poolX - 5.4, poolZ - 0.1, 0.36],
+      [poolX + 4.6, poolZ + 0.5, 0.44], [poolX + 5.5, poolZ + 1.1, 0.34],
+      [poolX - 7.0, poolZ + 4.8, 0.46], [poolX + 7.2, poolZ + 4.9, 0.40],
+    ].forEach(function (bk) {
+      const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(bk[2], 0), boulderMat);
+      rock.scale.set(1.25, 0.72, 1.05);
+      rock.position.set(bk[0], 0.24 + bk[2] * 0.35, bk[1]);
+      townGroup.add(rock);
+    });
+
+    [
+      [poolX - 3.9, poolZ + 0.65, 0.22], [poolX + 4.5, poolZ + 0.75, 0.24],
+      [poolX + 5.6, poolZ + 0.2, 0.19], [poolX - 6.3, poolZ + 4.6, 0.22],
+      [poolX + 7.6, poolZ - 3.9, 0.21], [poolX + 3.2, poolZ - 4.2, 0.18],
+    ].forEach(function (go) {
+      const gOrb = new THREE.Mesh(new THREE.SphereGeometry(go[2], 12, 10), warmOrbMat);
+      gOrb.position.set(go[0], 0.24 + go[2] * 0.85, go[1]);
+      townGroup.add(gOrb);
+    });
+
+    // Instanced Tropical Shrubs & Blossoms framing planters + perimeter (computeBoundingSphere required!)
+    const shrubCoords = [
+      [-4.6, 0.55], [-5.2, 0.9], [-4.2, -0.2], [4.7, 0.2], [5.4, 0.9], [4.9, 1.3],
+      [-7.4, 4.9], [-6.6, 5.2], [7.2, -4.6], [7.8, -3.5], [7.9, 1.5], [7.8, 3.6],
+      [-0.5, -5.0], [2.4, -5.1], [5.6, -4.9], [-8.8, 3.8],
+    ];
+    const shrubGeo = new THREE.DodecahedronGeometry(0.42, 1);
+    const shrubInst = new THREE.InstancedMesh(shrubGeo, boxwoodMat, shrubCoords.length);
+    const blossomMat = kit.keepMat(new THREE.MeshStandardMaterial({ color: 0xf7d8e8, emissive: 0x3b1f2e, emissiveIntensity: 0.2, roughness: 0.55 }));
+    const blossomGeo = new THREE.DodecahedronGeometry(0.14, 0);
+    const blossomInst = new THREE.InstancedMesh(blossomGeo, blossomMat, shrubCoords.length * 2);
+    const _shrubM4 = new THREE.Matrix4();
+    const _shrubS = new THREE.Vector3();
+    const _shrubQ = new THREE.Quaternion();
+    const _shrubP = new THREE.Vector3();
+    shrubCoords.forEach(function (sc, idx) {
+      _shrubP.set(poolX + sc[0], 0.42, poolZ + sc[1]);
+      _shrubS.set(1.15 + (idx % 3) * 0.22, 0.72 + (idx % 2) * 0.25, 1.1);
+      _shrubM4.compose(_shrubP, _shrubQ, _shrubS);
+      shrubInst.setMatrixAt(idx, _shrubM4);
+      for (let b = 0; b < 2; b++) {
+        _shrubP.set(poolX + sc[0] + (b === 0 ? -0.18 : 0.20), 0.64, poolZ + sc[1] + (b === 0 ? 0.14 : -0.16));
+        _shrubS.set(1, 0.85, 1);
+        _shrubM4.compose(_shrubP, _shrubQ, _shrubS);
+        blossomInst.setMatrixAt(idx * 2 + b, _shrubM4);
+      }
+    });
+    shrubInst.instanceMatrix.needsUpdate = true;
+    shrubInst.computeBoundingSphere();
+    blossomInst.instanceMatrix.needsUpdate = true;
+    blossomInst.computeBoundingSphere();
+    townGroup.add(shrubInst);
+    townGroup.add(blossomInst);
+
+    // Dark-Timber Resort Cabana Dining Pavilion (NW Poolside Terrace, x: poolX-6.7, z: poolZ-2.8)
+    const cabX = poolX - 6.7;
+    const cabZ = poolZ - 2.8;
+    const cabGrp = new THREE.Group();
+    cabGrp.position.set(cabX, 0.24, cabZ);
+    const cabRoof = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.22, 4.6), darkRoofMat);
+    cabRoof.position.set(0, 2.78, 0);
+    cabRoof.castShadow = true;
+    cabGrp.add(cabRoof);
+    const cabPeak = new THREE.Mesh(new THREE.ConeGeometry(3.45, 0.95, 4), darkRoofMat);
+    cabPeak.rotation.y = Math.PI * 0.25;
+    cabPeak.position.set(0, 3.34, 0);
+    cabGrp.add(cabPeak);
+    const cabCeilingGlow = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), warmOrbMat);
+    cabCeilingGlow.position.set(0, 2.52, 0);
+    cabGrp.add(cabCeilingGlow);
+    [[-2.2, -2.0], [2.2, -2.0], [-2.2, 2.0], [2.2, 2.0]].forEach(function (cp) {
+      const col = new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.74, 0.22), darkTimberMat);
+      col.position.set(cp[0], 1.37, cp[1]);
+      col.castShadow = true;
+      cabGrp.add(col);
+      addCircle(sharedColliders, cabX + cp[0], cabZ + cp[1], 0.22);
+    });
+    // Back stucco screen wall + outdoor teak dining table & 4 cushioned chairs
+    const cabBackWall = new THREE.Mesh(new THREE.BoxGeometry(4.4, 2.55, 0.16), ivoryMat);
+    cabBackWall.position.set(0, 1.28, -2.05);
+    cabGrp.add(cabBackWall);
+    addBox(sharedColliders, cabX, cabZ - 2.05, 4.4, 0.25);
+
+    const cabTableTop = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.08, 1.15), darkTimberMat);
+    cabTableTop.position.set(0, 0.74, 0.2);
+    cabGrp.add(cabTableTop);
+    const cabTablePed = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.72, 0.45), darkTimberMat);
+    cabTablePed.position.set(0, 0.36, 0.2);
+    cabGrp.add(cabTablePed);
+    addBox(sharedColliders, cabX, cabZ + 0.2, 2.05, 1.15);
+
+    const cabSeatOffsets = [
+      { dx: -0.62, dz: -0.65, yaw: 0 },
+      { dx: 0.62, dz: -0.65, yaw: 0 },
+      { dx: -0.62, dz: 1.05, yaw: Math.PI },
+      { dx: 0.62, dz: 1.05, yaw: Math.PI },
+    ];
+    cabSeatOffsets.forEach(function (cs) {
+      const seatBox = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.42, 0.46), darkTimberMat);
+      seatBox.position.set(cs.dx, 0.21, cs.dz);
+      cabGrp.add(seatBox);
+      const seatBack = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.44, 0.08), darkTimberMat);
+      seatBack.position.set(cs.dx, 0.60, cs.dz + (cs.yaw === 0 ? -0.20 : 0.20));
+      cabGrp.add(seatBack);
+    });
+    townGroup.add(cabGrp);
+    tagInteractable(cabGrp, 'pool_cabana_dining');
+    registerSpot({
+      id: 'pool_cabana_dining',
+      title: 'Lagoon Cabana Dining Pavilion',
+      floor: 0,
+      category: 'dining',
+      x: cabX, y: 0.24, z: cabZ + 0.2, radius: 3.1,
+      actions: [
+        {
+          id: 'dine_cabana', label: 'Dine & Sip Cocktails in Cabana', hint: '+30 Hunger/s & +14 Fun/s overlooking the lagoon', pose: 'eat',
+          anchor: { x: cabX - 0.62, y: 0.42, z: cabZ + 1.25, yaw: Math.PI, rigOffsetY: -0.46, floorY: 0.24, exitX: cabX - 0.62, exitZ: cabZ + 1.9, exitYaw: 0 },
+          seats: cabSeatOffsets.map(function (cs) {
+            return { x: cabX + cs.dx, y: 0.42, z: cabZ + cs.dz, yaw: cs.yaw, rigOffsetY: -0.46, floorY: 0.24 };
+          }),
+          rates: { hunger: 30, fun: 14, composure: 8 },
+          statusText: 'Enjoying twilight bites & chilled rosé beneath the Villa Azure Cabana...',
+        },
+        {
+          id: 'chat_cabana', label: 'Lounge & Chat in Shade', hint: '+12 Energy/s & +12 Composure/s', pose: 'sofa',
+          anchor: { x: cabX + 0.62, y: 0.42, z: cabZ + 1.25, yaw: Math.PI, rigOffsetY: -0.46, floorY: 0.24, exitX: cabX + 0.62, exitZ: cabZ + 1.9, exitYaw: 0 },
+          rates: { energy: 12, composure: 12, fun: 10 },
+          statusText: 'Relaxing under the dark-timber cabana overlooking the glowing lagoon...',
+        },
+      ],
+    });
+
+    // Pool Zone registration using freeform polygon check
+    villaPoolState = {
+      uniforms: poolWaterUniforms,
+      floatingOrbs: floatingOrbs,
+      waterY: 0.20,
+      isPointInWater: isPointInVillaWater,
+      getGroundY: getVillaStepFloorY,
+    };
+    poolZones.push({
+      minX: poolX - 5.4,
+      maxX: poolX + 6.5,
+      minZ: poolZ - 4.3,
+      maxZ: poolZ + 6.0,
+      y: 0.20,
+      isPointInWater: isPointInVillaWater,
+      getGroundY: getVillaStepFloorY,
+    });
+    townZones.push({ minX: poolX - 9.8, maxX: poolX + 9.8, minZ: poolZ - 6.0, maxZ: poolZ + 6.8, label: 'Villa Azure Swimming Pool' });
 
     const poolSign = kit.buildPlotSign('Villa Azure Swimming Pool', '#1c637a');
     poolSign.position.set(poolX - 9.8, 0, poolZ + 3.2);
     poolSign.rotation.y = -Math.PI * 0.5;
     townGroup.add(poolSign);
 
-    [-3.8, 0, 3.8].forEach(function (lx, li) {
+    // 3 Cushioned Sun Loungers positioned on the back-right stone terrace (matching reference photo!)
+    [1.2, 4.2, 7.1].forEach(function (lx, li) {
       const lounger = kit.buildPoolLounger(['champagne', 'rose', 'sapphire'][li], 'pool_lounger_' + li);
-      lounger.position.set(poolX + lx, 0.24, poolZ - 4.3);
+      lounger.position.set(poolX + lx, 0.24, poolZ - 4.7);
       townGroup.add(lounger);
       tagInteractable(lounger, 'pool_lounger_' + li);
-      addBox(sharedColliders, poolX + lx, poolZ - 4.3, 0.9, 1.9);
+      addBox(sharedColliders, poolX + lx, poolZ - 4.7, 0.9, 1.9);
       registerSpot({
         id: 'pool_lounger_' + li, title: 'Poolside Sun Lounger', floor: 0, category: 'town',
-        x: poolX + lx, y: 0.24, z: poolZ - 4.3, radius: 2.2,
+        x: poolX + lx, y: 0.24, z: poolZ - 4.7, radius: 2.2,
         actions: [{
           id: 'tan_' + li, label: 'Sunbathe on Riviera Pool Lounger', hint: '+12 Energy/s & +10 Fun/s', pose: 'daydream',
-          anchor: { x: poolX + lx, y: 0.56, z: poolZ - 4.1, yaw: 0, rigOffsetY: 0.34, floorY: 0.24, exitX: poolX + lx + 1.1, exitZ: poolZ - 4.1, exitYaw: 0 },
-          rates: { energy: 12, fun: 10, composure: 5 }, statusText: 'Basking beside the turquoise Villa Azure Swimming Pool...',
+          anchor: { x: poolX + lx, y: 0.56, z: poolZ - 4.5, yaw: 0, rigOffsetY: 0.34, floorY: 0.24, exitX: poolX + lx + 1.1, exitZ: poolZ - 4.5, exitYaw: 0 },
+          rates: { energy: 12, fun: 10, composure: 5 }, statusText: 'Basking beside the shimmering Villa Azure Resort Lagoon...',
         }],
       });
     });
@@ -2354,33 +2805,33 @@
       floor: 0,
       category: 'toilets',
       shortcut: true,
-      x: poolX, y: 0.24, z: poolZ + 0.5,
-      bounds: { minX: poolX - 5.6, maxX: poolX + 5.6, minZ: poolZ - 3.0, maxZ: poolZ + 4.0 },
-      radius: 2.4,
+      x: poolX - 1.2, y: 0.24, z: poolZ + 4.7,
+      bounds: { minX: poolX - 5.6, maxX: poolX + 6.6, minZ: poolZ - 4.4, maxZ: poolZ + 6.2 },
+      radius: 2.6,
       actions: [
         {
-          id: 'swim_azure', label: 'Jump In & Swim Laps', hint: '+16 Fun/s & +12 Hygiene/s (switches into swimwear!)', instant: true,
+          id: 'swim_azure', label: 'Wade Down Steps & Swim', hint: '+16 Fun/s & +12 Hygiene/s (switches into swimwear!)', instant: true,
           onInstant: function (actCtx) {
-            actCtx.playerCtrl.teleport(poolX, poolZ + 0.5, Math.PI * 0.5, 0.14);
+            actCtx.playerCtrl.teleport(poolX + 0.4, poolZ + 1.0, Math.PI, 0.20);
             if (window.CrownNeeds) window.CrownNeeds.applyBoost({ fun: 12, hygiene: 10 });
-            actCtx.toast('Changed into swimwear and dove into Villa Azure Pool!');
+            actCtx.toast('Changed into swimwear and waded into the Villa Azure Lagoon!');
           },
         },
         {
           id: 'float_azure', label: 'Float on Back & Relax', hint: '+12 Energy/s, +16 Fun/s & +10 Hygiene/s', pose: 'swim_float',
-          anchor: { x: poolX - 1.5, y: 0.08, z: poolZ + 0.5, yaw: 0, rigOffsetY: 0.16, floorY: 0.24, exitX: poolX, exitZ: poolZ + 4.4, exitYaw: 0 },
+          anchor: { x: poolX - 0.8, y: 0.20, z: poolZ + 0.4, yaw: 0, rigOffsetY: -0.22, floorY: 0.24, exitX: poolX - 4.4, exitZ: poolZ + 5.8, exitYaw: 0 },
           rates: { energy: 12, fun: 16, hygiene: 10, composure: 8 },
-          statusText: 'Floating weightlessly on the Villa Azure Pool...',
+          statusText: 'Floating face-up on the crystal Villa Azure Lagoon...',
         },
         {
-          id: 'splash_azure', label: 'Splash & Play in Pool', hint: '+20 Fun/s & +12 Hygiene/s', pose: 'swim_splash',
-          anchor: { x: poolX + 1.5, y: 0.08, z: poolZ + 0.5, yaw: Math.PI, rigOffsetY: -0.40, floorY: 0.24, exitX: poolX, exitZ: poolZ + 4.4, exitYaw: 0 },
+          id: 'splash_azure', label: 'Splash & Play in Lagoon', hint: '+20 Fun/s & +12 Hygiene/s', pose: 'swim_splash',
+          anchor: { x: poolX + 1.4, y: 0.20, z: poolZ + 0.6, yaw: Math.PI, rigOffsetY: -0.96, floorY: 0.24, exitX: poolX - 4.4, exitZ: poolZ + 5.8, exitYaw: 0 },
           rates: { fun: 20, hygiene: 12 },
-          statusText: 'Splashing playfully in the turquoise Villa Azure Pool...',
+          statusText: 'Splashing playfully in the sparkling Villa Azure Lagoon...',
         },
       ],
     });
-    townDirectory.push(ctx.spots ? ctx.spots.azure_pool_swim : { id: 'azure_pool_swim', title: 'Villa Azure Swimming Pool', category: 'town', x: poolX, y: 0.24, z: poolZ, actions: [] });
+    townDirectory.push(ctx.spots ? ctx.spots.azure_pool_swim : { id: 'azure_pool_swim', title: 'Villa Azure Swimming Pool', category: 'town', x: poolX - 1.2, y: 0.24, z: poolZ + 4.7, actions: [] });
 
     // Cherry Blossom University Quad is built inside university.js (at x = 106.5, z = 27.6)
 
@@ -2467,11 +2918,13 @@
             if (!seatCoord) return;
             const rMesh = window.CrownPlayer.buildRoyalCharacterMesh(
               {
-                body: { sliders: { height: rd.male ? 1.02 : 0.96 } },
-                look: { hairStyle: rd.hair },
-                wardrobe: { outfitId: rd.male ? 'equestrian-tailored' : 'riviera-resort-midi', themeId: 'signature' },
+                body: rd.male
+                  ? { bodyType: 'tailored-masc', sliders: { height: 1.02, shoulders: 1.12, waist: 0.92, hips: 0.90, bust: 0.72 } }
+                  : { sliders: { height: 0.96 } },
+                look: { hairStyle: rd.male ? 'male-curl-fringe' : rd.hair, gender: rd.male ? 'male' : 'female', facialHair: rd.male ? 'light-stubble' : 'none' },
+                wardrobe: { outfitId: rd.male ? 'chore-jacket-widejeans' : 'riviera-resort-midi', themeId: 'signature' },
               },
-              { name: cd.id + '_rider_' + rIdx, role: rd.seat === 'driver' ? 'chauffeur' : 'royal', dressHex: rd.hex, trimHex: rd.trim, showPlumbob: false }
+              { name: cd.id + '_rider_' + rIdx, role: rd.seat === 'driver' ? 'chauffeur' : 'royal', gender: rd.male ? 'male' : 'female', dressHex: rd.hex, trimHex: rd.trim, showPlumbob: false }
             );
             if (!rMesh || !rMesh.root) return;
             rMesh.root.userData.noMerge = true;
@@ -2523,7 +2976,7 @@
       [67.0, 34.5], [92.5, 34.5], [120.5, 34.5], [156.5, 34.5],
       [-40, 44.8], [-20, 44.8], [20, 44.8], [40, 44.8],
       [-81, 45.2], [-111, 45.2], [-139, 45.2],
-      [79.6, 45.2], [106.5, 45.2], [133.6, 45.2],
+      [79.6, 45.2], [99.2, 45.2], [115.6, 45.2], [133.6, 45.2],
     ];
     const lampPostMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.08, 0.12, 3.6, 8), kit.palette.iron, lampSpots.length);
     const lampCapMesh = new THREE.InstancedMesh(new THREE.ConeGeometry(0.28, 0.25, 6), goldMat, lampSpots.length);
@@ -2788,7 +3241,14 @@
       const origChildren = townGroup.children.slice();
       for (let ci = 0; ci < origChildren.length; ci++) {
         const ch = origChildren[ci];
-        if (cutawaySet.has(ch) || hasSpecialDescendant(ch)) continue;
+        if (cutawaySet.has(ch)) continue;
+        if (hasSpecialDescendant(ch)) {
+          const cud = ch.userData || {};
+          if (!cud.noMerge && !cud.rig && !cud.rotor && !cud.interactId) {
+            kit.mergeStaticGroup(ch, { filter: nonInteractFilter });
+          }
+          continue;
+        }
         _tmpBox.setFromObject(ch);
         if (_tmpBox.isEmpty()) continue;
         _tmpBox.getCenter(_tmpCtr);
@@ -2821,13 +3281,24 @@
         const hh = hotelMod.groundHeightAtHotel(x, z, yNow);
         if (typeof hh === 'number') return hh;
       }
+      if (mallMod && typeof mallMod.groundHeightAtMall === 'function') {
+        const mh = mallMod.groundHeightAtMall(x, z, yNow);
+        if (typeof mh === 'number') return mh;
+      }
       if (bakeryMod && typeof bakeryMod.groundHeightAtBakery === 'function') {
         const bh = bakeryMod.groundHeightAtBakery(x, z, yNow);
         if (typeof bh === 'number') return bh;
       }
       for (let p = 0; p < poolZones.length; p++) {
         const pz = poolZones[p];
-        if (x >= pz.minX && x <= pz.maxX && z >= pz.minZ && z <= pz.maxZ) return 0.08;
+        if (x >= pz.minX && x <= pz.maxX && z >= pz.minZ && z <= pz.maxZ) {
+          if (typeof pz.getGroundY === 'function') {
+            const gy = pz.getGroundY(x, z);
+            if (typeof gy === 'number') return gy;
+          } else {
+            return 0.08;
+          }
+        }
       }
       for (let i = 0; i < walkableFloors.length; i++) {
         const wf = walkableFloors[i];
@@ -2939,6 +3410,10 @@
         const hz = hotelMod.detectZone(pos);
         if (hz) return hz;
       }
+      if (mallMod && typeof mallMod.detectZone === 'function') {
+        const mz = mallMod.detectZone(pos);
+        if (mz) return mz;
+      }
       if (bakeryMod && typeof bakeryMod.detectZone === 'function') {
         const bz = bakeryMod.detectZone(pos);
         if (bz) return bz;
@@ -2967,6 +3442,9 @@
       if (hotelMod && typeof hotelMod.isOnUpperFloor === 'function' && hotelMod.isOnUpperFloor(x, z, yNow)) {
         return true;
       }
+      if (mallMod && typeof mallMod.isOnUpperFloor === 'function' && mallMod.isOnUpperFloor(x, z, yNow)) {
+        return true;
+      }
       return Boolean(bakeryMod && typeof bakeryMod.isOnUpperFloor === 'function' && bakeryMod.isOnUpperFloor(x, z, yNow));
     }
 
@@ -2987,6 +3465,10 @@
         const hr = hotelMod.resolveUpperCollision(nx, nz, radius, yNow);
         if (hr) return hr;
       }
+      if (mallMod && typeof mallMod.resolveUpperCollision === 'function') {
+        const mr = mallMod.resolveUpperCollision(nx, nz, radius, yNow);
+        if (mr) return mr;
+      }
       if (bakeryMod && typeof bakeryMod.resolveUpperCollision === 'function') {
         const br = bakeryMod.resolveUpperCollision(nx, nz, radius, yNow);
         if (br) return br;
@@ -3005,7 +3487,7 @@
       return null;
     }
 
-    function update(elapsedSec, activeTransport, playerPos) {
+    function update(elapsedSec, activeTransport, playerPos, floorMode) {
       const dtDoor = Math.min(0.08, Math.max(0.008, elapsedSec - lastTownElapsed || 0.016));
       lastTownElapsed = elapsedSec;
       const hasP = Boolean(playerPos);
@@ -3240,24 +3722,38 @@
         }
       }
 
+      if (villaPoolState) {
+        if (villaPoolState.uniforms && villaPoolState.uniforms.uTime) {
+          villaPoolState.uniforms.uTime.value = elapsedSec;
+        }
+        if (Array.isArray(villaPoolState.floatingOrbs)) {
+          for (let oi = 0; oi < villaPoolState.floatingOrbs.length; oi++) {
+            const fo = villaPoolState.floatingOrbs[oi];
+            if (fo.mesh) fo.mesh.position.y = fo.baseY + Math.sin(elapsedSec * 1.9 + fo.phase) * 0.015;
+          }
+        }
+      }
       for (let r = 0; r < poolFloatRings.length; r++) {
         const pr = poolFloatRings[r];
         if (pr.mesh) {
           if (hasP) {
-            const dx = pr.baseX - px;
-            const dz = pr.baseZ - pz;
+            const dx = (typeof pr.worldX === 'number' ? pr.worldX : pr.baseX) - px;
+            const dz = (typeof pr.worldZ === 'number' ? pr.worldZ : pr.baseZ) - pz;
             if (dx * dx + dz * dz > 4225) continue;
           }
-          pr.mesh.position.x = pr.baseX + Math.sin(elapsedSec * 0.45) * 0.35;
-          pr.mesh.position.z = pr.baseZ + Math.cos(elapsedSec * 0.35) * 0.3;
-          pr.mesh.position.y = 0.29 + Math.sin(elapsedSec * 2.0) * 0.025;
+          pr.mesh.position.x = pr.baseX + Math.sin(elapsedSec * 0.45) * 0.28;
+          pr.mesh.position.z = pr.baseZ + Math.cos(elapsedSec * 0.35) * 0.24;
+          pr.mesh.position.y = (typeof pr.waterY === 'number' ? pr.waterY : 0.29) + Math.sin(elapsedSec * 2.0) * 0.018;
         }
       }
       if (universityMod && typeof universityMod.update === 'function') {
         universityMod.update(elapsedSec);
       }
+      if (mallMod && typeof mallMod.update === 'function') {
+        mallMod.update(elapsedSec);
+      }
       if (part2Mod && typeof part2Mod.update === 'function') {
-        part2Mod.update(elapsedSec, activeTransport);
+        part2Mod.update(elapsedSec, activeTransport, playerPos, floorMode);
       }
     }
 
@@ -3289,6 +3785,7 @@
         if (hospitalMod && typeof hospitalMod.dispose === 'function') hospitalMod.dispose();
         if (bakeryMod && typeof bakeryMod.dispose === 'function') bakeryMod.dispose();
         if (hotelMod && typeof hotelMod.dispose === 'function') hotelMod.dispose();
+        if (mallMod && typeof mallMod.dispose === 'function') mallMod.dispose();
         if (expansionMod && typeof expansionMod.dispose === 'function') expansionMod.dispose();
         if (part2Mod && typeof part2Mod.dispose === 'function') part2Mod.dispose();
       },

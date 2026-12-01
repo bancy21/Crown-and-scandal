@@ -78,6 +78,9 @@
 
     return {
       cfg: cfg,
+      gender: cfg.gender || 'female',
+      facialHair: cfg.facialHair || 'none',
+      jawShape: cfg.jawShape || 'heart-taper',
       skinHex: (skinPal && skinPal.base) || '#f0cbb4',
       skinShadowHex: (skinPal && skinPal.shadow) || '#ca987b',
       skinHighlightHex: (skinPal && skinPal.highlight) || '#fde5d5',
@@ -404,7 +407,7 @@
 
       // Arched Feathered Eyebrows
       ctx.strokeStyle = lookInfo.hairRootHex;
-      ctx.lineWidth = 4.6;
+      ctx.lineWidth = lookInfo.gender === 'male' ? 6.2 : 4.6;
       ctx.lineCap = 'round';
       const browY = eyeY - ry * 1.75;
       ctx.beginPath();
@@ -447,10 +450,47 @@
     ctx.quadraticCurveTo(cx, lipY + 2.2, cx + lipW * 0.85, lipY);
     ctx.stroke();
 
-    ctx.fillStyle = 'rgba(255, 242, 246, 0.48)';
+    ctx.fillStyle = lookInfo.gender === 'male' ? 'rgba(255, 242, 246, 0.14)' : 'rgba(255, 242, 246, 0.48)';
     ctx.beginPath();
     ctx.ellipse(cx, lipY + lipH * 0.56, lipW * 0.36, lipH * 0.22, 0, 0, Math.PI * 2);
     ctx.fill();
+
+    // Masculine Groomed Facial Hair (Mustache, Goatee, Stubble, Full Beard)
+    if (lookInfo.facialHair && lookInfo.facialHair !== 'none') {
+      const fhCol = lookInfo.hairRootHex || '#241714';
+      if (lookInfo.facialHair === 'light-stubble' || lookInfo.facialHair === 'trimmed-beard') {
+        const isFull = lookInfo.facialHair === 'trimmed-beard';
+        ctx.fillStyle = hexToRgba(fhCol, isFull ? 0.72 : 0.25);
+        ctx.beginPath();
+        ctx.moveTo(cx - 88, vSize * 0.58);
+        ctx.bezierCurveTo(cx - 82, vSize * 0.82, cx - 42, vSize * 0.92, cx, vSize * 0.94);
+        ctx.bezierCurveTo(cx + 42, vSize * 0.92, cx + 82, vSize * 0.82, cx + 88, vSize * 0.58);
+        ctx.quadraticCurveTo(cx + 38, vSize * 0.67, cx, vSize * 0.65);
+        ctx.quadraticCurveTo(cx - 38, vSize * 0.67, cx - 88, vSize * 0.58);
+        ctx.closePath();
+        ctx.fill();
+      }
+      if (lookInfo.facialHair === 'goatee-stache' || lookInfo.facialHair === 'trimmed-beard') {
+        ctx.strokeStyle = hexToRgba(fhCol, 0.92);
+        ctx.lineWidth = 6.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx - lipW * 1.15, lipY - 2);
+        ctx.quadraticCurveTo(cx - lipW * 0.42, lipY - lipH * 1.55, cx, lipY - lipH * 1.25);
+        ctx.quadraticCurveTo(cx + lipW * 0.42, lipY - lipH * 1.55, cx + lipW * 1.15, lipY - 2);
+        ctx.stroke();
+
+        // Chin goatee + soul patch
+        ctx.fillStyle = hexToRgba(fhCol, 0.88);
+        ctx.beginPath();
+        ctx.moveTo(cx - 12, lipY + lipH * 1.38);
+        ctx.lineTo(cx + 12, lipY + lipH * 1.38);
+        ctx.lineTo(cx + 24, vSize * 0.88);
+        ctx.quadraticCurveTo(cx, vSize * 0.93, cx - 24, vSize * 0.88);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
 
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -461,7 +501,7 @@
   /**
    * 512x512 (player) / 256x256 (NPC) tailored haute-couture bodice, bra/panties, or gown fabric texture.
    */
-  function createCoutureFabricTexture(primaryHex, goldHex, trimHex, outfitId, role, skinHex, texSize) {
+  function createCoutureFabricTexture(primaryHex, goldHex, trimHex, outfitId, role, skinHex, texSize, accentHex) {
     const THREE = window.THREE;
     const size = texSize || 512;
     const s = size / 512;
@@ -471,12 +511,23 @@
     const ctx = c.getContext('2d');
     if (s !== 1) ctx.scale(s, s);
     const vSize = 512;
+    const skin = skinHex || '#f0cbb4';
+    const accent = accentHex || trimHex || '#ffffff';
+
+    function finishTex(repeat) {
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      if (repeat) {
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+      }
+      tex.needsUpdate = true;
+      return tex;
+    }
 
     if (role === 'royal' && outfitId === 'foundation-slip') {
-      // Crisp satin lacy bralette & high-cut panties painted directly on bare skin torso
-      ctx.fillStyle = skinHex || '#f0cbb4';
+      ctx.fillStyle = skin;
       ctx.fillRect(0, 0, vSize, vSize);
-
       const braTop = vSize * 0.22;
       const braBot = vSize * 0.4;
       ctx.fillStyle = primaryHex;
@@ -484,16 +535,169 @@
       ctx.strokeStyle = goldHex;
       ctx.lineWidth = 4;
       ctx.strokeRect(0, braTop, vSize, braBot - braTop);
-
       ctx.fillStyle = primaryHex;
       ctx.fillRect(0, vSize * 0.8, vSize, vSize * 0.2);
       ctx.strokeStyle = goldHex;
       ctx.strokeRect(0, vSize * 0.8, vSize, vSize * 0.2);
+      return finishTex(false);
+    }
 
-      const tex = new THREE.CanvasTexture(c);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.needsUpdate = true;
-      return tex;
+    // Two-piece outfits & detailed street fashion on Torso UV (theta=0/+Z at x=0 & x=512, theta=PI/-Z at x=256; wait: sin(theta)=x, cos(theta)=z, so FRONT is u=0..0.15 and u=0.85..1.0! And u=0.5 is BACK! Keep center panels wrapped nicely around front u=0/1 & sides u=0.25/0.75!)
+    if ((role === 'royal' || role === 'friend' || role === 'citizen' || role === 'staff') && outfitId === 'boho-ivory-maxi') {
+      ctx.fillStyle = skin;
+      ctx.fillRect(0, 0, vSize, vSize);
+      // Cream cowl halter crop top (top chest -> mid ribcage)
+      ctx.fillStyle = primaryHex;
+      ctx.fillRect(0, vSize * 0.22, vSize, vSize * 0.26);
+      // Black waistband & ivory tiered skirt top on hips
+      ctx.fillStyle = '#1b181d';
+      ctx.fillRect(0, vSize * 0.72, vSize, vSize * 0.08);
+      ctx.fillStyle = primaryHex;
+      ctx.fillRect(0, vSize * 0.80, vSize, vSize * 0.20);
+      return finishTex(true);
+    }
+
+    if ((role === 'royal' || role === 'friend' || role === 'citizen' || role === 'staff') && outfitId === 'midnight-butterfly-flares') {
+      ctx.fillStyle = skin;
+      ctx.fillRect(0, 0, vSize, vSize);
+      // Black cowl halter crop top
+      ctx.fillStyle = '#1b181f';
+      ctx.fillRect(0, vSize * 0.22, vSize, vSize * 0.26);
+      // Low-rise black trousers waist with silver butterfly clasp on right front hip
+      ctx.fillStyle = '#17151c';
+      ctx.fillRect(0, vSize * 0.72, vSize, vSize * 0.28);
+      ctx.strokeStyle = '#e0e6f2';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(vSize * 0.14, vSize * 0.76, 18, 12);
+      return finishTex(true);
+    }
+
+    if ((role === 'royal' || role === 'friend' || role === 'citizen' || role === 'staff') && outfitId === 'shearling-flare-jeans') {
+      // Pastel pink shearling jacket over patterned cream knit turtleneck + indigo jeans waist
+      ctx.fillStyle = primaryHex;
+      ctx.fillRect(0, 0, vSize, vSize * 0.74);
+      // Cream turtleneck V-opening along front centerline (theta=0 is u=0 and u=1)
+      ctx.fillStyle = accent;
+      ctx.fillRect(0, 0, vSize * 0.14, vSize * 0.74);
+      ctx.fillRect(vSize * 0.86, 0, vSize * 0.14, vSize * 0.74);
+      // Cream shearling collar band along collarbone
+      ctx.fillStyle = trimHex;
+      ctx.fillRect(0, 0, vSize, vSize * 0.22);
+      // Dark indigo flare jeans pelvis
+      ctx.fillStyle = goldHex;
+      ctx.fillRect(0, vSize * 0.74, vSize, vSize * 0.26);
+      return finishTex(true);
+    }
+
+    if ((role === 'royal' || role === 'friend' || role === 'citizen' || role === 'staff') && outfitId === 'argyle-mini-bolero') {
+      ctx.fillStyle = skin;
+      ctx.fillRect(0, 0, vSize, vSize * 0.20);
+      ctx.fillStyle = goldHex;
+      ctx.fillRect(0, vSize * 0.20, vSize, vSize * 0.80);
+      // Argyle diamonds
+      ctx.fillStyle = '#ffffff';
+      for (let gx = 24; gx < vSize; gx += 64) {
+        for (let gy = 135; gy < vSize - 20; gy += 72) {
+          ctx.beginPath();
+          ctx.moveTo(gx, gy - 26);
+          ctx.lineTo(gx + 22, gy);
+          ctx.lineTo(gx, gy + 26);
+          ctx.lineTo(gx - 22, gy);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+      return finishTex(true);
+    }
+
+    if ((role === 'royal' || role === 'friend' || role === 'citizen' || role === 'staff') && outfitId === 'grunge-stripe-shorts') {
+      ctx.fillStyle = skin;
+      ctx.fillRect(0, 0, vSize, vSize * 0.20);
+      // Charcoal & grey horizontal striped off-shoulder knit
+      ctx.fillStyle = primaryHex;
+      ctx.fillRect(0, vSize * 0.20, vSize, vSize * 0.50);
+      ctx.fillStyle = accent;
+      for (let sy = vSize * 0.24; sy < vSize * 0.68; sy += 34) {
+        ctx.fillRect(0, sy, vSize, 10);
+      }
+      // Studded low-rise black micro-shorts
+      ctx.fillStyle = '#151419';
+      ctx.fillRect(0, vSize * 0.70, vSize, vSize * 0.30);
+      ctx.fillStyle = '#d4d9e2';
+      for (let sx = 18; sx < vSize; sx += 36) {
+        ctx.beginPath();
+        ctx.arc(sx, vSize * 0.74, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      return finishTex(true);
+    }
+
+    if ((role === 'royal' || role === 'friend' || role === 'citizen' || role === 'staff') && outfitId === 'cobalt-floral-sundress') {
+      ctx.fillStyle = skin;
+      ctx.fillRect(0, 0, vSize, vSize * 0.18);
+      ctx.fillStyle = primaryHex;
+      ctx.fillRect(0, vSize * 0.18, vSize, vSize * 0.82);
+      // Vivid cobalt blue floral print
+      for (let fx = 28; fx < vSize; fx += 72) {
+        for (let fy = 128; fy < vSize - 24; fy += 78) {
+          ctx.fillStyle = goldHex;
+          ctx.beginPath();
+          ctx.ellipse(fx, fy, 20, 14, (fx + fy) * 0.02, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = accent;
+          ctx.beginPath();
+          ctx.ellipse(fx + 14, fy + 16, 12, 9, -0.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      return finishTex(true);
+    }
+
+    if ((role === 'royal' || role === 'friend' || role === 'citizen' || role === 'staff') && outfitId === 'plaid-tiecrop-widejeans') {
+      ctx.fillStyle = skin;
+      ctx.fillRect(0, 0, vSize, vSize);
+      // Navy tartan plaid short crop top
+      ctx.fillStyle = primaryHex;
+      ctx.fillRect(0, vSize * 0.16, vSize, vSize * 0.34);
+      ctx.strokeStyle = 'rgba(235, 240, 250, 0.52)';
+      ctx.lineWidth = 4;
+      for (let px = 0; px < vSize; px += 44) {
+        ctx.beginPath();
+        ctx.moveTo(px, vSize * 0.16);
+        ctx.lineTo(px, vSize * 0.50);
+        ctx.stroke();
+      }
+      for (let py = vSize * 0.20; py < vSize * 0.48; py += 36) {
+        ctx.beginPath();
+        ctx.moveTo(0, py);
+        ctx.lineTo(vSize, py);
+        ctx.stroke();
+      }
+      // Dark waistband + light-wash jeans pelvis
+      ctx.fillStyle = trimHex;
+      ctx.fillRect(0, vSize * 0.72, vSize, vSize * 0.07);
+      ctx.fillStyle = goldHex;
+      ctx.fillRect(0, vSize * 0.79, vSize, vSize * 0.21);
+      return finishTex(true);
+    }
+
+    if ((role === 'royal' || role === 'friend' || role === 'citizen' || role === 'staff') && outfitId === 'chore-jacket-widejeans') {
+      // Dark espresso utility chore jacket over black crew tee + grey wide denim waist
+      ctx.fillStyle = primaryHex;
+      ctx.fillRect(0, 0, vSize, vSize * 0.76);
+      // Black crew neck & front tee gap
+      ctx.fillStyle = '#19181d';
+      ctx.fillRect(0, 0, vSize * 0.13, vSize * 0.76);
+      ctx.fillRect(vSize * 0.87, 0, vSize * 0.13, vSize * 0.76);
+      // Jacket collar & chest pocket seam
+      ctx.strokeStyle = trimHex;
+      ctx.lineWidth = 4;
+      ctx.strokeRect(vSize * 0.17, vSize * 0.26, 48, 54);
+      ctx.strokeRect(vSize * 0.74, vSize * 0.26, 48, 54);
+      // Washed slate charcoal jeans waist
+      ctx.fillStyle = goldHex;
+      ctx.fillRect(0, vSize * 0.76, vSize, vSize * 0.24);
+      return finishTex(true);
     }
 
     const baseGrad = ctx.createLinearGradient(0, 0, 0, vSize);
@@ -513,8 +717,7 @@
       ctx.stroke();
     }
 
-    if (role === 'royal') {
-      // Gold embroidered corset boning & Baroque floral damask
+    if (role === 'royal' && outfitId !== 'cobalt-floral-sundress') {
       ctx.strokeStyle = hexToRgba(goldHex, 0.52);
       ctx.lineWidth = 2.4;
       for (let gx = 48; gx < vSize; gx += 96) {
@@ -527,11 +730,89 @@
           ctx.stroke();
         }
       }
-      // Ornate gold & cream embroidered gown hem band
       ctx.fillStyle = hexToRgba(goldHex, 0.88);
       ctx.fillRect(0, vSize - 42, vSize, 14);
       ctx.fillStyle = trimHex;
       ctx.fillRect(0, vSize - 22, vSize, 8);
+    }
+
+    return finishTex(true);
+  }
+
+  function createLowerOutfitTexture(kind, primaryHex, secondaryHex, accentHex, skinHex, texSize) {
+    const THREE = window.THREE;
+    const size = texSize || 256;
+    const s = size / 256;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext('2d');
+    if (s !== 1) ctx.scale(s, s);
+    const v = 256;
+
+    if (kind === 'fishnet') {
+      ctx.fillStyle = skinHex || '#f7dfd5';
+      ctx.fillRect(0, 0, v, v);
+      ctx.strokeStyle = 'rgba(22, 20, 26, 0.58)';
+      ctx.lineWidth = 2.2;
+      for (let i = -v; i < v * 2; i += 20) {
+        ctx.beginPath();
+        ctx.moveTo(i, 0);
+        ctx.lineTo(i + v, v);
+        ctx.moveTo(i + v, 0);
+        ctx.lineTo(i, v);
+        ctx.stroke();
+      }
+    } else if (kind === 'floral-skirt') {
+      ctx.fillStyle = primaryHex;
+      ctx.fillRect(0, 0, v, v);
+      for (let fx = 18; fx < v; fx += 44) {
+        for (let fy = 18; fy < v; fy += 48) {
+          ctx.fillStyle = secondaryHex;
+          ctx.beginPath();
+          ctx.ellipse(fx, fy, 13, 9, (fx + fy) * 0.03, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = accentHex || '#4e88e6';
+          ctx.beginPath();
+          ctx.ellipse(fx + 10, fy + 10, 8, 6, -0.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    } else if (kind === 'argyle-skirt') {
+      ctx.fillStyle = secondaryHex;
+      ctx.fillRect(0, 0, v, v);
+      ctx.fillStyle = '#ffffff';
+      for (let gx = 16; gx < v; gx += 40) {
+        for (let gy = 20; gy < v; gy += 48) {
+          ctx.beginPath();
+          ctx.moveTo(gx, gy - 16);
+          ctx.lineTo(gx + 14, gy);
+          ctx.lineTo(gx, gy + 16);
+          ctx.lineTo(gx - 14, gy);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+    } else if (kind === 'boho-skirt') {
+      ctx.fillStyle = primaryHex;
+      ctx.fillRect(0, 0, v, v);
+      ctx.fillStyle = '#1b181d';
+      ctx.fillRect(0, 0, v, 18);
+      ctx.fillStyle = 'rgba(195, 182, 165, 0.35)';
+      ctx.fillRect(0, v * 0.35, v, 5);
+      ctx.fillRect(0, v * 0.68, v, 5);
+    } else {
+      // Denim / Trousers weave
+      ctx.fillStyle = secondaryHex || primaryHex;
+      ctx.fillRect(0, 0, v, v);
+      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+      ctx.lineWidth = 2;
+      for (let d = -v; d < v * 2; d += 12) {
+        ctx.beginPath();
+        ctx.moveTo(d, 0);
+        ctx.lineTo(d + v, v);
+        ctx.stroke();
+      }
     }
 
     const tex = new THREE.CanvasTexture(c);
@@ -673,7 +954,7 @@
    * soft integrated nasal bridge & nose tip vertices (zero cone primitives!),
    * and planar front-hemisphere UVs so every facial detail renders razor sharp.
    */
-  function buildSculptedHeadGeometry() {
+  function buildSculptedHeadGeometry(isMale) {
     const THREE = window.THREE;
     const latSegs = 24;
     const lonSegs = 36;
@@ -686,8 +967,9 @@
       const phi = vFrac * Math.PI;
       const yBase = -Math.cos(phi) * 0.124;
 
-      // Heart-tapered fashion doll jaw profile
-      const ringR = Math.sin(phi) * (0.095 + (vFrac < 0.35 ? -0.016 * (1 - vFrac / 0.35) : 0.008));
+      // Feminine heart-tapered vs sculpted masculine jawline
+      const jawTaper = isMale ? -0.004 * (1 - vFrac / 0.35) : -0.016 * (1 - vFrac / 0.35);
+      const ringR = Math.sin(phi) * (0.095 + (vFrac < 0.35 ? jawTaper : 0.008));
 
       for (let ix = 0; ix <= lonSegs; ix++) {
         const uFrac = ix / lonSegs;
@@ -695,7 +977,7 @@
         const sinT = Math.sin(theta);
         const cosT = Math.cos(theta);
 
-        let x = sinT * ringR * 0.92;
+        let x = sinT * ringR * (isMale ? 0.96 : 0.92);
         let y = yBase;
         let z = cosT * ringR * 1.02;
 
@@ -712,14 +994,12 @@
           z += mouthBand * lipAlign * 0.008;
         }
 
-        // Front-hemisphere planar UV projection: 320px width strictly across the front face!
         let u;
         let v;
         if (cosT > 0.08) {
           u = THREE.MathUtils.clamp(0.5 + (x / 0.105) * 0.34, 0.14, 0.86);
           v = THREE.MathUtils.clamp((y + 0.124) / 0.248, 0.04, 0.96);
         } else {
-          // Back/sides map to pure smooth skin corner swatch -> zero smeared eyes on back of head!
           u = 0.04;
           v = 0.5;
         }
@@ -809,7 +1089,7 @@
    * Builds continuous seamless anatomical torso-to-collarbone lofted BufferGeometry
    * driven directly by CAS body ratios (hourglass, pear, apple, rectangle, etc.).
    */
-  function buildAnatomicalTorsoGeometry(scales) {
+  function buildAnatomicalTorsoGeometry(scales, isMale) {
     const THREE = window.THREE;
     const radialSegs = 28;
     const sh = scales.shoulders;
@@ -817,6 +1097,7 @@
     const wa = scales.waist;
     const hh = scales.highHip;
     const hi = scales.hips;
+    const chestScale = isMale ? 0.0 : 1.0;
 
     const rings = [
       [0.0, 0.138 * hi, 0.098 * hi, 0.0],
@@ -850,15 +1131,17 @@
         const cosT = Math.cos(theta);
 
         let bustLift = 0;
-        if (r === 5 || r === 6) {
+        if ((r === 5 || r === 6) && chestScale > 0) {
           const frontFactor = Math.max(0, cosT);
           const dualCurve = 0.72 + 0.28 * Math.sin(Math.abs(sinT) * Math.PI);
-          bustLift = frontFactor * dualCurve * 0.044 * bu;
+          bustLift = frontFactor * dualCurve * 0.044 * bu * chestScale;
+        } else if ((r === 5 || r === 6) && isMale) {
+          bustLift = Math.max(0, cosT) * 0.012;
         }
         let hipLift = 0;
         if (r === 1 || r === 2) {
           const backFactor = Math.max(0, -cosT);
-          hipLift = -backFactor * 0.03 * hi;
+          hipLift = -backFactor * 0.03 * hi * (isMale ? 0.45 : 1.0);
         }
 
         positions.push(sinT * rx, y, cosT * rz + zOff + bustLift + hipLift);
@@ -1005,8 +1288,28 @@
     return new THREE.LatheGeometry(pts, 16);
   }
 
-  function buildSculptedShinGeometry(thighR, shinLen) {
+  function buildSculptedShinGeometry(thighR, shinLen, flareStyle) {
     const THREE = window.THREE;
+    if (flareStyle === 'flare') {
+      const pts = [
+        new THREE.Vector2(thighR * 1.15, -shinLen + 0.025),
+        new THREE.Vector2(thighR * 0.92, -shinLen * 0.65),
+        new THREE.Vector2(thighR * 0.64, -shinLen * 0.28),
+        new THREE.Vector2(thighR * 0.58, -shinLen * 0.04),
+        new THREE.Vector2(thighR * 0.56, 0.032),
+      ];
+      return new THREE.LatheGeometry(pts, 16);
+    }
+    if (flareStyle === 'wide') {
+      const pts = [
+        new THREE.Vector2(thighR * 1.24, -shinLen + 0.025),
+        new THREE.Vector2(thighR * 1.16, -shinLen * 0.68),
+        new THREE.Vector2(thighR * 1.05, -shinLen * 0.34),
+        new THREE.Vector2(thighR * 0.92, -shinLen * 0.04),
+        new THREE.Vector2(thighR * 0.86, 0.032),
+      ];
+      return new THREE.LatheGeometry(pts, 16);
+    }
     const pts = [
       new THREE.Vector2(thighR * 0.36, -shinLen + 0.068),
       new THREE.Vector2(thighR * 0.42, -shinLen * 0.72),
@@ -1048,13 +1351,13 @@
     extrudeGeo.translate(0.026, -shinLen, 0.0);
 
     const pumpMesh = new THREE.Mesh(extrudeGeo, shoeMat);
-    pumpMesh.castShadow = true;
+    pumpMesh.castShadow = false;
     footGroup.add(pumpMesh);
 
     if (isBoot) {
       const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.041, shinLen * 0.78, 14), shoeMat);
       cuff.position.set(0, -shinLen * 0.56, 0.004);
-      cuff.castShadow = true;
+      cuff.castShadow = false;
       footGroup.add(cuff);
     }
 
@@ -1086,6 +1389,7 @@
     const ageGroup = opts.ageGroup || 'adult';
     const ageScale = ageGroup === 'toddler' ? 0.50 : ageGroup === 'child' ? 0.74 : 1.0;
     const isYouth = ageGroup === 'toddler' || ageGroup === 'child';
+    const castCharShadow = opts.showPlumbob === true || opts.name === 'princess';
 
     const root = new THREE.Group();
     root.name = opts.name || 'royal-character';
@@ -1131,6 +1435,7 @@
 
     const dressHex = opts.dressHex || defaultRoleDress;
     const goldHex = opts.trimHex || defaultRoleGold;
+    const accentHex = outfitPal.accent || '#ffffff';
     const trimHex =
       role === 'maid' || role === 'guard' || role === 'butler' || role === 'chef' || role === 'chauffeur' || role === 'doctor' || role === 'er_doctor' || role === 'surgeon' || role === 'anesthesiologist' || role === 'nurse'
         ? '#faf6f0'
@@ -1140,6 +1445,7 @@
     const dressPrimary = new THREE.Color(dressHex);
     const dressGold = new THREE.Color(goldHex);
     const dressTrim = new THREE.Color(trimHex);
+    const isMaleChar = isTailoredCoat || opts.gender === 'male' || lookInfo.gender === 'male' || (char.body && char.body.bodyType === 'tailored-masc');
 
     const textures = [];
     function keepTex(t) {
@@ -1153,15 +1459,21 @@
     let hairTex;
 
     if (isNPC) {
-      const faceKey = 'f256|' + lookInfo.skinHex + '|' + lookInfo.eyeHex + '|' + lookInfo.lipHex + '|' + lookInfo.hairRootHex + '|' + lookInfo.eyeShape + '|' + lookInfo.browStyle;
+      const faceKey =
+        'f256|' +
+        lookInfo.skinHex + '|' + lookInfo.eyeHex + '|' + lookInfo.lipHex + '|' +
+        lookInfo.hairRootHex + '|' + lookInfo.eyeShape + '|' + lookInfo.browStyle + '|' +
+        lookInfo.eyeliner + '|' + lookInfo.shadowHex + '|' + lookInfo.pupilShape + '|' +
+        lookInfo.facialHair + '|' + lookInfo.freckles + '|' + lookInfo.mole + '|' +
+        lookInfo.blushHex + '|' + (isMaleChar ? 'm' : 'f');
       faceTex = _sharedTexCache[faceKey] || (_sharedTexCache[faceKey] = markShared(createRoyalFaceTexture(lookInfo, 256)));
-      const fabKey = 'fab256|' + dressHex + '|' + goldHex + '|' + trimHex + '|' + outfitPal.outfitId + '|' + role + '|' + lookInfo.skinHex;
-      fabricTex = _sharedTexCache[fabKey] || (_sharedTexCache[fabKey] = markShared(createCoutureFabricTexture(dressHex, goldHex, trimHex, outfitPal.outfitId, role, lookInfo.skinHex, 256)));
+      const fabKey = 'fab256|' + dressHex + '|' + goldHex + '|' + trimHex + '|' + accentHex + '|' + outfitPal.outfitId + '|' + role + '|' + lookInfo.skinHex;
+      fabricTex = _sharedTexCache[fabKey] || (_sharedTexCache[fabKey] = markShared(createCoutureFabricTexture(dressHex, goldHex, trimHex, outfitPal.outfitId, role, lookInfo.skinHex, 256, accentHex)));
     } else {
       faceTex = keepTex(createRoyalFaceTexture(lookInfo, 512));
-      fabricTex = keepTex(createCoutureFabricTexture(dressHex, goldHex, trimHex, outfitPal.outfitId, role, lookInfo.skinHex, 512));
+      fabricTex = keepTex(createCoutureFabricTexture(dressHex, goldHex, trimHex, outfitPal.outfitId, role, lookInfo.skinHex, 512, accentHex));
     }
-    const isMasculineSwim = isTailoredCoat || opts.gender === 'male';
+    const isMasculineSwim = isMaleChar;
     const swimColor = role === 'royal' ? (dressHex === '#ece7e1' || dressHex === '#ece8e2' ? '#2c7ea6' : dressHex) : dressHex;
     const swimKey = 'swim|' + swimColor + '|' + goldHex + '|' + lookInfo.skinHex + '|' + (isMasculineSwim ? 'm' : 'f');
     const swimTex = _sharedTexCache[swimKey] || (_sharedTexCache[swimKey] = markShared(createSwimwearTexture(swimColor, goldHex, lookInfo.skinHex, isMasculineSwim, 256)));
@@ -1204,6 +1516,26 @@
           sheenColor: dressGold,
           side: THREE.DoubleSide,
         });
+
+    // Dedicated Lower Garment & Skirt Material (keeps denim/fishnet/floral skirts independent of jackets!)
+    let lowerKind = null;
+    if (outfitPal.outfitId === 'grunge-stripe-shorts') lowerKind = 'fishnet';
+    else if (outfitPal.outfitId === 'cobalt-floral-sundress') lowerKind = 'floral-skirt';
+    else if (outfitPal.outfitId === 'argyle-mini-bolero') lowerKind = 'argyle-skirt';
+    else if (outfitPal.outfitId === 'boho-ivory-maxi') lowerKind = 'boho-skirt';
+    else if (
+      outfitPal.outfitId === 'shearling-flare-jeans' ||
+      outfitPal.outfitId === 'midnight-butterfly-flares' ||
+      outfitPal.outfitId === 'plaid-tiecrop-widejeans' ||
+      outfitPal.outfitId === 'chore-jacket-widejeans'
+    ) lowerKind = 'denim';
+
+    let lowerGarmentMat = fabricMat;
+    if (lowerKind) {
+      const lKey = 'low|' + lowerKind + '|' + dressHex + '|' + goldHex + '|' + accentHex + '|' + lookInfo.skinHex;
+      const lTex = _sharedTexCache[lKey] || (_sharedTexCache[lKey] = markShared(createLowerOutfitTexture(lowerKind, dressHex, outfitPal.outfitId === 'midnight-butterfly-flares' ? '#17151c' : goldHex, accentHex, lookInfo.skinHex, 256)));
+      lowerGarmentMat = getCachedStdMat('lowMat|' + (lTex.uuid || lKey), { map: lTex, roughness: 0.55, metalness: 0.04, side: THREE.DoubleSide });
+    }
 
     const swimFabricMat = getCachedStdMat('swimMat|' + (swimTex.uuid || swimKey), {
       map: swimTex,
@@ -1263,15 +1595,21 @@
           ? new THREE.Color('#eef3f8')
           : acc.shoes === 'barefoot'
             ? skinColor
-            : acc.shoes === 'riding-boots'
-              ? new THREE.Color('#2a1e1a')
-              : dressGold.clone().lerp(new THREE.Color('#23181d'), 0.34);
+            : acc.shoes === 'white-lace-boots'
+              ? new THREE.Color('#f3f1ed')
+              : acc.shoes === 'thigh-boots'
+                ? new THREE.Color('#19181d')
+                : acc.shoes === 'chunky-sneakers'
+                  ? new THREE.Color('#ece9e4')
+                  : acc.shoes === 'riding-boots'
+                    ? new THREE.Color('#2a1e1a')
+                    : dressGold.clone().lerp(new THREE.Color('#23181d'), 0.34);
 
     const isBarefootRoyal = acc.shoes === 'barefoot' && role === 'royal';
     const shoeMat = getCachedStdMat('shoe|' + shoeColor.getHexString() + '|' + (isBarefootRoyal ? 'b' : 's'), {
       color: shoeColor,
-      roughness: isBarefootRoyal ? 0.58 : 0.24,
-      metalness: isBarefootRoyal ? 0.02 : 0.38,
+      roughness: isBarefootRoyal ? 0.58 : acc.shoes === 'chunky-sneakers' ? 0.46 : 0.24,
+      metalness: isBarefootRoyal ? 0.02 : acc.shoes === 'chunky-sneakers' ? 0.06 : 0.32,
     });
 
     // Ground Contact Shadow (shared unit disc scaled per hipScale)
@@ -1296,47 +1634,72 @@
     const legLen = 0.94 * legScale;
     const pelvisY = legLen;
 
-    // 1. Articulated Sculpted Thigh + Knee Joint + Calf + ExtrudeGeometry Court Pumps / Boots
+    // 1. Articulated Sculpted Thigh + Knee Joint + Calf + ExtrudeGeometry Court Pumps / Boots / Sneakers
     const thighR = 0.062 * Math.min(1.24, Math.max(0.84, body.thighs || hipScale));
     const thighLen = legLen * 0.48;
     const shinLen = legLen - thighLen;
     const isTrousers =
       isTailoredCoat ||
       outfitPal.outfitId === 'parisian-trench-chic' ||
-      outfitPal.outfitId === 'equestrian-tailored';
-    const isBoot = role === 'guard' || role === 'chauffeur' || acc.shoes === 'riding-boots';
+      outfitPal.outfitId === 'equestrian-tailored' ||
+      outfitPal.outfitId === 'shearling-flare-jeans' ||
+      outfitPal.outfitId === 'midnight-butterfly-flares' ||
+      outfitPal.outfitId === 'plaid-tiecrop-widejeans' ||
+      outfitPal.outfitId === 'chore-jacket-widejeans';
+    const shinFlareStyle =
+      outfitPal.outfitId === 'plaid-tiecrop-widejeans' || outfitPal.outfitId === 'chore-jacket-widejeans'
+        ? 'wide'
+        : outfitPal.outfitId === 'shearling-flare-jeans' || outfitPal.outfitId === 'midnight-butterfly-flares'
+          ? 'flare'
+          : 'std';
+    const isBoot = role === 'guard' || role === 'chauffeur' || acc.shoes === 'riding-boots' || acc.shoes === 'white-lace-boots' || acc.shoes === 'thigh-boots';
+    const isThighBoot = acc.shoes === 'thigh-boots';
+    const isFishnet = outfitPal.outfitId === 'grunge-stripe-shorts';
 
     const thighKey = 'thigh|' + thighR.toFixed(3) + '|' + thighLen.toFixed(3);
-    const shinKey = 'shin|' + thighR.toFixed(3) + '|' + shinLen.toFixed(3);
+    const shinKey = 'shin|' + thighR.toFixed(3) + '|' + shinLen.toFixed(3) + '|' + shinFlareStyle;
     const thighGeo = getCachedGeo(thighKey, function () { return buildSculptedThighGeometry(thighR, thighLen); });
-    const shinGeo = getCachedGeo(shinKey, function () { return buildSculptedShinGeometry(thighR, shinLen); });
+    const shinGeo = getCachedGeo(shinKey, function () { return buildSculptedShinGeometry(thighR, shinLen, shinFlareStyle); });
 
-    const pumpExtrudeKey = 'pump|' + shinLen.toFixed(3);
+    const isFlatShoe = acc.shoes === 'chunky-sneakers' || acc.shoes === 'white-lace-boots' || acc.shoes === 'ivory-slippers';
+    const pumpExtrudeKey = 'pump|' + shinLen.toFixed(3) + (isFlatShoe ? '|flat' : '');
     const sharedPumpGeo = getCachedGeo(pumpExtrudeKey, function () {
       const shape = new THREE.Shape();
-      shape.moveTo(-0.042, 0.004);
-      shape.lineTo(-0.042, 0.072);
-      shape.lineTo(-0.022, 0.072);
-      shape.lineTo(-0.016, 0.026);
-      shape.quadraticCurveTo(0.022, 0.045, 0.068, 0.022);
-      shape.lineTo(0.118, 0.008);
-      shape.quadraticCurveTo(0.128, 0.002, 0.116, 0.0);
-      shape.lineTo(0.056, 0.0);
-      shape.quadraticCurveTo(0.015, 0.032, -0.02, 0.004);
-      shape.closePath();
+      if (isFlatShoe) {
+        shape.moveTo(-0.044, 0.002);
+        shape.lineTo(-0.044, 0.056);
+        shape.lineTo(0.03, 0.052);
+        shape.lineTo(0.118, 0.028);
+        shape.lineTo(0.122, 0.002);
+        shape.closePath();
+      } else {
+        shape.moveTo(-0.042, 0.004);
+        shape.lineTo(-0.042, 0.072);
+        shape.lineTo(-0.022, 0.072);
+        shape.lineTo(-0.016, 0.026);
+        shape.quadraticCurveTo(0.022, 0.045, 0.068, 0.022);
+        shape.lineTo(0.118, 0.008);
+        shape.quadraticCurveTo(0.128, 0.002, 0.116, 0.0);
+        shape.lineTo(0.056, 0.0);
+        shape.quadraticCurveTo(0.015, 0.032, -0.02, 0.004);
+        shape.closePath();
+      }
       const eg = new THREE.ExtrudeGeometry(shape, {
-        depth: 0.052,
+        depth: isFlatShoe ? 0.064 : 0.052,
         bevelEnabled: true,
         bevelThickness: 0.006,
         bevelSize: 0.005,
         bevelSegments: 1,
       });
       eg.rotateY(-Math.PI / 2);
-      eg.translate(0.026, -shinLen, 0.0);
+      eg.translate(isFlatShoe ? 0.032 : 0.026, -shinLen, 0.0);
       return eg;
     });
-    const sharedBootCuffGeo = isBoot ? getCachedGeo('bootcuff|' + shinLen.toFixed(3), function () {
-      return new THREE.CylinderGeometry(0.052, 0.041, shinLen * 0.78, 12);
+    const sharedBootCuffGeo = isBoot ? getCachedGeo('bootcuff|' + shinLen.toFixed(3) + (isThighBoot ? '|th' : ''), function () {
+      return new THREE.CylinderGeometry(isThighBoot ? 0.056 : 0.052, 0.042, isThighBoot ? shinLen * 0.94 : shinLen * 0.78, 12);
+    }) : null;
+    const thighBootGeo = isThighBoot ? getCachedGeo('tbootTop|' + thighR.toFixed(3) + '|' + thighLen.toFixed(3), function () {
+      return new THREE.CylinderGeometry(thighR * 0.84, thighR * 0.64, thighLen * 0.48, 12);
     }) : null;
 
     const swimHideMeshes = [];
@@ -1351,11 +1714,18 @@
       const legMat =
         role === 'guard'
           ? trimMat
-          : isTrousers
-            ? fabricMat
+          : isTrousers || isFishnet
+            ? lowerGarmentMat
             : skinMat;
       const thighMesh = new THREE.Mesh(thighGeo, legMat);
       hipPivot.add(thighMesh);
+
+      if (isThighBoot && thighBootGeo) {
+        const tbMesh = new THREE.Mesh(thighBootGeo, shoeMat);
+        tbMesh.position.y = -thighLen * 0.76;
+        hipPivot.add(tbMesh);
+        swimHideMeshes.push(tbMesh);
+      }
 
       const kneePivot = new THREE.Group();
       kneePivot.position.set(0, -thighLen, 0);
@@ -1371,7 +1741,7 @@
       swimFootMeshes.push({ mesh: pumpMesh, origMat: shoeMat });
       if (isBoot && sharedBootCuffGeo) {
         const cuff = new THREE.Mesh(sharedBootCuffGeo, shoeMat);
-        cuff.position.set(0, -shinLen * 0.56, 0.004);
+        cuff.position.set(0, isThighBoot ? -shinLen * 0.48 : -shinLen * 0.56, 0.004);
         footGroup.add(cuff);
         swimHideMeshes.push(cuff);
       }
@@ -1394,7 +1764,7 @@
     rig.add(bodyGroup);
 
     const isLingerie = role === 'royal' && outfitPal.outfitId === 'foundation-slip';
-    const torsoKey = 'torso|' + shoulderScale.toFixed(2) + '|' + bustScale.toFixed(2) + '|' + waistScale.toFixed(2) + '|' + highHipScale.toFixed(2) + '|' + hipScale.toFixed(2);
+    const torsoKey = 'torso|' + (isMaleChar ? 'm|' : 'f|') + shoulderScale.toFixed(2) + '|' + bustScale.toFixed(2) + '|' + waistScale.toFixed(2) + '|' + highHipScale.toFixed(2) + '|' + hipScale.toFixed(2);
     const torsoGeo = getCachedGeo(torsoKey, function () {
       return buildAnatomicalTorsoGeometry({
         shoulders: shoulderScale,
@@ -1402,10 +1772,10 @@
         waist: waistScale,
         highHip: highHipScale,
         hips: hipScale,
-      });
+      }, isMaleChar);
     });
     const torsoMesh = new THREE.Mesh(torsoGeo, fabricMat);
-    torsoMesh.castShadow = true;
+    torsoMesh.castShadow = castCharShadow;
     torsoMesh.receiveShadow = true;
     bodyGroup.add(torsoMesh);
 
@@ -1420,7 +1790,10 @@
         (outfitPal.outfitId === 'riviera-resort-midi' ||
           outfitPal.outfitId === 'riviera-crop-skirt' ||
           outfitPal.outfitId === 'lace-nightgown' ||
-          outfitPal.outfitId === 'velvet-morning-robe'));
+          outfitPal.outfitId === 'velvet-morning-robe' ||
+          outfitPal.outfitId === 'boho-ivory-maxi' ||
+          outfitPal.outfitId === 'argyle-mini-bolero' ||
+          outfitPal.outfitId === 'cobalt-floral-sundress'));
 
     let skirtMesh = null;
     if (isBallgown) {
@@ -1429,7 +1802,7 @@
         return buildPleatedSkirtGeometry(0.132 * waistScale, 0.52 * hipScale, legLen + 0.1, 0.19, 14);
       });
       skirtMesh = new THREE.Mesh(skirtGeo, fabricMat);
-      skirtMesh.castShadow = true;
+      skirtMesh.castShadow = castCharShadow;
       skirtMesh.receiveShadow = true;
       bodyGroup.add(skirtMesh);
 
@@ -1451,16 +1824,29 @@
       const skirtLen =
         role === 'maid' || role === 'nurse'
           ? legLen * 0.64
-          : outfitPal.outfitId === 'midnight-opera-slip'
+          : outfitPal.outfitId === 'midnight-opera-slip' || outfitPal.outfitId === 'boho-ivory-maxi'
             ? legLen * 0.94
-            : legLen * 0.58;
-      const flare = outfitPal.outfitId === 'midnight-opera-slip' ? 0.24 * hipScale : 0.34 * hipScale;
-      const cSkirtKey = 'cskirt|' + waistScale.toFixed(2) + '|' + flare.toFixed(2) + '|' + skirtLen.toFixed(2);
+            : outfitPal.outfitId === 'argyle-mini-bolero'
+              ? legLen * 0.34
+              : outfitPal.outfitId === 'cobalt-floral-sundress'
+                ? legLen * 0.54
+                : legLen * 0.58;
+      const flare =
+        outfitPal.outfitId === 'midnight-opera-slip'
+          ? 0.24 * hipScale
+          : outfitPal.outfitId === 'argyle-mini-bolero'
+            ? 0.25 * hipScale
+            : outfitPal.outfitId === 'boho-ivory-maxi'
+              ? 0.36 * hipScale
+              : 0.32 * hipScale;
+      const skirtTopY = outfitPal.outfitId === 'boho-ivory-maxi' ? 0.14 : 0.19;
+      const cSkirtKey = 'cskirt|' + waistScale.toFixed(2) + '|' + flare.toFixed(2) + '|' + skirtLen.toFixed(2) + '|' + skirtTopY.toFixed(2);
       const skirtGeo = getCachedGeo(cSkirtKey, function () {
-        return buildPleatedSkirtGeometry(0.13 * waistScale, flare, skirtLen, 0.19, 10);
+        return buildPleatedSkirtGeometry(0.132 * waistScale, flare, skirtLen, skirtTopY, 12);
       });
-      skirtMesh = new THREE.Mesh(skirtGeo, fabricMat);
-      skirtMesh.castShadow = true;
+      const skirtMat = (lowerKind && lowerKind.indexOf('skirt') !== -1) ? lowerGarmentMat : fabricMat;
+      skirtMesh = new THREE.Mesh(skirtGeo, skirtMat);
+      skirtMesh.castShadow = castCharShadow;
       bodyGroup.add(skirtMesh);
       swimHideMeshes.push(skirtMesh);
 
@@ -1643,19 +2029,63 @@
     bodyGroup.add(new THREE.Mesh(neckGeo, skinMat));
 
     if (role === 'royal' && acc.necklace && acc.necklace !== 'none') {
+      const nId = acc.necklace;
+      const isBlackChoker = nId === 'black-choker';
+      const isPearlNeck = nId === 'pearl-choker' || nId === 'layered-pearls';
+      const neckAccMat = isBlackChoker
+        ? getCachedStdMat('neck|blackChoker', { color: 0x16141a, roughness: 0.34, metalness: 0.12 })
+        : isPearlNeck
+          ? getCachedStdMat('neck|pearl', { color: 0xfaf4eb, roughness: 0.18, metalness: 0.15 })
+          : goldMat;
+      const isChokerHigh = isBlackChoker || nId === 'pearl-choker';
       const collar = new THREE.Mesh(
-        getCachedGeo('necklaceCollar', function () { return new THREE.TorusGeometry(0.056, 0.009, 6, 16); }),
-        goldMat
+        getCachedGeo(isChokerHigh ? 'necklaceChokerHigh' : 'necklaceCollar', function () {
+          return new THREE.TorusGeometry(isChokerHigh ? 0.045 : 0.056, isChokerHigh ? 0.008 : 0.009, 6, 16);
+        }),
+        neckAccMat
       );
       collar.rotation.x = Math.PI * 0.44;
-      collar.position.set(0, 0.585, 0.012);
+      collar.position.set(0, isChokerHigh ? 0.622 : 0.585, 0.012);
       bodyGroup.add(collar);
+      swimHideMeshes.push(collar);
+
+      if (nId === 'layered-pearls') {
+        const collar2 = new THREE.Mesh(
+          getCachedGeo('necklaceCollarLow', function () { return new THREE.TorusGeometry(0.066, 0.0075, 6, 16); }),
+          neckAccMat
+        );
+        collar2.rotation.x = Math.PI * 0.42;
+        collar2.position.set(0, 0.556, 0.02);
+        bodyGroup.add(collar2);
+        swimHideMeshes.push(collar2);
+      } else if (nId === 'gold-charm-pendant' || nId === 'emerald-pendant' || nId === 'sapphire-tiara-set') {
+        const pendMat = nId === 'emerald-pendant'
+          ? getCachedStdMat('pend|em', { color: 0x1c9c6b, roughness: 0.14, metalness: 0.35 })
+          : nId === 'sapphire-tiara-set'
+            ? getCachedStdMat('pend|sap', { color: 0x2659c7, roughness: 0.14, metalness: 0.35 })
+            : goldMat;
+        const charm = new THREE.Mesh(
+          getCachedGeo('neckCharm', function () { return new THREE.OctahedronGeometry(0.014, 1); }),
+          pendMat
+        );
+        charm.scale.set(0.95, 1.35, 0.55);
+        charm.position.set(0, 0.532, 0.072);
+        bodyGroup.add(charm);
+        swimHideMeshes.push(charm);
+      }
     }
 
     // 3. Continuous Seamless Arms + Hands (zero spherical joint seams!)
     const shoulderSpan = 0.144 * shoulderScale;
     const armR = 0.032 * armScale;
-    const hasSleeves =
+    const oIdArm = outfitPal.outfitId;
+    const isCasualLongSleeve =
+      oIdArm === 'shearling-flare-jeans' ||
+      oIdArm === 'argyle-mini-bolero' ||
+      oIdArm === 'grunge-stripe-shorts' ||
+      oIdArm === 'chore-jacket-widejeans';
+    const isCasualShortSleeve = oIdArm === 'plaid-tiecrop-widejeans';
+    const hasUniformSleeves =
       role === 'guard' ||
       role === 'maid' ||
       role === 'butler' ||
@@ -1666,18 +2096,75 @@
       role === 'surgeon' ||
       role === 'anesthesiologist' ||
       role === 'nurse' ||
-      outfitPal.outfitId === 'riviera-sky-gown' ||
-      outfitPal.outfitId === 'parisian-trench-chic' ||
-      outfitPal.outfitId === 'equestrian-tailored';
+      oIdArm === 'riviera-sky-gown' ||
+      oIdArm === 'parisian-trench-chic' ||
+      oIdArm === 'equestrian-tailored';
+
+    const jacketArmMat =
+      oIdArm === 'shearling-flare-jeans'
+        ? getCachedStdMat('jArm|shearling|' + dressHex, { color: new THREE.Color(dressHex), roughness: 0.62 })
+        : oIdArm === 'argyle-mini-bolero'
+          ? getCachedStdMat('jArm|bolero|' + dressHex, { color: new THREE.Color(dressHex), roughness: 0.35, transparent: true, opacity: 0.84 })
+          : oIdArm === 'grunge-stripe-shorts'
+            ? getCachedStdMat('jArm|grunge|' + dressHex, { color: new THREE.Color(dressHex), roughness: 0.58 })
+            : oIdArm === 'chore-jacket-widejeans'
+              ? getCachedStdMat('jArm|chore|' + dressHex, { color: new THREE.Color(dressHex), roughness: 0.68 })
+              : oIdArm === 'plaid-tiecrop-widejeans'
+                ? getCachedStdMat('jArm|plaid|' + dressHex, { color: new THREE.Color(dressHex), roughness: 0.52 })
+                : fabricMat;
+
+    function buildSleeveShellGeo(side, rArm, shortCap) {
+      const segs = 10;
+      const sleeveRings = shortCap
+        ? [
+            [0.0, 0.022, 0.0, rArm * 0.94, rArm * 0.94],
+            [side * 0.012, -0.04, 0.0, rArm * 1.18, rArm * 1.14],
+            [side * 0.025, -0.145, -0.004, rArm * 1.12, rArm * 1.08],
+            [side * 0.028, -0.175, -0.002, rArm * 0.98, rArm * 0.96],
+          ]
+        : [
+            [0.0, 0.022, 0.0, rArm * 0.92, rArm * 0.92],
+            [side * 0.012, -0.04, 0.0, rArm * 1.16, rArm * 1.12],
+            [side * 0.025, -0.14, -0.004, rArm * 1.06, rArm * 1.04],
+            [side * 0.036, -0.25, 0.006, rArm * 0.98, rArm * 0.96],
+            [side * 0.044, -0.37, 0.028, rArm * 0.9, rArm * 0.86],
+            [side * 0.047, -0.455, 0.043, rArm * 0.78, rArm * 0.74],
+          ];
+      const pos = [];
+      const idx = [];
+      for (let r = 0; r < sleeveRings.length; r++) {
+        const ring = sleeveRings[r];
+        for (let s = 0; s <= segs; s++) {
+          const th = (s / segs) * Math.PI * 2;
+          pos.push(ring[0] + Math.sin(th) * ring[3], ring[1], ring[2] + Math.cos(th) * ring[4]);
+        }
+      }
+      const stride = segs + 1;
+      for (let r = 0; r < sleeveRings.length - 1; r++) {
+        for (let s = 0; s < segs; s++) {
+          const a = r * stride + s;
+          const b = a + 1;
+          const c = a + stride;
+          const d = c + 1;
+          idx.push(a, c, b);
+          idx.push(b, c, d);
+        }
+      }
+      const gSleeve = new THREE.BufferGeometry();
+      gSleeve.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      gSleeve.setIndex(idx);
+      gSleeve.computeVertexNormals();
+      return gSleeve;
+    }
 
     function makeArm(side) {
       const armPivot = new THREE.Group();
       armPivot.position.set(side * shoulderSpan, 0.525, 0.004);
 
       const armMat =
-        role === 'guard' || hasSleeves
+        role === 'guard' || hasUniformSleeves
           ? fabricMat
-          : acc.gloves === 'ivory-opera' || acc.gloves === 'noir-satin'
+          : !isCasualLongSleeve && (acc.gloves === 'ivory-opera' || acc.gloves === 'noir-satin')
             ? gloveMat
             : skinMat;
 
@@ -1687,6 +2174,69 @@
       );
       armPivot.add(armMesh);
       swimArmMeshes.push({ mesh: armMesh, origMat: armMat });
+
+      if (isCasualLongSleeve || isCasualShortSleeve) {
+        const sleeveMesh = new THREE.Mesh(
+          getCachedGeo('slv|' + side + '|' + armR.toFixed(3) + '|' + (isCasualShortSleeve ? 's' : 'l'), function () {
+            return buildSleeveShellGeo(side, armR, isCasualShortSleeve);
+          }),
+          jacketArmMat
+        );
+        armPivot.add(sleeveMesh);
+        swimHideMeshes.push(sleeveMesh);
+
+        if (oIdArm === 'shearling-flare-jeans') {
+          const shearCuff = new THREE.Mesh(
+            getCachedGeo('shearCuff|' + armR.toFixed(3), function () { return new THREE.TorusGeometry(armR * 0.78, 0.011, 6, 12); }),
+            trimMat
+          );
+          shearCuff.rotation.x = Math.PI * 0.52;
+          shearCuff.position.set(side * 0.047, -0.448, 0.041);
+          armPivot.add(shearCuff);
+          swimHideMeshes.push(shearCuff);
+        }
+      }
+
+      if (role === 'royal' && acc.bracelets && acc.bracelets !== 'none' && !isCasualLongSleeve) {
+        const bId = acc.bracelets;
+        if (bId === 'gold-bangles') {
+          for (let bi = 0; bi < 3; bi++) {
+            const bMesh = new THREE.Mesh(
+              getCachedGeo('bangle|' + armR.toFixed(3), function () { return new THREE.TorusGeometry(armR * 0.64, 0.0045, 5, 12); }),
+              goldMat
+            );
+            bMesh.rotation.x = Math.PI * 0.52;
+            bMesh.position.set(side * (0.046 + bi * 0.001), -0.415 - bi * 0.018, 0.036 + bi * 0.003);
+            armPivot.add(bMesh);
+            swimHideMeshes.push(bMesh);
+          }
+        } else if (bId === 'cobalt-silver-cuffs') {
+          const cobMat = getCachedStdMat('brac|cobalt', { color: 0x26489a, roughness: 0.25, metalness: 0.4 });
+          const silMat = getCachedStdMat('brac|silver', { color: 0xd8dde8, roughness: 0.2, metalness: 0.85 });
+          for (let bi = 0; bi < 2; bi++) {
+            const bMesh = new THREE.Mesh(
+              getCachedGeo('cuffBand|' + armR.toFixed(3), function () { return new THREE.TorusGeometry(armR * 0.65, 0.0065, 5, 12); }),
+              bi === 0 ? cobMat : silMat
+            );
+            bMesh.rotation.x = Math.PI * 0.52;
+            bMesh.position.set(side * 0.047, -0.425 - bi * 0.024, 0.038 + bi * 0.004);
+            armPivot.add(bMesh);
+            swimHideMeshes.push(bMesh);
+          }
+        } else if (bId === 'layered-pearl-cuffs') {
+          const pWristMat = getCachedStdMat('brac|pearl', { color: 0xfbf6ee, roughness: 0.18, metalness: 0.15 });
+          for (let bi = 0; bi < 2; bi++) {
+            const bMesh = new THREE.Mesh(
+              getCachedGeo('pearlBand|' + armR.toFixed(3), function () { return new THREE.TorusGeometry(armR * 0.65, 0.006, 5, 12); }),
+              pWristMat
+            );
+            bMesh.rotation.x = Math.PI * 0.52;
+            bMesh.position.set(side * 0.047, -0.425 - bi * 0.022, 0.038 + bi * 0.004);
+            armPivot.add(bMesh);
+            swimHideMeshes.push(bMesh);
+          }
+        }
+      }
 
       if (role === 'butler' || role === 'chauffeur' || role === 'surgeon' || role === 'anesthesiologist') {
         const handGloveMat = role === 'butler'
@@ -1977,31 +2527,52 @@
     bodyGroup.add(headGroup);
 
     const headMesh = new THREE.Mesh(
-      getCachedGeo('sculptedHead', function () { return buildSculptedHeadGeometry(); }),
+      getCachedGeo(isMaleChar ? 'sculptedHeadMale' : 'sculptedHead', function () { return buildSculptedHeadGeometry(isMaleChar); }),
       headFaceMat
     );
-    headMesh.castShadow = true;
+    headMesh.castShadow = castCharShadow;
     headGroup.add(headMesh);
 
-    // Delicate Sculpted Ears
+    // Delicate Sculpted Ears + 3D Earrings (gold hoops, drops, pearl studs)
     const earGeo = getCachedGeo('earGeo', function () { return new THREE.SphereGeometry(0.018, 6, 5); });
+    const earHoopGeo = getCachedGeo('earHoop', function () { return new THREE.TorusGeometry(0.016, 0.0026, 6, 14); });
+    const earDropGeo = getCachedGeo('earDrop', function () { return new THREE.SphereGeometry(0.008, 6, 5); });
     [-1, 1].forEach(function (side) {
       const ear = new THREE.Mesh(earGeo, skinMat);
       ear.scale.set(0.42, 1.28, 0.72);
       ear.position.set(side * 0.088, -0.004, -0.004);
       headGroup.add(ear);
+
+      if (role === 'royal' && acc.earrings && acc.earrings !== 'none') {
+        if (acc.earrings === 'gold-hoops' || acc.earrings === 'diamond-hoops') {
+          const hoop = new THREE.Mesh(earHoopGeo, acc.earrings === 'gold-hoops' ? goldMat : trimMat);
+          hoop.rotation.y = Math.PI * 0.5;
+          hoop.position.set(side * 0.092, -0.032, -0.002);
+          headGroup.add(hoop);
+        } else if (acc.earrings === 'gold-drops' || acc.earrings === 'sapphire-drops' || acc.earrings === 'gold-chandelier') {
+          const drop = new THREE.Mesh(earDropGeo, goldMat);
+          drop.scale.set(0.75, 1.65, 0.75);
+          drop.position.set(side * 0.092, -0.03, -0.002);
+          headGroup.add(drop);
+        } else if (acc.earrings === 'pearl-studs') {
+          const stud = new THREE.Mesh(earDropGeo, trimMat);
+          stud.scale.set(0.7, 0.7, 0.7);
+          stud.position.set(side * 0.09, -0.016, 0.002);
+          headGroup.add(stud);
+        }
+      }
     });
 
-    // Natural 3D Blinking Eyelid Caps (sits smoothly over eye sockets during blink cycles)
+    // Natural 3D Blinking Eyelid Caps (positioned cleanly forward of eye sockets to avoid z-clipping)
     const lidGeo = getCachedGeo('eyelidGeo', function () { return new THREE.SphereGeometry(0.019, 8, 5); });
     const leftLid = new THREE.Mesh(lidGeo, skinMat);
-    leftLid.position.set(-0.032, 0.016, 0.092);
-    leftLid.scale.set(1.15, 0.12, 0.42);
+    leftLid.position.set(-0.032, 0.014, 0.095);
+    leftLid.scale.set(1.12, 0.14, 0.42);
     leftLid.visible = false;
     headGroup.add(leftLid);
     const rightLid = new THREE.Mesh(lidGeo, skinMat);
-    rightLid.position.set(0.032, 0.016, 0.092);
-    rightLid.scale.set(1.15, 0.12, 0.42);
+    rightLid.position.set(0.032, 0.014, 0.095);
+    rightLid.scale.set(1.12, 0.14, 0.42);
     rightLid.visible = false;
     headGroup.add(rightLid);
 
@@ -2030,28 +2601,51 @@
     hairCap.position.set(0, 0.018, -0.008);
     headGroup.add(hairCap);
 
-    // Soft feathered front-temple curtain bangs hugging face sides cleanly
-    [-1, 1].forEach(function (side) {
-      const a0 = side < 0 ? -Math.PI * 0.22 : Math.PI * 0.22;
-      const a1 = side < 0 ? -Math.PI * 0.65 : Math.PI * 0.65;
-      const bangGeo = getCachedGeo('bang|' + side, function () {
-        return buildHairRibbonShell({
-          rows: 6,
-          cols: 6,
-          startAngle: Math.min(a0, a1),
-          endAngle: Math.max(a0, a1),
-          topY: 0.11,
-          botY: -0.14,
-          topR: 0.104,
-          botR: 0.112,
-          zShiftBot: -0.012,
-          waveAmp: 0.008,
-        });
-      });
-      const bang = new THREE.Mesh(bangGeo, hairCardMat);
-      headGroup.add(bang);
-    });
+    const isMaleFringe = lookInfo.hairStyle === 'male-curl-fringe';
+    const isShortNoBangs = isMaleFringe || lookInfo.hairStyle === 'slick-gala' || role === 'guard';
 
+    if (isMaleFringe) {
+      // Sculpted wavy masculine top volume + forehead curls
+      const curlGeo = getCachedGeo('maleCurlPuff', function () { return new THREE.SphereGeometry(0.028, 7, 6); });
+      for (let c = -2; c <= 2; c++) {
+        const puff = new THREE.Mesh(curlGeo, hairSolidMat);
+        puff.scale.set(1.25, 0.85, 1.15);
+        puff.position.set(c * 0.03, 0.092 - Math.abs(c) * 0.008, 0.072 - Math.abs(c) * 0.014);
+        headGroup.add(puff);
+      }
+      const crownVolume = new THREE.Mesh(
+        getCachedGeo('maleCrownVol', function () { return new THREE.SphereGeometry(0.098, 12, 8); }),
+        hairSolidMat
+      );
+      crownVolume.scale.set(0.96, 0.65, 1.02);
+      crownVolume.position.set(0, 0.072, -0.005);
+      headGroup.add(crownVolume);
+    } else if (!isShortNoBangs) {
+      // Soft feathered front-temple curtain bangs hugging face sides cleanly
+      [-1, 1].forEach(function (side) {
+        const a0 = side < 0 ? -Math.PI * 0.22 : Math.PI * 0.22;
+        const a1 = side < 0 ? -Math.PI * 0.65 : Math.PI * 0.65;
+        const bangGeo = getCachedGeo('bang|' + side, function () {
+          return buildHairRibbonShell({
+            rows: 6,
+            cols: 6,
+            startAngle: Math.min(a0, a1),
+            endAngle: Math.max(a0, a1),
+            topY: 0.11,
+            botY: -0.14,
+            topR: 0.104,
+            botR: 0.112,
+            zShiftBot: -0.012,
+            waveAmp: 0.008,
+          });
+        });
+        const bang = new THREE.Mesh(bangGeo, hairCardMat);
+        headGroup.add(bang);
+      });
+    }
+
+    const isTwinBuns = lookInfo.hairStyle === 'twin-buns-curled';
+    const isMessyHalf = lookInfo.hairStyle === 'messy-high-halfbun';
     const isUpdo =
       role === 'maid' ||
       lookInfo.hairStyle === 'marie-updo' ||
@@ -2065,9 +2659,60 @@
       lookInfo.hairStyle === 'couture-lob' ||
       lookInfo.hairStyle === 'wavy-curtain-shag' ||
       lookInfo.hairStyle === 'pixie-coiffure' ||
-      lookInfo.hairStyle === 'slick-gala';
+      lookInfo.hairStyle === 'slick-gala' ||
+      lookInfo.hairStyle === 'sleek-tucked-bob' ||
+      lookInfo.hairStyle === 'honey-curtain-shag' ||
+      lookInfo.hairStyle === 'male-curl-fringe';
 
-    if (isUpdo) {
+    if (isTwinBuns) {
+      const bunGeo = getCachedGeo('twinBun', function () { return new THREE.SphereGeometry(0.056, 12, 9); });
+      [-1, 1].forEach(function (side) {
+        const bun = new THREE.Mesh(bunGeo, hairSolidMat);
+        bun.position.set(side * 0.088, 0.115, -0.018);
+        headGroup.add(bun);
+      });
+      const halfBack = new THREE.Mesh(
+        getCachedGeo('twinBunBack', function () {
+          return buildHairRibbonShell({
+            rows: 7,
+            cols: 12,
+            startAngle: Math.PI * 0.45,
+            endAngle: Math.PI * 1.55,
+            topY: 0.09,
+            botY: -0.25,
+            topR: 0.106,
+            botR: 0.138,
+            zShiftBot: -0.032,
+            waveAmp: 0.016,
+          });
+        }),
+        hairCardMat
+      );
+      headGroup.add(halfBack);
+    } else if (isMessyHalf) {
+      const topKnot = new THREE.Mesh(getCachedGeo('topKnot', function () { return new THREE.SphereGeometry(0.062, 12, 9); }), hairSolidMat);
+      topKnot.scale.set(1.06, 0.88, 1.0);
+      topKnot.position.set(0, 0.135, -0.025);
+      headGroup.add(topKnot);
+      const backSleek = new THREE.Mesh(
+        getCachedGeo('halfBunBack', function () {
+          return buildHairRibbonShell({
+            rows: 7,
+            cols: 12,
+            startAngle: Math.PI * 0.46,
+            endAngle: Math.PI * 1.54,
+            topY: 0.095,
+            botY: -0.29,
+            topR: 0.105,
+            botR: 0.132,
+            zShiftBot: -0.035,
+            waveAmp: 0.01,
+          });
+        }),
+        hairCardMat
+      );
+      headGroup.add(backSleek);
+    } else if (isUpdo) {
       const chignon = new THREE.Mesh(getCachedGeo('chignon', function () { return new THREE.SphereGeometry(0.072, 12, 9); }), hairSolidMat);
       chignon.scale.set(1.05, 0.9, 0.85);
       chignon.position.set(0, 0.068, -0.102);
@@ -2092,19 +2737,20 @@
       );
       headGroup.add(napeWisps);
     } else if (isShort) {
+      const shortBotY = isMaleFringe ? -0.065 : lookInfo.hairStyle === 'honey-curtain-shag' ? -0.20 : -0.15;
       const bobShell = new THREE.Mesh(
-        getCachedGeo('bobShell', function () {
+        getCachedGeo('bobShell|' + shortBotY.toFixed(2), function () {
           return buildHairRibbonShell({
             rows: 6,
             cols: 12,
             startAngle: Math.PI * 0.42,
             endAngle: Math.PI * 1.58,
             topY: 0.09,
-            botY: -0.15,
+            botY: shortBotY,
             topR: 0.106,
-            botR: 0.126,
-            zShiftBot: -0.015,
-            waveAmp: 0.01,
+            botR: isMaleFringe ? 0.102 : 0.126,
+            zShiftBot: isMaleFringe ? -0.005 : -0.015,
+            waveAmp: isMaleFringe ? 0.004 : 0.01,
           });
         }),
         hairCardMat
@@ -2495,9 +3141,25 @@
     const joyVec = { x: 0, y: 0, active: false };
     let walkPhase = 0;
     let speedMag = 0;
+    let lastManualInputMs = performance.now();
+    const autonomySteer = { active: false, x: 0, z: 0 };
+
+    function markManualInput() {
+      lastManualInputMs = performance.now();
+      autonomySteer.active = false;
+    }
+    function getIdleDurationSec() {
+      return Math.max(0, (performance.now() - lastManualInputMs) * 0.001);
+    }
+    function setAutonomySteer(wx, wz, active) {
+      autonomySteer.active = Boolean(active);
+      autonomySteer.x = Number(wx) || 0;
+      autonomySteer.z = Number(wz) || 0;
+    }
 
     function onKeyDown(ev) {
       keys[ev.code] = true;
+      if (ev && !ev.repeat) markManualInput();
     }
     function onKeyUp(ev) {
       keys[ev.code] = false;
@@ -2509,10 +3171,14 @@
       joyVec.x = THREE.MathUtils.clamp(nx || 0, -1, 1);
       joyVec.y = THREE.MathUtils.clamp(ny || 0, -1, 1);
       joyVec.active = Boolean(isActive);
+      if (isActive) markManualInput();
     }
 
     const _moveDir = new THREE.Vector3();
     const _seatOff = new THREE.Vector3();
+    const _colOpts = { prevX: 0, prevZ: 0 };
+    const _drivePoseOpts = { steer: 0, rigOffsetY: 0 };
+    const _swimPoseOpts = { rigOffsetY: 0 };
     let currentActivity = null; // { pose, x, y, z, yaw, floorY, rigOffsetY, onCancel }
     let transport = null; // { kind: 'car'|'horse'|'boat', entity, speed, steer, ... }
     let inWater = false;
@@ -2903,6 +3569,7 @@
         pitch: 0,
         fanRot: 0,
         airborne: false,
+        verticalHold: 0,
         passengers: [],
         captain: null,
         captainRoute: null,
@@ -2913,11 +3580,23 @@
       notifyTransport({ action: 'enter', transport: transport });
     }
 
+    function setJetVertical(dir) {
+      if (!transport || transport.kind !== 'jet') return 0;
+      transport.verticalHold = dir > 0 ? 1 : (dir < 0 ? -1 : 0);
+      if (transport.verticalHold !== 0 && transport.captainRoute && transport.captainRoute.active) {
+        transport.captainRoute.active = false;
+        transport.captain = null;
+      }
+      notifyTransport();
+      return transport.verticalHold;
+    }
+
     function setJetCaptainFlight(jetDef, captainActor, waypoints, destTitle, onArrive) {
       if (!jetDef || !jetDef.group) return;
       if (!transport || transport.kind !== 'jet' || transport.entity !== jetDef) {
         enterJet(jetDef);
       }
+      transport.verticalHold = 0;
       transport.captain = captainActor || null;
       transport.captainRoute = {
         active: true,
@@ -2933,6 +3612,7 @@
       if (!transport || transport.kind !== 'jet') return false;
       if (transport.captainRoute) transport.captainRoute.active = false;
       transport.captain = null;
+      transport.verticalHold = 0;
       notifyTransport();
       return true;
     }
@@ -3170,14 +3850,14 @@
           ent.spot.y = homeY;
           ent.spot.z = homeZ;
         }
-        const disembarkX = 274.2;
-        const disembarkZ = 34.0;
+        const disembarkX = 274.6;
+        const disembarkZ = 29.0;
         actor.root.position.set(disembarkX, worldApi.groundHeightAt(disembarkX, disembarkZ, 0.2), disembarkZ);
         actor.root.rotation.set(0, -Math.PI * 0.5, 0);
         for (let pi = 0; pi < oldPassengers.length; pi++) {
           const ps = oldPassengers[pi];
           if (ps && ps.actor && ps.actor.root) {
-            const ox = disembarkX - 0.9 - Math.floor(pi / 2) * 0.85;
+            const ox = disembarkX - 0.85 - Math.floor(pi / 2) * 0.85;
             const oz = disembarkZ + (pi % 2 === 0 ? -1.1 : 1.1);
             ps.actor.root.position.set(ox, worldApi.groundHeightAt(ox, oz, 0.2), oz);
             ps.actor.root.rotation.set(0, -Math.PI * 0.5, 0);
@@ -3185,7 +3865,7 @@
           }
         }
         if (oldCaptain && oldCaptain.mesh && oldCaptain.mesh.root) {
-          oldCaptain.mesh.root.position.set(275.4, worldApi.groundHeightAt(275.4, 31.6, 0.2), 31.6);
+          oldCaptain.mesh.root.position.set(274.2, worldApi.groundHeightAt(274.2, 30.2, 0.2), 30.2);
           if (oldCaptain.mesh.contactShadow) oldCaptain.mesh.contactShadow.visible = true;
         }
         if (actor.contactShadow) actor.contactShadow.visible = true;
@@ -3295,9 +3975,9 @@
           ex = THREE.MathUtils.clamp(px, -162, 162);
           ez = 57.4;
         }
-      } else if (Math.abs(px - 82) < 12 && pz < 26) {
-        ex = 82;
-        ez = 19.2;
+      } else if (Math.abs(px - 79.6) < 12 && pz > 19 && pz < 36) {
+        ex = 75.2;
+        ez = 33.4;
       } else if (py > 10) {
         ex = -21.5;
         ez = -29.2;
@@ -3325,8 +4005,23 @@
         inputZ += joyVec.y;
       }
 
-      const len = movementLocked ? 0 : Math.hypot(inputX, inputZ);
-      if (currentActivity && !movementLocked && len > 0.2) {
+      const rawManualLen = movementLocked ? 0 : Math.hypot(inputX, inputZ);
+      if (rawManualLen > 0.05) {
+        markManualInput();
+      }
+      let useWorldSteer = false;
+      let len = rawManualLen;
+      if (rawManualLen <= 0.05 && !movementLocked && !transport && !currentActivity && autonomySteer.active) {
+        const adx = autonomySteer.x - actor.root.position.x;
+        const adz = autonomySteer.z - actor.root.position.z;
+        const adist = Math.hypot(adx, adz);
+        if (adist > 0.15) {
+          useWorldSteer = true;
+          _moveDir.set(adx / adist, 0, adz / adist);
+          len = Math.min(0.68, Math.max(0.45, adist * 0.35));
+        }
+      }
+      if (currentActivity && !movementLocked && rawManualLen > 0.2) {
         const onCancel = currentActivity.onCancel;
         clearActivityPose(true);
         if (typeof onCancel === 'function') {
@@ -3786,9 +4481,12 @@
             }
           }
         } else {
-          // Manual 3D Jet Piloting (stick/WASD accelerates & banks; holding W/Space lifts off above 14 m/s!)
-          const wantAscend = Boolean(keys.Space || (keys.KeyW && transport.speed > 13.5) || (joyVec.active && joyVec.y < -0.55 && transport.speed > 13.5));
-          const wantDescend = Boolean(keys.KeyC || keys.ControlLeft || (keys.KeyS && grp.position.y > 0.2));
+          // Manual 3D Jet Piloting (WASD/stick taxis & steers; Space/Climb spools thrust & lifts off even from standstill!)
+          const climbBtn = transport.verticalHold > 0;
+          const descendBtn = transport.verticalHold < 0;
+          const wantAscend = Boolean(keys.Space || climbBtn || (keys.KeyW && transport.speed > 13.5) || (joyVec.active && joyVec.y < -0.55 && transport.speed > 13.5));
+          const wantDescend = Boolean(keys.KeyC || keys.ControlLeft || descendBtn || (keys.KeyS && grp.position.y > 0.2));
+          const onGroundJet = grp.position.y <= 0.15;
           if (len > 0.08) {
             const clamped = Math.min(1, len);
             const nx = inputX / len;
@@ -3801,19 +4499,19 @@
             while (angDiff > Math.PI) angDiff -= Math.PI * 2;
             while (angDiff < -Math.PI) angDiff += Math.PI * 2;
             transport.steer += (THREE.MathUtils.clamp(angDiff, -0.8, 0.8) - transport.steer) * (1 - Math.exp(-7 * dt));
-            grp.rotation.y += angDiff * (1 - Math.exp(-2.8 * dt));
+            grp.rotation.y += angDiff * (1 - Math.exp(-(onGroundJet ? 4.2 : 2.8) * dt));
             const maxJetSpd = (keys.ShiftLeft || keys.ShiftRight || len > 0.88) ? 48.0 : 32.0;
-            const targetSpd = maxJetSpd * clamped * Math.max(0.35, Math.cos(Math.min(1.2, Math.abs(angDiff))));
-            transport.speed += (targetSpd - transport.speed) * (1 - Math.exp(-2.4 * dt));
+            const targetSpd = Math.max((keys.Space || climbBtn) ? 26.0 : 0, maxJetSpd * clamped * Math.max(0.35, Math.cos(Math.min(1.2, Math.abs(angDiff)))));
+            transport.speed += (targetSpd - transport.speed) * (1 - Math.exp(-2.8 * dt));
           } else {
             transport.steer += (0 - transport.steer) * (1 - Math.exp(-5 * dt));
-            const coastTarget = grp.position.y > 0.6 ? 18.0 : 0;
-            transport.speed += (coastTarget - transport.speed) * (1 - Math.exp(-1.8 * dt));
+            const coastTarget = (keys.Space || climbBtn) ? 26.0 : (grp.position.y > 0.6 ? 18.0 : 0);
+            transport.speed += (coastTarget - transport.speed) * (1 - Math.exp(-((keys.Space || climbBtn) ? 3.2 : 1.8) * dt));
           }
 
-          if (wantAscend && transport.speed > 12.0) {
-            transport.vSpeed += (9.5 - transport.vSpeed) * (1 - Math.exp(-4.0 * dt));
-          } else if (wantDescend || (grp.position.y > 0.1 && transport.speed < 13.0)) {
+          if (wantAscend && (transport.speed > 8.5 || keys.Space || climbBtn)) {
+            transport.vSpeed += (9.8 - transport.vSpeed) * (1 - Math.exp(-4.2 * dt));
+          } else if (wantDescend || (grp.position.y > 0.1 && transport.speed < 11.0)) {
             transport.vSpeed += (-7.5 - transport.vSpeed) * (1 - Math.exp(-4.0 * dt));
           } else {
             transport.vSpeed += (0 - transport.vSpeed) * (1 - Math.exp(-5.0 * dt));
@@ -3827,9 +4525,12 @@
           if (nextY <= 0.04) {
             nextY = 0.04;
             transport.vSpeed = 0;
-            // On ground keep cleanly on Airfield apron & runway zone
-            nextX = THREE.MathUtils.clamp(nextX, 265.0, 302.0);
-            nextZ = THREE.MathUtils.clamp(nextZ, -46.0, 44.0);
+            if (transport.verticalHold < 0) transport.verticalHold = 0;
+            // On ground allow taxiing freely across Apron & Runway clear of Terminal/Tower buildings
+            nextX = THREE.MathUtils.clamp(nextX, 267.5, 304.0);
+            nextZ = THREE.MathUtils.clamp(nextZ, -48.0, 46.0);
+            if (nextX < 268.5 && nextZ > 18.5 && nextZ < 39.5) nextX = 268.5;
+            if (nextX < 271.5 && nextZ > -9.2 && nextZ < 3.2) nextX = 271.5;
           } else {
             nextY = THREE.MathUtils.clamp(nextY, 0.04, 44.0);
             nextX = THREE.MathUtils.clamp(nextX, -295.0, 315.0);
@@ -3859,7 +4560,7 @@
 
         const seatsMap = ud.seats || {};
         const capFlying = Boolean(transport.captain && hasAutoFlight && capRoute.active);
-        const sp = capFlying && seatsMap.vip1 ? seatsMap.vip1 : (seatsMap.cockpit || { x: 0, y: 1.15, z: 3.35 });
+        const sp = capFlying && seatsMap.vip1 ? seatsMap.vip1 : (seatsMap.cockpit || { x: -0.44, y: 1.06, z: 5.95, yawOffset: 0 });
         const cosRot = Math.cos(grp.rotation.y);
         const sinRot = Math.sin(grp.rotation.y);
         actor.root.position.set(
@@ -3867,13 +4568,12 @@
           grp.position.y + sp.y - 0.14,
           grp.position.z - sp.x * sinRot + sp.z * cosRot
         );
-        actor.root.rotation.y = grp.rotation.y;
+        actor.root.rotation.y = grp.rotation.y + (sp.yawOffset || 0);
         speedMag = Math.abs(transport.speed);
         if (window.CrownAnim) {
-          window.CrownAnim.applyPose(actor, capFlying ? 'sofa' : 'drive', dt, tNow, {
-            steer: transport.steer,
-            rigOffsetY: -baseLeg * 0.60,
-          });
+          _drivePoseOpts.steer = transport.steer;
+          _drivePoseOpts.rigOffsetY = -baseLeg * 0.60;
+          window.CrownAnim.applyPose(actor, capFlying ? 'sofa' : 'drive', dt, tNow, _drivePoseOpts);
         }
         updateLivingSkin(actor, tNow, window.CrownGame && window.CrownGame.needs, false, speedMag);
       } else if (currentActivity && window.CrownAnim) {
@@ -3896,22 +4596,42 @@
 
         if (len > 0.08) {
           const clampedLen = Math.min(1, len);
-          const nx = inputX / len;
-          const nz = inputZ / len;
-
-          const sinY = Math.sin(cameraYaw);
-          const cosY = Math.cos(cameraYaw);
-          _moveDir.set(nx * cosY + nz * sinY, 0, -nx * sinY + nz * cosY).normalize();
+          if (!useWorldSteer) {
+            const nx = inputX / len;
+            const nz = inputZ / len;
+            const sinY = Math.sin(cameraYaw);
+            const cosY = Math.cos(cameraYaw);
+            _moveDir.set(nx * cosY + nz * sinY, 0, -nx * sinY + nz * cosY).normalize();
+          }
 
           const targetSpeed = maxSpeed * clampedLen;
           speedMag += (targetSpeed - speedMag) * (1 - Math.exp(-12 * dt));
 
-          const nextX = actor.root.position.x + _moveDir.x * speedMag * dt;
-          const nextZ = actor.root.position.z + _moveDir.z * speedMag * dt;
-          const resolved = worldApi.resolveCollision(nextX, nextZ, 0.52, actor.root.position.y, {
-            prevX: actor.root.position.x,
-            prevZ: actor.root.position.z,
-          });
+          let nextX = actor.root.position.x + _moveDir.x * speedMag * dt;
+          let nextZ = actor.root.position.z + _moveDir.z * speedMag * dt;
+          _colOpts.prevX = actor.root.position.x;
+          _colOpts.prevZ = actor.root.position.z;
+          let resolved = worldApi.resolveCollision(nextX, nextZ, 0.52, actor.root.position.y, _colOpts);
+          if (useWorldSteer) {
+            const stepLen = speedMag * dt;
+            let movedDist = Math.hypot(resolved.x - actor.root.position.x, resolved.z - actor.root.position.z);
+            if (movedDist < stepLen * 0.35) {
+              const baseSteerAng = Math.atan2(_moveDir.x, _moveDir.z);
+              const steerAngles = [0.72, -0.72, 1.32, -1.32];
+              for (let sa = 0; sa < steerAngles.length; sa++) {
+                const ang = baseSteerAng + steerAngles[sa];
+                const tx = actor.root.position.x + Math.sin(ang) * stepLen;
+                const tz = actor.root.position.z + Math.cos(ang) * stepLen;
+                const sr = worldApi.resolveCollision(tx, tz, 0.52, actor.root.position.y, _colOpts);
+                const md = Math.hypot(sr.x - actor.root.position.x, sr.z - actor.root.position.z);
+                if (md > movedDist + 0.002) {
+                  movedDist = md;
+                  resolved = sr;
+                  _moveDir.set(Math.sin(ang), 0, Math.cos(ang));
+                }
+              }
+            }
+          }
 
           actor.root.position.x = resolved.x;
           actor.root.position.z = resolved.z;
@@ -3928,19 +4648,21 @@
           speedMag += (0 - speedMag) * (1 - Math.exp(-10 * dt));
         }
 
-        const groundIfDry = worldApi.groundHeightAt(actor.root.position.x, actor.root.position.z, Math.max(actor.root.position.y, 0.35));
-        const inYachtPoolOnly = Boolean(worldApi.superyacht && typeof worldApi.superyacht.isInYachtPool === 'function' && worldApi.superyacht.isInYachtPool(actor.root.position));
-        const inOceanNow = Boolean(!inYachtPoolOnly && groundIfDry <= 0.12 && actor.root.position.z >= 59.2 && worldApi.isInPool && worldApi.isInPool(actor.root.position));
-        if (inOceanNow) {
-          const seabedY = worldApi.groundHeightAt(actor.root.position.x, actor.root.position.z, -0.45);
-          const waveH = typeof worldApi.getWaveHeight === 'function' ? worldApi.getWaveHeight(actor.root.position.x, actor.root.position.z, tNow) : 0;
-          const targetSwimY = swimMode === 'dive'
-            ? -0.78
-            : swimMode === 'snorkel'
-              ? -0.16 + waveH * 0.35
-              : -0.14 + waveH * 0.45;
-          actor.root.position.y = Math.max(seabedY + 0.35, targetSwimY);
+        const waterSurfY = typeof worldApi.getWaterSurfaceY === 'function'
+          ? worldApi.getWaterSurfaceY(actor.root.position, tNow)
+          : null;
+        inWater = Boolean(worldApi.isInPool && worldApi.isInPool(actor.root.position));
+        if (inWater && typeof waterSurfY === 'number') {
+          if (swimMode === 'dive') {
+            const floorOrBedY = worldApi.groundHeightAt(actor.root.position.x, actor.root.position.z, actor.root.position.y);
+            const inOceanDive = actor.root.position.z >= 59.2 && !(worldApi.superyacht && worldApi.superyacht.isInYachtPool && worldApi.superyacht.isInYachtPool(actor.root.position));
+            const diveDepth = inOceanDive ? 0.52 : 0.36;
+            actor.root.position.y = Math.max(floorOrBedY + 0.22, waterSurfY - diveDepth);
+          } else {
+            actor.root.position.y = waterSurfY;
+          }
         } else {
+          const groundIfDry = worldApi.groundHeightAt(actor.root.position.x, actor.root.position.z, Math.max(actor.root.position.y, 0.35));
           actor.root.position.y = worldApi.groundHeightAt(
             actor.root.position.x,
             actor.root.position.z,
@@ -3960,9 +4682,8 @@
 
         const moveWeight = Math.min(1, speedMag / (inWater ? 2.4 : 4.2));
         if (inWater && (swimMode === 'dive' || swimMode === 'snorkel') && window.CrownAnim) {
-          window.CrownAnim.applyPose(actor, swimMode === 'dive' ? 'swim_dive' : 'snorkel', dt, tNow, {
-            rigOffsetY: swimMode === 'dive' ? 0.04 : 0.16,
-          });
+          _swimPoseOpts.rigOffsetY = swimMode === 'dive' ? -0.14 : -0.20;
+          window.CrownAnim.applyPose(actor, swimMode === 'dive' ? 'swim_dive' : 'snorkel', dt, tNow, _swimPoseOpts);
         } else if (inWater && window.CrownAnim && typeof window.CrownAnim.applySwimLocomotion === 'function') {
           window.CrownAnim.applySwimLocomotion(actor, dt, tNow, swimPhase, moveWeight, baseLeg, swimStyle);
         } else if (window.CrownAnim) {
@@ -4033,6 +4754,7 @@
       removeBoatPassenger: removeBoatPassenger,
       getBoatPassengers: getBoatPassengers,
       enterJet: enterJet,
+      setJetVertical: setJetVertical,
       setJetCaptainFlight: setJetCaptainFlight,
       takeJetControl: takeJetControl,
       addJetPassenger: addJetPassenger,
@@ -4058,8 +4780,11 @@
       },
       isUnderwater: function () {
         const p = currentActivity && currentActivity.pose;
-        return (inWater && (swimMode === 'dive' || swimMode === 'snorkel')) || p === 'swim_dive' || p === 'snorkel';
+        return (inWater && swimMode === 'dive') || p === 'swim_dive';
       },
+      markManualInput: markManualInput,
+      getIdleDurationSec: getIdleDurationSec,
+      setAutonomySteer: setAutonomySteer,
       setMovementLocked: setMovementLocked,
       exitPool: exitPool,
       updateLivingSkin: updateLivingSkin,

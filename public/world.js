@@ -634,6 +634,67 @@
       .world-underwater-tint.visible {
         opacity: 1;
       }
+
+      .world-invite-toast {
+        position: absolute;
+        top: 64px;
+        right: 12px;
+        z-index: 9;
+        width: min(320px, calc(100vw - 24px));
+        padding: 11px 13px;
+        border-radius: 16px;
+        background: rgba(255, 250, 245, 0.97);
+        border: 1.5px solid rgba(184, 137, 56, 0.65);
+        box-shadow: 0 14px 36px rgba(24, 15, 21, 0.28);
+        color: #241920;
+        display: none;
+        flex-direction: column;
+        gap: 6px;
+        pointer-events: auto;
+      }
+
+      .world-invite-toast.visible {
+        display: flex;
+      }
+
+      .world-invite-kicker {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        color: #9e6e1c;
+        text-transform: uppercase;
+      }
+
+      .world-invite-msg {
+        font-size: 13px;
+        line-height: 1.38;
+        font-weight: 600;
+      }
+
+      .world-invite-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 2px;
+      }
+
+      .world-invite-btn {
+        flex: 1;
+        min-height: 36px;
+        border-radius: 10px;
+        border: 1px solid rgba(184, 137, 56, 0.45);
+        background: #fff7eb;
+        color: #241920;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .world-invite-btn.accept {
+        background: linear-gradient(135deg, #c99a44 0%, #ad7b27 100%);
+        color: #fffaf4;
+        border-color: #94681c;
+      }
     `;
     document.head.appendChild(style);
   }
@@ -730,7 +791,7 @@
         : (g.settings.quality === 'low' ? 1 : g.settings.quality === 'medium' ? 1.25 : 1.5);
       renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, qualityCap));
       renderer.shadowMap.enabled = !isSoftwareGl;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
       renderer.setSize(window.innerWidth || 390, window.innerHeight || 844);
       canvasMount.appendChild(renderer.domElement);
 
@@ -748,7 +809,7 @@
       }
 
       const aspect = (window.innerWidth || 390) / Math.max(1, window.innerHeight || 844);
-      const camera = new THREE.PerspectiveCamera(aspect < 0.8 ? 58 : 54, aspect, 0.25, 820);
+      const camera = new THREE.PerspectiveCamera(aspect < 0.8 ? 58 : 54, aspect, 0.34, 500);
 
       // Procedural Atmospheric SkyDome (Zenith gradient + Horizon glow + Sun disc + Twilight stars)
       const skyUniforms = {
@@ -758,7 +819,7 @@
         uSunColor: { value: new THREE.Color(0xfff4d6) },
         uNightMix: { value: 0.0 },
       };
-      const skyGeo = new THREE.SphereGeometry(560, 24, 16);
+      const skyGeo = new THREE.SphereGeometry(460, 20, 14);
       const skyMat = new THREE.ShaderMaterial({
         side: THREE.BackSide,
         depthWrite: false,
@@ -808,19 +869,19 @@
       const sunShadowRes = isSoftwareGl
         ? 512
         : isMobileDevice
-          ? (g.settings.quality === 'low' ? 512 : g.settings.quality === 'medium' ? 768 : 1024)
-          : (g.settings.quality === 'low' ? 768 : g.settings.quality === 'medium' ? 1024 : 1536);
+          ? (g.settings.quality === 'low' ? 512 : g.settings.quality === 'medium' ? 512 : 768)
+          : (g.settings.quality === 'low' ? 512 : g.settings.quality === 'medium' ? 768 : 1024);
       sunLight.shadow.mapSize.width = sunShadowRes;
       sunLight.shadow.mapSize.height = sunShadowRes;
       sunLight.shadow.camera.near = 5;
-      sunLight.shadow.camera.far = 165;
-      const d = 38;
+      sunLight.shadow.camera.far = 140;
+      const d = 28;
       sunLight.shadow.camera.left = -d;
       sunLight.shadow.camera.right = d;
       sunLight.shadow.camera.top = d;
       sunLight.shadow.camera.bottom = -d;
-      sunLight.shadow.bias = -0.0005;
-      sunLight.shadow.normalBias = 0.025;
+      sunLight.shadow.bias = -0.0006;
+      sunLight.shadow.normalBias = 0.03;
       scene.add(sunLight);
       scene.add(sunLight.target);
 
@@ -840,6 +901,7 @@
         groundHeightAt: castle.groundHeightAt,
         resolveCollision: castle.resolveCollision,
         isInPool: castle.isInPool,
+        getWaterSurfaceY: castle.getWaterSurfaceY,
         isNearWaterZone: castle.isNearWaterZone,
         getWaveHeight: castle.getWaveHeight,
         triggerWaterSplash: castle.triggerWaterSplash,
@@ -1069,7 +1131,10 @@
           { id: 'supermarket', name: 'Supermarket', title: 'Marché Royale Supermarket', spotId: 'market_checkout', x: -111.0, y: 0, z: 34.5, yaw: Math.PI },
           { id: 'pizzeria', name: 'Pizza Place', title: 'Palazzo Napoli Pizza Place', spotId: 'pizza_cashier', x: -139.0, y: 0, z: 34.5, yaw: Math.PI },
           { id: 'seamstress', name: 'Seamstress', title: 'Maison de Couture Seamstress', spotId: 'seamstress_fitting', x: 79.6, y: 0, z: 34.5, yaw: Math.PI },
-          { id: 'shopping', name: 'Shopping', title: 'Galerie Royale Shopping Place', spotId: 'shop_cashier', x: 106.5, y: 0, z: 34.5, yaw: Math.PI },
+          { id: 'shopping', name: 'Shopping Mall (1F)', title: 'Galerie Royale 4-Storey Shopping Mall', spotId: 'shop_cashier', x: 108.6, y: 0.14, z: 41.6, yaw: Math.PI },
+          { id: 'mall_2f', name: 'Mall 2F Market', title: 'Galerie Royale 2F Supermarket & Bookstore Café', spotId: 'mall_supermarket', x: 108.6, y: 3.94, z: 36.6, yaw: Math.PI },
+          { id: 'mall_3f', name: 'Mall 3F Tech & Salon', title: 'Galerie Royale 3F Tech Flagship, Sports & Beauty Salon', spotId: 'mall_tech', x: 100.8, y: 7.74, z: 39.4, yaw: -Math.PI * 0.5 },
+          { id: 'mall_4f', name: 'Mall 4F Food & Cinema', title: 'Galerie Royale 4F Food Court, Arcade & Cinema', spotId: 'mall_food_court', x: 100.4, y: 11.54, z: 39.4, yaw: -Math.PI * 0.5 },
           { id: 'club', name: 'Nightclub', title: 'Club Couronne Privé', spotId: 'club_dj', x: 133.6, y: 0, z: 34.5, yaw: Math.PI },
           { id: 'stables', name: 'Horse Stables', title: 'Royal Equestrian Stables', spotId: 'horse_1', x: -131.0, y: 0, z: 9.5, yaw: -Math.PI * 0.5 },
           { id: 'pool', name: 'Swimming Pool', title: 'Villa Azure Resort Pool', spotId: 'azure_pool_swim', x: 79.6, y: 0.24, z: 22.0, yaw: Math.PI },
@@ -1184,11 +1249,11 @@
       ].forEach(function (sDef, gi) {
         const mesh = P.buildRoyalCharacterMesh(
           {
-            body: { sliders: { height: 1.05, shoulders: 1.12, hips: 0.92, waist: 0.94 } },
-            look: { hairStyle: 'slick-gala' },
+            body: { bodyType: 'tailored-masc', sliders: { height: 1.05, shoulders: 1.12, hips: 0.90, waist: 0.92, bust: 0.72 } },
+            look: { hairStyle: 'slick-gala', gender: 'male', facialHair: gi % 2 === 0 ? 'light-stubble' : 'none' },
             wardrobe: { outfitId: 'equestrian-tailored', themeId: 'signature' },
           },
-          { name: sDef.id, role: 'guard', dressHex: '#911d2c', trimHex: '#d9b04e', showPlumbob: false }
+          { name: sDef.id, role: 'guard', gender: 'male', dressHex: '#911d2c', trimHex: '#d9b04e', showPlumbob: false }
         );
         mesh.root.position.set(sDef.x, typeof sDef.y === 'number' ? sDef.y : castle.groundHeightAt(sDef.x, sDef.z, 0), sDef.z);
         mesh.root.rotation.y = sDef.yaw;
@@ -2146,22 +2211,160 @@
           clout: 1, male: true,
         },
         {
-          id: 'boutique-stylist-rose', role: 'staff', name: 'Boutique Director Rose', roleLabel: 'Galerie Royale Luxury Advisor',
-          x: 106.5, z: 42.3, y: 0.12, patrolR: 0.9, dressHex: '#2f2136', trimHex: '#e6c373', hairStyle: 'marie-updo',
+          id: 'boutique-stylist-rose', role: 'staff', name: 'Boutique Director Rose', roleLabel: 'Galerie Royale 1F Fashion Advisor',
+          x: 104.2, z: 41.6, y: 0.14, mallFloor: 1, patrolR: 0.9, dressHex: '#2f2136', trimHex: '#e6c373', hairStyle: 'marie-updo',
           waypoints: [
-            { x: 106.5, z: 42.3, pause: 4.4, workPose: 'work_station', faceYaw: 0 },
-            { x: 108.6, z: 42.3, pause: 3.0, workPose: 'serve', faceYaw: -Math.PI * 0.5 },
-            { x: 108.6, z: 39.1, pause: 3.4, workPose: 'work_station', faceYaw: Math.PI * 0.5 },
-            { x: 104.4, z: 39.1, pause: 3.0, workPose: 'serve', faceYaw: Math.PI },
-            { x: 108.6, z: 39.1, pause: 0.5 },
-            { x: 108.6, z: 42.3, pause: 0.5 },
+            { x: 104.2, z: 41.6, pause: 4.4, workPose: 'work_station', faceYaw: 0 },
+            { x: 102.8, z: 41.6, pause: 3.0, workPose: 'serve', faceYaw: -Math.PI * 0.5 },
+            { x: 103.0, z: 38.6, pause: 3.4, workPose: 'work_station', faceYaw: -Math.PI * 0.5 },
+            { x: 104.8, z: 39.2, pause: 3.0, workPose: 'serve', faceYaw: Math.PI * 0.5 },
+            { x: 104.2, z: 41.6, pause: 0.5 },
           ],
-          prompt: 'Browse with Director Rose (Boutique)',
-          msg: 'Silk ribbon handbags, Riviera resort dresses, and velvet evening jewelry await in Galerie Royale!',
-          duty: 'I style boutique displays, ring up couture purchases, and advise court guests on gala looks.',
-          gossip: 'The velvet tiara clutch in Display Case #2 sold out within twenty minutes of Crown Dispatch!',
+          prompt: 'Browse with Director Rose (1F Maison Royale)',
+          msg: 'Welcome to the 4-storey Galerie Royale Mall! Silk gowns are here on 1F, Gourmet Market on 2F, Tech & Salon on 3F, and Food Court & Cinema on 4F!',
+          duty: 'I style 1F Maison Royale couture displays, ring up luxury bags, and greet VIP shoppers in the Grand Atrium.',
+          gossip: 'A new shipment of velvet evening bags just arrived by Valet Garage on P1!',
           flirt: 'You make every silk dress on the rack look effortless, Your Highness!',
           clout: 2,
+        },
+        {
+          id: 'mall-security-leo', role: 'staff', name: 'Concierge Officer Léo', roleLabel: 'Mall Security & Atrium Concierge',
+          x: 106.4, z: 42.0, y: 0.14, mallFloor: 1, patrolR: 1.0, dressHex: '#1e283a', trimHex: '#d7b264', hairStyle: 'slick-gala', outfitId: 'equestrian-tailored',
+          walkSpeed: 1.24,
+          waypoints: [
+            { x: 106.4, z: 42.0, pause: 4.0, workPose: 'work_station', faceYaw: 0 },
+            { x: 109.4, z: 42.0, pause: 2.8, faceYaw: Math.PI },
+            { x: 110.4, z: 38.6, pause: 2.8, workPose: 'converse', faceYaw: -Math.PI * 0.5 },
+            { x: 108.6, z: 36.2, pause: 3.0, faceYaw: Math.PI },
+            { x: 107.0, z: 38.6, pause: 2.0 },
+          ],
+          prompt: 'Speak with Concierge Léo (1F Atrium)',
+          msg: 'The Panoramic Glass Elevator and Criss-Cross Escalators right behind the atrium fountain take you straight up to 2F Market, 3F Tech, and 4F Cinema!',
+          duty: 'I oversee Galerie Royale atrium security, the Royal ATM, and VIP directions across all four storeys.',
+          gossip: 'Somebody tossed a solid gold Crown into the atrium fountain wishing for an A+ at Crown University!',
+          flirt: 'VIP elevator escort anytime you wish, Princess!',
+          clout: 1, male: true,
+        },
+        {
+          id: 'mall-jeweler-elodie', role: 'staff', name: 'Jeweler Élodie', roleLabel: 'Lumière Jewelry & Cosmetics Curator',
+          x: 114.1, z: 37.6, y: 0.14, mallFloor: 1, patrolR: 0.9, dressHex: '#1e4245', trimHex: '#f5d98a', hairStyle: 'romantic-bun',
+          walkSpeed: 1.12,
+          waypoints: [
+            { x: 114.1, z: 37.6, pause: 4.0, workPose: 'serve', faceYaw: Math.PI },
+            { x: 112.4, z: 39.2, pause: 3.2, workPose: 'work_station', faceYaw: Math.PI * 0.5 },
+            { x: 114.4, z: 41.6, pause: 3.6, workPose: 'serve', faceYaw: -Math.PI * 0.5 },
+          ],
+          prompt: 'Browse Gems with Jeweler Élodie (1F East)',
+          msg: 'Sapphire tiaras, Swiss watches, and rose oud perfumes are curated right here in 1F East!',
+          duty: 'I polish diamond vitrines at Lumière Fine Jewelry and assist guests at Aura Fragrance Bar.',
+          gossip: 'A Duke reserved our diamond Riviera choker before the Porte-Cochère doors even opened!',
+          flirt: 'Nothing sparkles quite like you next to the sapphire showcase.',
+          clout: 2,
+        },
+        {
+          id: 'mall-valet-theo', role: 'staff', name: 'Valet Attendant Théo', roleLabel: 'P1 Covered Garage & EV Valet',
+          x: 98.4, z: 39.0, y: 0.14, mallFloor: 1, patrolR: 0.9, dressHex: '#4f1e2c', trimHex: '#e6c373', hairStyle: 'wavy-curtain-shag', outfitId: 'equestrian-tailored',
+          walkSpeed: 1.2,
+          waypoints: [
+            { x: 98.4, z: 39.0, pause: 4.2, workPose: 'work_station', faceYaw: -Math.PI * 0.5 },
+            { x: 99.8, z: 39.0, pause: 2.8, faceYaw: Math.PI * 0.5 },
+            { x: 96.8, z: 39.0, pause: 3.0, faceYaw: -Math.PI * 0.5 },
+          ],
+          prompt: 'Chat with Valet Théo (Garage)',
+          msg: 'Covered valet bays and EV fast chargers are open on P1 — feel free to take our ruby Spider Convertible for a coastal spin!',
+          duty: 'I park royal convertibles, manage EV wall chargers, and keep the West Street garage entrance clear.',
+          gossip: 'Half the guests come through the valet garage just to admire the ruby convertible!',
+          flirt: 'Keys to the Spider Convertible are yours whenever you say the word.',
+          clout: 1, male: true,
+        },
+        {
+          id: 'mall-grocer-claire', role: 'staff', name: 'Market Manager Claire', roleLabel: '2F Le Marché Supermarket & Pharmacy',
+          x: 103.4, z: 41.6, y: 3.94, mallFloor: 2, patrolR: 1.0, dressHex: '#25523b', trimHex: '#f6ebd5', hairStyle: 'riviera-bob',
+          walkSpeed: 1.15,
+          waypoints: [
+            { x: 103.4, z: 41.6, pause: 4.0, workPose: 'work_station', faceYaw: 0 },
+            { x: 100.6, z: 41.6, pause: 2.0 },
+            { x: 100.6, z: 38.6, pause: 3.4, workPose: 'serve', faceYaw: Math.PI * 0.5 },
+            { x: 98.4, z: 38.6, pause: 3.2, workPose: 'work_station', faceYaw: -Math.PI * 0.5 },
+            { x: 100.6, z: 41.6, pause: 0.6 },
+          ],
+          prompt: 'Shop 2F Market with Manager Claire',
+          msg: 'Organic orchard fruit, chilled beverages, and botanical pharmacy elixirs are freshly stocked here on 2F!',
+          duty: 'I run Le Marché Gourmet Supermarket, pharmacy checkouts, and cold-pressed juice coolers on 2F.',
+          gossip: 'The 2F Macaron & Peony Kiosk on the atrium bridge sells out before sunset every weekend!',
+          flirt: 'Saving the sweetest Riviera mangoes behind the counter for you.',
+          clout: 1,
+        },
+        {
+          id: 'mall-bookseller-anne', role: 'staff', name: 'Barista Bookseller Anne', roleLabel: '2F Librairie Bookstore & Café',
+          x: 113.6, z: 41.6, y: 3.94, mallFloor: 2, patrolR: 1.0, dressHex: '#5c3c28', trimHex: '#f4dfae', hairStyle: 'french-braid',
+          walkSpeed: 1.1,
+          waypoints: [
+            { x: 113.6, z: 41.6, pause: 4.0, workPose: 'serve', faceYaw: 0 },
+            { x: 114.6, z: 39.2, pause: 3.6, workPose: 'read', faceYaw: Math.PI * 0.5 },
+            { x: 112.0, z: 42.0, pause: 1.0 },
+            { x: 108.6, z: 42.1, pause: 3.4, workPose: 'work_station', faceYaw: 0 },
+            { x: 112.0, z: 42.0, pause: 0.6 },
+          ],
+          prompt: 'Browse Books & Coffee with Anne (2F)',
+          msg: 'Art monographs, fountain pens, iced oat lattes, and pastel macarons await across the 2F gallery!',
+          duty: 'I pull espresso shots at Librairie Café, curate bestsellers, and check on the 2F florist kiosk.',
+          gossip: 'Crown University professors sneak over here every afternoon for quiet espresso and rare editions.',
+          flirt: 'Shall I save the emerald reading armchair and a warm latte for you?',
+          clout: 1,
+        },
+        {
+          id: 'mall-tech-adam', role: 'staff', name: 'Tech Specialist Adam', roleLabel: '3F Aether Tech & Sneaker Advisor',
+          x: 99.2, z: 36.2, y: 7.74, mallFloor: 3, patrolR: 1.0, dressHex: '#1f2937', trimHex: '#7ce7ff', hairStyle: 'slick-gala', outfitId: 'equestrian-tailored',
+          walkSpeed: 1.18,
+          waypoints: [
+            { x: 99.2, z: 36.2, pause: 4.2, workPose: 'work_station', faceYaw: Math.PI },
+            { x: 100.8, z: 39.7, pause: 3.4, workPose: 'serve', faceYaw: -Math.PI * 0.5 },
+            { x: 102.6, z: 39.7, pause: 3.2, workPose: 'work_station', faceYaw: 0 },
+            { x: 100.8, z: 36.4, pause: 0.6 },
+          ],
+          prompt: 'Demo Gadgets with Adam (3F Aether Tech)',
+          msg: 'Step up to the oak tables to test the new Aether Pro smartphones, studio laptops, and spatial audio!',
+          duty: 'I run the 3F Aether Genius Bar and showcase flagship smartphones and OLED displays.',
+          gossip: 'Crown Dispatch editors practically live on Aether Pro phones for breaking palace scoops!',
+          flirt: 'Want a private VIP unboxing at the Genius Bar?',
+          clout: 2, male: true,
+        },
+        {
+          id: 'mall-stylist-nadia', role: 'staff', name: 'Beauty Stylist Nadia', roleLabel: '3F Lumina Salon & Sport Wing',
+          x: 114.2, z: 41.2, y: 7.74, mallFloor: 3, patrolR: 1.0, dressHex: '#873d5e', trimHex: '#f6d8ae', hairStyle: 'regal-waves',
+          walkSpeed: 1.14,
+          waypoints: [
+            { x: 114.2, z: 41.2, pause: 4.2, workPose: 'serve', faceYaw: Math.PI * 0.5 },
+            { x: 112.0, z: 41.2, pause: 2.8, workPose: 'work_station', faceYaw: Math.PI * 0.5 },
+            { x: 112.0, z: 37.6, pause: 3.2, workPose: 'converse', faceYaw: Math.PI * 0.5 },
+            { x: 115.0, z: 37.6, pause: 3.0, faceYaw: Math.PI * 0.5 },
+            { x: 112.0, z: 37.6, pause: 0.5 },
+            { x: 112.0, z: 41.2, pause: 0.5 },
+          ],
+          prompt: 'Book Hair & Nails with Nadia (3F)',
+          msg: 'Ready for a glossy blowout and French manicure at Lumina Salon, or checking out the 3F Sneaker Wall?',
+          duty: 'I style hair blowouts, run the 3F nail bar, and coordinate athleisure looks next door.',
+          gossip: 'Every single limited-edition pink Riviera sneaker on 3F has been flying off the display wall!',
+          flirt: 'You already glow, Princess — let me add a touch of Riviera gloss!',
+          clout: 2,
+        },
+        {
+          id: 'mall-chef-marcus', role: 'staff', name: 'Food Court Chef Marcus', roleLabel: '4F Le Grand Food Court Chef',
+          x: 98.4, z: 37.0, y: 11.54, mallFloor: 4, patrolR: 1.0, dressHex: '#2f2c33', trimHex: '#ffd166', hairStyle: 'wavy-curtain-shag', outfitId: 'equestrian-tailored',
+          walkSpeed: 1.18,
+          waypoints: [
+            { x: 98.4, z: 37.0, pause: 4.0, workPose: 'serve', faceYaw: -Math.PI * 0.5 },
+            { x: 98.4, z: 40.0, pause: 3.8, workPose: 'work_station', faceYaw: -Math.PI * 0.5 },
+            { x: 102.0, z: 39.8, pause: 3.2, workPose: 'converse', faceYaw: 0 },
+            { x: 98.4, z: 39.8, pause: 0.6 },
+          ],
+          prompt: 'Order Gourmet Food from Chef Marcus (4F)',
+          msg: 'Truffle smash burgers, Kyoto tonkotsu ramen, brick-oven pizza, and brown sugar boba are hot and ready on 4F!',
+          duty: 'I oversee all four gourmet kitchens and skyview dining tables in the 4F Food Court.',
+          gossip: 'Movie-goers pack the food court right after the 4F Boutique Cinema credits roll!',
+          flirt: 'Extra truffle fries and pistachio gelato on the house for Your Highness.',
+          clout: 1, male: true,
         },
         {
           id: 'stylist-celine', role: 'staff', name: 'Couturier Céline', roleLabel: 'Maison de Couture Director',
@@ -2561,16 +2764,104 @@
           clout: 2, male: true, isCitizen: true,
         },
         {
-          id: 'captain-vance', role: 'chauffeur', name: 'Captain Vance (Royal Jet)', roleLabel: 'Royal Jet Chief Pilot',
-          x: 274.8, z: 31.0, y: 0.04, patrolR: 0, stationaryPose: 'idle', stationaryYaw: Math.PI * 0.5,
+          id: 'captain-vance', role: 'chauffeur', name: 'Captain Vance (Chief Pilot)', roleLabel: 'Royal Jet Chief Pilot',
+          x: 274.2, z: 30.2, y: 0.04, patrolR: 0, stationaryPose: 'idle', stationaryYaw: -Math.PI * 0.45,
           dressHex: '#152544', trimHex: '#e0b75e', hairStyle: 'wavy-curtain-shag',
           outfitId: 'equestrian-tailored',
-          prompt: 'Speak with Captain Vance (Private Jet)',
-          msg: 'Pre-flight checks complete, Your Highness! Ready for takeoff whenever you and up to 14 VIPs step aboard.',
+          prompt: 'Speak with Captain Vance (Chief Pilot)',
+          msg: 'Pre-flight checks complete, Your Highness! First Officer Damien is on the flight deck and Camille has the champagne chilled aboard.',
           duty: 'Piloting the Crown Princess Royal Private Jet across the Kingdom.',
           gossip: 'Clear Mediterranean skies all afternoon — gorgeous lighting over Île d’Or!',
           flirt: 'Every runway in the realm clears for your royal tail number.',
           clout: 3, male: true,
+        },
+        {
+          id: 'jet-copilot-damien', role: 'chauffeur', name: 'First Officer Damien (Co-Pilot)', roleLabel: 'Royal Jet First Officer',
+          x: 274.2, z: 26.8, y: 0.04, patrolR: 1.4, walkSpeed: 1.12,
+          dressHex: '#182b4d', trimHex: '#e5be68', hairStyle: 'wavy-curtain-shag',
+          outfitId: 'equestrian-tailored',
+          waypoints: [
+            { x: 274.2, z: 26.8, pause: 4.0, faceYaw: Math.PI * 0.45 },
+            { x: 275.8, z: 24.4, pause: 3.6, faceYaw: Math.PI * 0.2 },
+          ],
+          prompt: 'Check Flight Plan w/ Co-Pilot Damien',
+          msg: 'Avionics, twin turbofans, and hydraulics check green at 100%! Whenever you step aboard, I take the right-hand cockpit seat.',
+          duty: 'Co-piloting the Royal Private Jet & inspecting twin turbofan pre-flight systems.',
+          gossip: 'Captain Vance just logged the scenic Palais-to-Île d’Or flight corridor.',
+          flirt: 'Sit up front in the cockpit anytime — I’ll handle the radio checklists.',
+          clout: 2, male: true,
+        },
+        {
+          id: 'jet-purser-camille', role: 'staff', name: 'Camille (Chief Purser)', roleLabel: 'Private Jet Chief Purser',
+          x: 275.0, z: 27.6, y: 0.04, patrolR: 0, stationaryPose: 'idle', stationaryYaw: -Math.PI * 0.5,
+          dressHex: '#1d3258', trimHex: '#e5be68', hairStyle: 'updo-bun',
+          outfitId: 'parisian-trench-chic',
+          prompt: 'Speak with Chief Purser Camille',
+          msg: 'Bienvenue aboard Crown Airways! Our marble champagne bar is stocked with vintage flutes and warm Versailles macarons.',
+          duty: 'Managing VIP cabin hospitality, galley service & passenger comfort aboard the Royal Jet.',
+          gossip: 'All 14 cream-leather VIP chairs and the aft silk stateroom were polished before dawn.',
+          flirt: 'Your chilled crystal flute is already poured in the forward galley, Your Highness.',
+          clout: 3,
+        },
+        {
+          id: 'jet-stewardess-amelie', role: 'staff', name: 'Amélie (Cabin Stewardess)', roleLabel: 'VIP Flight Attendant',
+          x: 270.6, z: 31.2, y: 0.04, patrolR: 1.3, walkSpeed: 1.15,
+          dressHex: '#8d1e37', trimHex: '#f5ead6', hairStyle: 'riviera-bob',
+          outfitId: 'riviera-resort-midi',
+          waypoints: [
+            { x: 270.6, z: 31.2, pause: 4.0, faceYaw: Math.PI * 0.4 },
+            { x: 273.6, z: 30.8, pause: 3.4, faceYaw: -Math.PI * 0.4 },
+          ],
+          prompt: 'Chat w/ Stewardess Amélie',
+          msg: 'I’m setting up gourmet walnut dining settings & silk throws in the VIP Lounge for you and your court friends!',
+          duty: 'Serving in-flight dining, macarons, champagne & stateroom turn-down aboard the Private Jet.',
+          gossip: 'VIP guests love the live OLED flight tracker screen across from the burgundy velvet sofa.',
+          flirt: 'Just tap the jet to summon in-flight champagne service whenever you like!',
+          clout: 2,
+        },
+        {
+          id: 'airfield-concierge-margot', role: 'staff', name: 'Margot (Gate A1 Concierge)', roleLabel: 'VIP Terminal Concierge',
+          x: 262.8, z: 29.4, y: 0.12, patrolR: 0, stationaryPose: 'work_station', stationaryYaw: 0,
+          dressHex: '#1b3556', trimHex: '#d8b461', hairStyle: 'updo-bun',
+          outfitId: 'parisian-trench-chic',
+          prompt: 'Check In w/ Margot (VIP Gate A1)',
+          msg: 'Welcome to Royal Riviera Airfield VIP Terminal! Your red carpet is rolled straight to the Private Jet airstair.',
+          duty: 'Welcoming royal flyers at Gate A1, issuing boarding passes & coordinating apron departures.',
+          gossip: 'Paparazzi are always hoping for a glimpse near the velvet stanchions.',
+          flirt: 'No security queues for Crown Royalty — straight onto the red carpet!',
+          clout: 2,
+        },
+        {
+          id: 'airfield-ground-remi', role: 'staff', name: 'Rémi (Ground Marshal)', roleLabel: 'Airfield Ground & Baggage Crew',
+          x: 271.2, z: 35.6, y: 0.04, patrolR: 1.6, walkSpeed: 1.24,
+          dressHex: '#d48d22', trimHex: '#1c2f4d', hairStyle: 'wavy-curtain-shag',
+          outfitId: 'equestrian-tailored',
+          waypoints: [
+            { x: 271.2, z: 35.6, pause: 3.5, faceYaw: Math.PI * 0.5 },
+            { x: 271.4, z: 25.4, pause: 3.8, faceYaw: Math.PI * 0.5 },
+          ],
+          prompt: 'Check w/ Ground Marshal Rémi',
+          msg: 'Designer trunks loaded onto the brass trolley and Ground Power Unit connected — ready to unchock wheels on your mark!',
+          duty: 'Marshaling the Private Jet apron, GPU tow tug & VIP designer luggage handling.',
+          gossip: 'Those burgundy trunks weigh a ton — half of it must be couture gowns!',
+          flirt: 'Give me the thumbs up and I’ll guide the jet straight onto Runway 36.',
+          clout: 1, male: true,
+        },
+        {
+          id: 'airfield-atc-lucas', role: 'staff', name: 'Lucas (Control Tower ATC)', roleLabel: 'Air Traffic Control Officer',
+          x: 265.2, z: 13.8, y: 0.04, patrolR: 1.4, walkSpeed: 1.18,
+          dressHex: '#233b5c', trimHex: '#9be7ff', hairStyle: 'wavy-curtain-shag',
+          outfitId: 'equestrian-tailored',
+          waypoints: [
+            { x: 265.2, z: 13.8, pause: 4.5, faceYaw: Math.PI * 0.5 },
+            { x: 266.8, z: 21.8, pause: 3.6, faceYaw: Math.PI * 0.2 },
+          ],
+          prompt: 'Talk w/ Tower Officer Lucas',
+          msg: 'Control Tower radar shows zero traffic across Riviera Airspace — you have priority takeoff clearance anytime!',
+          duty: 'Directing Airfield Control Tower radar, runway lighting & royal flight clearances.',
+          gossip: 'Tower radar tracked a sunset cruise right past Lighthouse Isle this morning.',
+          flirt: 'Cleared for immediate takeoff on Runway 36, Your Highness.',
+          clout: 2, male: true,
         },
         {
           id: 'teacher-beatrice', role: 'citizen', name: 'Mme Béatrice (Primary Teacher)', roleLabel: 'Primary Academy Educator',
@@ -3092,19 +3383,40 @@
           clout: 1, isCitizen: true,
         },
         {
-          id: 'patron-boutique-serena', role: 'citizen', name: 'Serena (Boutique Patron)', roleLabel: 'Galerie Royale Shopper',
-          x: 103.0, z: 38.8, y: 0.12, patrolR: 1.2, dressHex: '#7d3b5c', trimHex: '#f4d482', hairStyle: 'regal-waves',
-          walkSpeed: 1.1,
+          id: 'patron-boutique-serena', role: 'citizen', name: 'Serena (Mall Fashionista)', roleLabel: 'Galerie Royale 1F Shopper',
+          x: 103.2, z: 39.8, y: 0.14, mallFloor: 1, patrolR: 1.2, dressHex: '#7d3b5c', trimHex: '#f4d482', hairStyle: 'regal-waves',
+          walkSpeed: 1.12,
           waypoints: [
-            { x: 103.0, z: 38.8, pause: 3.8, faceYaw: Math.PI },
-            { x: 109.8, z: 38.8, pause: 3.8, faceYaw: Math.PI },
-            { x: 106.5, z: 40.3, pause: 4.5, workPose: 'sofa', yOverride: 0.12, rigOffsetY: -0.45, faceYaw: 0 },
+            { x: 103.2, z: 39.8, pause: 3.4, faceYaw: Math.PI * 0.5 },
+            { x: 106.8, z: 40.5, pause: 2.8, workPose: 'converse', faceYaw: -Math.PI * 0.5 },
+            { x: 110.2, z: 40.5, pause: 0.6 },
+            { x: 112.4, z: 40.5, pause: 3.2, workPose: 'powder', faceYaw: Math.PI * 0.5 },
+            { x: 110.2, z: 40.5, pause: 0.6 },
+            { x: 106.8, z: 40.5, pause: 0.6 },
           ],
-          prompt: 'Chat with Serena (Galerie Royale)',
-          msg: 'Those sapphire vitrine handbags and crystal perfumes at Galerie Royale are impossible to resist!',
-          duty: 'Window-shopping luxury handbags and relaxing on the boutique velvet settee.',
-          gossip: 'Saw two paparazzi waiting right outside Maison de Couture Seamstress next door!',
-          flirt: 'You could wear anything in this boutique and make it front-page news!',
+          prompt: 'Chat with Serena (1F Galerie Royale)',
+          msg: 'This 4-storey mall has everything — 1F designer gowns & jewelry, 2F gourmet market, 3F salon, and 4F boba & cinema!',
+          duty: 'Shopping handbags at Maison Royale and sampling rose oud perfume at Aura Cosmetics.',
+          gossip: 'Watch the panoramic glass elevator rise up to the 4F Skylight Food Court!',
+          flirt: 'Let us hit the 4F neon photo booth together after browsing 1F jewelry!',
+          clout: 1, isCitizen: true,
+        },
+        {
+          id: 'mall-shopper-chloe', role: 'citizen', name: 'Chloé (Arcade & Cinema Fan)', roleLabel: '4F Mall Entertainment Guest',
+          x: 112.75, z: 35.6, y: 11.54, mallFloor: 4, patrolR: 1.1, dressHex: '#5e2366', trimHex: '#7ce7ff', hairStyle: 'french-braid',
+          walkSpeed: 1.16,
+          waypoints: [
+            { x: 112.75, z: 35.6, pause: 4.0, workPose: 'work_station', faceYaw: Math.PI },
+            { x: 114.2, z: 37.6, pause: 3.0, workPose: 'stargaze', faceYaw: Math.PI * 0.5 },
+            { x: 112.0, z: 37.6, pause: 0.5 },
+            { x: 112.2, z: 41.5, pause: 3.8, workPose: 'eat', faceYaw: Math.PI * 0.5 },
+            { x: 112.0, z: 37.6, pause: 0.5 },
+          ],
+          prompt: 'Hang Out with Chloé (4F Arcade & Cinema)',
+          msg: 'I just beat the high score at Starlight Arcade and grabbed caramel butter popcorn outside the Boutique Cinema!',
+          duty: 'Playing retro arcade cabinets, snapping neon photo strips, and catching matinees on 4F.',
+          gossip: 'The 4F Food Court brown sugar boba pairs dangerously well with cinema popcorn!',
+          flirt: 'Player Two slot is open anytime, Your Highness!',
           clout: 1, isCitizen: true,
         },
         {
@@ -3155,13 +3467,68 @@
       ].filter(Boolean).forEach(function (npc, idx) {
         const isMaleNpc = Boolean(npc.male);
         const ageGrp = npc.ageGroup || 'adult';
+        const npcRole = npc.role || 'staff';
+        const isCasualAuto = !npc.outfitId && (npcRole === 'citizen' || npcRole === 'friend');
+        const skinPool = ['warm-olive', 'alabaster', 'peach-ivory', 'porcelain', 'espresso', 'caramel'];
+        const femOutfitPool = [
+          'boho-ivory-maxi',
+          'shearling-flare-jeans',
+          'argyle-mini-bolero',
+          'grunge-stripe-shorts',
+          'midnight-butterfly-flares',
+          'cobalt-floral-sundress',
+          'plaid-tiecrop-widejeans',
+          'riviera-resort-midi',
+          'parisian-trench-chic',
+          'riviera-crop-skirt',
+        ];
+        const femHairPool = [
+          'boho-half-tendrils',
+          'sleek-tucked-bob',
+          'twin-buns-curled',
+          'messy-high-halfbun',
+          'glossy-spiral-curls',
+          'regal-waves',
+          'honey-curtain-shag',
+        ];
+        const femHairColPool = ['espresso-dark', 'golden-blonde', 'ginger-copper', 'raven-noir', 'chestnut', 'honey'];
+        const femShoePool = ['riviera-sandals', 'ivory-slippers', 'white-lace-boots', 'thigh-boots', 'strappy-heels', 'chunky-sneakers'];
+        const mascOutfitPool = ['chore-jacket-widejeans', 'parisian-trench-chic', 'equestrian-tailored'];
+        const chosenOutfit = npc.outfitId || (
+          isMaleNpc
+            ? (isCasualAuto ? mascOutfitPool[idx % mascOutfitPool.length] : 'equestrian-tailored')
+            : (isCasualAuto ? femOutfitPool[idx % femOutfitPool.length] : 'riviera-resort-midi')
+        );
+        const chosenHair = npc.hairStyle || (isMaleNpc ? 'male-curl-fringe' : femHairPool[idx % femHairPool.length]);
+        const chosenHairCol = isCasualAuto ? femHairColPool[idx % femHairColPool.length] : undefined;
+        const chosenSkin = isCasualAuto ? skinPool[idx % skinPool.length] : undefined;
+        const chosenFacialHair = isMaleNpc ? (idx % 3 === 0 ? 'goatee-stache' : idx % 3 === 1 ? 'light-stubble' : 'none') : 'none';
+        const chosenShoes = isCasualAuto ? (isMaleNpc ? 'chunky-sneakers' : femShoePool[idx % femShoePool.length]) : undefined;
+        const npcBody = isMaleNpc
+          ? { bodyType: 'tailored-masc', sliders: { height: 1.03, shoulders: 1.12, waist: 0.92, hips: 0.90, bust: 0.72 } }
+          : { sliders: { height: 0.98 } };
         const mesh = P.buildRoyalCharacterMesh(
           {
-            body: { sliders: { height: isMaleNpc ? 1.03 : 0.98 } },
-            look: { hairStyle: npc.hairStyle },
-            wardrobe: { outfitId: npc.outfitId || (isMaleNpc ? 'equestrian-tailored' : 'ballgown-silk'), themeId: 'signature' },
+            body: npcBody,
+            look: {
+              gender: isMaleNpc ? 'male' : 'female',
+              hairStyle: chosenHair,
+              hairColor: chosenHairCol,
+              skinTone: chosenSkin,
+              facialHair: chosenFacialHair,
+            },
+            wardrobe: { outfitId: chosenOutfit, themeId: 'signature' },
+            accessories: chosenShoes ? { shoes: chosenShoes } : undefined,
           },
-          { name: npc.id, role: npc.role || 'staff', ageGroup: ageGrp, dressHex: npc.dressHex, trimHex: npc.trimHex, showPlumbob: false }
+          {
+            name: npc.id,
+            role: npcRole,
+            ageGroup: ageGrp,
+            gender: isMaleNpc ? 'male' : 'female',
+            dressHex: isCasualAuto ? undefined : npc.dressHex,
+            trimHex: isCasualAuto ? undefined : npc.trimHex,
+            showPlumbob: false,
+          }
         );
         mesh.root.position.set(npc.x, npc.y, npc.z);
         if (typeof npc.stationaryYaw === 'number') {
@@ -3214,6 +3581,7 @@
           flirtLine: npc.flirt,
           clout: npc.clout || 1,
           hotelFloor: typeof npc.hotelFloor === 'number' ? npc.hotelFloor : null,
+          mallFloor: typeof npc.mallFloor === 'number' ? npc.mallFloor : null,
           isMedicalStaff: isMed,
           isCitizen: isCit,
           isUniversityFaculty: Boolean(npc.isUniversityFaculty),
@@ -3363,6 +3731,30 @@
       underwaterTintEl.className = 'world-underwater-tint';
       shell.appendChild(underwaterTintEl);
 
+      // Non-blocking Sims-4 Incoming Friend Invitation Toast
+      const inviteToastEl = document.createElement('div');
+      inviteToastEl.className = 'world-invite-toast';
+      const inviteKickerEl = document.createElement('div');
+      inviteKickerEl.className = 'world-invite-kicker';
+      const inviteMsgEl = document.createElement('div');
+      inviteMsgEl.className = 'world-invite-msg';
+      const inviteActionsEl = document.createElement('div');
+      inviteActionsEl.className = 'world-invite-actions';
+      const inviteAcceptBtn = document.createElement('button');
+      inviteAcceptBtn.type = 'button';
+      inviteAcceptBtn.className = 'world-invite-btn accept';
+      inviteAcceptBtn.textContent = 'Accept & Go';
+      const inviteDeclineBtn = document.createElement('button');
+      inviteDeclineBtn.type = 'button';
+      inviteDeclineBtn.className = 'world-invite-btn';
+      inviteDeclineBtn.textContent = 'Decline';
+      inviteActionsEl.appendChild(inviteAcceptBtn);
+      inviteActionsEl.appendChild(inviteDeclineBtn);
+      inviteToastEl.appendChild(inviteKickerEl);
+      inviteToastEl.appendChild(inviteMsgEl);
+      inviteToastEl.appendChild(inviteActionsEl);
+      shell.appendChild(inviteToastEl);
+
       // Single Collapsible Bottom Dock
       const dockWrap = document.createElement('div');
       dockWrap.className = 'world-dock-wrap';
@@ -3425,12 +3817,24 @@
       activityExtraBtn.type = 'button';
       activityExtraBtn.className = 'world-stop-btn';
       activityExtraBtn.style.display = 'none';
+      const activityClimbBtn = document.createElement('button');
+      activityClimbBtn.type = 'button';
+      activityClimbBtn.className = 'world-stop-btn';
+      activityClimbBtn.style.display = 'none';
+      activityClimbBtn.textContent = 'Take Off / Climb';
+      const activityDescendBtn = document.createElement('button');
+      activityDescendBtn.type = 'button';
+      activityDescendBtn.className = 'world-stop-btn';
+      activityDescendBtn.style.display = 'none';
+      activityDescendBtn.textContent = 'Descend';
       const activityStopBtn = document.createElement('button');
       activityStopBtn.type = 'button';
       activityStopBtn.className = 'world-stop-btn';
       activityStopBtn.textContent = 'Stand Up';
       activityBanner.appendChild(activityText);
       activityBanner.appendChild(activityDoorBtn);
+      activityBanner.appendChild(activityClimbBtn);
+      activityBanner.appendChild(activityDescendBtn);
       activityBanner.appendChild(activityExtraBtn);
       activityBanner.appendChild(activityStopBtn);
       shell.appendChild(activityBanner);
@@ -4069,8 +4473,14 @@
             closeNpcConversation();
             openBoatPassengersSheet('riviera_royal_yacht');
           });
-        } else if (act.id === 'captain-vance') {
-          makeBtn('Fly Private Jet w/ Captain Vance', 'activity', function () {
+        } else if (
+          act.id === 'captain-vance' ||
+          act.id === 'jet-copilot-damien' ||
+          act.id === 'jet-purser-camille' ||
+          act.id === 'jet-stewardess-amelie' ||
+          act.id === 'airfield-concierge-margot'
+        ) {
+          makeBtn('Fly Private Jet w/ Full Crew', 'activity', function () {
             closeNpcConversation();
             openJetCaptainSheet('royal_private_jet');
           });
@@ -4080,8 +4490,13 @@
             if (jetDef) {
               playerCtrl.enterJet(jetDef);
               syncHud(playerCtrl.actor.root.position);
-              g.toast('You are in the cockpit! Space/W climbs & flies.');
+              g.toast('In cockpit beside First Officer Damien! Space/W climbs & flies.');
             }
+          });
+          makeBtn('Order In-Flight Champagne & Macarons', 'meal', function () {
+            closeNpcConversation();
+            if (window.CrownNeeds) window.CrownNeeds.applyBoost({ fun: 24, hunger: 18, composure: 12 });
+            g.toast('Camille & Amélie served chilled Riviera champagne!');
           });
           makeBtn('Invite 14 VIPs Aboard Jet', 'activity', function () {
             closeNpcConversation();
@@ -4250,6 +4665,7 @@
           if (!c) continue;
           if (tr.chauffeur && tr.chauffeur.id === c.id) continue;
           if (tr.captain && tr.captain.id === c.id) continue;
+          if (tr.kind === 'jet' && (c.id === 'captain-vance' || c.id === 'jet-copilot-damien' || c.id === 'jet-purser-camille' || c.id === 'jet-stewardess-amelie')) continue;
           if (tr.kind === 'car' && typeof playerCtrl.addPassenger === 'function') {
             playerCtrl.addPassenger({ id: c.id, name: c.name, actor: c.mesh, npcRef: c });
           } else if (tr.kind === 'boat' && typeof playerCtrl.addBoatPassenger === 'function') {
@@ -4346,11 +4762,38 @@
         for (let ci = 0; ci < convoyCars.length; ci++) {
           if (convoyCars[ci] && convoyCars[ci].group) convoyCars[ci].group.visible = false;
         }
+        if (info.wasKind === 'jet') {
+          const jetCrewIds = ['captain-vance', 'jet-copilot-damien', 'jet-purser-camille', 'jet-stewardess-amelie'];
+          for (let ji = 0; ji < jetCrewIds.length; ji++) {
+            const cAct = getActorById(jetCrewIds[ji]);
+            if (cAct && cAct.mesh && cAct.mesh.root) {
+              resetNpcToUpright(cAct, false);
+              cAct.wasInPose = false;
+              cAct.curSpeed = 0;
+              cAct.pauseTimer = 0.8;
+              cAct.mesh.root.position.set(
+                typeof cAct.homeX === 'number' ? cAct.homeX : 274.2,
+                typeof cAct.homeY === 'number' ? cAct.homeY : 0.04,
+                typeof cAct.homeZ === 'number' ? cAct.homeZ : 30.2
+              );
+              cAct.mesh.root.rotation.set(0, typeof cAct.stationaryYaw === 'number' ? cAct.stationaryYaw : 0, 0);
+              if (cAct.mesh.contactShadow) cAct.mesh.contactShadow.visible = true;
+            }
+          }
+        }
         const passList = Array.isArray(info.passengers) ? info.passengers : [];
         for (let pi = 0; pi < passList.length; pi++) {
           const ps = passList[pi];
           const pAct = (ps && ps.npcRef) || getActorById(ps && ps.id);
-          if (pAct && pAct.id !== 'chauffeur-lucien' && pAct.id !== 'captain-henri' && pAct.id !== 'captain-vance') {
+          if (
+            pAct &&
+            pAct.id !== 'chauffeur-lucien' &&
+            pAct.id !== 'captain-henri' &&
+            pAct.id !== 'captain-vance' &&
+            pAct.id !== 'jet-copilot-damien' &&
+            pAct.id !== 'jet-purser-camille' &&
+            pAct.id !== 'jet-stewardess-amelie'
+          ) {
             pAct.isCompanion = true;
           }
         }
@@ -6005,8 +6448,17 @@
         const seatedMap = {};
         for (let i = 0; i < seatedList.length; i++) seatedMap[seatedList[i].id] = seatedList[i];
 
+        const jetCrewExclude = {
+          'captain-vance': true,
+          'jet-copilot-damien': true,
+          'jet-purser-camille': true,
+          'jet-stewardess-amelie': true,
+          'airfield-concierge-margot': true,
+          'airfield-ground-remi': true,
+          'airfield-atc-lucas': true,
+        };
         const candidates = getSortedBoatCandidates().filter(function (a) {
-          return a.id !== 'captain-vance';
+          return !jetCrewExclude[a.id];
         });
 
         const inviteBestiesBtn = document.createElement('button');
@@ -6304,6 +6756,13 @@
           clout: 8, scandal: 2, fun: 38, hunger: 20, composure: 14,
           headline: 'Music & golden sunset lanterns illuminated Paloma Beach Club for a royal party!',
         },
+        {
+          id: 'mall_gala', title: 'Galerie Royale VIP Shopping & 4F Cinema Night', cost: 150,
+          eventKind: 'mall',
+          venue: 'Galerie Royale Grand Shopping Mall (1F Atrium)', x: 108.6, y: 0.14, z: 40.8, yaw: Math.PI,
+          clout: 11, scandal: 0, fun: 40, hunger: 24, composure: 22,
+          headline: 'Royals and Riviera socialites filled all four storeys of Galerie Royale for luxury shopping, boba & a 4F premiere!',
+        },
       ];
 
       function openHostEventSheet() {
@@ -6390,6 +6849,214 @@
         g.toast('Riviera Ocean weather set to ' + (WEATHER_LABELS[st.mode] || st.mode) + '!');
       }
 
+      const NPC_INVITE_TEMPLATES = [
+        {
+          id: 'invite_villa_pool',
+          venue: 'Villa Azure Resort Lagoon',
+          kind: 'villa_pool',
+          x: 79.6, y: 0.24, z: 32.0, yaw: Math.PI,
+          line: 'wants to meet at the Villa Azure Resort Lagoon for a swim, sun lounging & cabana cocktails!',
+        },
+        {
+          id: 'invite_beach_club',
+          venue: 'Paloma Beach & Riviera Bay',
+          kind: 'beach',
+          x: -35.5, y: 0.21, z: 54.4, yaw: 0,
+          line: 'invited you down to Paloma Beach for snorkeling, sunbathing & seaside music!',
+        },
+        {
+          id: 'invite_bakery_date',
+          venue: 'Crème Royale Bakery & Salon',
+          kind: 'dining',
+          x: -116.5, y: 0.14, z: 22.8, yaw: Math.PI,
+          line: 'is craving warm croissants & espresso — care to hang out at Crème Royale Bakery?',
+        },
+        {
+          id: 'invite_club_night',
+          venue: 'Club Couronne Privé',
+          kind: 'party',
+          x: 79.6, y: 0.14, z: 46.5, yaw: Math.PI,
+          line: 'is hosting a VIP night at Club Couronne Privé — come dance or mingle with friends!',
+        },
+        {
+          id: 'invite_yacht_chill',
+          venue: '39m Royal Superyacht',
+          kind: 'yacht',
+          x: 18.0, y: 1.52, z: 76.0, yaw: Math.PI * 0.5,
+          line: 'asked if you want to chill by the Superyacht Infinity Pool & Crystal Champagne Bar!',
+        },
+        {
+          id: 'invite_uni_quad',
+          venue: 'Crown University Cherry Quad',
+          kind: 'library',
+          x: 106.5, y: 0.08, z: 24.4, yaw: 0,
+          line: 'is heading to Crown University Quad for coffee & study sessions — want to join?',
+        },
+        {
+          id: 'invite_mall_spree',
+          venue: 'Galerie Royale Grand Shopping Mall',
+          kind: 'mall',
+          x: 108.6, y: 0.14, z: 41.4, yaw: Math.PI,
+          line: 'wants to hit Galerie Royale Mall for boutique shopping, 3F beauty salon pampering & 4F Food Court boba!',
+        },
+      ];
+
+      let pendingNpcInvite = null;
+      let nextNpcInviteCheckAt = 32;
+
+      function hideNpcInvite() {
+        pendingNpcInvite = null;
+        inviteToastEl.classList.remove('visible');
+      }
+
+      function triggerNpcInvite(forceTemplateIdx) {
+        const friendCandidates = actors.filter(function (a) {
+          return a.ageGroup !== 'toddler' && (a.actorCategory === 'friend' || a.actorCategory === 'citizen') && a.mesh;
+        });
+        if (!friendCandidates.length) return null;
+        const inviter = friendCandidates[Math.floor(Math.random() * friendCandidates.length)];
+        const tpl = typeof forceTemplateIdx === 'number'
+          ? NPC_INVITE_TEMPLATES[forceTemplateIdx % NPC_INVITE_TEMPLATES.length]
+          : NPC_INVITE_TEMPLATES[Math.floor(Math.random() * NPC_INVITE_TEMPLATES.length)];
+        pendingNpcInvite = {
+          inviter: inviter,
+          template: tpl,
+          expiresAt: performance.now() * 0.001 + 36,
+        };
+        inviteKickerEl.textContent = 'Invitation from ' + inviter.name;
+        inviteMsgEl.textContent = inviter.name + ' ' + tpl.line;
+        inviteToastEl.classList.add('visible');
+        if (window.CrownAudio) window.CrownAudio.playSelect();
+        return pendingNpcInvite;
+      }
+
+      function acceptNpcInvite() {
+        if (!pendingNpcInvite) return false;
+        const inv = pendingNpcInvite;
+        const tpl = inv.template;
+        hideNpcInvite();
+        if (typeof playerCtrl.markManualInput === 'function') playerCtrl.markManualInput();
+        if (interactMgr && interactMgr.getActiveActivity()) interactMgr.stopActivity(true);
+        if (playerCtrl.getTransport()) playerCtrl.exitTransport();
+        floorMode = 'auto';
+        btnFloorCutaway.textContent = 'Cutaway: Auto';
+        btnFloorCutaway.classList.remove('active');
+        playerCtrl.teleport(tpl.x, tpl.z, tpl.yaw, tpl.y);
+        camCtrl.resetCamera(tpl.yaw);
+
+        activeVenueEvent = {
+          id: tpl.id,
+          kind: tpl.kind,
+          x: tpl.x,
+          y: tpl.y,
+          z: tpl.z,
+          expiresAt: performance.now() * 0.001 + 220,
+        };
+
+        const friendsPool = actors.filter(function (a) {
+          return a !== inv.inviter && a.ageGroup !== 'toddler' && (a.actorCategory === 'friend' || a.actorCategory === 'citizen');
+        }).slice(0, 4);
+        const partyList = [inv.inviter].concat(friendsPool);
+        partyList.forEach(function (guest, gi) {
+          guest.isCompanion = true;
+          guest.venuePlan = null;
+          summonActorToPlayer(guest, {
+            follow: true,
+            announce: false,
+            distance: 2.2 + (gi % 3) * 1.0,
+            sideAngle: (gi / Math.max(1, partyList.length)) * Math.PI * 2,
+          });
+        });
+
+        if (window.CrownNeeds) window.CrownNeeds.applyBoost({ fun: 8, composure: 5 });
+        syncHud(playerCtrl.actor.root.position);
+        g.toast('Joined ' + inv.inviter.name + ' at ' + tpl.venue + '!');
+        return true;
+      }
+
+      inviteAcceptBtn.addEventListener('click', function () {
+        acceptNpcInvite();
+      });
+      inviteDeclineBtn.addEventListener('click', function () {
+        const who = pendingNpcInvite && pendingNpcInvite.inviter ? pendingNpcInvite.inviter.name : 'Friend';
+        hideNpcInvite();
+        nextNpcInviteCheckAt = performance.now() * 0.001 + 48;
+        g.toast('Politely declined ' + who + '\'s invite for now.');
+      });
+
+      // Sims-4 Style Princess Autonomy ("Free Will" When Idle)
+      const autonomyState = {
+        enabled: true,
+        phase: 'idle', // 'idle' | 'walking' | 'acting'
+        label: '',
+        targetX: 0,
+        targetZ: 0,
+        targetAct: null,
+        targetNpc: null,
+        timer: 0,
+        cooldownUntil: 0,
+      };
+
+      function cancelAutonomy() {
+        if (autonomyState.phase !== 'idle') {
+          autonomyState.phase = 'idle';
+          autonomyState.label = '';
+          autonomyState.targetAct = null;
+          autonomyState.targetNpc = null;
+          autonomyState.timer = 0;
+          if (typeof playerCtrl.setAutonomySteer === 'function') {
+            playerCtrl.setAutonomySteer(0, 0, false);
+          }
+        }
+      }
+
+      function pickAutonomyGoal(pos) {
+        const needs = (g && g.needs) || { energy: 80, hunger: 80, hygiene: 80, fun: 80, composure: 80 };
+        let desiredCats = ['fun', 'social'];
+        if ((needs.energy || 100) < 55) desiredCats = ['energy', 'fun'];
+        else if ((needs.hunger || 100) < 58) desiredCats = ['hunger', 'fun'];
+        else if ((needs.hygiene || 100) < 55) desiredCats = ['hygiene', 'fun'];
+        else if ((needs.fun || 100) < 72) desiredCats = ['fun', 'hunger'];
+
+        const candidates = [];
+        const spotsObj = (castle && castle.spots) || {};
+        const spotKeys = Object.keys(spotsObj);
+        for (let i = 0; i < spotKeys.length; i++) {
+          const sp = spotsObj[spotKeys[i]];
+          if (!sp || !Array.isArray(sp.actions) || !sp.actions.length) continue;
+          if (Math.abs((sp.y || 0) - pos.y) > 2.2) continue;
+          const dist = Math.hypot(sp.x - pos.x, sp.z - pos.z);
+          if (dist < 1.2 || dist > 26.0) continue;
+          for (let ai = 0; ai < sp.actions.length; ai++) {
+            const act = sp.actions[ai];
+            if (!act || act.instant || !act.anchor || (act.cost && act.cost > 0)) continue;
+            if (!act.pose || act.pose === 'swim_dive') continue;
+            const rates = act.rates || {};
+            let score = 10 - dist * 0.25;
+            if (desiredCats[0] === 'energy' && (rates.energy || 0) > 6) score += 26;
+            if (desiredCats[0] === 'hunger' && (rates.hunger || 0) > 10) score += 28;
+            if (desiredCats[0] === 'hygiene' && (rates.hygiene || 0) > 6) score += 26;
+            if (desiredCats[0] === 'fun' && (rates.fun || 0) > 6) score += 22;
+            if (sp.id === 'azure_pool_swim' || sp.id.indexOf('pool_lounger') === 0 || sp.id === 'pool_cabana_dining') score += 8;
+            candidates.push({ type: 'spot', spot: sp, action: act, x: sp.x, z: sp.z, score: score + Math.random() * 6 });
+          }
+        }
+        // Also allow autonomous social chat with a nearby friendly NPC
+        for (let ni = 0; ni < actors.length; ni++) {
+          const npc = actors[ni];
+          if (!npc || !npc.mesh || !npc.mesh.root.visible || npc.ageGroup === 'toddler') continue;
+          const np = npc.mesh.root.position;
+          if (Math.abs(np.y - pos.y) > 1.8) continue;
+          const nd = Math.hypot(np.x - pos.x, np.z - pos.z);
+          if (nd >= 2.0 && nd <= 16.0) {
+            candidates.push({ type: 'npc', npc: npc, x: np.x, z: np.z, score: 16 - nd * 0.4 + Math.random() * 5 });
+          }
+        }
+        if (!candidates.length) return null;
+        candidates.sort(function (a, b) { return b.score - a.score; });
+        return candidates[0];
+      }
+
       const royalCommands = {
         summonActorToPlayer: summonActorToPlayer,
         serveMealInBed: serveMealInBed,
@@ -6412,6 +7079,25 @@
         cycleSecurityMode: cycleSecurityMode,
         cycleSeason: cycleSeason,
         cycleSwimStroke: function () { return cycleSwimStroke(); },
+        triggerNpcInvite: triggerNpcInvite,
+        acceptNpcInvite: acceptNpcInvite,
+        declineNpcInvite: hideNpcInvite,
+        setFreeWill: function (enabled) {
+          autonomyState.enabled = Boolean(enabled);
+          if (!autonomyState.enabled) cancelAutonomy();
+          if (typeof btnFreeWill !== 'undefined' && btnFreeWill) {
+            btnFreeWill.textContent = autonomyState.enabled ? 'Free Will: On' : 'Free Will: Off';
+            btnFreeWill.classList.toggle('active', autonomyState.enabled);
+          }
+          return autonomyState.enabled;
+        },
+        getAutonomyState: function () {
+          return {
+            enabled: autonomyState.enabled,
+            phase: autonomyState.phase,
+            label: autonomyState.label,
+          };
+        },
       };
       window.CrownCommands = royalCommands;
       applySeasonEffects(true);
@@ -6471,8 +7157,28 @@
             g.toast('You have the ship helm — use joystick or WASD to sail!');
             syncHud(playerCtrl.actor.root.position);
           }
-        } else if (playerCtrl.isSwimming() && playerCtrl.actor.root.position.z >= 58.6) {
+        } else if (playerCtrl.isSwimming()) {
           cycleSwimStroke();
+        }
+      });
+
+      activityClimbBtn.addEventListener('click', function () {
+        const tr = playerCtrl.getTransport();
+        if (tr && tr.kind === 'jet' && typeof playerCtrl.setJetVertical === 'function') {
+          const nextV = tr.verticalHold > 0 ? 0 : 1;
+          playerCtrl.setJetVertical(nextV);
+          g.toast(nextV > 0 ? 'Jet engines spooling — climbing into the sky!' : 'Cruising at current altitude.');
+          syncHud(playerCtrl.actor.root.position);
+        }
+      });
+
+      activityDescendBtn.addEventListener('click', function () {
+        const tr = playerCtrl.getTransport();
+        if (tr && tr.kind === 'jet' && typeof playerCtrl.setJetVertical === 'function') {
+          const nextV = tr.verticalHold < 0 ? 0 : -1;
+          playerCtrl.setJetVertical(nextV);
+          g.toast(nextV < 0 ? 'Descending gently toward the airfield.' : 'Leveling off at altitude.');
+          syncHud(playerCtrl.actor.root.position);
         }
       });
 
@@ -6493,7 +7199,7 @@
           activityExtraBtn.textContent = tr.boost ? 'Canter: Fast' : 'Trot Pace';
           g.toast(tr.boost ? 'Galloping at full canter!' : 'Relaxed equestrian trot.');
         } else if (playerCtrl.isSwimming()) {
-          if (playerCtrl.actor.root.position.z >= 58.6 && typeof playerCtrl.setSwimMode === 'function') {
+          if (typeof playerCtrl.setSwimMode === 'function') {
             const modesSwim = ['swim', 'snorkel', 'dive'];
             const curM = playerCtrl.getSwimMode ? playerCtrl.getSwimMode() : 'swim';
             const nxtM = modesSwim[(modesSwim.indexOf(curM) + 1) % modesSwim.length];
@@ -6973,6 +7679,10 @@
             addCmdItem('Host Royal Party, Superyacht Gala or Wedding', 'Summon 14 guests for Superyacht Gala, Private Jet Soiree, Grand Ball or Wedding', function () {
               openHostEventSheet();
             });
+            addCmdItem('Check Friend Invitations', 'Receive a live hangout invite from a friend around the Kingdom or Lagoon', function () {
+              const inv = triggerNpcInvite();
+              if (!inv) g.toast('All your friends are relaxing nearby.');
+            });
             addCmdItem('Royal Real Estate & Kingdom Properties', 'Buy beachfront villas, Belvedere Penthouse or set your primary home', function () {
               openRealEstateSheet();
             });
@@ -7228,6 +7938,18 @@
         camCtrl.resetCamera(Math.PI);
       });
 
+      const btnGoJet = document.createElement('button');
+      btnGoJet.type = 'button';
+      btnGoJet.className = 'world-dock-btn';
+      btnGoJet.textContent = 'Private Jet';
+      btnGoJet.addEventListener('click', function () {
+        playerCtrl.teleport(271.5, 29.0, -Math.PI * 0.5, 0.04);
+        floorMode = 'auto';
+        btnFloorCutaway.textContent = 'Cutaway: Auto';
+        btnFloorCutaway.classList.remove('active');
+        camCtrl.resetCamera(-Math.PI * 0.5);
+      });
+
       const btnFloorCutaway = document.createElement('button');
       btnFloorCutaway.type = 'button';
       btnFloorCutaway.className = 'world-dock-btn';
@@ -7309,6 +8031,16 @@
         btnSpeed.classList.toggle('active', g.world.timeScale > 1);
       });
 
+      const btnFreeWill = document.createElement('button');
+      btnFreeWill.type = 'button';
+      btnFreeWill.className = 'world-dock-btn active';
+      btnFreeWill.textContent = 'Free Will: On';
+      btnFreeWill.addEventListener('click', function () {
+        const nextFw = !autonomyState.enabled;
+        royalCommands.setFreeWill(nextFw);
+        g.toast(nextFw ? 'Sims-4 Free Will enabled (Princess acts naturally when idle).' : 'Free Will paused (Full manual control).');
+      });
+
       rowActions.appendChild(btnPalaceMenu);
       rowActions.appendChild(btnDockCommands);
       rowActions.appendChild(btnDispatch);
@@ -7327,9 +8059,11 @@
       rowActions.appendChild(btnGoHospital);
       rowActions.appendChild(btnGoSchools);
       rowActions.appendChild(btnGoEastTown);
+      rowActions.appendChild(btnGoJet);
       rowActions.appendChild(btnFloorCutaway);
       rowActions.appendChild(btnCamMode);
       rowActions.appendChild(btnSpeed);
+      rowActions.appendChild(btnFreeWill);
 
       dock.appendChild(rowTop);
       dock.appendChild(rowActions);
@@ -7379,6 +8113,8 @@
             cur = cur.parent;
           }
           if (foundId) {
+            if (typeof playerCtrl.markManualInput === 'function') playerCtrl.markManualInput();
+            cancelAutonomy();
             if (foundId.indexOf('door_') === 0 && typeof castle.toggleDoor === 'function') {
               const toggled = castle.toggleDoor(foundId);
               if (toggled) {
@@ -7426,6 +8162,8 @@
 
       let currentTarget = null;
       function triggerPrimaryInteract() {
+        if (typeof playerCtrl.markManualInput === 'function') playerCtrl.markManualInput();
+        cancelAutonomy();
         if (activeConversation) {
           closeNpcConversation();
           return;
@@ -7478,7 +8216,10 @@
         if (ev.code === 'KeyE') {
           triggerPrimaryInteract();
         } else if (ev.code === 'KeyC') {
-          openCallAndCommandsSheet('commands');
+          const trNow = playerCtrl.getTransport();
+          if (!trNow || trNow.kind !== 'jet') {
+            openCallAndCommandsSheet('commands');
+          }
         } else if (ev.code === 'KeyH') {
           dockToggle.click();
         } else if (ev.code === 'Escape') {
@@ -7525,6 +8266,16 @@
           activityExtraBtn.style.display = disp;
         }
       }
+      function setJetFlightBtnsDisplay(climbDisp, descendDisp) {
+        if (_hudCache.climbDisp !== climbDisp) {
+          _hudCache.climbDisp = climbDisp;
+          activityClimbBtn.style.display = climbDisp;
+        }
+        if (_hudCache.descendDisp !== descendDisp) {
+          _hudCache.descendDisp = descendDisp;
+          activityDescendBtn.style.display = descendDisp;
+        }
+      }
 
       function syncHud(pos) {
         g.world.zone = castle.detectZone(pos);
@@ -7545,6 +8296,7 @@
         const swimmingNow = playerCtrl.isSwimming();
 
         if (tr) {
+          setJetFlightBtnsDisplay('none', 'none');
           if (tr.kind === 'car') {
             setExtraBtnDisplay('inline-block');
             setDoorBtnDisplay('inline-block');
@@ -7578,13 +8330,16 @@
             setDoorBtnDisplay('inline-block');
             setExtraBtnDisplay('inline-block');
             const jetAuto = Boolean(tr.captainRoute && tr.captainRoute.active);
+            setJetFlightBtnsDisplay(jetAuto ? 'none' : 'inline-block', !jetAuto && tr.airborne ? 'inline-block' : 'none');
+            setTextCached(activityClimbBtn, 'climbText', tr.verticalHold > 0 ? 'Level Off' : (tr.airborne ? 'Climb Higher' : 'Take Off / Climb'));
+            setTextCached(activityDescendBtn, 'descendText', tr.verticalHold < 0 ? 'Hold Altitude' : 'Descend');
             const jetPassCount = Array.isArray(tr.passengers) ? tr.passengers.length : 0;
             const altMeters = Math.max(0, Math.round(tr.entity && tr.entity.group ? tr.entity.group.position.y : 0));
             setTextCached(activityDoorBtn, 'doorText', jetAuto ? 'Take Controls' : 'Captain Flight');
             setTextCached(activityExtraBtn, 'extraText', 'VIP Guests (' + jetPassCount + ')');
             const jetVerb = jetAuto
               ? ('Captain Vance → ' + (tr.captainRoute.destTitle || 'Kingdom Tour'))
-              : (tr.airborne ? ('Flying Private Jet · Alt ' + altMeters + 'm') : 'Taxiing Royal Jet (Space/W climbs)');
+              : (tr.airborne ? ('Flying Private Jet · Alt ' + altMeters + 'm') : 'Driving / Taxiing Jet (Space/Climb flies)');
             setTextCached(activityText, 'actText', jetVerb + (jetPassCount ? (' · ' + jetPassCount + ' VIPs') : ''));
             setTextCached(activityStopBtn, 'stopText', 'Land & Disembark');
             setHtmlCached(interactBtn, 'interactHtml', '<span>Land &amp; Disembark Jet</span><span>Tap / E</span>');
@@ -7604,6 +8359,7 @@
         }
 
         setDoorBtnDisplay('none');
+        setJetFlightBtnsDisplay('none', 'none');
         if (activeAct) {
           const isInBed = activeAct.pose === 'sleep' || activeAct.pose === 'nap';
           const canDinePartner = activeAct.pose === 'eat' && Boolean(activeAct.partnerAnchor || activeAct.seats);
@@ -7630,27 +8386,19 @@
         }
 
         if (swimmingNow) {
-          const inOcean = pos.z >= 58.6;
+          const inOcean = pos.z >= 58.6 && !(castle.superyacht && castle.superyacht.isInYachtPool && castle.superyacht.isInYachtPool(pos));
           const curStroke = playerCtrl.getSwimStyle ? playerCtrl.getSwimStyle() : 'freestyle';
           const strokeLabel = getSwimStrokeLabel(curStroke);
-          const sm = inOcean && playerCtrl.getSwimMode ? playerCtrl.getSwimMode() : 'swim';
-          if (inOcean) {
-            setDoorBtnDisplay('inline-block');
-            setTextCached(activityDoorBtn, 'doorText', strokeLabel);
-            setExtraBtnDisplay('inline-block');
-            setTextCached(activityExtraBtn, 'extraText', sm === 'dive' ? 'Mode: Dive' : sm === 'snorkel' ? 'Mode: Snorkel' : 'Mode: Swim');
-          } else {
-            setDoorBtnDisplay('none');
-            setExtraBtnDisplay('inline-block');
-            setTextCached(activityExtraBtn, 'extraText', strokeLabel);
-          }
-          const modeNote = !inOcean
-            ? ' — ' + strokeLabel
-            : sm === 'dive'
-              ? ' — Diving'
-              : sm === 'snorkel'
-                ? ' — Snorkeling'
-                : ' — ' + strokeLabel;
+          const sm = playerCtrl.getSwimMode ? playerCtrl.getSwimMode() : 'swim';
+          setDoorBtnDisplay('inline-block');
+          setTextCached(activityDoorBtn, 'doorText', strokeLabel);
+          setExtraBtnDisplay('inline-block');
+          setTextCached(activityExtraBtn, 'extraText', sm === 'dive' ? 'Mode: Dive' : sm === 'snorkel' ? 'Mode: Snorkel' : 'Mode: Swim');
+          const modeNote = sm === 'dive'
+            ? ' — Diving'
+            : sm === 'snorkel'
+              ? ' — Snorkeling'
+              : ' — ' + strokeLabel;
           underwaterTintEl.classList.toggle('visible', Boolean(playerCtrl.isUnderwater && playerCtrl.isUnderwater()));
           setTextCached(activityText, 'actText', (inOcean ? 'Swimming in Riviera Ocean' : 'Swimming in Pool') + modeNote + ' — stick/WASD!');
           setTextCached(activityStopBtn, 'stopText', 'Exit Water');
@@ -7716,7 +8464,7 @@
         const gl = renderer.getContext();
         const sync = gl && gl.fenceSync ? gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0) : null;
         if (!sync || !gl.getSyncParameter) {
-          frameHandle = window.setTimeout(cb, 80);
+          frameHandle = window.setTimeout(cb, 22);
           return;
         }
         gl.flush();
@@ -7727,13 +8475,13 @@
           }
           const state = gl.getSyncParameter(sync, gl.SYNC_STATUS);
           if (state === gl.UNSIGNALED) {
-            frameHandle = window.setTimeout(poll, 5);
+            frameHandle = window.setTimeout(poll, 4);
           } else {
             gl.deleteSync(sync);
-            frameHandle = window.setTimeout(cb, 80);
+            frameHandle = window.setTimeout(cb, 22);
           }
         }
-        frameHandle = window.setTimeout(poll, 5);
+        frameHandle = window.setTimeout(poll, 4);
       }
 
       function onResize() {
@@ -7883,6 +8631,11 @@
         }
       })();
 
+      const _npcColOpts = { prevX: 0, prevZ: 0, wallsOnly: false };
+      const _npcCarPoseOpts = { steer: 0, rigOffsetY: -0.54 };
+      const _npcWpPoseOpts = { rigOffsetY: 0 };
+      const _npcStPoseOpts = { rigOffsetY: 0 };
+
       function tick() {
         if (!active) return;
 
@@ -8003,13 +8756,17 @@
           _envInfo.sunsetMix = sunsetMix;
         }
 
-        castle.update(elapsed, pInfo.transport, pInfo.position, _envInfo);
+        castle.update(elapsed, pInfo.transport, pInfo.position, _envInfo, floorMode);
 
-        // Keep SkyDome & Player-Tracking Sun Shadows synced cleanly across all 304m of Riviera Town!
-        if (Math.abs(px - lastSunX) > 0.35 || Math.abs(pz - lastSunZ) > 0.35) {
+        // Keep SkyDome & Player-Tracking Sun Shadows synced cleanly (texel-snapped to prevent shadow shimmer)
+        const sunStepThresh = pInfo.transport ? 1.35 : 0.85;
+        if (Math.abs(px - lastSunX) > sunStepThresh || Math.abs(pz - lastSunZ) > sunStepThresh) {
           skyDome.position.set(px, 0, pz);
-          sunLight.target.position.set(px, 0, pz);
-          sunLight.position.set(px + 36, 52, pz + 32);
+          const texelWorld = (d * 2) / sunShadowRes;
+          const snapX = Math.round(px / texelWorld) * texelWorld;
+          const snapZ = Math.round(pz / texelWorld) * texelWorld;
+          sunLight.target.position.set(snapX, 0, snapZ);
+          sunLight.position.set(snapX + 36, 52, snapZ + 32);
           sunLight.target.updateMatrixWorld();
           lastSunX = px;
           lastSunZ = pz;
@@ -8023,6 +8780,87 @@
                 ? _swimPassiveAct
                 : null;
           window.CrownNeeds.tick(delta, curNeedAct, g);
+        }
+
+        // Periodic NPC-to-Princess Hangout Invitation Scheduler
+        const nowSecWorld = performance.now() * 0.001;
+        if (pendingNpcInvite && nowSecWorld > pendingNpcInvite.expiresAt) {
+          hideNpcInvite();
+          nextNpcInviteCheckAt = nowSecWorld + 55;
+        } else if (
+          !pendingNpcInvite &&
+          nowSecWorld >= nextNpcInviteCheckAt &&
+          !pInfo.transport &&
+          !activeConversation &&
+          !actionOverlay.classList.contains('open')
+        ) {
+          nextNpcInviteCheckAt = nowSecWorld + 62;
+          triggerNpcInvite();
+        }
+
+        // Sims-4 Princess Free Will Autonomy Engine
+        const idleSec = typeof playerCtrl.getIdleDurationSec === 'function' ? playerCtrl.getIdleDurationSec() : 0;
+        const curAutoAct = interactMgr ? interactMgr.getActiveActivity() : null;
+        if (idleSec < 0.35 || pInfo.transport || activeConversation || actionOverlay.classList.contains('open')) {
+          cancelAutonomy();
+        } else if (autonomyState.enabled) {
+          if (autonomyState.phase === 'acting') {
+            autonomyState.timer -= delta;
+            if (!curAutoAct && autonomyState.targetNpc && window.CrownAnim) {
+              window.CrownAnim.applyPose(playerCtrl.actor, 'converse', delta, elapsed);
+              playerCtrl.actor.root.rotation.y = Math.atan2(
+                autonomyState.targetNpc.mesh.root.position.x - px,
+                autonomyState.targetNpc.mesh.root.position.z - pz
+              );
+            }
+            if (autonomyState.timer <= 0) {
+              if (curAutoAct && interactMgr) interactMgr.stopActivity(false);
+              cancelAutonomy();
+              autonomyState.cooldownUntil = nowSecWorld + 5.5;
+            }
+          } else if (autonomyState.phase === 'walking') {
+            autonomyState.timer -= delta;
+            const dGoal = Math.hypot(autonomyState.targetX - px, autonomyState.targetZ - pz);
+            if (dGoal <= 2.15) {
+              if (typeof playerCtrl.setAutonomySteer === 'function') playerCtrl.setAutonomySteer(0, 0, false);
+              if (autonomyState.targetAct && interactMgr) {
+                interactMgr.runAction(autonomyState.targetAct);
+                autonomyState.phase = 'acting';
+                autonomyState.timer = 11.5;
+              } else if (autonomyState.targetNpc) {
+                autonomyState.phase = 'acting';
+                autonomyState.timer = 7.5;
+              } else {
+                cancelAutonomy();
+              }
+            } else if (autonomyState.timer <= 0) {
+              cancelAutonomy();
+              autonomyState.cooldownUntil = nowSecWorld + 4.0;
+            } else if (typeof playerCtrl.setAutonomySteer === 'function') {
+              playerCtrl.setAutonomySteer(autonomyState.targetX, autonomyState.targetZ, true);
+            }
+          } else if (
+            idleSec >= 6.5 &&
+            nowSecWorld >= autonomyState.cooldownUntil &&
+            !curAutoAct &&
+            !pInfo.inWater
+          ) {
+            const goal = pickAutonomyGoal(pInfo.position);
+            if (goal) {
+              autonomyState.phase = 'walking';
+              autonomyState.targetX = goal.x;
+              autonomyState.targetZ = goal.z;
+              autonomyState.targetAct = goal.action || null;
+              autonomyState.targetNpc = goal.npc || null;
+              autonomyState.label = goal.spot ? goal.spot.title : (goal.npc ? 'Chatting with ' + goal.npc.name : 'Strolling');
+              autonomyState.timer = 14.0;
+              if (typeof playerCtrl.setAutonomySteer === 'function') {
+                playerCtrl.setAutonomySteer(goal.x, goal.z, true);
+              }
+            } else {
+              autonomyState.cooldownUntil = nowSecWorld + 6.0;
+            }
+          }
         }
 
         const insidePalaceNow = castle.isInsidePalace(pInfo.position);
@@ -8174,23 +9012,33 @@
           const grpJet = trJet.entity.group;
           const jUd = grpJet.userData || {};
           const jSeats = jUd.seats || {
-            cockpit: { x: 0, y: 1.15, z: 3.35 },
-            vip1: { x: -0.58, y: 1.12, z: 1.45 },
-            vip2: { x: 0.58, y: 1.12, z: 1.45 },
-            vip3: { x: -0.58, y: 1.12, z: -0.45 },
-            vip4: { x: 0.58, y: 1.12, z: -0.45 },
+            cockpit: { x: -0.44, y: 1.06, z: 5.95, yawOffset: 0 },
+            copilot: { x: 0.44, y: 1.06, z: 5.95, yawOffset: 0 },
+            purser: { x: -0.22, y: 1.02, z: 4.45, yawOffset: Math.PI },
+            stewardess: { x: 0.20, y: 1.02, z: 1.80, yawOffset: Math.PI },
+            vip1: { x: -0.82, y: 1.14, z: 3.12, yawOffset: Math.PI },
+            vip2: { x: 0.82, y: 1.14, z: 3.12, yawOffset: Math.PI },
           };
           const jCos = Math.cos(grpJet.rotation.y);
           const jSin = Math.sin(grpJet.rotation.y);
           if (trJet.captain && trJet.captain.id && jSeats.cockpit) {
-            carOccupantsMap[trJet.captain.id] = { grp: grpJet, seat: jSeats.cockpit, pose: 'drive', steer: trJet.steer || 0, cos: jCos, sin: jSin, yOff: -0.22 };
+            carOccupantsMap[trJet.captain.id] = { grp: grpJet, seat: jSeats.cockpit, pose: 'drive', steer: trJet.steer || 0, cos: jCos, sin: jSin, yOff: -0.18, yawOffset: jSeats.cockpit.yawOffset || 0 };
+          }
+          if (jSeats.copilot) {
+            carOccupantsMap['jet-copilot-damien'] = { grp: grpJet, seat: jSeats.copilot, pose: 'drive', steer: (trJet.steer || 0) * 0.6, cos: jCos, sin: jSin, yOff: -0.18, yawOffset: jSeats.copilot.yawOffset || 0 };
+          }
+          if (jSeats.purser) {
+            carOccupantsMap['jet-purser-camille'] = { grp: grpJet, seat: jSeats.purser, pose: 'serve', steer: 0, cos: jCos, sin: jSin, yOff: -0.02, rigOffsetY: 0, yawOffset: jSeats.purser.yawOffset || 0 };
+          }
+          if (jSeats.stewardess) {
+            carOccupantsMap['jet-stewardess-amelie'] = { grp: grpJet, seat: jSeats.stewardess, pose: 'serve', steer: 0, cos: jCos, sin: jSin, yOff: -0.02, rigOffsetY: 0, yawOffset: jSeats.stewardess.yawOffset || 0 };
           }
           if (Array.isArray(trJet.passengers)) {
             for (let pi = 0; pi < trJet.passengers.length; pi++) {
               const pass = trJet.passengers[pi];
               const pSeat = pass && (jSeats[pass.seatKey] || jSeats.vip2);
               if (pass && pass.id && pSeat) {
-                carOccupantsMap[pass.id] = { grp: grpJet, seat: pSeat, pose: 'sofa', steer: 0, cos: jCos, sin: jSin, yOff: -0.22 };
+                carOccupantsMap[pass.id] = { grp: grpJet, seat: pSeat, pose: 'sofa', steer: 0, cos: jCos, sin: jSin, yOff: -0.18, yawOffset: pSeat.yawOffset || 0 };
               }
             }
           }
@@ -8253,15 +9101,15 @@
               sg.position.y + st.y + yOff,
               sg.position.z - st.x * carSeatInfo.sin + st.z * carSeatInfo.cos
             );
-            rootObj.rotation.y = sg.rotation.y;
+            rootObj.rotation.y = sg.rotation.y + (carSeatInfo.yawOffset || 0);
             if (window.CrownAnim) {
               const aBaseLeg = act.mesh.baseLeg || 0.94;
-              window.CrownAnim.applyPose(act.mesh, carSeatInfo.pose, delta, elapsed + act.phase, {
-                steer: carSeatInfo.steer || 0,
-                rigOffsetY: -aBaseLeg * 0.58,
-              });
+              _npcCarPoseOpts.steer = carSeatInfo.steer || 0;
+              _npcCarPoseOpts.rigOffsetY = typeof carSeatInfo.rigOffsetY === 'number' ? carSeatInfo.rigOffsetY : -aBaseLeg * 0.58;
+              window.CrownAnim.applyPose(act.mesh, carSeatInfo.pose, delta, elapsed + act.phase, _npcCarPoseOpts);
               act.wasInPose = true;
             }
+            if (act.mesh.contactShadow) act.mesh.contactShadow.visible = carSeatInfo.pose === 'serve';
             if (updateSkinFn) updateSkinFn(act.mesh, elapsed + act.phase, null, false, 0);
             continue;
           }
@@ -8269,33 +9117,51 @@
           const sum = act.summon;
           const isSummoned = Boolean(sum && sum.active);
 
+          const maxNpcCullSq = (isMobileDevice || g.settings.quality === 'low') ? 1024 : 1681;
+          let npcDt = delta;
+          let npcDistSq = 0;
           if (!act.isTalking && !isSummoned) {
             const dxP = posNow.x - px;
             const dzP = posNow.z - pz;
             const distSqP = dxP * dxP + dzP * dzP;
+            npcDistSq = distSqP;
             const actorInPalace = Math.abs(posNow.x) <= 30.8 && posNow.z <= -17.2 && posNow.z >= -38.8;
             const hiddenByCutaway = actorInPalace && getPalaceFloorFromY(typeof act.homeY === 'number' ? act.homeY : posNow.y) > visiblePalaceMaxFloor;
             const insideHotelNow = px >= 133.2 && px <= 152.4 && pz >= 3.5 && pz <= 16.1;
             const hiddenByHotelCutaway = typeof act.hotelFloor === 'number' && insideHotelNow && (
               (act.hotelFloor >= 3 && py < 7.2) || (act.hotelFloor >= 2 && py < 2.2)
             );
-            const showActor = !hiddenByCutaway && !hiddenByHotelCutaway && distSqP <= 3364;
+            const insideMallNow = px >= 95.4 && px <= 117.6 && pz >= 33.1 && pz <= 44.9;
+            const hiddenByMallCutaway = typeof act.mallFloor === 'number' && insideMallNow && (
+              (act.mallFloor >= 4 && py < 9.8) || (act.mallFloor >= 3 && py < 6.1) || (act.mallFloor >= 2 && py < 2.3)
+            );
+            const showActor = !hiddenByCutaway && !hiddenByHotelCutaway && !hiddenByMallCutaway && distSqP <= maxNpcCullSq;
             if (rootObj.visible !== showActor) rootObj.visible = showActor;
             if (!showActor) continue;
-            // Distant NPC cadence throttling on mobile/laptop so Redmi Note 13 Pro+ 5G stays smooth
-            if (distSqP > 676 && ((actIdx + npcFrameCount) & 1) === 1 && !act.wasInPose) continue;
+            // Distant NPC cadence throttling so mobile & laptops stay smooth
+            if (distSqP > 361) {
+              if (((actIdx + npcFrameCount) & 1) === 1) continue;
+              npcDt = delta * 2;
+              if (distSqP > 841) {
+                if (((actIdx + npcFrameCount) & 3) !== 0) continue;
+                npcDt = delta * 4;
+              }
+            }
           } else if (!rootObj.visible) {
             rootObj.visible = true;
           }
 
           if (typeof act.mesh.setSwimwear === 'function') {
-            const npcInPool = Boolean(castle.isInPool && castle.isInPool(posNow));
-            if (npcInPool) {
-              act.swimwearPreferred = true;
-            } else if (!castle.isNearWaterZone || !castle.isNearWaterZone(posNow)) {
-              act.swimwearPreferred = false;
+            const nearAnyWaterBox = act.swimwearPreferred || posNow.z > 48 || (posNow.x > 66 && posNow.x < 94 && posNow.z > 16 && posNow.z < 36) || (posNow.y > 18 && posNow.y < 24);
+            if (nearAnyWaterBox) {
+              const npcInPool = Boolean(castle.isInPool && castle.isInPool(posNow));
+              if (npcInPool) {
+                act.swimwearPreferred = true;
+              } else if (!castle.isNearWaterZone || !castle.isNearWaterZone(posNow)) {
+                act.swimwearPreferred = false;
+              }
+              act.mesh.setSwimwear(Boolean(npcInPool || act.swimwearPreferred));
             }
-            act.mesh.setSwimwear(Boolean(npcInPool || act.swimwearPreferred));
           }
 
           if (act.isTalking) {
@@ -8344,16 +9210,17 @@
           if (isSummoned) {
             if (sum.follow) {
               const distFromPlayer = Math.hypot(px - posNow.x, pz - posNow.z);
-              const playerStillHere = pInfo.speed < 0.38 && Math.abs(py - posNow.y) < 3.4 && distFromPlayer < 16.5;
+              const sameVenueNow = distFromPlayer < 28.0 && Math.abs(py - posNow.y) < 4.2;
               const eventActiveHere = Boolean(
                 activeVenueEvent && elapsed < activeVenueEvent.expiresAt &&
                 Math.hypot(px - activeVenueEvent.x, pz - activeVenueEvent.z) < 28 &&
                 Math.abs(py - activeVenueEvent.y) < 3.4
               );
               const onYachtNow = Boolean(castle.superyacht && castle.superyacht.isOnYachtFootprint(px, pz) && py >= 0.4);
-              const nearWaterNow = Boolean((castle.isNearWaterZone && castle.isNearWaterZone(pInfo.position)) || pInfo.inWater);
+              const inVillaPoolNow = Boolean(py < 2.2 && px >= 70.0 && px <= 89.2 && pz >= 22.0 && pz <= 34.4);
+              const nearWaterNow = Boolean(pInfo.inWater || (castle.isNearWaterZone && castle.isNearWaterZone(pInfo.position)));
 
-              if (!playerStillHere && !onYachtNow) {
+              if (!sameVenueNow && !onYachtNow) {
                 act.venuePlan = null;
                 act.venueIdleSec = 0;
               } else {
@@ -8362,9 +9229,9 @@
 
               const fIdx = followSlotCounter++;
               const shouldDoVenueActivity = Boolean(
-                (onYachtNow || eventActiveHere || nearWaterNow || curPlayerAct || (act.venueIdleSec || 0) > 1.0) &&
-                distFromPlayer < 16.5 &&
-                Math.abs(py - posNow.y) < 3.4
+                (onYachtNow || inVillaPoolNow || eventActiveHere || nearWaterNow || curPlayerAct || (act.venueIdleSec || 0) > 0.8) &&
+                distFromPlayer < 26.0 &&
+                Math.abs(py - posNow.y) < 4.2
               );
 
               if (shouldDoVenueActivity) {
@@ -8380,8 +9247,8 @@
 
                   if (onYachtNow && castle.superyacht) {
                     const ySpots = [
-                      { lx: -1.1, ly: 0.80, lz: -12.4, pose: 'swim', swim: true },
-                      { lx: 1.1, ly: 0.80, lz: -11.6, pose: 'swim_float', swim: true, rigY: 0.16 },
+                      { lx: -1.1, ly: 0.96, lz: -12.4, pose: 'swim', swim: true },
+                      { lx: 1.1, ly: 0.96, lz: -11.6, pose: 'swim_float', swim: true, rigY: -0.22 },
                       { lx: -1.8, ly: 2.00, lz: 2.1, pose: 'converse', prop: 'teacup' },
                       { lx: 1.8, ly: 2.00, lz: 1.7, pose: 'converse', prop: 'teacup' },
                       { lx: -2.4, ly: 2.02, lz: 5.0, pose: 'eat', prop: 'teacup', rigY: -0.45 },
@@ -8406,23 +9273,45 @@
                     vProp = chosen.prop || null;
                     vSwim = Boolean(chosen.swim);
                     vRigY = chosen.rigY;
+                  } else if (inVillaPoolNow || (activeVenueEvent && activeVenueEvent.kind === 'villa_pool')) {
+                    const lagoonSpots = [
+                      { x: 78.6, z: 26.8, y: 0.20, pose: 'swim', swim: true },
+                      { x: 81.8, z: 28.4, y: 0.20, pose: 'swim_float', swim: true, rigY: -0.22 },
+                      { x: 80.2, z: 30.8, y: 0.20, pose: 'swim_splash', swim: true, rigY: -0.96 },
+                      { x: 80.8, z: 23.1, y: 0.56, yaw: 0, pose: 'daydream', rigY: 0.34 },
+                      { x: 83.8, z: 23.1, y: 0.56, yaw: 0, pose: 'daydream', rigY: 0.34 },
+                      { x: 86.7, z: 23.1, y: 0.56, yaw: 0, pose: 'daydream', rigY: 0.34 },
+                      { x: 72.3, z: 25.8, y: 0.42, yaw: Math.PI, pose: 'eat', prop: 'teacup', rigY: -0.46 },
+                      { x: 73.5, z: 24.2, y: 0.42, yaw: 0, pose: 'eat', prop: 'teacup', rigY: -0.46 },
+                      { x: 75.8, z: 32.3, y: 0.24, pose: 'converse', prop: 'teacup' },
+                      { x: 83.4, z: 25.4, y: 0.20, pose: 'swim', swim: true },
+                    ];
+                    const lPick = lagoonSpots[(fIdx + Math.floor(elapsed * 0.05 + act.phase)) % lagoonSpots.length];
+                    vTx = lPick.x;
+                    vTz = lPick.z;
+                    vTy = lPick.y;
+                    vYaw = typeof lPick.yaw === 'number' ? lPick.yaw : null;
+                    vPose = lPick.pose;
+                    vProp = lPick.prop || null;
+                    vSwim = Boolean(lPick.swim);
+                    vRigY = lPick.rigY;
                   } else if (nearWaterNow || (activeVenueEvent && activeVenueEvent.kind === 'beach')) {
-                    const roleMod = fIdx % 4;
+                    const roleMod = fIdx % 5;
                     const angW = ((fIdx * 1.17 + act.phase) % (Math.PI * 2));
                     const radW = 2.6 + (fIdx % 3) * 1.3;
                     if (roleMod <= 1) {
                       vTx = THREE.MathUtils.clamp(px + Math.sin(angW) * radW, -162, 162);
                       vTz = Math.max(60.5, pz + Math.abs(Math.cos(angW)) * 3.8);
-                      vTy = -0.14;
+                      vTy = -0.35;
                       vPose = roleMod === 0 ? 'swim' : 'swim_float';
                       vSwim = true;
-                      vRigY = roleMod === 1 ? 0.16 : undefined;
+                      vRigY = roleMod === 1 ? -0.22 : undefined;
                     } else {
                       vTx = THREE.MathUtils.clamp(px + Math.sin(angW) * radW, -162, 162);
                       vTz = Math.min(57.2, pz - 1.5 - (fIdx % 3) * 0.8);
                       vTy = castle.groundHeightAt(vTx, vTz, py);
-                      vPose = roleMod === 2 ? 'dance' : 'converse';
-                      vProp = roleMod === 3 ? 'teacup' : null;
+                      vPose = roleMod === 2 ? 'daydream' : roleMod === 3 ? 'dance' : 'converse';
+                      vProp = roleMod === 4 ? 'teacup' : null;
                     }
                   } else {
                     const zStr = ((g.world && g.world.zone) || '') + ' ' + (activeVenueEvent ? activeVenueEvent.kind : '');
@@ -8437,18 +9326,21 @@
                     }
                     vTy = castle.groundHeightAt(vTx, vTz, py);
                     if (/ball|club|party|wedding/i.test(zStr)) {
-                      vPose = fIdx % 3 === 0 ? 'club_dance' : (fIdx % 3 === 1 ? 'dance' : 'converse');
+                      vPose = fIdx % 4 === 0 ? 'club_dance' : (fIdx % 4 === 1 ? 'dance' : (fIdx % 4 === 2 ? 'converse' : 'stargaze'));
                       vProp = vPose === 'converse' ? 'teacup' : null;
+                    } else if (/mall|galerie|supermarket|tech|salon|arcade|cinema|food court/i.test(zStr)) {
+                      vPose = fIdx % 4 === 0 ? 'eat' : (fIdx % 4 === 1 ? 'powder' : (fIdx % 4 === 2 ? 'read' : 'converse'));
+                      vProp = vPose === 'eat' ? 'teacup' : (vPose === 'read' ? 'book' : null);
                     } else if (/dinner|dining|bakery|cafe|bistro|pizz/i.test(zStr)) {
-                      vPose = fIdx % 2 === 0 ? 'converse' : 'dance';
+                      vPose = fIdx % 3 === 0 ? 'eat' : 'converse';
                       vProp = 'teacup';
                     } else if (/library|school|university|lecture/i.test(zStr)) {
-                      vPose = 'converse';
+                      vPose = fIdx % 2 === 0 ? 'read' : 'converse';
                       vProp = fIdx % 2 === 0 ? 'book' : null;
                     } else if (/gym|athletic|spa/i.test(zStr)) {
                       vPose = fIdx % 2 === 0 ? 'workout' : 'converse';
                     } else {
-                      vPose = fIdx % 4 === 0 ? 'dance' : 'converse';
+                      vPose = fIdx % 4 === 0 ? 'dance' : (fIdx % 4 === 1 ? 'stargaze' : 'converse');
                       vProp = fIdx % 3 === 1 ? 'teacup' : null;
                     }
                   }
@@ -8468,7 +9360,7 @@
                 sum.holdProp = act.venuePlan.prop;
                 sum.rigOffsetY = act.venuePlan.rigY;
                 sum.faceYaw = act.venuePlan.yaw;
-                sum.yOverride = act.venuePlan.swim ? act.venuePlan.y : (onYachtNow ? act.venuePlan.y : null);
+                sum.yOverride = (act.venuePlan.swim || onYachtNow || inVillaPoolNow) && typeof act.venuePlan.y === 'number' ? act.venuePlan.y : null;
                 sum.waypoints = null;
               } else {
                 const pYaw = playerCtrl.actor.root.rotation.y || 0;
@@ -8493,12 +9385,9 @@
                     fx = fr.x;
                     fz = fr.z;
                   }
-                  const fPool = Boolean(castle.isInPool && castle.isInPool({ x: fx, y: py, z: fz }));
-                  const fy = fPool
-                    ? (fz >= 59.2 && !(castle.superyacht && castle.superyacht.isInYachtPool({ x: fx, y: py, z: fz }))
-                      ? Math.max(castle.groundHeightAt(fx, fz, -0.45) + 0.35, -0.14)
-                      : py)
-                    : castle.groundHeightAt(fx, fz, py);
+                  const fInWater = Boolean(castle.isInPool && castle.isInPool({ x: fx, y: py, z: fz }));
+                  const fSurf = fInWater && typeof castle.getWaterSurfaceY === 'function' ? castle.getWaterSurfaceY({ x: fx, y: py, z: fz }, elapsed) : null;
+                  const fy = typeof fSurf === 'number' ? fSurf : castle.groundHeightAt(fx, fz, py);
                   posNow.set(fx, fy, fz);
                 }
               }
@@ -8536,7 +9425,7 @@
             const sdz = goalZ - posNow.z;
             const sDist = Math.hypot(sdx, sdz);
             const arrivedThreshold = viaWaypoint ? 0.25 : 0.34;
-            const followInWaterNow = Boolean(sum.follow && ((castle.isInPool && castle.isInPool(posNow)) || (act.venuePlan && act.venuePlan.swim) || (pInfo.inWater && posNow.z >= 59.2)));
+            const followInWaterNow = Boolean(sum.follow && castle.isInPool && castle.isInPool(posNow));
             if (followInWaterNow && typeof act.mesh.setSwimwear === 'function') {
               act.swimwearPreferred = true;
               act.mesh.setSwimwear(true);
@@ -8584,9 +9473,15 @@
                   }
                 }
               }
-              const stepInWater = Boolean(sum.follow && ((castle.isInPool && castle.isInPool({ x: bestX, y: py, z: bestZ })) || (act.venuePlan && act.venuePlan.swim) || (pInfo.inWater && bestZ >= 59.2)));
-              const nextPosY = stepInWater
-                ? (bestZ >= 59.2 && !(castle.superyacht && castle.superyacht.isInYachtPool({ x: bestX, y: py, z: bestZ })) ? Math.max(castle.groundHeightAt(bestX, bestZ, 0) + 0.35, -0.14) : py)
+              const stepInPool = Boolean(castle.isInPool && castle.isInPool({ x: bestX, y: py, z: bestZ }));
+              const stepWaterY = stepInPool && typeof castle.getWaterSurfaceY === 'function' ? castle.getWaterSurfaceY({ x: bestX, y: py, z: bestZ }, elapsed) : null;
+              const stepInWater = Boolean(sum.follow && stepInPool && typeof stepWaterY === 'number');
+              if (!stepInWater && act.wasSwimming) {
+                resetNpcToUpright(act, Boolean(sum.holdProp));
+                act.wasSwimming = false;
+              }
+              const nextPosY = stepInWater && typeof stepWaterY === 'number'
+                ? stepWaterY
                 : castle.groundHeightAt(bestX, bestZ, sum.targetY);
               posNow.set(bestX, nextPosY, bestZ);
               let yawDiff = ((chosenAng - rootObj.rotation.y + Math.PI) % (Math.PI * 2)) - Math.PI;
@@ -8594,10 +9489,11 @@
               rootObj.rotation.y += yawDiff * Math.min(1, delta * 9.0);
               act.phase += delta * 6.0;
               if (stepInWater && window.CrownAnim && typeof window.CrownAnim.applySwimLocomotion === 'function') {
-                const npcStroke = actIdx % 3 === 0 && playerCtrl.getSwimStyle ? playerCtrl.getSwimStyle() : ['freestyle', 'backstroke', 'butterfly'][actIdx % 3];
+                const npcStroke = ['freestyle', 'backstroke', 'butterfly'][actIdx % 3];
                 window.CrownAnim.applySwimLocomotion(act.mesh, delta, elapsed + act.phase, act.phase, 0.9, act.mesh.baseLeg || 0.94, npcStroke);
+                act.wasSwimming = true;
               } else if (window.CrownAnim) {
-                window.CrownAnim.applyLocomotion(act.mesh, delta, act.phase, 1.0, 0, act.mesh.baseLeg || 0.94);
+                window.CrownAnim.applyLocomotion(act.mesh, delta, elapsed, act.phase, 1.0, act.mesh.baseLeg || 0.94);
               } else {
                 const swing = Math.sin(act.phase) * 0.38;
                 act.mesh.leftLeg.rotation.x = swing;
@@ -8619,28 +9515,29 @@
                 sum.firedArrive = true;
                 if (typeof sum.onArrive === 'function') sum.onArrive();
               }
+              const arrWaterY = followInWaterNow && typeof castle.getWaterSurfaceY === 'function' ? castle.getWaterSurfaceY(posNow, elapsed) : null;
               if (typeof sum.yOverride === 'number' || sum.pose === 'sleep') {
                 posNow.set(sum.targetX, sum.targetY, sum.targetZ);
-              } else if (followInWaterNow) {
-                posNow.y = posNow.z >= 59.2 && !(castle.superyacht && castle.superyacht.isInYachtPool(posNow)) ? Math.max(castle.groundHeightAt(posNow.x, posNow.z, -0.45) + 0.35, -0.14) : py;
+              } else if (followInWaterNow && typeof arrWaterY === 'number') {
+                posNow.y = arrWaterY;
               }
               rootObj.rotation.y = typeof sum.faceYaw === 'number' ? sum.faceYaw : Math.atan2(px - posNow.x, pz - posNow.z);
               act.mesh.leftLeg.rotation.x = 0;
               act.mesh.rightLeg.rotation.x = 0;
-              const partnerDancePose = sum.follow && !followInWaterNow && curPlayerAct && (curPlayerAct.pose === 'club_dance' || curPlayerAct.pose === 'dance')
-                ? curPlayerAct.pose
-                : null;
-              if (followInWaterNow && window.CrownAnim && typeof window.CrownAnim.applySwimLocomotion === 'function') {
+              if (followInWaterNow && sum.pose === 'swim' && window.CrownAnim && typeof window.CrownAnim.applySwimLocomotion === 'function') {
                 act.phase += delta * 2.4;
-                const npcIdleStroke = actIdx % 3 === 0 && playerCtrl.getSwimStyle ? playerCtrl.getSwimStyle() : ['freestyle', 'backstroke', 'butterfly'][actIdx % 3];
-                window.CrownAnim.applySwimLocomotion(act.mesh, delta, elapsed + act.phase, act.phase, 0.16, act.mesh.baseLeg || 0.94, npcIdleStroke);
-              } else if (window.CrownAnim && ((sum.pose && sum.pose !== 'converse') || partnerDancePose)) {
-                window.CrownAnim.applyPose(act.mesh, partnerDancePose || sum.pose, delta, elapsed + act.phase, { rigOffsetY: sum.rigOffsetY });
+                const npcIdleStroke = ['freestyle', 'backstroke', 'butterfly'][actIdx % 3];
+                window.CrownAnim.applySwimLocomotion(act.mesh, delta, elapsed + act.phase, act.phase, 0.22, act.mesh.baseLeg || 0.94, npcIdleStroke);
+                act.wasSwimming = true;
+              } else if (window.CrownAnim && sum.pose && sum.pose !== 'converse' && (followInWaterNow || (sum.pose !== 'swim' && sum.pose !== 'swim_float' && sum.pose !== 'swim_splash'))) {
+                window.CrownAnim.applyPose(act.mesh, sum.pose, delta, elapsed + act.phase, { rigOffsetY: sum.rigOffsetY });
                 act.wasInPose = true;
+                act.wasSwimming = false;
               } else {
-                if (act.wasInPose) {
+                if (act.wasInPose || act.wasSwimming) {
                   resetNpcToUpright(act, Boolean(sum.holdProp));
                   act.wasInPose = false;
+                  act.wasSwimming = false;
                 }
                 act.mesh.leftArm.rotation.x = -0.24 + Math.sin(elapsed * 2.2 + act.phase) * 0.08;
                 act.mesh.rightArm.rotation.x = -0.32 + Math.cos(elapsed * 2.4 + act.phase) * 0.08;
@@ -8651,7 +9548,7 @@
             continue;
           }
 
-          const nearDetail = (posNow.x - px) * (posNow.x - px) + (posNow.z - pz) * (posNow.z - pz) <= 1156;
+          const nearDetail = npcDistSq <= 256;
 
           // Autonomous NPC-to-NPC Roadside & Social Venue Conversations
           if ((act.chatCooldown || 0) > 0) {
@@ -8724,15 +9621,20 @@
               } else {
                 posNow.set(act.homeX, act.homeY, act.homeZ);
                 rootObj.rotation.y = act.stationaryYaw || 0;
-                window.CrownAnim.applyPose(act.mesh, act.stationaryPose, delta, elapsed + act.phase, {
-                  rigOffsetY: act.rigOffsetY,
-                });
+                _npcStPoseOpts.rigOffsetY = act.rigOffsetY;
+                window.CrownAnim.applyPose(act.mesh, act.stationaryPose, delta, elapsed + act.phase, _npcStPoseOpts);
                 act.wasInPose = true;
               }
               if (nearDetail && updateSkinFn) {
                 updateSkinFn(act.mesh, elapsed + act.phase, null, false, 0);
               }
               continue;
+            }
+            if (act.wasInPose) {
+              resetNpcToUpright(act, false);
+              act.wasInPose = false;
+              posNow.set(act.homeX, act.homeY, act.homeZ);
+              rootObj.rotation.y = act.stationaryYaw || 0;
             }
             if (nearDetail && updateSkinFn) {
               updateSkinFn(act.mesh, elapsed + act.phase, null, false, 0);
@@ -8766,7 +9668,8 @@
               if (typeof prevWp.yOverride === 'number') {
                 posNow.set(prevWp.x, prevWp.yOverride, prevWp.z);
               }
-              window.CrownAnim.applyPose(act.mesh, prevWp.workPose, delta, elapsed + act.phase, { rigOffsetY: prevWp.rigOffsetY });
+              _npcWpPoseOpts.rigOffsetY = prevWp.rigOffsetY;
+              window.CrownAnim.applyPose(act.mesh, prevWp.workPose, delta, elapsed + act.phase, _npcWpPoseOpts);
               act.wasInPose = true;
               if (nearDetail && updateSkinFn) {
                 updateSkinFn(act.mesh, elapsed + act.phase, null, false, 0);
@@ -8804,7 +9707,7 @@
               const walkSpd = act.walkSpeed || 1.28;
               speedTarget = walkSpd;
               act.curSpeed = (act.curSpeed || 0) + (speedTarget - (act.curSpeed || 0)) * Math.min(1, delta * 6.5);
-              const moveStep = Math.min(dist, act.curSpeed * delta);
+              const moveStep = Math.min(dist, act.curSpeed * npcDt);
               const dirX = dx / dist;
               const dirZ = dz / dist;
               let nx = posNow.x + dirX * moveStep;
@@ -8814,12 +9717,11 @@
                 (typeof targetWp.yOverride === 'number' && dist < 1.55) ||
                 (prevWp && typeof prevWp.yOverride === 'number' && Math.hypot(posNow.x - prevWp.x, posNow.z - prevWp.z) < 1.55);
 
-              if (typeof castle.resolveCollision === 'function') {
-                const resolved = castle.resolveCollision(nx, nz, 0.26, baseY, {
-                  prevX: posNow.x,
-                  prevZ: posNow.z,
-                  wallsOnly: nearFurnitureTarget,
-                });
+              if (nearDetail && typeof castle.resolveCollision === 'function') {
+                _npcColOpts.prevX = posNow.x;
+                _npcColOpts.prevZ = posNow.z;
+                _npcColOpts.wallsOnly = nearFurnitureTarget;
+                const resolved = castle.resolveCollision(nx, nz, 0.26, baseY, _npcColOpts);
                 nx = resolved.x;
                 nz = resolved.z;
               }
@@ -8828,7 +9730,7 @@
               posNow.set(nx, castle.groundHeightAt(nx, nz, baseY), nz);
 
               if (movedDist < moveStep * 0.25) {
-                act.stuckTimer = (act.stuckTimer || 0) + delta;
+                act.stuckTimer = (act.stuckTimer || 0) + npcDt;
                 if (act.stuckTimer > 1.35) {
                   act.wpIndex = (act.wpIndex + 1) % act.waypoints.length;
                   act.pauseTimer = 0.75;
@@ -8842,7 +9744,7 @@
               const targetYaw = Math.atan2(dirX, dirZ);
               let yawDiff = ((targetYaw - rootObj.rotation.y + Math.PI) % (Math.PI * 2)) - Math.PI;
               if (yawDiff < -Math.PI) yawDiff += Math.PI * 2;
-              rootObj.rotation.y += yawDiff * Math.min(1, delta * 7.5);
+              rootObj.rotation.y += yawDiff * Math.min(1, npcDt * 7.5);
               act.mesh.headGroup.rotation.x = 0;
               act.mesh.headGroup.rotation.y = yawDiff * 0.18;
             }
@@ -8855,9 +9757,9 @@
 
           if (window.CrownAnim) {
             if (spdNorm > 0.04) {
-              act.phase += delta * (4.35 * Math.max(0.45, spdNorm));
+              act.phase += npcDt * (4.35 * Math.max(0.45, spdNorm));
             }
-            window.CrownAnim.applyLocomotion(act.mesh, delta, act.phase, spdNorm, 0, act.mesh.baseLeg || 0.94);
+            window.CrownAnim.applyLocomotion(act.mesh, npcDt, elapsed, act.phase, Math.min(1, spdNorm), act.mesh.baseLeg || 0.94);
           } else if (spdNorm > 0.04) {
             act.phase += delta * (4.35 * Math.max(0.45, spdNorm));
             const swing = Math.sin(act.phase) * 0.34 * spdNorm;

@@ -274,7 +274,7 @@
         const item = catalog[uniqueIds[j]];
         if (item.isDirectoryOnly || /_entry$|_plot_visit$|_dir$/.test(item.id)) continue;
         const dy = Math.abs(pos.y - (item.y || 0));
-        const maxDy = item.isBoatSpot ? 3.2 : 2.4;
+        const maxDy = (item.isBoatSpot || item.isJetSpot) ? 3.2 : 2.4;
         let d;
         if (item.bounds) {
           const b = item.bounds;

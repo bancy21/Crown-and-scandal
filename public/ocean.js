@@ -1174,7 +1174,8 @@
         b.mesh.rotation.z = Math.sin(elapsedSec * 2.1 + b.base.phase) * 0.14 * weatherState.waveAmp;
       }
 
-      // Update Wake Foam Pool
+      // Update Boat Wake Pool (only upload GPU buffer when wakes are active)
+      let wakeDirty = false;
       for (let wi = 0; wi < WAKE_COUNT; wi++) {
         const w = wakePool[wi];
         if (w.age < w.maxAge) {
@@ -1192,11 +1193,13 @@
           }
           _dummyM.updateMatrix();
           wakeInst.setMatrixAt(wi, _dummyM.matrix);
+          wakeDirty = true;
         }
       }
-      wakeInst.instanceMatrix.needsUpdate = true;
+      if (wakeDirty) wakeInst.instanceMatrix.needsUpdate = true;
 
-      // Update Splash Ring Pool
+      // Update Splash Ring Pool (only upload GPU buffer when splashes are active)
+      let splashDirty = false;
       for (let si = 0; si < SPLASH_COUNT; si++) {
         const sp = splashPool[si];
         if (sp.age < sp.maxAge) {
@@ -1213,11 +1216,12 @@
           }
           _dummyM.updateMatrix();
           splashInst.setMatrixAt(si, _dummyM.matrix);
+          splashDirty = true;
         }
       }
-      splashInst.instanceMatrix.needsUpdate = true;
+      if (splashDirty) splashInst.instanceMatrix.needsUpdate = true;
 
-      // Animate Tropical Fish Schools (only when player is near coast/water for Redmi optimization)
+      // Animate Tropical Fish Schools (only when player is near coast/water)
       if (!playerPos || playerPos.z > 32) {
         for (let fi = 0; fi < fishCount; fi++) {
           const fs = fishSeeds[fi];
@@ -1233,21 +1237,23 @@
         fishInst.instanceMatrix.needsUpdate = true;
       }
 
-      // Animate Coastal Seagulls
-      for (let gi = 0; gi < GULL_COUNT; gi++) {
-        const gs = gullSeeds[gi];
-        const ang = elapsedSec * gs.spd + gs.phase;
-        const gx = gs.cx + Math.cos(ang) * gs.rx;
-        const gz = gs.cz + Math.sin(ang) * gs.rz;
-        const gy = gs.y + Math.sin(elapsedSec * 1.8 + gs.phase) * 0.7;
-        const flap = 0.75 + Math.abs(Math.sin(elapsedSec * 6.5 + gs.phase)) * 0.45;
-        _dummyM.position.set(gx, gy, gz);
-        _dummyM.rotation.set(0, -ang, Math.sin(elapsedSec * 6.5 + gs.phase) * 0.18);
-        _dummyM.scale.set(flap, 1, 1);
-        _dummyM.updateMatrix();
-        gullInst.setMatrixAt(gi, _dummyM.matrix);
+      // Animate Coastal Seagulls (distance-culled when far inland)
+      if (!playerPos || playerPos.z > -15) {
+        for (let gi = 0; gi < GULL_COUNT; gi++) {
+          const gs = gullSeeds[gi];
+          const ang = elapsedSec * gs.spd + gs.phase;
+          const gx = gs.cx + Math.cos(ang) * gs.rx;
+          const gz = gs.cz + Math.sin(ang) * gs.rz;
+          const gy = gs.y + Math.sin(elapsedSec * 1.8 + gs.phase) * 0.7;
+          const flap = 0.75 + Math.abs(Math.sin(elapsedSec * 6.5 + gs.phase)) * 0.45;
+          _dummyM.position.set(gx, gy, gz);
+          _dummyM.rotation.set(0, -ang, Math.sin(elapsedSec * 6.5 + gs.phase) * 0.18);
+          _dummyM.scale.set(flap, 1, 1);
+          _dummyM.updateMatrix();
+          gullInst.setMatrixAt(gi, _dummyM.matrix);
+        }
+        gullInst.instanceMatrix.needsUpdate = true;
       }
-      gullInst.instanceMatrix.needsUpdate = true;
 
       // Animate Rain Streaks when weather is Rain or Storm
       const showRain = weatherState.rainMix > 0.15;
