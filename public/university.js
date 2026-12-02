@@ -1461,8 +1461,8 @@
         hint: '+14 Poise/s & +10 Fun/s',
         pose: 'sit_read',
         anchor: {
-          x: qX - 9.0, y: qY + 0.46, z: qZ, yaw: Math.PI * 0.5,
-          rigOffsetY: -0.44, floorY: qY, exitX: qX - 7.5, exitZ: qZ + 3.2, exitYaw: 0,
+          x: qX - 9.0, y: qY + 0.34, z: qZ, yaw: Math.PI * 0.5,
+          rigOffsetY: -0.46, floorY: qY + 0.34, exitX: qX - 7.5, exitZ: qZ + 3.2, exitYaw: 0,
         },
         rates: { composure: 14, fun: 10, energy: 8 },
         statusText: 'Studying beneath the University Quad Pavilion...',

@@ -11,10 +11,20 @@
 
     // Build dynamic interactive catalog directly from built 3D castle & cottage props
     const catalog = {};
-    if (castle && castle.spots) {
-      Object.keys(castle.spots).forEach(function (k) {
+    let catalogList = [];
+    let lastSyncedSpotCount = -1;
+    function syncCastleSpots() {
+      if (!castle || !castle.spots) return;
+      const keys = Object.keys(castle.spots);
+      if (keys.length === lastSyncedSpotCount) return;
+      lastSyncedSpotCount = keys.length;
+      let added = false;
+      for (let ki = 0; ki < keys.length; ki++) {
+        const k = keys[ki];
+        if (catalog[k]) continue;
         const spot = castle.spots[k];
         catalog[k] = spot;
+        added = true;
         if (spot && Array.isArray(spot.actions)) {
           const sleepAct = spot.actions.find(function (a) { return a && a.pose === 'sleep'; });
           const hasServeBed = spot.actions.some(function (a) { return a && a.id && a.id.indexOf('serve_bed') !== -1; });
@@ -44,8 +54,12 @@
             });
           }
         }
-      });
+      }
+      if (added || catalogList.length === 0) {
+        catalogList = Object.values(catalog);
+      }
     }
+    syncCastleSpots();
 
     // Add walk-to action for all 10 enterable cottages if castle exposes them
     if (castle && Array.isArray(castle.cottages)) {
@@ -236,6 +250,7 @@
 
     function getNearest(pos) {
       if (!pos) return null;
+      syncCastleSpots();
       let best = null;
       let bestPriority = -1;
       let bestDist = Infinity;
@@ -269,25 +284,29 @@
         }
       }
 
-      const uniqueIds = Object.keys(catalog);
-      for (let j = 0; j < uniqueIds.length; j++) {
-        const item = catalog[uniqueIds[j]];
+      for (let j = 0; j < catalogList.length; j++) {
+        const item = catalogList[j];
         if (item.isDirectoryOnly || /_entry$|_plot_visit$|_dir$/.test(item.id)) continue;
         const dy = Math.abs(pos.y - (item.y || 0));
         const maxDy = (item.isBoatSpot || item.isJetSpot) ? 3.2 : 2.4;
+        if (dy >= maxDy) continue;
+        const rad = item.radius || 3.4;
         let d;
         if (item.bounds) {
           const b = item.bounds;
+          if (pos.x < b.minX - rad || pos.x > b.maxX + rad || pos.z < b.minZ - rad || pos.z > b.maxZ + rad) continue;
           const cx = Math.max(b.minX, Math.min(b.maxX, pos.x));
           const cz = Math.max(b.minZ, Math.min(b.maxZ, pos.z));
           d = Math.hypot(pos.x - cx, pos.z - cz);
         } else {
-          d = Math.hypot(pos.x - item.x, pos.z - item.z);
+          const dx = pos.x - item.x;
+          const dz = pos.z - item.z;
+          if (Math.abs(dx) >= rad || Math.abs(dz) >= rad) continue;
+          d = Math.hypot(dx, dz);
         }
         const prio = item.isZoneFallback ? 0 : 1;
         if (
-          dy < maxDy &&
-          d < (item.radius || 3.4) &&
+          d < rad &&
           (prio > bestPriority || (prio === bestPriority && d < bestDist))
         ) {
           bestPriority = prio;
@@ -305,6 +324,7 @@
     }
 
     function getById(interactId) {
+      syncCastleSpots();
       if (typeof interactId === 'string' && interactId.indexOf('npc_') === 0) {
         const npcId = interactId.slice(4);
         for (let i = 0; i < actors.length; i++) {
@@ -358,6 +378,7 @@
     }
 
     function listByCategory(category) {
+      syncCastleSpots();
       const all = Object.values(catalog);
       if (category === 'bedrooms') {
         return all

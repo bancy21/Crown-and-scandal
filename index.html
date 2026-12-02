@@ -296,6 +296,33 @@
         font-variant-numeric: tabular-nums;
       }
 
+      .menu-hh-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 4px 0 2px;
+      }
+
+      .menu-hh-chip {
+        appearance: none;
+        border: 1px solid rgba(184, 137, 56, 0.34);
+        background: rgba(255, 250, 242, 0.85);
+        color: var(--ink-primary);
+        border-radius: 10px;
+        padding: 6px 10px;
+        font-family: var(--font-sans);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+      }
+
+      .menu-hh-chip.active {
+        background: linear-gradient(135deg, #c99a44 0%, #b4812e 100%);
+        border-color: #9f7328;
+        color: #fffdf9;
+      }
+
       /* Modal Backdrop & Sheets */
       .modal-overlay {
         position: fixed;
@@ -532,6 +559,7 @@
               <span id="save-house-text">House: Unclaimed</span>
               <span id="save-graphics-text">Quality: High (60 FPS)</span>
             </div>
+            <div class="menu-hh-list hidden" id="menu-households-list" aria-label="Saved Households"></div>
           </div>
         </section>
       </main>
@@ -843,15 +871,20 @@
             btnClearSave.textContent = 'Tap Again to Confirm';
             return;
           }
-          try {
-            localStorage.removeItem(STORAGE_SAVE_KEY);
-          } catch (_) {}
-          window.CrownGame.saveExists = false;
-          window.CrownGame.household = { houseName: '', homeland: '', allowance: 0 };
+          if (window.CrownSave && typeof window.CrownSave.reset === 'function') {
+            window.CrownSave.reset();
+          } else {
+            try {
+              localStorage.removeItem(STORAGE_SAVE_KEY);
+              localStorage.removeItem('crown_scandal_households_v1');
+            } catch (_) {}
+            window.CrownGame.saveExists = false;
+            window.CrownGame.household = { houseName: '', homeland: '', allowance: 0 };
+          }
           clearConfirmArmed = false;
           btnClearSave.textContent = 'Reset Data';
           syncSaveUI();
-          showToast('Saved dynasty cleared');
+          showToast('Saved dynasties cleared');
         });
 
         // Main Menu Buttons
@@ -868,6 +901,9 @@
         });
 
         document.getElementById('btn-new-household').addEventListener('click', function () {
+          if (window.CrownSave && typeof window.CrownSave.startNewHouseholdDraft === 'function') {
+            window.CrownSave.startNewHouseholdDraft();
+          }
           window.CrownGame.setScreen('household');
         });
 
@@ -1212,33 +1248,35 @@
     <!-- Royal Atelier & Court Modules -->
     <script type="module" src="/src/three-bridge.ts"></script>
     <script src="audio.js?v=9" defer></script>
-    <script src="save.js?v=10" defer></script>
-    <script src="menu.js?v=9" defer></script>
-    <script src="household.js?v=9" defer></script>
-    <script src="bodies.js?v=10" defer></script>
+    <script src="save.js?v=11" defer></script>
+    <script src="menu.js?v=10" defer></script>
+    <script src="household.js?v=10" defer></script>
+    <script src="bodies.js?v=11" defer></script>
     <script src="looks.js?v=10" defer></script>
     <script src="accessories.js?v=10" defer></script>
     <script src="wardrobe.js?v=10" defer></script>
-    <script src="cas.js?v=10" defer></script>
+    <script src="cas.js?v=11" defer></script>
     <script src="furniture.js?v=29" defer></script>
-    <script src="palace_rooms.js?v=20" defer></script>
-    <script src="palace_upper.js?v=22" defer></script>
-    <script src="hospital.js?v=5" defer></script>
+    <script src="palace_rooms.js?v=21" defer></script>
+    <script src="palace_upper.js?v=23" defer></script>
+    <script src="hospital_floors.js?v=1" defer></script>
+    <script src="hospital_campus.js?v=1" defer></script>
+    <script src="hospital.js?v=7" defer></script>
     <script src="bakery.js?v=4" defer></script>
-    <script src="hotel.js?v=4" defer></script>
-    <script src="kingdom_expansion.js?v=1" defer></script>
+    <script src="hotel.js?v=5" defer></script>
+    <script src="kingdom_expansion.js?v=2" defer></script>
     <script src="kingdom_part2.js?v=8" defer></script>
-    <script src="university.js?v=3" defer></script>
-    <script src="mall.js?v=1" defer></script>
-    <script src="town.js?v=40" defer></script>
-    <script src="anim.js?v=30" defer></script>
+    <script src="university.js?v=4" defer></script>
+    <script src="mall.js?v=2" defer></script>
+    <script src="town.js?v=42" defer></script>
+    <script src="anim.js?v=31" defer></script>
     <script src="needs.js?v=13" defer></script>
     <script src="interact.js?v=26" defer></script>
-    <script src="camera.js?v=14" defer></script>
-    <script src="player.js?v=41" defer></script>
+    <script src="camera.js?v=15" defer></script>
+    <script src="player.js?v=43" defer></script>
     <script src="ocean.js?v=7" defer></script>
     <script src="superyacht.js?v=2" defer></script>
-    <script src="castle.js?v=41" defer></script>
-    <script src="world.js?v=49" defer></script>
+    <script src="castle.js?v=43" defer></script>
+    <script src="world.js?v=51" defer></script>
   </body>
 </html>

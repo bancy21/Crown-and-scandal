@@ -1763,12 +1763,25 @@
 
         if (isAmb) {
           const crossMat = palette.fabricColors.crimson;
+          // Side & hood EMS red crosses + stripe
           addMesh(grp, g.box1, crossMat, 0.06, 0.28, 0.1, -0.91, 0.56, -0.5);
           addMesh(grp, g.box1, crossMat, 0.06, 0.1, 0.28, -0.91, 0.56, -0.5);
           addMesh(grp, g.box1, crossMat, 0.06, 0.28, 0.1, 0.91, 0.56, -0.5);
           addMesh(grp, g.box1, crossMat, 0.06, 0.1, 0.28, 0.91, 0.56, -0.5);
-          addMesh(grp, g.box1, tailRed, 0.42, 0.14, 0.22, -0.22, roofPanelY + 0.11, 0.15);
-          addMesh(grp, g.box1, palette.fabricColors.sapphire, 0.42, 0.14, 0.22, 0.22, roofPanelY + 0.11, 0.15);
+          addMesh(grp, g.box1, crossMat, 0.30, 0.03, 0.10, 0, 0.87, 1.38);
+          addMesh(grp, g.box1, crossMat, 0.10, 0.03, 0.30, 0, 0.87, 1.38);
+          addMesh(grp, g.box1, crossMat, 0.05, 0.07, 3.65, -0.90, 0.42, 0);
+          addMesh(grp, g.box1, crossMat, 0.05, 0.07, 3.65, 0.90, 0.42, 0);
+          // Flashing red/blue roof emergency beacon lightbar
+          addMesh(grp, g.box1, palette.silver, 1.06, 0.06, 0.24, 0, roofPanelY + 0.07, 0.22);
+          const ambRedMat = new THREE.MeshBasicMaterial({ color: 0xff2238 });
+          const ambBlueMat = new THREE.MeshBasicMaterial({ color: 0x2a7bff });
+          mats.push(ambRedMat, ambBlueMat);
+          const ambRedBar = addMesh(grp, g.box1, ambRedMat, 0.46, 0.14, 0.22, -0.26, roofPanelY + 0.14, 0.22);
+          const ambBlueBar = addMesh(grp, g.box1, ambBlueMat, 0.46, 0.14, 0.22, 0.26, roofPanelY + 0.14, 0.22);
+          ambRedBar.userData.noMerge = true;
+          ambBlueBar.userData.noMerge = true;
+          grp.userData.ambulanceLights = { red: ambRedBar, blue: ambBlueBar, redMat: ambRedMat, blueMat: ambBlueMat };
         }
       }
 

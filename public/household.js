@@ -5,8 +5,6 @@
     return;
   }
 
-  const STORAGE_SAVE_KEY = 'crown_scandal_save_v1';
-
   const HOMELANDS = [
     {
       id: 'riviera',
@@ -269,20 +267,9 @@
   }
 
   function persistQuickSave() {
-    try {
-      const g = window.CrownGame;
-      const payload = {
-        version: g.version,
-        household: g.household,
-        princess: g.princess,
-        needs: g.needs,
-        money: g.money,
-        reputation: g.reputation,
-        dynasty: g.dynasty,
-        structures: g.structures,
-      };
-      localStorage.setItem(STORAGE_SAVE_KEY, JSON.stringify(payload));
-    } catch (_) {}
+    if (window.CrownSave && typeof window.CrownSave.save === 'function') {
+      window.CrownSave.save(true);
+    }
   }
 
   window.CrownScreens.household = {
@@ -301,6 +288,36 @@
         'household',
         'Name your Royal House, choose your ancestral homeland, and set your starting court allowance.'
       );
+
+      // 0. Saved Households Switcher (previous dynasties remain intact!)
+      const savedList = window.CrownSave && typeof window.CrownSave.listHouseholds === 'function'
+        ? window.CrownSave.listHouseholds()
+        : [];
+      if (savedList.length > 0) {
+        const savedField = document.createElement('div');
+        savedField.className = 'crown-field';
+        savedField.innerHTML = '<span class="crown-label">Saved Dynasties (' + savedList.length + ' preserved)</span>';
+
+        const savedGrid = document.createElement('div');
+        savedGrid.className = 'hh-chip-row';
+        savedList.forEach(function (entry) {
+          const isCurrent = g.saveExists && g.household && g.household.id === entry.household.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'hh-chip' + (isCurrent ? ' active' : '');
+          const count = Array.isArray(entry.roster) && entry.roster.length ? entry.roster.length : entry.princess ? 1 : 0;
+          btn.textContent = 'House ' + entry.household.houseName + (count ? ' (' + count + ')' : '');
+          btn.addEventListener('click', function () {
+            if (window.CrownSave && window.CrownSave.switchHousehold(entry.household.id)) {
+              g.toast('Switched to House ' + entry.household.houseName);
+              g.setScreen(g.princess ? 'game' : 'creator');
+            }
+          });
+          savedGrid.appendChild(btn);
+        });
+        savedField.appendChild(savedGrid);
+        frame.body.appendChild(savedField);
+      }
 
       // 1. Royal House Name
       const nameField = document.createElement('div');
@@ -504,7 +521,20 @@
         const tier = getSelectedTier();
         const crest = getSelectedCrest();
 
+        const prevHousehold = g.household || {};
+        const isRenamingActive = Boolean(
+          prevHousehold.id &&
+          prevHousehold.houseName &&
+          cleanName.toLowerCase() !== String(prevHousehold.houseName).toLowerCase()
+        );
+        if (isRenamingActive && window.CrownSave && typeof window.CrownSave.startNewHouseholdDraft === 'function') {
+          window.CrownSave.startNewHouseholdDraft();
+        }
+        const keepId = (!isRenamingActive && prevHousehold.id) ? prevHousehold.id : (window.CrownSave && window.CrownSave.makeHouseholdId ? window.CrownSave.makeHouseholdId() : 'hh_' + Date.now());
+        const isFreshHouse = !prevHousehold.id || isRenamingActive;
+
         g.household = {
+          id: keepId,
           houseName: cleanName,
           homeland: homeland.name,
           homelandId: homeland.id,
@@ -512,8 +542,13 @@
           allowanceId: tier.id,
           crestColor: crest.hex,
           crestId: crest.id,
-          foundedAt: Date.now(),
+          foundedAt: (!isRenamingActive && prevHousehold.foundedAt) ? prevHousehold.foundedAt : Date.now(),
         };
+        if (isFreshHouse) {
+          g.princess = null;
+          g.roster = [];
+          g.world = window.CrownSave ? window.CrownSave.defaultWorldState() : g.world;
+        }
         g.money = tier.treasury;
         g.reputation = {
           clout: homeland.bonusClout,

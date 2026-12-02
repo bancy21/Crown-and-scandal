@@ -128,33 +128,33 @@
 
       .world-dock-wrap {
         position: absolute;
-        bottom: calc(12px + env(safe-area-inset-bottom));
+        bottom: calc(8px + env(safe-area-inset-bottom));
         left: 50%;
         transform: translateX(-50%);
-        width: min(780px, 95vw);
+        width: min(760px, 95vw);
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 6px;
+        gap: 4px;
         z-index: 7;
         pointer-events: none;
         transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
       }
 
       .world-dock-wrap.collapsed {
-        transform: translateX(-50%) translateY(calc(100% - 34px));
+        transform: translateX(-50%) translateY(calc(100% - 30px));
       }
 
       .world-dock-toggle {
         pointer-events: auto;
-        min-height: 30px;
-        padding: 4px 14px;
-        border-radius: 10px;
+        min-height: 26px;
+        padding: 3px 12px;
+        border-radius: 9px;
         border: 1px solid rgba(212, 175, 85, 0.5);
         background: rgba(28, 19, 24, 0.92);
         color: #f3cd69;
         font-family: var(--font-sans);
-        font-size: 11px;
+        font-size: 10px;
         font-weight: 700;
         cursor: pointer;
       }
@@ -162,42 +162,42 @@
       .world-dock {
         pointer-events: auto;
         width: 100%;
-        padding: 10px 12px;
-        border-radius: 18px;
+        padding: 7px 10px;
+        border-radius: 15px;
         background: rgba(255, 250, 246, 0.97);
         border: 1px solid rgba(184, 137, 56, 0.45);
-        box-shadow: 0 10px 30px rgba(24, 15, 20, 0.24);
+        box-shadow: 0 8px 24px rgba(24, 15, 20, 0.22);
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: 5px;
       }
 
       .world-dock-row {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 8px;
+        gap: 6px;
         flex-wrap: wrap;
       }
 
       .world-interact-btn {
         flex: 1;
-        min-width: 190px;
-        min-height: 40px;
-        padding: 6px 12px;
-        border-radius: 11px;
+        min-width: 170px;
+        min-height: 34px;
+        padding: 5px 10px;
+        border-radius: 10px;
         border: 1px solid #9f7328;
         background: linear-gradient(135deg, #c69742, #9e7326);
         color: #fffdf9;
         font-family: var(--font-sans);
-        font-size: 12px;
+        font-size: 11px;
         font-weight: 700;
         cursor: pointer;
         text-align: left;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 8px;
+        gap: 6px;
       }
 
       .world-interact-btn:disabled {
@@ -210,17 +210,17 @@
       .world-needs {
         display: flex;
         align-items: center;
-        gap: 6px;
+        gap: 4px;
         flex-wrap: wrap;
       }
 
       .world-need-chip {
-        padding: 4px 8px;
-        border-radius: 8px;
+        padding: 2px 6px;
+        border-radius: 7px;
         background: rgba(242, 229, 226, 0.95);
         border: 1px solid rgba(184, 137, 56, 0.24);
         font-family: var(--font-sans);
-        font-size: 11px;
+        font-size: 10px;
         font-weight: 600;
         color: var(--ink-primary);
         font-variant-numeric: tabular-nums;
@@ -229,20 +229,20 @@
       .world-dock-actions {
         display: flex;
         align-items: center;
-        gap: 6px;
+        gap: 5px;
         overflow-x: auto;
         width: 100%;
       }
 
       .world-dock-btn {
-        min-height: 34px;
-        padding: 5px 10px;
-        border-radius: 9px;
+        min-height: 29px;
+        padding: 3px 8px;
+        border-radius: 8px;
         border: 1px solid var(--border-hairline);
         background: #ffffff;
         color: var(--ink-primary);
         font-family: var(--font-sans);
-        font-size: 11px;
+        font-size: 10px;
         font-weight: 700;
         white-space: nowrap;
         cursor: pointer;
@@ -787,7 +787,7 @@
 
       const isMobileDevice = Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
       const qualityCap = isMobileDevice
-        ? (g.settings.quality === 'low' ? 0.9 : g.settings.quality === 'medium' ? 1.05 : 1.25)
+        ? (g.settings.quality === 'low' ? 0.85 : 1.0)
         : (g.settings.quality === 'low' ? 1 : g.settings.quality === 'medium' ? 1.25 : 1.5);
       renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, qualityCap));
       renderer.shadowMap.enabled = !isSoftwareGl;
@@ -869,7 +869,7 @@
       const sunShadowRes = isSoftwareGl
         ? 512
         : isMobileDevice
-          ? (g.settings.quality === 'low' ? 512 : g.settings.quality === 'medium' ? 512 : 768)
+          ? 512
           : (g.settings.quality === 'low' ? 512 : g.settings.quality === 'medium' ? 768 : 1024);
       sunLight.shadow.mapSize.width = sunShadowRes;
       sunLight.shadow.mapSize.height = sunShadowRes;
@@ -956,165 +956,35 @@
           if (g.medicalCheckups.length > 20) g.medicalCheckups.length = 20;
         }
 
-        // Build Citizen Medical Check-Up Reception & Triage Kiosk inside Hôpital Royal (x: 82.1, z: -25.0, facing -X)
-        const checkupDeskGrp = new THREE.Group();
-        const deskWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf7fafc, roughness: 0.35 });
-        const deskTealMat = new THREE.MeshStandardMaterial({ color: 0x1d7a8c, roughness: 0.4 });
-        const deskRedMat = new THREE.MeshStandardMaterial({ color: 0xb8283c, roughness: 0.35 });
-        const deskMetalMat = new THREE.MeshStandardMaterial({ color: 0xd0d8e0, metalness: 0.65, roughness: 0.25 });
-
-        const counterBase = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.0, 0.72), deskWhiteMat);
-        counterBase.position.set(0, 0.5, 0);
-        const counterTop = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.08, 0.82), deskTealMat);
-        counterTop.position.set(0, 1.02, 0);
-        const emblemH = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.05), deskRedMat);
-        emblemH.position.set(0, 0.58, 0.37);
-        const emblemV = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.42, 0.05), deskRedMat);
-        emblemV.position.set(0, 0.58, 0.37);
-        const monitorStand = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, 0.25, 8), deskMetalMat);
-        monitorStand.position.set(-0.52, 1.18, 0);
-        const monitorScreen = new THREE.Mesh(
-          new THREE.BoxGeometry(0.46, 0.3, 0.04),
-          new THREE.MeshStandardMaterial({ color: 0x0e2a38, emissive: 0x176d84, emissiveIntensity: 0.45 })
-        );
-        monitorScreen.position.set(-0.52, 1.38, 0);
-        const bloodPressureCuff = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.14, 0.24), deskWhiteMat);
-        bloodPressureCuff.position.set(0.42, 1.12, 0.06);
-        const chartTray = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.05, 0.24), deskRedMat);
-        chartTray.position.set(0.05, 1.08, 0.12);
-
-        checkupDeskGrp.add(counterBase, counterTop, emblemH, emblemV, monitorStand, monitorScreen, bloodPressureCuff, chartTray);
-        checkupDeskGrp.rotation.y = -Math.PI * 0.5;
-        checkupDeskGrp.position.set(82.1, 0.12, -25.0);
-        scene.add(checkupDeskGrp);
-        tagServiceGroup(checkupDeskGrp, 'hospital_citizen_checkup');
-
-        spotsMap.hospital_citizen_checkup = {
-          id: 'hospital_citizen_checkup',
-          title: 'Hospital — Citizen Medical Check-Up Desk',
-          floor: 0,
-          category: 'town',
-          shortcut: true,
-          x: 82.1,
-          y: 0.12,
-          z: -25.0,
-          radius: 4.0,
-          actions: [
-            {
-              id: 'citizen_general_checkup',
-              label: 'Free Citizen Medical Check-Up & Vitals',
-              hint: 'Blood pressure, heartbeat & wellness chart · +35 Energy, +25 Bath, +15 Poise',
-              instant: true,
-              onInstant: function (actCtx) {
-                if (window.CrownHospitalCheckup && typeof window.CrownHospitalCheckup.startCheckup === 'function') {
-                  window.CrownHospitalCheckup.startCheckup('desk', actCtx);
-                  return;
-                }
-                if (window.CrownNeeds) window.CrownNeeds.applyBoost({ energy: 35, hygiene: 25, composure: 15, hunger: 10 });
-                recordCitizenCheckup((g.princess && g.princess.firstName) || 'Crown Heiress', 'BP 112/72 · Pulse 68 bpm · Full Clearance');
-                if (g.reputation) g.reputation.clout = Math.min(100, (g.reputation.clout || 50) + 3);
-                actCtx.toast('Medical Check-Up complete! Vitals 112/72 · +35 Energy, +25 Hygiene, +3 Clout.');
-              },
-            },
-            {
-              id: 'screen_citizen_patient',
-              label: 'Perform Check-Up for Citizens (+₡95 Grant)',
-              hint: 'Examine waiting citizens & earn +₡95 Civic Grant & +4 Clout',
-              instant: true,
-              onInstant: function (actCtx) {
-                actCtx.game.money = (actCtx.game.money || 0) + 95;
-                if (window.CrownNeeds) window.CrownNeeds.applyBoost({ composure: 14, fun: 8, energy: -4 });
-                recordCitizenCheckup('Town Citizens (Clinic Screening)', '5 citizens examined & issued health certificates');
-                if (!Array.isArray(g.gossipLog)) g.gossipLog = [];
-                g.gossipLog.unshift({
-                  day: (g.world && g.world.day) || 1,
-                  text: 'Crown Dispatch Health: Princess leads free citizen medical check-ups at Hôpital Royal de Versailles!',
-                });
-                if (g.gossipLog.length > 24) g.gossipLog.length = 24;
-                if (g.reputation) g.reputation.clout = Math.min(100, (g.reputation.clout || 50) + 4);
-                actCtx.toast('Examined citizens at Hôpital Royal! Earned +₡95 Crowns & +4 Clout.');
-              },
-            },
-          ],
-        };
-
-        // Build North Lobby Citizen Immunization & Vital Screening Booth inside Hôpital Royal (x: 77.0, z: -26.8)
-        const vitalBoothGrp = new THREE.Group();
-        const stoolBase = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.5, 10), deskMetalMat);
-        stoolBase.position.set(0, 0.25, 0);
-        const tableTop = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.08, 0.72), deskWhiteMat);
-        tableTop.position.set(0, 0.92, 0);
-        const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.9, 8), deskMetalMat);
-        legL.position.set(-0.6, 0.45, 0);
-        const legR = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.9, 8), deskMetalMat);
-        legR.position.set(0.6, 0.45, 0);
-        const vaccineCase = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.22, 0.28), deskTealMat);
-        vaccineCase.position.set(0.2, 1.07, 0);
-        const chartStand = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.16, 1.55, 10), deskMetalMat);
-        chartStand.position.set(-0.95, 0.78, -0.1);
-        vitalBoothGrp.add(stoolBase, tableTop, legL, legR, vaccineCase, chartStand);
-        vitalBoothGrp.position.set(77.0, 0.12, -26.8);
-        scene.add(vitalBoothGrp);
-        tagServiceGroup(vitalBoothGrp, 'hospital_citizen_clinic');
-
-        spotsMap.hospital_citizen_clinic = {
-          id: 'hospital_citizen_clinic',
-          title: 'Hospital — Citizen Wellness & Vaccine Booth',
-          floor: 0,
-          category: 'town',
-          x: 77.0,
-          y: 0.12,
-          z: -26.8,
-          radius: 3.6,
-          actions: [
-            {
-              id: 'citizen_vaccine_shot',
-              label: 'Royal Immunity Booster & Screening (₡15)',
-              hint: '+60 Energy, +40 Hygiene & Nurse-assisted screening',
-              instant: true,
-              onInstant: function (actCtx) {
-                if ((actCtx.game.money || 0) < 15) return actCtx.toast('Need ₡15 Crowns.');
-                if (window.CrownHospitalCheckup && typeof window.CrownHospitalCheckup.startCheckup === 'function') {
-                  window.CrownHospitalCheckup.startCheckup('vaccine', actCtx);
-                  return;
-                }
-                actCtx.game.money -= 15;
-                if (window.CrownNeeds) window.CrownNeeds.applyBoost({ energy: 60, hygiene: 40, composure: 12 });
-                recordCitizenCheckup((g.princess && g.princess.firstName) || 'Crown Heiress', 'Annual Immunity Booster · Cleared');
-                actCtx.toast('Immunity Booster administered! (+60 Energy, +40 Hygiene)');
-              },
-            },
-            {
-              id: 'check_citizen_heart',
-              label: 'Check Citizen Heartbeat & Wellness',
-              hint: 'Free preventative heart screening · +18 Poise & +14 Energy',
-              instant: true,
-              onInstant: function (actCtx) {
-                if (window.CrownNeeds) window.CrownNeeds.applyBoost({ composure: 18, energy: 14, fun: 8 });
-                recordCitizenCheckup('Willow Creek Citizens', 'Preventative Cardio & Wellness Screen');
-                actCtx.toast('Heartbeat & Blood Pressure look strong! (+18 Poise, +14 Energy)');
-              },
-            },
-          ],
-        };
-
         const servicesCatalog = [
           {
             id: 'hospital',
             name: 'Hospital',
-            title: 'Hôpital Royal de Versailles (Hospital)',
-            subtitle: 'ER Trauma, Operating Theater, 5 Ward Bays, 2 Private VIP Suites, Green Healing Garden & Ambulance',
-            x: 79.6,
+            title: 'Seoul Royal University Medical Centre (서울로얄대학교병원)',
+            subtitle: '19-Level Flagship Hospital (B3–15F + Helipad) & 8-Building Medical Campus (Cancer, Children, Women, Med School, Research, Rehab Pool)',
+            x: 84.0,
             y: 0.12,
-            z: -16.2,
+            z: -63.5,
             yaw: Math.PI,
             checkupSpotIds: [
+              'seoul_royal_campus_nav',
               'hospital_citizen_checkup',
               'hospital_citizen_clinic',
+              'hospital_er_triage',
               'hospital_nurses_station',
               'hospital_exam',
               'hospital_pharmacy',
               'hospital_garden',
+              'sr_intl_centre',
+              'sr_gf_cafe',
+              'sr_b2_cancer_spot',
+              'sr_b3_children_spot',
+              'sr_b4_women_spot',
+              'sr_b5_college_spot',
+              'sr_b6_research_spot',
+              'sr_b7_outpatient_spot',
+              'sr_b8_rehab_spot',
+              'sr_b8_hydrotherapy',
               'hospital_bed_1',
               'hospital_bed_2',
               'hospital_bed_3',
@@ -1122,8 +992,6 @@
               'hospital_bed_5',
               'hospital_bed_6',
               'hospital_bed_7',
-              'hosp_waiting_sofa',
-              'hosp_vip_chair_2',
             ],
           },
           { id: 'farm', name: 'Farm', title: 'Greenfields Royal Farm', spotId: 'farm_harvest_crops', x: -122.0, y: 0, z: -30.5, yaw: Math.PI },
@@ -1233,6 +1101,66 @@
               g.needs.composure = Math.min(100, (g.needs.composure || 85) + 8);
             },
           });
+        });
+      }
+
+      // Also welcome up to 4 visiting royals from previously founded saved dynasties!
+      if (window.CrownSave && typeof window.CrownSave.listHouseholds === 'function') {
+        const archivedList = window.CrownSave.listHouseholds();
+        const activeHhId = g.household && g.household.id;
+        const visitSpots = [
+          [-7.5, 16.5],
+          [7.5, 18.0],
+          [-11.0, 24.5],
+          [11.0, 25.0],
+        ];
+        let visitCount = 0;
+        archivedList.forEach(function (entry) {
+          if (visitCount >= visitSpots.length || !entry || !entry.household) return;
+          if (activeHhId && entry.household.id === activeHhId) return;
+          const archLead = entry.princess || (Array.isArray(entry.roster) && entry.roster[0]);
+          if (!archLead) return;
+          const lname = String(archLead.firstName || '').toLowerCase();
+          if (lname && existingRosterNames[lname]) return;
+          if (lname) existingRosterNames[lname] = true;
+          const pt = visitSpots[visitCount];
+          const vy = castle.groundHeightAt(pt[0], pt[1], 0);
+          const vid = 'dynasty-visit-' + visitCount;
+          const vMesh = P.buildRoyalCharacterMesh(archLead, {
+            name: vid,
+            role: 'royal',
+            showPlumbob: false,
+          });
+          vMesh.root.position.set(pt[0], vy, pt[1]);
+          vMesh.root.rotation.y = pt[0] < 0 ? 0.45 : -0.45;
+          tagActorMesh(vMesh.root, vid);
+          scene.add(vMesh.root);
+          actors.push({
+            id: vid,
+            role: 'friend',
+            actorCategory: 'friend',
+            isRoyalFamily: true,
+            ageGroup: archLead.ageGroup || 'young_adult',
+            name: (archLead.title || 'Princess') + ' ' + (archLead.firstName || 'Royal'),
+            roleLabel: 'House ' + entry.household.houseName,
+            homeX: pt[0],
+            homeY: vy,
+            homeZ: pt[1],
+            patrolR: 1.8,
+            phase: visitCount * 1.7 + 0.6,
+            mesh: vMesh,
+            prompt: 'Greet ' + (archLead.title || 'Princess') + ' ' + (archLead.firstName || 'Royal') + ' (House ' + entry.household.houseName + ')',
+            greetLine: 'Warmest greetings from House ' + entry.household.houseName + '! Our dynasties share the Riviera promenade today.',
+            dutyLine: 'Visiting the Château gardens and Riviera boutiques on behalf of House ' + entry.household.houseName + '.',
+            gossipLine: 'Crown Dispatch keeps photographing both of our royal houses side by side on the terrace!',
+            flirtLine: 'Two rival crowns in one courtyard — no wonder every courtier is turning their head.',
+            isTalking: false,
+            onInteract: function () {
+              g.needs.fun = Math.min(100, (g.needs.fun || 85) + 12);
+              g.needs.composure = Math.min(100, (g.needs.composure || 85) + 8);
+            },
+          });
+          visitCount += 1;
         });
       }
 
@@ -1613,242 +1541,227 @@
           clout: 2, male: true,
         },
         {
-          id: 'doctor-moreau', role: 'doctor', name: 'Chief Physician Dr. Moreau', roleLabel: 'Hôpital Royal Chief Doctor',
-          x: 80.6, z: -25.0, y: 0.12, patrolR: 1.0, dressHex: '#f4f8fc', trimHex: '#a62639', hairStyle: 'slick-gala',
+          id: 'doctor-moreau', role: 'doctor', name: 'Chief Physician Dr. Moreau', roleLabel: 'Seoul Royal Medical Director',
+          x: 84.0, z: -65.0, y: 0.12, patrolR: 1.0, dressHex: '#f4f8fc', trimHex: '#a62639', hairStyle: 'slick-gala',
           outfitId: 'equestrian-tailored', walkSpeed: 1.38,
           waypoints: [
-            { x: 80.6, z: -25.0, pause: 4.2, workPose: 'work_station', faceYaw: Math.PI * 0.5 },
-            { x: 80.6, z: -21.3, pause: 3.6, workPose: 'work_station', faceYaw: Math.PI * 0.5 },
-            { x: 75.5, z: -21.3, pause: 3.8, workPose: 'work_examine', faceYaw: Math.PI },
-            { x: 79.6, z: -21.3, pause: 0.6 },
-            { x: 79.6, z: -27.0, pause: 2.8, workPose: 'work_station', faceYaw: -Math.PI * 0.5 },
+            { x: 84.0, z: -65.0, pause: 4.2, workPose: 'work_station', faceYaw: Math.PI },
+            { x: 81.2, z: -69.5, pause: 2.0, workPose: 'work_station', faceYaw: 0 },
+            { x: 78.2, z: -65.8, pause: 3.4, workPose: 'work_examine', faceYaw: 0 },
+            { x: 81.2, z: -76.2, pause: 2.4, workPose: 'work_station', faceYaw: Math.PI * 0.5 },
+            { x: 86.8, z: -84.0, pause: 2.6, workPose: 'work_station', faceYaw: 0 },
           ],
-          prompt: 'Consult Dr. Moreau (Hospital)',
-          msg: 'Welcome to Hôpital Royal de Versailles! Tour our separated Operating Room (OR), separated ER Wing, Recovery Ward 01-03, VIP Suites 06-07 & Healing Garden!',
-          duty: 'I direct surgical teams, ER trauma physicians, anesthesiology, nurses, and citizen health check-ups.',
+          prompt: 'Consult Dr. Moreau (Seoul Royal)',
+          msg: 'Welcome to Seoul Royal University Medical Centre! Use any Lift Bank (B3–15F) or visit our Cancer, Children, Women, Med School & Rehab buildings!',
+          duty: 'I direct surgical teams, ER trauma physicians, all 19 clinical floors (B3–15F), and citizen health check-ups.',
           gossip: 'Word came in that an heiress tested the ambulance siren outside Crown University — was that you, Princess?',
           flirt: 'My stethoscope catches a faster beat every time you visit my clinic, Your Highness.',
           clout: 2, male: true, isMedicalStaff: true,
         },
         {
-          id: 'doctor-bellamy', role: 'doctor', name: 'Botanical Physician Dr. Bellamy', roleLabel: 'Green Hospital Garden Doctor',
-          x: 79.6, z: -33.2, y: 0.08, patrolR: 1.0, dressHex: '#f2f7fa', trimHex: '#2f7a58', hairStyle: 'wavy-curtain-shag',
+          id: 'doctor-bellamy', role: 'doctor', name: 'Botanical Physician Dr. Bellamy', roleLabel: 'Healing Courtyard Physician',
+          x: 84.0, z: -98.4, y: 0.08, patrolR: 1.0, dressHex: '#f2f7fa', trimHex: '#2f7a58', hairStyle: 'wavy-curtain-shag',
           outfitId: 'equestrian-tailored', walkSpeed: 1.24,
           waypoints: [
-            { x: 79.6, z: -33.2, pause: 3.4, workPose: 'work_station', faceYaw: Math.PI },
-            { x: 76.2, z: -35.8, pause: 3.8, workPose: 'work_examine', faceYaw: Math.PI * 0.5 },
-            { x: 82.8, z: -35.8, pause: 3.2, workPose: 'work_station', faceYaw: -Math.PI * 0.5 },
-            { x: 79.6, z: -30.6, pause: 2.5 },
+            { x: 84.0, z: -98.4, pause: 3.4, workPose: 'work_station', faceYaw: Math.PI },
+            { x: 80.5, z: -102.0, pause: 3.8, workPose: 'work_examine', faceYaw: Math.PI * 0.5 },
+            { x: 87.5, z: -102.0, pause: 3.2, workPose: 'work_station', faceYaw: -Math.PI * 0.5 },
+            { x: 84.0, z: -95.2, pause: 2.5 },
           ],
-          prompt: 'Talk to Dr. Bellamy (Green Hospital Garden)',
-          msg: 'Fresh air and chamomile blooms in the Green Hospital Healing Courtyard cure exhaustion twice as fast!',
-          duty: 'I lead outdoor botanical therapy at the Green Hospital Gazebo and formulate herbal recovery elixirs.',
-          gossip: 'Several Palace Maids visit our quiet green hospital courtyard just to sip lavender tea in peace!',
+          prompt: 'Talk to Dr. Bellamy (Healing Courtyard)',
+          msg: 'Fresh air and chamomile blooms in the Seoul Royal Healing Courtyard cure exhaustion twice as fast!',
+          duty: 'I lead outdoor botanical therapy at the Healing Courtyard Gazebo and consult with the Rehabilitation Hydrotherapy Pool.',
+          gossip: 'Doctors from the 4F Operating Theatres love strolling through our courtyard garden between cases!',
           flirt: 'Sunlight suits you even better than candlelight, Princess.',
           clout: 2, male: true, isMedicalStaff: true,
         },
         {
-          id: 'surgeon-valmont', role: 'surgeon', name: 'Chief Surgeon Dr. Valmont', roleLabel: 'Operating Theater Chief Surgeon',
-          x: 72.8, z: -27.1, y: 0.12, patrolR: 0.9, dressHex: '#1e6e8c', trimHex: '#a9dfed', hairStyle: 'slick-gala',
+          id: 'surgeon-valmont', role: 'surgeon', name: 'Chief Surgeon Dr. Valmont', roleLabel: 'Trauma Operating Theatre Chief',
+          x: 68.4, z: -78.4, y: 0.12, patrolR: 0.9, dressHex: '#1e6e8c', trimHex: '#a9dfed', hairStyle: 'slick-gala',
           outfitId: 'equestrian-tailored', walkSpeed: 1.32,
           waypoints: [
-            { x: 72.8, z: -27.1, pause: 8.5, workPose: 'work_operate', faceYaw: Math.PI * 0.5 },
-            { x: 72.8, z: -25.6, pause: 3.2, workPose: 'work_examine', faceYaw: -Math.PI * 0.75 },
-            { x: 75.8, z: -25.6, pause: 0.6 },
-            { x: 76.2, z: -26.8, pause: 2.6, workPose: 'work_station', faceYaw: -Math.PI * 0.5 },
-            { x: 75.8, z: -25.6, pause: 0.6 },
-            { x: 72.8, z: -25.6, pause: 0.6 },
+            { x: 68.4, z: -78.4, pause: 8.5, workPose: 'work_operate', faceYaw: -Math.PI * 0.5 },
+            { x: 66.5, z: -76.2, pause: 3.2, workPose: 'work_examine', faceYaw: Math.PI },
+            { x: 69.8, z: -78.2, pause: 0.6 },
+            { x: 73.2, z: -77.6, pause: 2.6, workPose: 'work_station', faceYaw: 0 },
+            { x: 69.8, z: -78.2, pause: 0.6 },
           ],
           prompt: 'Speak to Chief Surgeon Dr. Valmont',
-          msg: 'Scrubbed in and actively operating inside our separated Skytron Operating Room! Every monitor is steady at 62 BPM and 99% oxygen.',
-          duty: 'I lead cardiac and trauma operations inside the isolated Operating Room (OR) alongside Dr. Laurent and Scrub Nurse Sophie.',
-          gossip: 'Our Walnut VIP Recovery Suites 06 & 07 are booked solidly by court dukes demanding privacy!',
+          msg: 'Scrubbed in and actively operating inside our GF Trauma Operating Room! Take the lifts to 4F for all 12 surgical suites & hybrid ORs.',
+          duty: 'I lead cardiac and trauma operations in the Trauma OR alongside Dr. Laurent and Scrub Nurse Sophie.',
+          gossip: 'Our 11F Executive VVIP Royal Suites are booked solidly by international dignitaries demanding discretion!',
           flirt: 'Even surgical precision cannot keep my hands calm when royalty walks into the OR.',
           clout: 3, male: true, isMedicalStaff: true,
         },
         {
-          id: 'surgeon-celeste', role: 'surgeon', name: 'VIP Surgeon Dr. Celeste', roleLabel: 'Cardiothoracic & VIP Wing Surgeon',
-          x: 84.5, z: -18.5, y: 0.12, patrolR: 1.0, dressHex: '#1e6e8c', trimHex: '#d4af55', hairStyle: 'regency-bun',
+          id: 'surgeon-celeste', role: 'surgeon', name: 'VIP Surgeon Dr. Celeste', roleLabel: 'VIP & Cardiothoracic Surgeon',
+          x: 99.2, z: -64.8, y: 0.12, patrolR: 1.0, dressHex: '#1e6e8c', trimHex: '#d4af55', hairStyle: 'regency-bun',
           outfitId: 'equestrian-tailored', walkSpeed: 1.36,
           waypoints: [
-            { x: 84.5, z: -18.5, pause: 5.5, workPose: 'work_examine', faceYaw: Math.PI * 0.5 },
-            { x: 80.2, z: -18.5, pause: 0.6 },
-            { x: 80.2, z: -21.2, pause: 3.4, workPose: 'work_station', faceYaw: Math.PI * 0.5 },
-            { x: 80.2, z: -23.35, pause: 0.6 },
-            { x: 84.5, z: -23.35, pause: 4.5, workPose: 'work_examine', faceYaw: Math.PI * 0.5 },
-            { x: 80.2, z: -23.35, pause: 0.6 },
-            { x: 80.2, z: -18.5, pause: 0.6 },
+            { x: 99.2, z: -64.8, pause: 5.5, workPose: 'work_examine', faceYaw: Math.PI * 0.5 },
+            { x: 95.8, z: -66.5, pause: 2.2, workPose: 'work_station', faceYaw: Math.PI * 0.5 },
+            { x: 99.2, z: -69.2, pause: 4.5, workPose: 'work_examine', faceYaw: Math.PI * 0.5 },
+            { x: 96.5, z: -74.8, pause: 3.0, workPose: 'work_station', faceYaw: 0 },
           ],
           prompt: 'Consult VIP Surgeon Dr. Celeste',
-          msg: 'Checking vitals on our recovering patient in Walnut VIP Suite 07 — both luxury suites have twin ICU towers!',
-          duty: 'I oversee post-surgical VIP recovery rounds inside VIP Rooms 06 & 07 and consult with the Nurses\' Station.',
-          gossip: 'Half of Riviera Town came by just to peek at those warm under-bed floor glows in VIP 06 and 07!',
+          msg: 'Checking vitals on our recovering patient in VIP Arrival Suite 07 — take the lifts to 11F for the full VVIP Royal Suites!',
+          duty: 'I oversee post-surgical VIP recovery rounds inside Suites 06 & 07 and consult with International Admissions.',
+          gossip: 'Diplomats from five kingdoms have already requested tours of our 15F Rooftop Sky Garden and Helipad!',
           flirt: 'A clean surgical gown and royal poise — nobody wears confidence quite like you, Princess.',
           clout: 3, isMedicalStaff: true,
         },
         {
           id: 'anesth-laurent', role: 'anesthesiologist', name: 'Anesthesiologist Dr. Laurent', roleLabel: 'Senior Surgical Anesthesiologist',
-          x: 75.85, z: -27.6, y: 0.12, patrolR: 0.9, dressHex: '#235a6e', trimHex: '#94d5e3', hairStyle: 'wavy-curtain-shag',
+          x: 64.6, z: -78.2, y: 0.12, patrolR: 0.9, dressHex: '#235a6e', trimHex: '#94d5e3', hairStyle: 'wavy-curtain-shag',
           outfitId: 'equestrian-tailored', walkSpeed: 1.30,
           waypoints: [
-            { x: 75.85, z: -27.6, pause: 8.0, workPose: 'work_station', faceYaw: -Math.PI * 0.5 },
-            { x: 75.75, z: -28.4, pause: 5.5, workPose: 'work_operate', faceYaw: -Math.PI * 0.75 },
-            { x: 76.6, z: -26.8, pause: 2.4, workPose: 'work_station', faceYaw: -Math.PI * 0.5 },
+            { x: 64.6, z: -78.2, pause: 8.0, workPose: 'work_station', faceYaw: Math.PI * 0.5 },
+            { x: 66.5, z: -80.2, pause: 5.5, workPose: 'work_operate', faceYaw: 0 },
+            { x: 68.4, z: -77.6, pause: 2.4, workPose: 'work_station', faceYaw: -Math.PI * 0.5 },
           ],
           prompt: 'Talk to Anesthesiologist Dr. Laurent',
-          msg: 'Anesthesia vaporizer calibrated, corrugated oxygen lines flowing, and telemetry locked at 89/54 right here in the separated OR.',
+          msg: 'Anesthesia vaporizer calibrated, corrugated oxygen lines flowing, and telemetry locked at 89/54 right here in the Trauma OR.',
           duty: 'I keep our surgical patient comfortably sedated and monitor airway telemetry beside Chief Surgeon Valmont.',
-          gossip: 'Dr. Valmont insists on Beethoven playing softly during morning prep — calming even for me!',
+          gossip: 'Dr. Valmont insists on classical strings playing softly during morning prep — calming even for me!',
           flirt: 'Not a single sedative needed when one smile from Your Highness leaves the whole ward breathless.',
           clout: 2, male: true, isMedicalStaff: true,
         },
         {
-          id: 'er-doctor-vance', role: 'er_doctor', name: 'ER Doctor Vance', roleLabel: 'ER Attending Physician',
-          x: 75.4, z: -17.3, y: 0.12, patrolR: 1.0, dressHex: '#f4f8fc', trimHex: '#b8283c', hairStyle: 'slick-gala',
+          id: 'er-doctor-vance', role: 'er_doctor', name: 'ER Doctor Vance', roleLabel: 'Emergency Centre Attending',
+          x: 66.2, z: -71.2, y: 0.12, patrolR: 1.0, dressHex: '#f4f8fc', trimHex: '#b8283c', hairStyle: 'slick-gala',
           outfitId: 'equestrian-tailored', walkSpeed: 1.44,
           waypoints: [
-            { x: 75.4, z: -17.3, pause: 5.5, workPose: 'work_examine', faceYaw: -Math.PI * 0.75 },
-            { x: 75.8, z: -18.9, pause: 4.5, workPose: 'work_station', faceYaw: Math.PI },
-            { x: 75.8, z: -17.25, pause: 0.6 },
-            { x: 72.9, z: -17.25, pause: 3.5, workPose: 'work_examine', faceYaw: -Math.PI * 0.75 },
-            { x: 75.8, z: -17.25, pause: 0.6 },
-            { x: 75.8, z: -18.5, pause: 0.6 },
-            { x: 79.5, z: -18.5, pause: 0.6 },
-            { x: 79.5, z: -17.2, pause: 2.2, workPose: 'work_station', faceYaw: 0 },
-            { x: 79.5, z: -18.5, pause: 0.6 },
-            { x: 75.8, z: -18.5, pause: 0.6 },
+            { x: 66.2, z: -71.2, pause: 5.5, workPose: 'work_examine', faceYaw: -Math.PI * 0.75 },
+            { x: 72.5, z: -65.6, pause: 4.5, workPose: 'work_station', faceYaw: 0 },
+            { x: 68.0, z: -70.4, pause: 3.5, workPose: 'work_examine', faceYaw: Math.PI },
+            { x: 64.5, z: -70.4, pause: 3.5, workPose: 'work_examine', faceYaw: Math.PI },
+            { x: 71.2, z: -67.5, pause: 1.2 },
           ],
           prompt: 'Speak to ER Attending Dr. Vance',
-          msg: 'Separated Emergency Room wing active! I am examining our patient in ER Bay 02 and keeping ER Bay 01 ready for emergencies.',
-          duty: 'I lead rapid stabilization at the ER Triage Desk and treat trauma patients inside the separated South-West ER.',
-          gossip: 'Someone sped past Villa Azure Pool in an Obsidian Limousine and nearly flipped trying to wave at you!',
-          flirt: 'Careful around high heels on wet tile, Princess — unless you are trying to land in my ER on purpose.',
+          msg: '24-Hour Seoul Royal Emergency Centre active! Treating our trauma bays and keeping Resuscitation ER-01 ready for ambulances.',
+          duty: 'I lead rapid stabilization at the ER Triage Desk and treat trauma patients inside the West Emergency Wing.',
+          gossip: 'Someone sped up the Hospital Boulevard in an Obsidian Limousine waving at our ambulance crew!',
+          flirt: 'Careful around high heels on marble tile, Princess — unless you are trying to land in my ER on purpose.',
           clout: 2, male: true, isMedicalStaff: true,
         },
         {
           id: 'er-doctor-marchetti', role: 'er_doctor', name: 'ER Physician Dr. Marchetti', roleLabel: 'ER Trauma & Triage Doctor',
-          x: 75.8, z: -17.3, y: 0.12, patrolR: 1.0, dressHex: '#f4f8fc', trimHex: '#b8283c', hairStyle: 'royal-waves',
+          x: 72.5, z: -65.8, y: 0.12, patrolR: 1.0, dressHex: '#f4f8fc', trimHex: '#b8283c', hairStyle: 'royal-waves',
           outfitId: 'equestrian-tailored', walkSpeed: 1.42,
           waypoints: [
-            { x: 75.8, z: -17.3, pause: 4.5, workPose: 'work_examine', faceYaw: Math.PI * 0.5 },
-            { x: 75.9, z: -18.9, pause: 4.0, workPose: 'work_station', faceYaw: Math.PI },
-            { x: 75.8, z: -18.5, pause: 0.6 },
-            { x: 79.5, z: -18.5, pause: 0.6 },
-            { x: 79.5, z: -21.3, pause: 0.6 },
-            { x: 76.7, z: -21.3, pause: 3.4, workPose: 'work_examine', faceYaw: Math.PI },
-            { x: 79.5, z: -21.3, pause: 0.6 },
-            { x: 79.5, z: -18.5, pause: 0.6 },
-            { x: 75.8, z: -18.5, pause: 0.6 },
+            { x: 72.5, z: -65.8, pause: 4.5, workPose: 'work_station', faceYaw: 0 },
+            { x: 67.5, z: -63.8, pause: 3.5, workPose: 'work_examine', faceYaw: -Math.PI * 0.5 },
+            { x: 75.4, z: -67.5, pause: 0.6 },
+            { x: 78.2, z: -66.0, pause: 3.4, workPose: 'work_examine', faceYaw: 0 },
+            { x: 75.4, z: -67.5, pause: 0.6 },
           ],
           prompt: 'Consult ER Physician Dr. Marchetti',
-          msg: 'Checking in our ER waiting bench patients and charting trauma bays — our separated Emergency Room keeps acute care moving fast!',
-          duty: 'I cover ER triage, waiting room evaluations, and urgent referrals through the glass ER doors.',
+          msg: 'Our separated Korean Emergency Centre processes triage, trauma bays, and ambulance arrivals without crowding the Main Atrium!',
+          duty: 'I cover ER triage, walk-in acute evaluations, and urgent admissions from the West ER doors.',
           gossip: 'Baker Luc sprints in here once a week swearing he burned his thumb testing caramel — mostly just for Nurse Clara’s smile!',
           flirt: 'Pulse check says you are dangerously charming today, Your Highness.',
           clout: 2, isMedicalStaff: true,
         },
         {
-          id: 'nurse-amelie', role: 'nurse', name: 'Head Nurse Amélie', roleLabel: 'Hospital Triage Nurse',
-          x: 80.9, z: -25.0, y: 0.12, patrolR: 0.85, dressHex: '#e3eff6', trimHex: '#a62639', hairStyle: 'romantic-bun',
+          id: 'nurse-amelie', role: 'nurse', name: 'Head Nurse Amélie', roleLabel: 'Main Atrium Triage Nurse',
+          x: 84.0, z: -69.5, y: 0.12, patrolR: 0.85, dressHex: '#e3eff6', trimHex: '#a62639', hairStyle: 'romantic-bun',
           outfitId: 'equestrian-tailored', walkSpeed: 1.32,
           waypoints: [
-            { x: 80.9, z: -25.0, pause: 5.0, workPose: 'work_station', faceYaw: Math.PI * 0.5 },
-            { x: 81.5, z: -27.8, pause: 3.4, workPose: 'work_station', faceYaw: Math.PI * 0.5 },
-            { x: 80.8, z: -22.2, pause: 4.0, workPose: 'work_station', faceYaw: Math.PI * 0.5 },
+            { x: 84.0, z: -69.5, pause: 5.0, workPose: 'work_station', faceYaw: 0 },
+            { x: 81.2, z: -64.5, pause: 3.4, workPose: 'work_station', faceYaw: -Math.PI * 0.5 },
+            { x: 86.8, z: -83.5, pause: 3.2, workPose: 'work_station', faceYaw: 0 },
+            { x: 96.5, z: -86.6, pause: 3.4, workPose: 'work_station', faceYaw: Math.PI },
+            { x: 86.8, z: -76.2, pause: 0.6 },
           ],
-          prompt: 'Talk to Nurse Amélie (Hospital)',
-          msg: 'Welcome to the Check-Up Desk! Our nurses are updating charts, dispensing tonics at the Apothecary, and tending patients in every wing.',
-          duty: 'I coordinate our five Hospital Nurses, run the Citizen Check-Up Desk, and keep pharmacy stocks full.',
-          gossip: 'A mysterious Duke checked in with "heart palpitations" right after watching you at the Swimming Pool!',
-          flirt: 'You have the healthiest glow in the entire Riviera, Princess!',
+          prompt: 'Talk to Nurse Amélie (Main Atrium)',
+          msg: 'Welcome to Seoul Royal University Medical Centre! Check in at Reception, pick up ginseng tonics at the Pharmacy, or take the lifts to B3–15F.',
+          duty: 'I coordinate our nursing teams across the Atrium, Express Clinic, and North Concourse Pharmacy.',
+          gossip: 'A mysterious Duke checked in with "heart palpitations" right after watching you at the Villa Azure Pool!',
+          flirt: 'You have the healthiest glow in the entire kingdom, Princess!',
           clout: 1, isMedicalStaff: true,
         },
         {
-          id: 'nurse-clara', role: 'nurse', name: 'Ward Nurse Clara', roleLabel: 'Recovery Ward Bays Nurse',
-          x: 72.9, z: -21.5, y: 0.12, patrolR: 0.9, dressHex: '#eaf3fa', trimHex: '#a62639', hairStyle: 'regency-bun',
+          id: 'nurse-clara', role: 'nurse', name: 'Ward Nurse Clara', roleLabel: 'ER & Observation Bays Nurse',
+          x: 65.8, z: -67.8, y: 0.12, patrolR: 0.9, dressHex: '#eaf3fa', trimHex: '#a62639', hairStyle: 'regency-bun',
           outfitId: 'equestrian-tailored', walkSpeed: 1.30,
           waypoints: [
-            { x: 72.9, z: -21.5, pause: 5.5, workPose: 'work_examine', faceYaw: -Math.PI * 0.75 },
-            { x: 74.3, z: -21.4, pause: 3.5, workPose: 'work_examine', faceYaw: Math.PI },
-            { x: 76.6, z: -21.4, pause: 3.5, workPose: 'work_examine', faceYaw: Math.PI },
-            { x: 80.8, z: -21.4, pause: 4.0, workPose: 'work_station', faceYaw: Math.PI * 0.5 },
+            { x: 65.8, z: -67.8, pause: 5.5, workPose: 'work_examine', faceYaw: -Math.PI * 0.75 },
+            { x: 67.2, z: -68.4, pause: 3.5, workPose: 'work_examine', faceYaw: Math.PI },
+            { x: 70.2, z: -68.4, pause: 3.5, workPose: 'work_examine', faceYaw: Math.PI },
+            { x: 69.8, z: -74.5, pause: 0.6 },
+            { x: 74.8, z: -77.6, pause: 4.0, workPose: 'work_station', faceYaw: Math.PI },
+            { x: 69.8, z: -74.5, pause: 0.6 },
           ],
-          prompt: 'Talk to Ward Nurse Clara (Hospital Beds)',
-          msg: 'I am tending our recovering patient in Ward Bay 01 right now — Bays 02 and 03 are fresh and ready if you need rest!',
-          duty: 'I check bedside IV drips, record heart telemetry, and update charts across Sage Ward Bays 01–03.',
+          prompt: 'Talk to Ward Nurse Clara (Observation Bays)',
+          msg: 'Tending Patient Camille in Bay 01 right now — Observation Bays 02 & 03 are fresh and ready if you need rest!',
+          duty: 'I monitor bedside IV drips, record heart telemetry, and update charts across Observation Bays 01–03 and the Nurses’ Station.',
           gossip: 'Even Baker Luc popped by for a check-up after carrying three wedding cakes to the Château!',
           flirt: 'Rest here as long as you need, Your Highness — nurse’s orders!',
           clout: 1, isMedicalStaff: true,
         },
         {
-          id: 'nurse-nadia', role: 'nurse', name: 'VIP Wing Nurse Nadia', roleLabel: 'VIP Recovery Suites Nurse',
-          x: 80.2, z: -22.2, y: 0.12, patrolR: 0.9, dressHex: '#dfeef7', trimHex: '#2f7a58', hairStyle: 'marie-updo',
+          id: 'nurse-nadia', role: 'nurse', name: 'VIP Wing Nurse Nadia', roleLabel: 'VIP Arrival Suites Nurse',
+          x: 99.6, z: -66.8, y: 0.12, patrolR: 0.9, dressHex: '#dfeef7', trimHex: '#2f7a58', hairStyle: 'marie-updo',
           outfitId: 'equestrian-tailored', walkSpeed: 1.32,
           waypoints: [
-            { x: 80.2, z: -22.2, pause: 4.5, workPose: 'work_station', faceYaw: Math.PI * 0.5 },
-            { x: 80.2, z: -18.5, pause: 0.6 },
-            { x: 84.5, z: -18.5, pause: 4.5, workPose: 'work_examine', faceYaw: Math.PI * 0.5 },
-            { x: 80.2, z: -18.5, pause: 0.6 },
-            { x: 80.2, z: -23.35, pause: 0.6 },
-            { x: 84.5, z: -23.35, pause: 3.8, workPose: 'work_examine', faceYaw: Math.PI * 0.5 },
-            { x: 80.2, z: -23.35, pause: 0.6 },
+            { x: 99.6, z: -66.8, pause: 4.5, workPose: 'work_station', faceYaw: Math.PI * 0.5 },
+            { x: 99.6, z: -64.8, pause: 4.5, workPose: 'work_examine', faceYaw: Math.PI * 0.5 },
+            { x: 99.6, z: -69.2, pause: 3.8, workPose: 'work_examine', faceYaw: Math.PI * 0.5 },
+            { x: 94.8, z: -75.0, pause: 3.0, workPose: 'work_station', faceYaw: -Math.PI * 0.5 },
           ],
           prompt: 'Talk to VIP Wing Nurse Nadia',
-          msg: 'Step inside Private Suites VIP 06 or VIP 07! VIP 07 currently has a royal patient recovering, while Suite 06 is ready for Your Highness.',
-          duty: 'I manage the curved Nurses\' Station monitors and care exclusively for VIP Suites 06 and 07.',
+          msg: 'Step inside Private Suites VIP 06 or VIP 07! VIP 07 currently hosts Duke Armand, while Suite 06 is ready for Your Highness.',
+          duty: 'I care exclusively for our VIP Arrival Suites 06–07 and assist International Patient guests.',
           gossip: 'Concierge Butler Laurent keeps sending champagne truffles to VIP 07 for our recovering courtier!',
           flirt: 'Private VIP turn-down service is always open for Your Highness.',
           clout: 2, isMedicalStaff: true,
         },
         {
           id: 'nurse-sophie', role: 'nurse', name: 'Scrub Nurse Sophie', roleLabel: 'Surgical Operating Room Nurse',
-          x: 75.8, z: -26.6, y: 0.12, patrolR: 0.9, dressHex: '#c8e4ef', trimHex: '#1e6e8c', hairStyle: 'romantic-bun',
+          x: 68.4, z: -76.5, y: 0.12, patrolR: 0.9, dressHex: '#c8e4ef', trimHex: '#1e6e8c', hairStyle: 'romantic-bun',
           outfitId: 'equestrian-tailored', walkSpeed: 1.34,
           waypoints: [
-            { x: 75.8, z: -26.6, pause: 6.5, workPose: 'work_operate', faceYaw: -Math.PI * 0.5 },
-            { x: 75.8, z: -25.6, pause: 0.6 },
-            { x: 72.75, z: -25.6, pause: 3.0, workPose: 'work_examine', faceYaw: Math.PI * 0.75 },
-            { x: 75.8, z: -25.6, pause: 0.6 },
-            { x: 76.2, z: -27.0, pause: 0.6 },
-            { x: 78.8, z: -27.0, pause: 0.6 },
-            { x: 81.5, z: -27.8, pause: 3.0, workPose: 'work_station', faceYaw: Math.PI * 0.5 },
-            { x: 78.8, z: -27.0, pause: 0.6 },
+            { x: 68.4, z: -76.5, pause: 6.5, workPose: 'work_operate', faceYaw: -Math.PI * 0.75 },
+            { x: 71.2, z: -78.2, pause: 0.6 },
+            { x: 74.8, z: -77.6, pause: 3.0, workPose: 'work_station', faceYaw: Math.PI },
+            { x: 81.2, z: -83.5, pause: 0.6 },
+            { x: 96.5, z: -86.6, pause: 3.0, workPose: 'work_station', faceYaw: Math.PI },
+            { x: 81.2, z: -83.5, pause: 0.6 },
+            { x: 71.2, z: -78.2, pause: 0.6 },
           ],
           prompt: 'Talk to Scrub Nurse Sophie (OR)',
-          msg: 'Passing sterile instruments to Dr. Valmont inside our separated Operating Room and restocking surgical trays from the Pharmacy!',
-          duty: 'I assist live surgeries inside the separated Operating Room alongside Chief Surgeon Valmont and Dr. Laurent.',
+          msg: 'Passing sterile instruments to Dr. Valmont inside our Trauma OR and picking up surgical trays from B1 CSSD and the Pharmacy!',
+          duty: 'I assist live surgeries inside the Trauma Operating Room alongside Chief Surgeon Valmont and Dr. Laurent.',
           gossip: 'I saw Head Nurse Amélie secretly writing fan mail to a mysterious royal violinist!',
           flirt: 'Scrubbed up and still charmed — only royalty could brighten a surgical theater like this.',
           clout: 1, isMedicalStaff: true,
         },
         {
-          id: 'nurse-elodie', role: 'nurse', name: 'Rehab Nurse Élodie', roleLabel: 'Garden Therapy & Ward Nurse',
-          x: 79.6, z: -29.8, y: 0.12, patrolR: 1.0, dressHex: '#e3f1ea', trimHex: '#2f7a58', hairStyle: 'riviera-bob',
+          id: 'nurse-elodie', role: 'nurse', name: 'Rehab Nurse Élodie', roleLabel: 'Healing Courtyard & Cafe Nurse',
+          x: 84.0, z: -91.0, y: 0.12, patrolR: 1.0, dressHex: '#e3f1ea', trimHex: '#2f7a58', hairStyle: 'riviera-bob',
           outfitId: 'equestrian-tailored', walkSpeed: 1.28,
           waypoints: [
-            { x: 79.6, z: -29.8, pause: 2.2 },
-            { x: 79.6, z: -33.6, pause: 3.4, workPose: 'work_station', faceYaw: 0 },
-            { x: 77.8, z: -35.8, pause: 3.2, workPose: 'work_examine', faceYaw: Math.PI * 0.5 },
-            { x: 79.6, z: -33.6, pause: 0.6 },
-            { x: 79.6, z: -29.8, pause: 0.6 },
-            { x: 79.6, z: -21.3, pause: 0.6 },
-            { x: 77.2, z: -21.3, pause: 3.0, workPose: 'work_examine', faceYaw: Math.PI },
-            { x: 79.6, z: -21.3, pause: 0.6 },
+            { x: 84.0, z: -91.0, pause: 1.4 },
+            { x: 84.0, z: -98.4, pause: 3.4, workPose: 'work_station', faceYaw: 0 },
+            { x: 81.4, z: -102.0, pause: 3.2, workPose: 'work_examine', faceYaw: Math.PI * 0.5 },
+            { x: 84.0, z: -91.0, pause: 0.6 },
+            { x: 76.5, z: -85.6, pause: 3.2, workPose: 'work_station', faceYaw: Math.PI },
+            { x: 81.2, z: -80.2, pause: 2.2 },
           ],
           prompt: 'Talk to Rehab Nurse Élodie',
-          msg: 'Patients stroll straight out the North corridor into Dr. Bellamy’s Green Healing Garden for sunshine and lavender tea!',
-          duty: 'I escort recovering patients between Ward Bays 01–03 and the outdoor Green Hospital Healing Gazebo.',
-          gossip: 'Honors student Celeste sneaks through the garden pavilion between high school quizzes just to admire the roses!',
+          msg: 'Patients stroll straight out the North Concourse into the Healing Courtyard Gazebo and Building 8 Hydrotherapy Pool!',
+          duty: 'I escort recovering patients between the Atrium Café, Healing Courtyard, and Rehabilitation Centre.',
+          gossip: 'Medical students from Building 5 sneak over to the Royal Café & Bakery for yuja tea between lectures!',
           flirt: 'Step outside into the courtyard breeze with me anytime, Princess.',
           clout: 1, isMedicalStaff: true,
         },
         // INPATIENT & WAITING HOSPITAL PATIENTS (Real Hospital Occupancy)
         {
-          id: 'patient-or-table', role: 'patient', name: 'Patient Henri (In Surgery)', roleLabel: 'Operating Room Surgical Patient',
-          x: 74.3, z: -26.18, y: 1.02, patrolR: 0, dressHex: '#6ea8c9', trimHex: '#ffffff', hairStyle: 'slick-gala',
+          id: 'patient-or-table', role: 'patient', name: 'Patient Henri (In Surgery)', roleLabel: 'Trauma OR Surgical Patient',
+          x: 66.5, z: -78.2, y: 0.98, patrolR: 0, dressHex: '#6ea8c9', trimHex: '#ffffff', hairStyle: 'slick-gala',
           outfitId: 'silk-robe-pajamas',
           stationaryPose: 'sleep', stationaryYaw: 0, rigOffsetY: 0.09, occupiesSpotId: 'hospital_exam',
-          vacatePos: { x: 71.8, y: 0.12, z: -25.8, yaw: 0 },
+          vacatePos: { x: 69.2, y: 0.12, z: -78.2, yaw: Math.PI * 0.5 },
           prompt: 'Check Patient Henri (OR Table)',
           msg: 'Zzz... resting peacefully under anesthesia while Chief Surgeon Valmont and Dr. Laurent operate.',
           duty: 'Undergoing a smooth cardiac valve procedure under the Skytron boom lights.',
@@ -1857,88 +1770,88 @@
           clout: 1, male: true, isCitizen: true,
         },
         {
-          id: 'patient-ward-1', role: 'patient', name: 'Patient Camille (Ward Bay 01)', roleLabel: 'Recovering Ward Inpatient',
-          x: 71.95, z: -22.22, y: 0.70, patrolR: 0, dressHex: '#dce8f2', trimHex: '#7da183', hairStyle: 'romantic-bun',
+          id: 'patient-ward-1', role: 'patient', name: 'Patient Camille (Observation 01)', roleLabel: 'Recovering Observation Patient',
+          x: 64.2, z: -65.32, y: 0.68, patrolR: 0, dressHex: '#dce8f2', trimHex: '#7da183', hairStyle: 'romantic-bun',
           outfitId: 'lace-nightgown',
           stationaryPose: 'sleep', stationaryYaw: 0, rigOffsetY: 0.09,
-          occupiesSpotId: 'hospital_bed_1', vacatePos: { x: 73.1, y: 0.12, z: -22.95, yaw: -Math.PI * 0.5 },
+          occupiesSpotId: 'hospital_bed_1', vacatePos: { x: 64.2, y: 0.12, z: -68.4, yaw: 0 },
           prompt: 'Visit Patient Camille (Bay 01)',
-          msg: 'Nurse Clara just adjusted my blankets and IV — these sage-green recovery bays are so calm!',
-          duty: 'Recovering overnight after a minor sprain; feel free to use Bay 02 or Bay 03 right beside me.',
-          gossip: 'Word around the ward is that the Crown Heiress is touring every room in person today!',
+          msg: 'Nurse Clara just adjusted my blankets and IV — these sage-oak Seoul Royal bays are so calm!',
+          duty: 'Recovering after a minor sprain; feel free to use Bay 02 or Bay 03 right beside me.',
+          gossip: 'Word around the ward is that the Crown Heiress is touring all 19 floors today!',
           flirt: 'A visit from the Princess already made my fever vanish!',
           clout: 2, isCitizen: true,
         },
         {
-          id: 'patient-er-2', role: 'patient', name: 'Patient Lucas (ER Bay 02)', roleLabel: 'Emergency Room Trauma Patient',
-          x: 74.35, z: -18.12, y: 0.70, patrolR: 0, dressHex: '#dce8f2', trimHex: '#a61f2e', hairStyle: 'wavy-curtain-shag',
+          id: 'patient-er-2', role: 'patient', name: 'Patient Lucas (ER Bay 02)', roleLabel: 'Emergency Trauma Patient',
+          x: 68.0, z: -71.92, y: 0.68, patrolR: 0, dressHex: '#dce8f2', trimHex: '#a61f2e', hairStyle: 'wavy-curtain-shag',
           outfitId: 'silk-robe-pajamas',
           stationaryPose: 'sleep', stationaryYaw: 0, rigOffsetY: 0.09,
-          occupiesSpotId: 'hospital_bed_5', vacatePos: { x: 75.5, y: 0.12, z: -18.85, yaw: -Math.PI * 0.5 },
+          occupiesSpotId: 'hospital_bed_5', vacatePos: { x: 68.0, y: 0.12, z: -70.4, yaw: 0 },
           prompt: 'Check on Patient Lucas (ER Bay 02)',
-          msg: 'Ow—thank goodness Dr. Vance brought me straight into this separated Emergency Room from the ambulance!',
+          msg: 'Ow—thank goodness Dr. Vance brought me straight into this separated Seoul Royal Emergency Room!',
           duty: 'Resting in ER Trauma Bay 02 after twisting an ankle racing scooters down Riviera Boulevard.',
           gossip: 'I saw someone driving a sleek Royal Convertible past the Pizza Place right before I tumbled!',
           flirt: 'Seeing Your Highness check on ER patients makes me feel lucky to be here!',
           clout: 2, male: true, isCitizen: true,
         },
         {
-          id: 'patient-vip-7', role: 'patient', name: 'Duke Armand (VIP Suite 07)', roleLabel: 'Walnut VIP Suite Inpatient',
-          x: 86.30, z: -17.67, y: 0.70, patrolR: 0, dressHex: '#f5efe2', trimHex: '#d4af55', hairStyle: 'slick-gala',
+          id: 'patient-vip-7', role: 'patient', name: 'Duke Armand (VIP Suite 07)', roleLabel: 'VIP Arrival Suite Inpatient',
+          x: 101.12, z: -69.2, y: 0.68, patrolR: 0, dressHex: '#f5efe2', trimHex: '#d4af55', hairStyle: 'slick-gala',
           outfitId: 'silk-robe-pajamas',
-          stationaryPose: 'sleep', stationaryYaw: 0, rigOffsetY: 0.09,
-          occupiesSpotId: 'hospital_bed_7', vacatePos: { x: 84.85, y: 0.12, z: -18.4, yaw: Math.PI * 0.5 },
+          stationaryPose: 'sleep', stationaryYaw: -Math.PI * 0.5, rigOffsetY: 0.09,
+          occupiesSpotId: 'hospital_bed_7', vacatePos: { x: 100.2, y: 0.12, z: -69.2, yaw: -Math.PI * 0.5 },
           prompt: 'Visit Duke Armand (VIP Suite 07)',
-          msg: 'Fluted walnut walls, twin ICU monitors, and Nurse Nadia’s chamomile tea — VIP Suite 07 beats half the villas in town!',
+          msg: 'Natural oak walls, twin ICU monitors, and Nurse Nadia’s chamomile tea — Seoul Royal VIP Suite 07 beats half the villas in town!',
           duty: 'Recovering comfortably in private VIP Suite 07 under Dr. Celeste’s attentive care.',
-          gossip: 'VIP Suite 06 right next door is spotless and reserved whenever Your Highness wants a private retreat.',
-          flirt: 'Your Highness visiting my private suite is the finest remedy in Versailles.',
+          gossip: 'VIP Suite 06 next door and the 11F VVIP Royal Suites are spotless whenever Your Highness wants a private check-in.',
+          flirt: 'Your Highness visiting my private suite is the finest remedy in the kingdom.',
           clout: 3, male: true, isCitizen: true,
         },
         {
-          id: 'patient-er-wait', role: 'patient', name: 'Citizen Claire (ER Waiting)', roleLabel: 'ER Triage Bench Patient',
-          x: 76.95, z: -17.72, y: 0.20, patrolR: 0, dressHex: '#b27c88', trimHex: '#faf2e6', hairStyle: 'riviera-bob',
+          id: 'patient-er-wait', role: 'patient', name: 'Citizen Claire (Atrium Waiting)', roleLabel: 'Atrium Lounge Patient',
+          x: 88.6, z: -71.5, y: 0.12, patrolR: 0, dressHex: '#b27c88', trimHex: '#faf2e6', hairStyle: 'riviera-bob',
           outfitId: 'riviera-resort-midi',
-          stationaryPose: 'sit', stationaryYaw: -Math.PI * 0.5, rigOffsetY: -0.45,
-          prompt: 'Chat with Citizen Claire (ER Waiting)',
-          msg: 'Dr. Marchetti is reviewing my chart right now at the ER Triage Desk — the new separated ER is so quick!',
-          duty: 'Waiting briefly on the ER bench for a quick bandage check before heading to Wallflour Bakery.',
-          gossip: 'Everyone is raving about the fresh honey cakes and croissants at the two new Bakeries!',
-          flirt: 'You look dazzling even beneath bright ER clinic lights, Princess!',
+          stationaryPose: 'sit', stationaryYaw: 0, rigOffsetY: -0.46,
+          prompt: 'Chat with Citizen Claire (Atrium Waiting)',
+          msg: 'The champagne-and-marble Seoul Royal Atrium makes waiting for my 2F specialist appointment feel like a five-star lounge!',
+          duty: 'Waiting comfortably by the indoor water feature before taking the glass elevator up to 2F Outpatients.',
+          gossip: 'Have you tried the warm brioche and Korean yuja tea at the Atrium Café yet?',
+          flirt: 'You look dazzling beneath the 5-storey skylight atrium, Princess!',
           clout: 1, isCitizen: true,
         },
         {
           id: 'patient-marc', role: 'citizen', name: 'Citizen Marc (Check-Up)', roleLabel: 'Hospital Outpatient Citizen',
-          x: 80.5, z: -25.0, y: 0.12, patrolR: 0.8, dressHex: '#506478', trimHex: '#f1d08a', hairStyle: 'wavy-curtain-shag',
+          x: 82.0, z: -64.4, y: 0.12, patrolR: 0.8, dressHex: '#506478', trimHex: '#f1d08a', hairStyle: 'wavy-curtain-shag',
           walkSpeed: 1.18,
           waypoints: [
-            { x: 80.5, z: -25.0, pause: 3.4, faceYaw: Math.PI * 0.5 },
-            { x: 79.5, z: -21.8, pause: 2.8, faceYaw: Math.PI * 0.5 },
-            { x: 79.2, z: -18.5, pause: 3.0, faceYaw: -Math.PI * 0.5 },
-            { x: 79.6, z: -16.8, pause: 2.6, faceYaw: 0 },
+            { x: 82.0, z: -64.4, pause: 3.4, faceYaw: Math.PI },
+            { x: 86.2, z: -65.2, pause: 2.8, faceYaw: Math.PI },
+            { x: 86.8, z: -78.0, pause: 3.0, faceYaw: -Math.PI * 0.5 },
+            { x: 76.5, z: -85.6, pause: 2.8, faceYaw: Math.PI },
           ],
           prompt: 'Speak to Citizen Marc (Check-Up)',
-          msg: 'Good morning, Your Highness! I came in from Elmwood Street for my free citizen medical check-up!',
-          duty: 'Visiting the Check-Up Desk — having the OR and ER separated makes the hospital feel so organized!',
-          gossip: 'Every citizen in the 3-Bedroom Houses and Stone Mansionettes loves the new Hospital Ambulance!',
+          msg: 'Good morning, Your Highness! I came in from Elmwood Street for my free health screening at Seoul Royal University Medical Centre!',
+          duty: 'Checking in at Main Reception before grabbing coffee at the Royal Café & Bakery.',
+          gossip: 'Every citizen in town is amazed by the new 8-building Seoul Royal campus and rooftop helipad!',
           flirt: 'Seeing the Crown Heiress visit town patients in person lifted my spirits more than any medicine!',
           clout: 2, male: true, isCitizen: true,
         },
         {
           id: 'patient-elise', role: 'citizen', name: 'Citizen Élise (Triage)', roleLabel: 'Hospital Citizen Visitor',
-          x: 79.6, z: -26.4, y: 0.12, patrolR: 0.9, dressHex: '#9d6b7c', trimHex: '#faf2e6', hairStyle: 'riviera-bob',
+          x: 84.0, z: -83.5, y: 0.12, patrolR: 0.9, dressHex: '#9d6b7c', trimHex: '#faf2e6', hairStyle: 'riviera-bob',
           walkSpeed: 1.2,
           waypoints: [
-            { x: 79.6, z: -26.4, pause: 2.8 },
-            { x: 79.6, z: -32.2, pause: 2.6 },
-            { x: 81.8, z: -34.6, pause: 3.2 },
-            { x: 77.6, z: -34.6, pause: 3.0 },
+            { x: 84.0, z: -83.5, pause: 2.8 },
+            { x: 84.0, z: -91.0, pause: 0.6 },
+            { x: 86.5, z: -102.0, pause: 3.2 },
+            { x: 81.5, z: -102.0, pause: 3.0 },
           ],
           prompt: 'Talk to Citizen Élise (Hospital)',
-          msg: 'Head Nurse Amélie just checked my heartbeat — now I am strolling out to the Green Hospital Healing Garden!',
-          duty: 'Collecting my annual citizen health clearance before meeting friends at Palazzo Napoli Pizza Place.',
-          gossip: 'Wait until you see the new checkered tiles, glowing menu board, and booths inside Palazzo Napoli Pizzeria!',
-          flirt: 'Only you could make a hospital visit look like a cover shoot, Princess!',
+          msg: 'Head Nurse Amélie just checked my heartbeat — now I am strolling out to the Healing Courtyard Garden!',
+          duty: 'Collecting my annual citizen health clearance before visiting the Healing Courtyard.',
+          gossip: 'Doctors in Building 8 even let recovering patients swim inside the warm Hydrotherapy Pool!',
+          flirt: 'Only you could make a hospital visit look like a royal gala, Princess!',
           clout: 1, isCitizen: true,
         },
         {
@@ -1949,21 +1862,25 @@
             { x: -18.0, z: -13.5, pause: 1.4 },
             { x: 35.0, z: -13.5, pause: 0.6 },
             { x: 79.6, z: -15.0, pause: 0.6 },
-            { x: 80.5, z: -24.6, pause: 3.6, workPose: 'converse', faceYaw: Math.PI * 0.5 },
-            { x: 79.6, z: -21.3, pause: 0.4 },
-            { x: 76.65, z: -21.3, pause: 0.4 },
-            { x: 76.65, z: -22.22, pause: 6.5, workPose: 'sleep', yOverride: 0.70, rigOffsetY: 0.09, faceYaw: 0, lockSpotId: 'hospital_bed_3' },
-            { x: 76.65, z: -21.3, pause: 0.4 },
-            { x: 79.6, z: -21.3, pause: 0.4 },
+            { x: 79.6, z: -56.0, pause: 0.6 },
+            { x: 84.0, z: -61.0, pause: 0.5 },
+            { x: 84.0, z: -65.0, pause: 3.2, workPose: 'converse', faceYaw: Math.PI },
+            { x: 75.4, z: -67.5, pause: 0.4 },
+            { x: 70.2, z: -67.5, pause: 0.4 },
+            { x: 70.2, z: -65.32, pause: 6.5, workPose: 'sleep', yOverride: 0.68, rigOffsetY: 0.09, faceYaw: 0, lockSpotId: 'hospital_bed_3' },
+            { x: 70.2, z: -67.5, pause: 0.4 },
+            { x: 75.4, z: -67.5, pause: 0.4 },
+            { x: 84.0, z: -61.0, pause: 0.5 },
+            { x: 79.6, z: -56.0, pause: 0.6 },
             { x: 79.6, z: -15.2, pause: 1.2 },
             { x: 32.0, z: -13.5, pause: 1.2 },
             { x: -18.0, z: -13.5, pause: 3.5 },
           ],
           prompt: 'Talk to Citizen Olivier (Outpatient)',
-          msg: 'I walked down Riviera Way to Hôpital Royal for my check-up and bed rest in Bay 03 — now heading home feeling brand new!',
-          duty: 'Coming and going between the suburban blocks and Hôpital Royal Check-Up Desk.',
-          gossip: 'Emergency responders at the separated ER Wing stabilized three neighborhood residents this morning!',
-          flirt: 'Walking down the boulevard feels twice as bright when the Princess waves!',
+          msg: 'I walked up the Seoul Royal Boulevard for my check-up and bed rest in Observation Bay 03 — now heading home feeling brand new!',
+          duty: 'Coming and going between the suburban blocks and Seoul Royal Main Reception.',
+          gossip: 'Emergency responders at the West ER Wing stabilized three neighborhood residents this morning!',
+          flirt: 'Walking down the hospital boulevard feels twice as bright when the Princess waves!',
           clout: 1, male: true, isCitizen: true,
         },
         {
@@ -1973,44 +1890,44 @@
           waypoints: [
             { x: 56.0, z: 2.0, pause: 1.6 },
             { x: 79.6, z: -13.5, pause: 0.6 },
-            { x: 79.6, z: -18.5, pause: 0.6 },
-            { x: 76.0, z: -18.5, pause: 0.4 },
-            { x: 76.95, z: -16.88, pause: 4.5, workPose: 'sit', yOverride: 0.20, rigOffsetY: -0.45, faceYaw: -Math.PI * 0.5 },
-            { x: 76.0, z: -18.5, pause: 0.4 },
-            { x: 79.6, z: -18.5, pause: 0.4 },
-            { x: 79.6, z: -29.8, pause: 0.6 },
-            { x: 79.6, z: -34.2, pause: 4.2, workPose: 'converse', faceYaw: 0 },
+            { x: 79.6, z: -56.0, pause: 0.6 },
+            { x: 84.0, z: -61.0, pause: 0.5 },
+            { x: 81.2, z: -76.2, pause: 0.6 },
+            { x: 84.0, z: -91.0, pause: 0.5 },
+            { x: 84.0, z: -98.4, pause: 4.2, workPose: 'converse', faceYaw: 0 },
+            { x: 84.0, z: -91.0, pause: 0.5 },
+            { x: 81.2, z: -76.2, pause: 0.6 },
+            { x: 84.0, z: -61.0, pause: 0.5 },
+            { x: 79.6, z: -56.0, pause: 0.6 },
             { x: 79.6, z: -15.2, pause: 0.6 },
             { x: 56.0, z: 2.0, pause: 3.2 },
           ],
           prompt: 'Talk to Resident Noémie (Hospital Visitor)',
-          msg: 'I stroll up from East Avenue into Hôpital Royal whenever I need Dr. Marchetti’s triage desk and fresh garden air!',
-          duty: 'Visiting ER triage, relaxing in the Green Healing Courtyard, then walking back into town.',
-          gossip: 'Everyone in town can watch patients walking in, resting in the wards, and getting discharged!',
+          msg: 'I stroll up from East Avenue through Seoul Royal’s Atrium whenever I want fresh air in the Healing Courtyard!',
+          duty: 'Checking in at the Atrium, relaxing in the Healing Courtyard, then walking back into town.',
+          gossip: 'Everyone in town can watch patients walking in, using the lifts across 19 floors, and discharging cured!',
           flirt: 'It is comforting knowing the Crown Heiress keeps the hospital doors open to all residents!',
           clout: 1, isCitizen: true,
         },
         {
           id: 'patient-emergency', role: 'patient', name: 'Emergency Resident Mateo', roleLabel: 'ER Ambulance Arrival Patient',
-          x: 68.5, z: -13.5, y: 0.0, patrolR: 1.2, dressHex: '#c84b59', trimHex: '#ffffff', hairStyle: 'wavy-curtain-shag',
+          x: 79.6, z: -13.5, y: 0.0, patrolR: 1.2, dressHex: '#c84b59', trimHex: '#ffffff', hairStyle: 'wavy-curtain-shag',
           walkSpeed: 1.32,
           waypoints: [
-            { x: 68.5, z: -13.5, pause: 3.5 },
-            { x: 79.6, z: -15.5, pause: 1.2 },
-            { x: 79.6, z: -18.5, pause: 0.5 },
-            { x: 75.8, z: -18.5, pause: 0.5 },
-            { x: 75.8, z: -17.25, pause: 0.4 },
-            { x: 72.0, z: -17.25, pause: 0.4 },
-            { x: 72.0, z: -18.12, pause: 8.0, workPose: 'sleep', yOverride: 0.70, rigOffsetY: 0.09, faceYaw: 0, lockSpotId: 'hospital_bed_4' },
-            { x: 72.0, z: -17.25, pause: 0.4 },
-            { x: 75.8, z: -17.25, pause: 0.4 },
-            { x: 75.8, z: -18.5, pause: 0.6 },
-            { x: 79.6, z: -18.5, pause: 0.6 },
-            { x: 79.6, z: -15.0, pause: 1.2 },
-            { x: 68.5, z: -13.5, pause: 4.0 },
+            { x: 79.6, z: -13.5, pause: 3.5 },
+            { x: 79.6, z: -54.0, pause: 0.6 },
+            { x: 67.5, z: -58.5, pause: 0.5 },
+            { x: 67.5, z: -61.0, pause: 0.4 },
+            { x: 65.5, z: -69.5, pause: 0.4 },
+            { x: 64.5, z: -71.92, pause: 8.0, workPose: 'sleep', yOverride: 0.68, rigOffsetY: 0.09, faceYaw: 0, lockSpotId: 'hospital_bed_4' },
+            { x: 65.5, z: -69.5, pause: 0.4 },
+            { x: 67.5, z: -61.0, pause: 0.4 },
+            { x: 67.5, z: -58.5, pause: 0.5 },
+            { x: 79.6, z: -54.0, pause: 0.6 },
+            { x: 79.6, z: -13.5, pause: 4.0 },
           ],
           prompt: 'Check on ER Resident Mateo',
-          msg: 'The separated ER doctors and nurses stabilized my vitals fast — thank goodness Hôpital Royal is right down the avenue!',
+          msg: 'The Seoul Royal ER doctors and nurses stabilized my vitals fast — thank goodness the Emergency Centre is open 24 hours!',
           duty: 'Arriving for urgent ER Bay 01 care during ambulance calls and discharging once cleared.',
           gossip: 'Watch Dr. Vance and Nurse Clara rush right to Bay 01 whenever an emergency is called!',
           flirt: 'Seeing the Princess visit the ER wing gave me an instant recovery boost!',
@@ -2046,7 +1963,7 @@
             { x: -95.4, z: -23.9, pause: 4.0, workPose: 'cook', faceYaw: Math.PI },
             { x: -95.4, z: -21.2, pause: 0.5 },
             { x: -91.5, z: -21.2, pause: 0.5 },
-            { x: -90.68, z: -19.4, pause: 4.2, workPose: 'sofa', yOverride: 0.20, rigOffsetY: -0.45, faceYaw: -Math.PI * 0.5, lockSpotId: 'mansionette_2_sofa' },
+            { x: -90.68, z: -19.4, pause: 4.2, workPose: 'sofa', yOverride: 0.12, rigOffsetY: -0.46, faceYaw: -Math.PI * 0.5, lockSpotId: 'mansionette_2_sofa' },
             { x: -91.6, z: -17.6, pause: 0.5 },
             { x: -95.5, z: -17.6, pause: 0.5 },
             { x: -95.5, z: -14.5, pause: 0.5 },
@@ -2486,12 +2403,12 @@
           walkSpeed: 1.18,
           waypoints: [
             { x: -79.4, z: 6.1, pause: 4.2, workPose: 'cook', faceYaw: Math.PI },
-            { x: -79.4, z: 8.26, pause: 4.8, workPose: 'eat', yOverride: 0.20, rigOffsetY: -0.45, faceYaw: Math.PI, lockSpotId: 'mid_house_1_island' },
+            { x: -79.4, z: 8.26, pause: 4.8, workPose: 'eat', yOverride: 0.12, rigOffsetY: -0.20, faceYaw: Math.PI, lockSpotId: 'mid_house_1_island' },
             { x: -81.15, z: 8.26, pause: 0.4 },
             { x: -81.15, z: 12.0, pause: 5.0, workPose: 'toddler_watch', faceYaw: Math.PI * 0.5 },
             { x: -81.15, z: 13.38, pause: 0.4 },
             { x: -79.2, z: 13.38, pause: 0.4 },
-            { x: -79.2, z: 14.28, pause: 4.0, workPose: 'sofa', yOverride: 0.20, rigOffsetY: -0.45, faceYaw: Math.PI, lockSpotId: 'mid_house_1_sofa' },
+            { x: -79.2, z: 14.28, pause: 4.0, workPose: 'sofa', yOverride: 0.12, rigOffsetY: -0.46, faceYaw: Math.PI, lockSpotId: 'mid_house_1_sofa' },
             { x: -79.2, z: 13.38, pause: 0.4 },
             { x: -81.15, z: 13.38, pause: 0.4 },
             { x: -81.15, z: 9.8, pause: 0.5 },
@@ -2517,7 +2434,7 @@
             { x: -75.2, z: 9.8, pause: 0.5 },
             { x: -77.4, z: 9.8, pause: 0.5 },
             { x: -77.4, z: 8.26, pause: 0.4 },
-            { x: -78.58, z: 8.26, pause: 4.4, workPose: 'eat', yOverride: 0.20, rigOffsetY: -0.45, faceYaw: Math.PI, lockSpotId: 'mid_house_1_island' },
+            { x: -78.58, z: 8.26, pause: 4.4, workPose: 'eat', yOverride: 0.12, rigOffsetY: -0.20, faceYaw: Math.PI, lockSpotId: 'mid_house_1_island' },
             { x: -80.8, z: 8.26, pause: 0.4 },
             { x: -80.6, z: 13.4, pause: 3.8, workPose: 'play_kid', faceYaw: Math.PI },
             { x: -80.8, z: 9.8, pause: 0.5 },
@@ -2556,11 +2473,11 @@
             { x: -81.15, z: 30.7, pause: 5.0, workPose: 'toddler_watch', faceYaw: Math.PI * 0.5 },
             { x: -81.15, z: 24.8, pause: 0.4 },
             { x: -79.4, z: 24.8, pause: 4.2, workPose: 'cook', faceYaw: Math.PI },
-            { x: -79.4, z: 26.96, pause: 4.8, workPose: 'eat', yOverride: 0.20, rigOffsetY: -0.45, faceYaw: Math.PI, lockSpotId: 'mid_house_2_island' },
+            { x: -79.4, z: 26.96, pause: 4.8, workPose: 'eat', yOverride: 0.12, rigOffsetY: -0.20, faceYaw: Math.PI, lockSpotId: 'mid_house_2_island' },
             { x: -81.15, z: 26.96, pause: 0.4 },
             { x: -81.15, z: 32.08, pause: 0.4 },
             { x: -79.2, z: 32.08, pause: 0.4 },
-            { x: -79.2, z: 32.98, pause: 3.8, workPose: 'sofa', yOverride: 0.20, rigOffsetY: -0.45, faceYaw: Math.PI, lockSpotId: 'mid_house_2_sofa' },
+            { x: -79.2, z: 32.98, pause: 3.8, workPose: 'sofa', yOverride: 0.12, rigOffsetY: -0.46, faceYaw: Math.PI, lockSpotId: 'mid_house_2_sofa' },
             { x: -79.2, z: 32.08, pause: 0.4 },
             { x: -81.15, z: 32.08, pause: 0.4 },
             { x: -81.15, z: 28.5, pause: 0.5 },
@@ -2602,7 +2519,7 @@
             { x: -75.2, z: 28.5, pause: 0.5 },
             { x: -77.4, z: 28.5, pause: 0.5 },
             { x: -77.4, z: 26.96, pause: 0.4 },
-            { x: -78.58, z: 26.96, pause: 4.5, workPose: 'eat', yOverride: 0.20, rigOffsetY: -0.45, faceYaw: Math.PI, lockSpotId: 'mid_house_2_island' },
+            { x: -78.58, z: 26.96, pause: 4.5, workPose: 'eat', yOverride: 0.12, rigOffsetY: -0.20, faceYaw: Math.PI, lockSpotId: 'mid_house_2_island' },
             { x: -80.8, z: 26.96, pause: 0.4 },
             { x: -80.6, z: 32.0, pause: 3.4, workPose: 'play_kid', faceYaw: Math.PI },
             { x: -80.8, z: 28.5, pause: 0.5 },
@@ -2622,11 +2539,11 @@
           walkSpeed: 1.18,
           waypoints: [
             { x: -107.4, z: 6.1, pause: 4.2, workPose: 'cook', faceYaw: Math.PI },
-            { x: -107.4, z: 8.26, pause: 4.8, workPose: 'eat', yOverride: 0.20, rigOffsetY: -0.45, faceYaw: Math.PI, lockSpotId: 'mid_house_3_island' },
+            { x: -107.4, z: 8.26, pause: 4.8, workPose: 'eat', yOverride: 0.12, rigOffsetY: -0.20, faceYaw: Math.PI, lockSpotId: 'mid_house_3_island' },
             { x: -109.15, z: 8.26, pause: 0.4 },
             { x: -109.15, z: 13.38, pause: 3.4, workPose: 'read', faceYaw: Math.PI * 0.5 },
             { x: -107.2, z: 13.38, pause: 0.4 },
-            { x: -107.2, z: 14.28, pause: 4.4, workPose: 'sofa', yOverride: 0.20, rigOffsetY: -0.45, faceYaw: Math.PI, lockSpotId: 'mid_house_3_sofa' },
+            { x: -107.2, z: 14.28, pause: 4.4, workPose: 'sofa', yOverride: 0.12, rigOffsetY: -0.46, faceYaw: Math.PI, lockSpotId: 'mid_house_3_sofa' },
             { x: -107.2, z: 13.38, pause: 0.4 },
             { x: -109.15, z: 13.38, pause: 0.4 },
             { x: -109.15, z: 9.8, pause: 0.5 },
@@ -2652,7 +2569,7 @@
             { x: -103.2, z: 9.8, pause: 0.5 },
             { x: -105.4, z: 9.8, pause: 0.5 },
             { x: -105.4, z: 8.26, pause: 0.4 },
-            { x: -106.58, z: 8.26, pause: 4.4, workPose: 'eat', yOverride: 0.20, rigOffsetY: -0.45, faceYaw: Math.PI, lockSpotId: 'mid_house_3_island' },
+            { x: -106.58, z: 8.26, pause: 4.4, workPose: 'eat', yOverride: 0.12, rigOffsetY: -0.20, faceYaw: Math.PI, lockSpotId: 'mid_house_3_island' },
             { x: -108.8, z: 8.26, pause: 0.4 },
             { x: -108.6, z: 13.4, pause: 3.6, workPose: 'play_kid', faceYaw: Math.PI },
             { x: -108.8, z: 9.8, pause: 0.5 },
@@ -2679,7 +2596,7 @@
             { x: -79.4, z: -23.3, pause: 0.4 },
             { x: -79.4, z: -17.6, pause: 0.4 },
             { x: -74.7, z: -17.6, pause: 0.4 },
-            { x: -74.68, z: -19.4, pause: 4.0, workPose: 'sofa', yOverride: 0.20, rigOffsetY: -0.45, faceYaw: -Math.PI * 0.5, lockSpotId: 'mansionette_1_sofa' },
+            { x: -74.68, z: -19.4, pause: 4.0, workPose: 'sofa', yOverride: 0.12, rigOffsetY: -0.46, faceYaw: -Math.PI * 0.5, lockSpotId: 'mansionette_1_sofa' },
             { x: -74.7, z: -17.6, pause: 0.4 },
           ],
           prompt: 'Visit Margaux (Mansionette #1)',
@@ -3323,10 +3240,10 @@
         },
         {
           id: 'patron-library-gabriel', role: 'citizen', name: 'Gabriel (Library Scholar)', roleLabel: 'Public Library Reader',
-          x: -202.0, z: 32.2, y: 0.12, patrolR: 1.0, dressHex: '#4f3a2c', trimHex: '#e6d3b3', hairStyle: 'slick-gala',
+          x: -203.02, z: 32.2, y: 0.12, patrolR: 1.0, dressHex: '#4f3a2c', trimHex: '#e6d3b3', hairStyle: 'slick-gala',
           walkSpeed: 1.08,
           waypoints: [
-            { x: -202.0, z: 32.2, pause: 5.5, workPose: 'sit_read', yOverride: 0.56, rigOffsetY: -0.44, faceYaw: 0 },
+            { x: -203.02, z: 32.2, pause: 5.5, workPose: 'sit_read', yOverride: 0.12, rigOffsetY: -0.45, faceYaw: Math.PI * 0.5 },
             { x: -205.0, z: 34.6, pause: 3.8, workPose: 'read', faceYaw: Math.PI },
           ],
           prompt: 'Chat with Gabriel (Public Library)',
@@ -3341,8 +3258,8 @@
           x: -204.2, z: 10.4, y: 0.12, patrolR: 1.0, dressHex: '#b34f72', trimHex: '#fff2e6', hairStyle: 'marie-updo',
           walkSpeed: 1.05,
           waypoints: [
-            { x: -204.2, z: 10.4, pause: 5.0, workPose: 'powder', yOverride: 0.18, rigOffsetY: -0.45, faceYaw: Math.PI },
-            { x: -198.2, z: 8.2, pause: 4.5, workPose: 'sofa', yOverride: 0.12, rigOffsetY: -0.45, faceYaw: -Math.PI * 0.5 },
+            { x: -204.2, z: 10.4, pause: 5.0, workPose: 'powder', yOverride: 0.12, rigOffsetY: -0.46, faceYaw: Math.PI },
+            { x: -198.2, z: 8.2, pause: 4.5, workPose: 'sofa', yOverride: 0.12, rigOffsetY: -0.46, faceYaw: -Math.PI * 0.5 },
           ],
           prompt: 'Gossip with Natalia (Lumina Salon)',
           msg: 'Rosewater facials and silk blowouts at Lumina Beauty Salon — never miss my Tuesday glam appointment!',
@@ -3409,7 +3326,9 @@
             { x: 112.75, z: 35.6, pause: 4.0, workPose: 'work_station', faceYaw: Math.PI },
             { x: 114.2, z: 37.6, pause: 3.0, workPose: 'stargaze', faceYaw: Math.PI * 0.5 },
             { x: 112.0, z: 37.6, pause: 0.5 },
-            { x: 112.2, z: 41.5, pause: 3.8, workPose: 'eat', faceYaw: Math.PI * 0.5 },
+            { x: 112.3, z: 42.6, pause: 0.4 },
+            { x: 113.5, z: 42.6, pause: 4.5, workPose: 'sofa', yOverride: 11.54, rigOffsetY: -0.50, faceYaw: Math.PI * 0.5 },
+            { x: 112.3, z: 42.6, pause: 0.4 },
             { x: 112.0, z: 37.6, pause: 0.5 },
           ],
           prompt: 'Hang Out with Chloé (4F Arcade & Cinema)',
@@ -3424,7 +3343,7 @@
           x: 173.5, z: 9.2, y: 0.12, patrolR: 1.0, dressHex: '#5c182a', trimHex: '#e6c373', hairStyle: 'slick-gala',
           walkSpeed: 1.15,
           waypoints: [
-            { x: 173.5, z: 9.2, pause: 5.5, workPose: 'sofa', yOverride: 0.24, rigOffsetY: -0.46, faceYaw: 0 },
+            { x: 173.5, z: 9.2, pause: 5.5, workPose: 'sofa', yOverride: 0.12, rigOffsetY: -0.46, faceYaw: 0 },
             { x: 175.0, z: 7.0, pause: 3.2, workPose: 'eat', faceYaw: Math.PI },
           ],
           prompt: 'Chat with Julian (Grand Cinema)',
@@ -5216,11 +5135,11 @@
           id: 'checkup_desk_patient',
           label: 'Hospital Check-Up',
           pose: 'converse',
-          anchor: { x: 80.5, y: 0.12, z: -25.0, yaw: Math.PI * 0.5, floorY: 0.12, exitX: 80.2, exitZ: -24.2, exitYaw: 0 },
+          anchor: { x: 84.0, y: 0.12, z: -65.2, yaw: Math.PI, floorY: 0.12, exitX: 84.0, exitZ: -63.8, exitYaw: 0 },
           statusText: 'Dr. Moreau & Nurse Amélie are checking your vitals...',
         };
-        let docPos = { x: 81.1, y: 0.12, z: -24.1, yaw: -0.3 };
-        let nursePos = { x: 81.1, y: 0.12, z: -25.9, yaw: -Math.PI + 0.3 };
+        let docPos = { x: 83.2, y: 0.12, z: -65.2, yaw: Math.PI * 0.5 };
+        let nursePos = { x: 84.8, y: 0.12, z: -65.2, yaw: -Math.PI * 0.5 };
 
         if (mode === 'or') {
           doc = getActorById('surgeon-valmont') || doc;
@@ -5229,11 +5148,11 @@
             id: 'hospital_exam_patient',
             label: 'OR Telemetry Scan',
             pose: 'sleep',
-            anchor: { x: 74.3, y: 1.02, z: -26.18, yaw: 0, rigOffsetY: 0.09, floorY: 0.12, exitX: 73.1, exitZ: -25.6, exitYaw: 0 },
+            anchor: { x: 66.5, y: 0.98, z: -78.2, yaw: 0, rigOffsetY: 0.09, floorY: 0.12, exitX: 69.2, exitZ: -78.2, exitYaw: Math.PI * 0.5 },
             statusText: 'Surgeon Valmont & Nurse Sophie performing telemetry scan...',
           };
-          docPos = { x: 72.9, y: 0.12, z: -26.9, yaw: Math.PI * 0.5 };
-          nursePos = { x: 75.7, y: 0.12, z: -26.9, yaw: -Math.PI * 0.5 };
+          docPos = { x: 68.4, y: 0.12, z: -78.6, yaw: -Math.PI * 0.5 };
+          nursePos = { x: 68.4, y: 0.12, z: -77.6, yaw: -Math.PI * 0.5 };
         } else if (mode === 'er') {
           doc = getActorById('er-doctor-vance') || doc;
           nurse = getActorById('nurse-clara') || nurse;
@@ -5241,13 +5160,13 @@
             id: 'hospital_bed_4_er_checkup',
             label: 'ER Doctor Check-Up',
             pose: 'sleep',
-            anchor: { x: 72.0, y: 0.70, z: -18.12, yaw: 0, rigOffsetY: 0.09, floorY: 0.12, exitX: 73.1, exitZ: -18.6, exitYaw: 0 },
+            anchor: { x: 64.5, y: 0.68, z: -71.92, yaw: 0, rigOffsetY: 0.09, floorY: 0.12, exitX: 65.7, exitZ: -71.4, exitYaw: 0 },
             statusText: 'ER Dr. Vance & Nurse Clara checking trauma vitals in ER Bay 01...',
           };
           const erPatPrev = getActorById('patient-emergency');
           if (erPatPrev && erPatPrev.summon) erPatPrev.summon = null;
-          docPos = { x: 73.15, y: 0.12, z: -18.55, yaw: -Math.PI * 0.75 };
-          nursePos = { x: 70.95, y: 0.12, z: -18.55, yaw: Math.PI * 0.75 };
+          docPos = { x: 65.8, y: 0.12, z: -72.0, yaw: -Math.PI * 0.5 };
+          nursePos = { x: 64.5, y: 0.12, z: -70.6, yaw: Math.PI };
         } else if (mode === 'vaccine') {
           doc = getActorById('doctor-moreau') || doc;
           nurse = getActorById('nurse-amelie') || nurse;
@@ -5255,11 +5174,11 @@
             id: 'clinic_vaccine_checkup',
             label: 'Clinic Screening',
             pose: 'converse',
-            anchor: { x: 77.0, y: 0.12, z: -25.6, yaw: Math.PI, floorY: 0.12, exitX: 77.0, exitZ: -24.6, exitYaw: 0 },
+            anchor: { x: 78.5, y: 0.12, z: -63.3, yaw: Math.PI, floorY: 0.12, exitX: 78.5, exitZ: -62.4, exitYaw: 0 },
             statusText: 'Nurse Amélie & Dr. Moreau administering immunity screening...',
           };
-          docPos = { x: 77.8, y: 0.12, z: -26.1, yaw: -Math.PI * 0.35 };
-          nursePos = { x: 76.2, y: 0.12, z: -26.1, yaw: Math.PI * 0.35 };
+          docPos = { x: 77.6, y: 0.12, z: -63.4, yaw: Math.PI * 0.5 };
+          nursePos = { x: 79.4, y: 0.12, z: -63.4, yaw: -Math.PI * 0.5 };
         }
 
         if (interactMgr) {
@@ -5301,14 +5220,14 @@
             logCheckup('ER Doctor & Nurse Stabilization Complete');
             g.toast('ER Doctor & Nurse stabilized your vitals! (+85 Energy, +50 Bath)');
           } else if (mode === 'vaccine') {
-            if (window.CrownNeeds) window.CrownNeeds.applyBoost({ energy: 60, hygiene: 40, composure: 12 });
+            if (window.CrownNeeds) window.CrownNeeds.applyBoost({ energy: 65, hygiene: 40, composure: 12 });
             logCheckup('Annual Immunity Booster · Cleared');
-            g.toast('Immunity Booster & Screening complete! (+60 Energy, +40 Hygiene)');
+            g.toast('Immunity Booster & Screening complete! (+65 Energy, +40 Hygiene)');
           } else {
-            if (window.CrownNeeds) window.CrownNeeds.applyBoost({ energy: 35, hygiene: 25, composure: 15, hunger: 10 });
+            if (window.CrownNeeds) window.CrownNeeds.applyBoost({ energy: 40, hygiene: 30, composure: 18, hunger: 10 });
             logCheckup('BP 112/72 · Pulse 68 bpm · Full Clearance');
             if (g.reputation) g.reputation.clout = Math.min(100, (g.reputation.clout || 50) + 3);
-            g.toast('Medical Check-Up complete! Vitals 112/72 · +35 Energy, +25 Hygiene, +3 Clout.');
+            g.toast('Medical Check-Up complete! Vitals 112/72 · +40 Energy, +30 Hygiene, +3 Clout.');
           }
           if (interactMgr && patientSpec.pose === 'converse') {
             interactMgr.stopActivity(false);
@@ -5331,22 +5250,23 @@
         if (!erPat) return;
         emergencyActiveTimer = 16;
         emergencyCooldown = 78;
+        window.CrownEmergencyActiveUntil = performance.now() + 18000;
         const epPos = erPat.mesh.root.position;
-        if (Math.hypot(epPos.x - 79.6, epPos.z - -15.5) > 22) {
-          epPos.set(81.5, 0.0, -14.2);
+        if (Math.hypot(epPos.x - 67.5, epPos.z - -58.0) > 20) {
+          epPos.set(67.5, 0.0, -56.5);
         }
         const patWps = [];
-        if (epPos.z > -16.5) patWps.push({ x: 79.6, z: -15.5 });
-        if (epPos.x >= 78.0) patWps.push({ x: 79.6, z: -18.5 }, { x: 75.8, z: -18.5 }, { x: 75.8, z: -17.25 });
-        else if (epPos.x > 73.5) patWps.push({ x: 75.8, z: -17.25 });
-        patWps.push({ x: 72.0, z: -17.25 });
+        if (epPos.z > -60.5) patWps.push({ x: 67.5, z: -61.0 });
+        if (epPos.x >= 75.0) patWps.push({ x: 75.4, z: -67.5 }, { x: 66.0, z: -69.5 });
+        else patWps.push({ x: 65.5, z: -69.5 });
+        patWps.push({ x: 64.5, z: -70.6 });
         erPat.summon = {
           active: true,
           waypoints: patWps,
           wpIdx: 0,
-          targetX: 72.0,
-          targetY: 0.70,
-          targetZ: -18.12,
+          targetX: 64.5,
+          targetY: 0.68,
+          targetZ: -71.92,
           pose: 'sleep',
           holdProp: null,
           follow: false,
@@ -5355,22 +5275,22 @@
           firedArrive: false,
           rigOffsetY: 0.09,
           faceYaw: 0,
-          yOverride: 0.70,
+          yOverride: 0.68,
         };
         function makeErStaffWps(actObj) {
           const p = actObj.mesh.root.position;
-          if (p.x >= 78.0) {
-            return [{ x: 78.6, z: -18.5 }, { x: 75.8, z: -18.5 }, { x: 75.8, z: -17.25 }];
+          if (p.x >= 75.6) {
+            return [{ x: 75.4, z: -67.5 }, { x: 66.5, z: -69.5 }];
           }
-          if (p.z < -19.8) {
-            return [{ x: 75.8, z: -17.25 }];
+          if (p.z < -74.0) {
+            return [{ x: 69.8, z: -74.5 }, { x: 66.5, z: -71.0 }];
           }
           return null;
         }
         if (drVance) {
           drVance.summon = {
             active: true, waypoints: makeErStaffWps(drVance), wpIdx: 0,
-            targetX: 73.18, targetY: 0.12, targetZ: -18.4,
+            targetX: 65.8, targetY: 0.12, targetZ: -72.0,
             pose: 'work_examine', holdProp: 'instrument', follow: false, timer: 15.5, arrived: false, firedArrive: false,
             faceYaw: -Math.PI * 0.5,
           };
@@ -5379,7 +5299,7 @@
         if (drMarch) {
           drMarch.summon = {
             active: true, waypoints: makeErStaffWps(drMarch), wpIdx: 0,
-            targetX: 73.18, targetY: 0.12, targetZ: -17.4,
+            targetX: 65.8, targetY: 0.12, targetZ: -70.8,
             pose: 'work_station', holdProp: 'chart', follow: false, timer: 15.5, arrived: false, firedArrive: false,
             faceYaw: -Math.PI * 0.75,
           };
@@ -5388,14 +5308,14 @@
         if (nurseCl) {
           nurseCl.summon = {
             active: true, waypoints: makeErStaffWps(nurseCl), wpIdx: 0,
-            targetX: 72.0, targetY: 0.12, targetZ: -17.35,
+            targetX: 64.5, targetY: 0.12, targetZ: -70.6,
             pose: 'work_operate', holdProp: 'instrument', follow: false, timer: 15.5, arrived: false, firedArrive: false,
             faceYaw: Math.PI,
           };
           setActorPropVisible(nurseCl, 'instrument');
         }
-        if (manual || Math.hypot(playerCtrl.actor.root.position.x - 79.6, playerCtrl.actor.root.position.z - -21.0) < 62) {
-          g.toast('LIVE EMERGENCY: Resident rushing into Hôpital Royal ER Bay 01 — ER Doctors & Nurses responding!');
+        if (manual || Math.hypot(playerCtrl.actor.root.position.x - 75.0, playerCtrl.actor.root.position.z - -67.0) < 62) {
+          g.toast('LIVE EMERGENCY: Resident rushing into Seoul Royal ER Bay 01 — ER Doctors & Nurses responding!');
         }
       }
 
@@ -5404,7 +5324,7 @@
         { id: 'palace', title: 'Grand Château Portico', x: 0, z: 5.5, yaw: Math.PI * 0.5 },
         { id: 'hotel', title: 'Grand Hôtel Montieri & Valet Lot', x: 125.0, z: 9.8, yaw: Math.PI * 0.5 },
         { id: 'bakery', title: 'Wallflour & Maison Brioche Bakery', x: -84.0, z: 48.0, yaw: -Math.PI * 0.5 },
-        { id: 'hospital', title: 'Hôpital Royal & Emergency ER', x: 86.2, z: -10.5, yaw: Math.PI * 0.5 },
+        { id: 'hospital', title: 'Seoul Royal University Medical Centre', x: 79.6, z: -54.0, yaw: Math.PI * 0.5 },
         { id: 'pizza', title: 'Palazzo Napoli Pizzeria', x: -139.0, z: 48.0, yaw: -Math.PI * 0.5 },
         { id: 'club', title: 'Club Couronne Privé Nightclub', x: 133.6, z: 48.0, yaw: Math.PI * 0.5 },
         { id: 'pool', title: 'Villa Azure Resort Pool', x: 79.6, z: 19.2, yaw: Math.PI * 0.5 },
@@ -5481,6 +5401,8 @@
         connectAxis([0.0], [4.8, 5.5, 20.2, 36.5, 48.0]);
         connectAxis([44.0, 67.0, 92.5, 120.5, 156.5], [-10.5, 0.0, 19.2, 48.0]);
         connectAxis([67.0, 92.5, 120.5, 156.5], [-32.0, -10.5]);
+        connectAxis([55.5, 67.0, 79.6, 92.5, 112.5], [-54.0, -10.5]);
+        connectAxis([55.5, 112.5], [-160.0, -54.0]);
         connectAxis([92.5], [-38.5, -32.0]);
         connectAxis([120.5], [0.0, 9.8, 19.2]);
         connectAxis([120.5, 125.0], [9.8]);
@@ -6911,7 +6833,7 @@
 
       function triggerNpcInvite(forceTemplateIdx) {
         const friendCandidates = actors.filter(function (a) {
-          return a.ageGroup !== 'toddler' && (a.actorCategory === 'friend' || a.actorCategory === 'citizen') && a.mesh;
+          return a.ageGroup !== 'toddler' && a.ageGroup !== 'child' && (a.actorCategory === 'friend' || a.actorCategory === 'citizen') && a.mesh;
         });
         if (!friendCandidates.length) return null;
         const inviter = friendCandidates[Math.floor(Math.random() * friendCandidates.length)];
@@ -6954,7 +6876,7 @@
         };
 
         const friendsPool = actors.filter(function (a) {
-          return a !== inv.inviter && a.ageGroup !== 'toddler' && (a.actorCategory === 'friend' || a.actorCategory === 'citizen');
+          return a !== inv.inviter && a.ageGroup !== 'toddler' && a.ageGroup !== 'child' && (a.actorCategory === 'friend' || a.actorCategory === 'citizen');
         }).slice(0, 4);
         const partyList = [inv.inviter].concat(friendsPool);
         partyList.forEach(function (guest, gi) {
@@ -7460,17 +7382,37 @@
             '<span>' + hospService.subtitle + '</span>';
           targetBox.appendChild(hospCard);
 
+          const hospNavBtn = document.createElement('button');
+          hospNavBtn.type = 'button';
+          hospNavBtn.className = 'world-action-item s4-card s4-cat-activity';
+          hospNavBtn.innerHTML =
+            '<strong>Open 19-Floor &amp; 8-Building Campus Navigator (B3–15F)</strong>' +
+            '<span>Instant lift &amp; campus jump to every floor (B3–15F + Helipad) and all 8 Medical Buildings</span>';
+          hospNavBtn.addEventListener('click', function () {
+            closeActionSheet();
+            floorMode = 'auto';
+            btnFloorCutaway.textContent = 'Cutaway: Auto';
+            btnFloorCutaway.classList.remove('active');
+            if (castle.hospital && typeof castle.hospital.openNavigator === 'function') {
+              castle.hospital.openNavigator({ playerCtrl: playerCtrl }, castle.hospital.getActiveFloorKey());
+            }
+          });
+          targetBox.appendChild(hospNavBtn);
+
           const visitHospBtn = document.createElement('button');
           visitHospBtn.type = 'button';
           visitHospBtn.className = 'world-action-item';
           visitHospBtn.innerHTML =
-            '<strong>Go Inside Hospital (Check-Up Triage Lobby)</strong>' +
-            '<span>Step straight inside Hôpital Royal to the Citizen Check-Up Desk & Nurse Amélie</span>';
+            '<strong>Go Inside Seoul Royal Grand Atrium (GF Check-In Lobby)</strong>' +
+            '<span>Step straight into the 5-storey Grand Atrium, Water Feature, Reception &amp; ER Wing</span>';
           visitHospBtn.addEventListener('click', function () {
             closeActionSheet();
             floorMode = 'auto';
             btnFloorCutaway.textContent = 'Cutaway: Auto';
             btnFloorCutaway.classList.remove('active');
+            if (castle.hospital && typeof castle.hospital.setActiveFloor === 'function') {
+              castle.hospital.setActiveFloor('GF');
+            }
             playerCtrl.teleport(hospService.x, hospService.z, hospService.yaw, hospService.y);
             camCtrl.resetCamera(hospService.yaw);
             syncHud(playerCtrl.actor.root.position);
@@ -7895,11 +7837,30 @@
       btnGoHospital.className = 'world-dock-btn';
       btnGoHospital.textContent = 'Hospital';
       btnGoHospital.addEventListener('click', function () {
-        playerCtrl.teleport(79.6, -13.5, Math.PI, 0);
+        if (castle.hospital && typeof castle.hospital.setActiveFloor === 'function') {
+          castle.hospital.setActiveFloor('GF');
+        }
+        playerCtrl.teleport(84.0, -63.5, Math.PI, 0.12);
         floorMode = 'auto';
         btnFloorCutaway.textContent = 'Cutaway: Auto';
         btnFloorCutaway.classList.remove('active');
         camCtrl.resetCamera(Math.PI);
+        syncHud(playerCtrl.actor.root.position);
+      });
+
+      const btnHospitalNav = document.createElement('button');
+      btnHospitalNav.type = 'button';
+      btnHospitalNav.className = 'world-dock-btn';
+      btnHospitalNav.textContent = 'Hospital B3–15F';
+      btnHospitalNav.addEventListener('click', function () {
+        floorMode = 'auto';
+        btnFloorCutaway.textContent = 'Cutaway: Auto';
+        btnFloorCutaway.classList.remove('active');
+        if (castle.hospital && typeof castle.hospital.openNavigator === 'function') {
+          castle.hospital.openNavigator({ playerCtrl: playerCtrl }, castle.hospital.getActiveFloorKey());
+        } else {
+          openPalaceDirectory('services');
+        }
       });
 
       const btnGoCars = document.createElement('button');
@@ -8057,6 +8018,7 @@
       rowActions.appendChild(btnGoMansionettes);
       rowActions.appendChild(btnGoFarm);
       rowActions.appendChild(btnGoHospital);
+      rowActions.appendChild(btnHospitalNav);
       rowActions.appendChild(btnGoSchools);
       rowActions.appendChild(btnGoEastTown);
       rowActions.appendChild(btnGoJet);
@@ -8085,12 +8047,17 @@
         tapDownTime = performance.now();
       }
 
-      const raycastTargets = (castle.interactiveMeshes || []).concat(
-        actors.map(function (a) { return a.mesh.root; })
-      );
+      const actorRoots = actors.map(function (a) { return a.mesh.root; });
+      let raycastTargets = (castle.interactiveMeshes || []).concat(actorRoots);
+      let lastInteractiveCount = (castle.interactiveMeshes || []).length;
 
       function onCanvasPointerUp(ev) {
         if (ev.target !== renderer.domElement) return;
+        const curIntLen = (castle.interactiveMeshes || []).length;
+        if (curIntLen !== lastInteractiveCount) {
+          lastInteractiveCount = curIntLen;
+          raycastTargets = (castle.interactiveMeshes || []).concat(actorRoots);
+        }
         const dist = Math.hypot(ev.clientX - tapDownX, ev.clientY - tapDownY);
         const dtMs = performance.now() - tapDownTime;
         if (dist > 18 || dtMs > 450 || !interactMgr || !raycastTargets.length) return;
@@ -8444,6 +8411,9 @@
       }
 
       syncHud(playerCtrl.actor.root.position);
+      if (castle.hospital && typeof castle.hospital.setPlayerRefs === 'function') {
+        castle.hospital.setPlayerRefs(playerCtrl, camCtrl, syncHud);
+      }
 
       const _daySky = new THREE.Color(0xcce4f8);
       const _sunsetSky = new THREE.Color(0xf2cfb8);
@@ -9198,10 +9168,11 @@
             act.mesh.rightLeg.rotation.x = 0;
             if (act.mesh.leftKnee) act.mesh.leftKnee.rotation.x = 0;
             if (act.mesh.rightKnee) act.mesh.rightKnee.rotation.x = 0;
-            act.mesh.leftArm.rotation.x = -0.32 + Math.sin(elapsed * 3.2 + act.phase) * 0.14;
-            act.mesh.rightArm.rotation.x = -0.44 + Math.cos(elapsed * 3.7 + act.phase) * 0.18;
-            act.mesh.leftArm.rotation.z = 0.14;
-            act.mesh.rightArm.rotation.z = -0.18;
+            if (act.mesh.bodyGroup) act.mesh.bodyGroup.rotation.set(0, 0, 0);
+            act.mesh.leftArm.rotation.x = -0.22 + Math.sin(elapsed * 2.8 + act.phase) * 0.10;
+            act.mesh.rightArm.rotation.x = -0.32 + Math.cos(elapsed * 3.1 + act.phase) * 0.14;
+            act.mesh.leftArm.rotation.z = -0.08;
+            act.mesh.rightArm.rotation.z = 0.08;
             act.mesh.headGroup.rotation.x = Math.sin(elapsed * 2.1 + act.phase) * 0.08;
             act.mesh.headGroup.rotation.y = Math.sin(elapsed * 1.4 + act.phase) * 0.1;
             continue;
@@ -9340,8 +9311,9 @@
                     } else if (/gym|athletic|spa/i.test(zStr)) {
                       vPose = fIdx % 2 === 0 ? 'workout' : 'converse';
                     } else {
-                      vPose = fIdx % 4 === 0 ? 'dance' : (fIdx % 4 === 1 ? 'stargaze' : 'converse');
-                      vProp = fIdx % 3 === 1 ? 'teacup' : null;
+                      const casualPoses = ['converse', 'read', 'converse', 'powder', 'wish'];
+                      vPose = casualPoses[fIdx % casualPoses.length];
+                      vProp = vPose === 'read' ? 'book' : (vPose === 'converse' && fIdx % 2 === 1 ? 'teacup' : null);
                     }
                   }
 
@@ -9529,7 +9501,7 @@
                 const npcIdleStroke = ['freestyle', 'backstroke', 'butterfly'][actIdx % 3];
                 window.CrownAnim.applySwimLocomotion(act.mesh, delta, elapsed + act.phase, act.phase, 0.22, act.mesh.baseLeg || 0.94, npcIdleStroke);
                 act.wasSwimming = true;
-              } else if (window.CrownAnim && sum.pose && sum.pose !== 'converse' && (followInWaterNow || (sum.pose !== 'swim' && sum.pose !== 'swim_float' && sum.pose !== 'swim_splash'))) {
+              } else if (window.CrownAnim && sum.pose && (followInWaterNow || (sum.pose !== 'swim' && sum.pose !== 'swim_float' && sum.pose !== 'swim_splash'))) {
                 window.CrownAnim.applyPose(act.mesh, sum.pose, delta, elapsed + act.phase, { rigOffsetY: sum.rigOffsetY });
                 act.wasInPose = true;
                 act.wasSwimming = false;

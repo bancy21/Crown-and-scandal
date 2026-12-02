@@ -12,11 +12,11 @@
     const initPitch =
       typeof (initialState && initialState.cameraPitch) === 'number'
         ? THREE.MathUtils.clamp(initialState.cameraPitch, 0.14, 1.32)
-        : 0.34;
+        : 0.24;
     const initDist =
       typeof (initialState && initialState.cameraDist) === 'number'
-        ? THREE.MathUtils.clamp(initialState.cameraDist, 2.6, 38)
-        : 7.8;
+        ? THREE.MathUtils.clamp(initialState.cameraDist, 2.4, 38)
+        : 6.6;
 
     const state = {
       mode: (initialState && initialState.cameraMode) || 'follow',
@@ -78,7 +78,7 @@
         const d = getTouchDistance();
         if (state.pinchDist > 0 && d > 0) {
           const delta = (state.pinchDist - d) * 0.048;
-          state.targetDistance = THREE.MathUtils.clamp(state.targetDistance + delta, 2.6, 38);
+          state.targetDistance = THREE.MathUtils.clamp(state.targetDistance + delta, 2.4, 38);
         }
         state.pinchDist = d;
         return;
@@ -125,7 +125,7 @@
 
     function onWheel(ev) {
       ev.preventDefault();
-      state.targetDistance = THREE.MathUtils.clamp(state.targetDistance + ev.deltaY * 0.012, 2.6, 38);
+      state.targetDistance = THREE.MathUtils.clamp(state.targetDistance + ev.deltaY * 0.012, 2.4, 38);
     }
 
     domElement.addEventListener('pointerdown', onPointerDown);
@@ -145,8 +145,8 @@
         state.targetDistance = 17;
       } else {
         state.mode = 'follow';
-        state.targetPitch = 0.34;
-        state.targetDistance = 7.8;
+        state.targetPitch = 0.24;
+        state.targetDistance = 6.6;
       }
     }
 
@@ -156,8 +156,8 @@
       } else {
         state.targetYaw = 0.22;
       }
-      state.targetPitch = state.mode === 'topdown' ? 1.24 : state.mode === 'scenic' ? 0.52 : 0.34;
-      state.targetDistance = state.mode === 'topdown' ? 17 : state.mode === 'scenic' ? 24 : 7.8;
+      state.targetPitch = state.mode === 'topdown' ? 1.24 : state.mode === 'scenic' ? 0.52 : 0.24;
+      state.targetDistance = state.mode === 'topdown' ? 17 : state.mode === 'scenic' ? 24 : 6.6;
     }
 
     function update(delta, targetPos, groundHeightAt, snap, transportKind) {
@@ -173,7 +173,7 @@
       state.distance += (state.targetDistance - state.distance) * smooth;
 
       const effDist = transportKind === 'jet' ? Math.max(state.distance, 12.2) : state.distance;
-      _focus.set(targetPos.x, targetPos.y + 1.42, targetPos.z);
+      _focus.set(targetPos.x, targetPos.y + 0.94, targetPos.z);
 
       const horizDist = Math.cos(state.pitch) * effDist;
       const vertDist = Math.sin(state.pitch) * effDist;
@@ -196,7 +196,7 @@
         camera.position.copy(_curCam);
       }
 
-      _lookTarget.set(_focus.x, _focus.y - 0.1, _focus.z);
+      _lookTarget.set(_focus.x, _focus.y - 0.04, _focus.z);
       camera.lookAt(_lookTarget);
 
       if (window.CrownGame && window.CrownGame.world) {

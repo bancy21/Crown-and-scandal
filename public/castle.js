@@ -513,7 +513,7 @@
       const wallsOnly = Boolean(cfg.wallsOnly);
       const maxZBound = (cfg.ignoreEntityId || cfg.excludePools) ? 50.2 : 238;
       let rx = THREE.MathUtils.clamp(nx, -258, 318);
-      let rz = THREE.MathUtils.clamp(nz, -56, maxZBound);
+      let rz = THREE.MathUtils.clamp(nz, -184, maxZBound);
 
       if (upperFloors && yNow >= 13.2 && Math.abs(nx) <= 34 && nz <= -13) {
         const upCol = upperFloors.getColliderFloor(yNow);
@@ -530,10 +530,14 @@
         return resolveList(floor3Colliders, rx, rz, radius, wallsOnly);
       }
 
-      // Town Multi-Storey Interiors (Montieri Hotel 2F/3F & Wallflour Bakery 2F)
-      if (townMod && typeof townMod.resolveUpperCollision === 'function' && yNow >= 2.2) {
+      // Town Multi-Storey Interiors, Basements & Seoul Royal Medical Campus (B3..15F + Buildings 1-8 GF)
+      if (townMod && typeof townMod.resolveUpperCollision === 'function' && (yNow >= 2.2 || yNow <= -1.0 || (rx >= 20 && rx <= 150 && rz <= -58))) {
         const upTown = townMod.resolveUpperCollision(rx, rz, radius, yNow);
-        if (upTown) return upTown;
+        if (upTown) {
+          if (yNow >= 2.2 || yNow <= -1.0) return upTown;
+          rx = upTown.x;
+          rz = upTown.z;
+        }
       }
 
       if (yNow >= 3.2 && Math.abs(nx) <= 34 && nz <= -12) {
@@ -1032,7 +1036,7 @@
             hint: 'Relieves Hygiene & +6 Poise/s',
             pose: 'toilet',
             anchor: {
-              x: sitPos.x, y: opts.y + 0.1, z: sitPos.z, yaw: opts.yaw || 0, rigOffsetY: -0.45,
+              x: sitPos.x, y: opts.y, z: sitPos.z, yaw: opts.yaw || 0, rigOffsetY: -0.48,
               floorY: opts.y, exitX: exitPos.x, exitZ: exitPos.z, exitYaw: opts.yaw || 0,
             },
             rates: { hygiene: 12, composure: 6 },
@@ -1113,7 +1117,7 @@
             hint: '+10 Energy/s & +8 Fun/s',
             pose: 'sofa',
             anchor: {
-              x: sitPos.x, y: opts.y + 0.08, z: sitPos.z, yaw: opts.yaw || 0, rigOffsetY: -0.45,
+              x: sitPos.x, y: opts.y, z: sitPos.z, yaw: opts.yaw || 0, rigOffsetY: -0.46,
               floorY: opts.y, exitX: exitPos.x, exitZ: exitPos.z, exitYaw: opts.yaw || 0,
             },
             rates: { energy: 10, fun: 8, composure: 6 },
@@ -1125,7 +1129,7 @@
             hint: '+11 Poise/s & +10 Fun/s',
             pose: 'sit_read',
             anchor: {
-              x: sitPos.x, y: opts.y + 0.08, z: sitPos.z, yaw: opts.yaw || 0, rigOffsetY: -0.45,
+              x: sitPos.x, y: opts.y, z: sitPos.z, yaw: opts.yaw || 0, rigOffsetY: -0.46,
               floorY: opts.y, exitX: exitPos.x, exitZ: exitPos.z, exitYaw: opts.yaw || 0,
             },
             rates: { composure: 11, fun: 10, energy: 6 },
@@ -1169,7 +1173,7 @@
             hint: '+11 Poise/s & +9 Fun/s',
             pose: 'sit_read',
             anchor: {
-              x: sitPos.x, y: opts.y + 0.08, z: sitPos.z, yaw: opts.yaw || 0, rigOffsetY: -0.46,
+              x: sitPos.x, y: opts.y, z: sitPos.z, yaw: opts.yaw || 0, rigOffsetY: -0.46,
               floorY: opts.y, exitX: exitPos.x, exitZ: exitPos.z, exitYaw: opts.yaw || 0,
             },
             rates: { composure: 11, fun: 9, energy: 6 },
@@ -1181,7 +1185,7 @@
             hint: '+8 Energy/s & +7 Poise/s',
             pose: 'sit',
             anchor: {
-              x: sitPos.x, y: opts.y + 0.08, z: sitPos.z, yaw: opts.yaw || 0, rigOffsetY: -0.46,
+              x: sitPos.x, y: opts.y, z: sitPos.z, yaw: opts.yaw || 0, rigOffsetY: -0.46,
               floorY: opts.y, exitX: exitPos.x, exitZ: exitPos.z, exitYaw: opts.yaw || 0,
             },
             rates: { energy: 8, composure: 7, fun: 4 },
@@ -1219,7 +1223,7 @@
             hint: '+16 Hygiene/s & +7 Poise/s',
             pose: 'bath',
             anchor: {
-              x: opts.x, y: opts.y + (isBaroque ? 0.42 : 0.25), z: opts.z, yaw: opts.yaw || 0, rigOffsetY: -0.5,
+              x: opts.x, y: opts.y + (isBaroque ? 0.24 : 0.14), z: opts.z, yaw: opts.yaw || 0, rigOffsetY: -0.5,
               floorY: opts.y, exitX: exitPos.x, exitZ: exitPos.z, exitYaw: opts.yaw || 0,
             },
             rates: { hygiene: 16, composure: 7, fun: 5 },
@@ -1593,11 +1597,11 @@
     const hillMatFar = new THREE.MeshStandardMaterial({ color: 0x4c7041, roughness: 0.92 });
     const hillMatMid = new THREE.MeshStandardMaterial({ color: 0x5c8549, roughness: 0.88 });
     [
-      { x: -165, z: -92, rx: 74, ry: 22, rz: 50, mat: hillMatFar },
-      { x: -64, z: -115, rx: 76, ry: 24, rz: 46, mat: hillMatFar },
-      { x: 0, z: -125, rx: 84, ry: 22, rz: 44, mat: hillMatFar },
-      { x: 64, z: -115, rx: 76, ry: 24, rz: 46, mat: hillMatFar },
-      { x: 165, z: -92, rx: 74, ry: 22, rz: 50, mat: hillMatFar },
+      { x: -165, z: -125, rx: 74, ry: 22, rz: 50, mat: hillMatFar },
+      { x: -64, z: -222, rx: 76, ry: 24, rz: 46, mat: hillMatFar },
+      { x: 0, z: -228, rx: 84, ry: 22, rz: 44, mat: hillMatFar },
+      { x: 84, z: -224, rx: 86, ry: 25, rz: 48, mat: hillMatFar },
+      { x: 175, z: -180, rx: 74, ry: 22, rz: 50, mat: hillMatFar },
       { x: -182, z: -46, rx: 42, ry: 11.5, rz: 34, mat: hillMatMid },
       { x: 182, z: -48, rx: 42, ry: 11.5, rz: 34, mat: hillMatMid },
     ].forEach(function (h) {
@@ -2092,7 +2096,7 @@
             label: 'Sit & Admire Palace Gardens',
             hint: '+9 Energy/s & +7 Poise/s',
             pose: 'sit',
-            anchor: { x: bDef.x, y: 0.14, z: bDef.z, yaw: bDef.yaw, rigOffsetY: -0.44, floorY: 0, exitX: ex, exitZ: bDef.z, exitYaw: bDef.yaw },
+            anchor: { x: bDef.x, y: 0, z: bDef.z, yaw: bDef.yaw, rigOffsetY: -0.44, floorY: 0, exitX: ex, exitZ: bDef.z, exitYaw: bDef.yaw },
             rates: { energy: 9, composure: 7, fun: 5 },
             statusText: 'Enjoying the sunlit Versailles gardens...',
           },
@@ -2713,7 +2717,7 @@
           {
             id: 'play_piano', label: 'Play Classical Waltz on Grand Piano', hint: '+16 Fun/s & +9 Poise/s', pose: 'piano',
             anchor: {
-              x: benchSpot.x, y: 0.72, z: benchSpot.z, yaw: 0.25 + Math.PI, rigOffsetY: -0.45,
+              x: benchSpot.x, y: 0.67, z: benchSpot.z, yaw: 0.25 + Math.PI, rigOffsetY: -0.45,
               floorY: 0.65, exitX: pianoExit.x, exitZ: pianoExit.z, exitYaw: 0.25,
             },
             rates: { fun: 16, composure: 9 }, statusText: 'Playing a classical Chopin nocturne...',
@@ -2764,7 +2768,7 @@
         actions: [
           {
             id: 'sit_' + tid, label: 'Sit & Hold Royal Court', hint: '+8 Poise/s & +4 Fun/s', pose: 'sit',
-            anchor: { x: 16.0 + tx, y: 1.08, z: -35.62, yaw: 0, rigOffsetY: -0.48, floorY: 0.65, exitX: 16.0 + tx, exitZ: -33.2, exitYaw: 0 },
+            anchor: { x: 16.0 + tx, y: 1.0, z: -35.62, yaw: 0, rigOffsetY: -0.45, floorY: 1.0, exitX: 16.0 + tx, exitZ: -33.2, exitYaw: 0 },
             rates: { composure: 8, fun: 4, energy: 3 }, statusText: 'Presiding regally upon the gilded throne...',
           },
         ],
@@ -3004,7 +3008,7 @@
       actions: [
         {
           id: 'tub_bubble', label: 'Soak in Rosewater Bubble Bath', hint: '+16 Hygiene/s & +8 Poise/s', pose: 'bath',
-          anchor: { x: -25.8, y: 6.12, z: -34.2, yaw: Math.PI * 0.5, rigOffsetY: -0.5, floorY: 5.65, exitX: -25.6, exitZ: -31.8, exitYaw: 0 },
+          anchor: { x: -25.8, y: 5.89, z: -34.2, yaw: Math.PI * 0.5, rigOffsetY: -0.5, floorY: 5.65, exitX: -25.6, exitZ: -31.8, exitYaw: 0 },
           rates: { hygiene: 16, composure: 8, fun: 5 }, statusText: 'Soaking in warm rosewater steam...',
         },
         {
@@ -3365,6 +3369,9 @@
         ct.roofGrp.visible = !inCot;
       }
 
+      const isSub = Boolean(townMod && typeof townMod.isInSubterraneanBasement === 'function' && townMod.isInSubterraneanBasement(playerPos));
+      grounds.visible = !isSub;
+
       if (townMod) {
         townMod.updateTownCutaway(playerPos, camPos, mode);
       }
@@ -3498,8 +3505,11 @@
       if (pos.y >= 18.2 && pos.y < 23.2 && pos.x >= -26.5 && pos.x <= -13.5 && pos.z >= -38.2 && pos.z <= -26.0) {
         return true;
       }
-      // Villa Azure Swimming Pool & Surrounding Lounger Deck (clear of surrounding N/W/E streets)
+      // Villa Azure Swimming Pool & Surrounding Lounger Deck + Seoul Royal Hydrotherapy Pool (Building 8)
       if (pos.y < 2.2 && pos.x >= 70.0 && pos.x <= 89.2 && pos.z >= 22.0 && pos.z <= 34.4) {
+        return true;
+      }
+      if (pos.y < 2.2 && pos.x >= 69.5 && pos.x <= 81.0 && pos.z >= -132.0 && pos.z <= -120.0) {
         return true;
       }
       // Riviera Coastline, Beach, Beach Club, Piers, Marina, Islands & Ocean (clear of Riviera Boulevard)
@@ -3736,6 +3746,7 @@
       jets: townMod && townMod.jets ? townMod.jets : [],
       townDirectory: townMod ? townMod.townDirectory : [],
       townDoors: townMod ? townMod.townDoors : [],
+      hospital: townMod && townMod.hospital ? townMod.hospital : null,
       toggleDoor: townMod && townMod.toggleDoor,
       setShowerActive: setShowerActive,
       update: update,

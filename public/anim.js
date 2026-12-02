@@ -298,10 +298,10 @@
         rigRotX = -Math.PI * 0.36;
         rigY = typeof cfg.rigOffsetY === 'number' ? cfg.rigOffsetY : 0.34;
         headRotX = 0.22;
-        armLX = -2.2;
-        armRX = -2.1;
-        armLZ = -0.35;
-        armRZ = 0.35;
+        armLX = -0.44 + breath * 0.03;
+        armRX = -0.52 - breath * 0.03;
+        armLZ = -0.10;
+        armRZ = 0.10;
         skirtScaleX = 0.88;
         skirtScaleZ = 0.52;
         skirtRotX = 0.04;
@@ -380,7 +380,12 @@
       headRotY = Math.sin(t * 1.1) * 0.20;
     } else if (poseName === 'bath') {
       if (actor.contactShadow) actor.contactShadow.visible = false;
-      rigY = typeof cfg.rigOffsetY === 'number' ? cfg.rigOffsetY : -baseLeg * 0.56;
+      const rScaleY = (actor.rig && actor.rig.scale ? actor.rig.scale.y : 1) || 1;
+      if (typeof cfg.rigOffsetY === 'number') {
+        rigY = cfg.rigOffsetY >= -0.82 ? ((0.94 + cfg.rigOffsetY) / rScaleY) - baseLeg : cfg.rigOffsetY;
+      } else {
+        rigY = -baseLeg * 0.56;
+      }
       hipLX = -1.32;
       hipRX = -1.28;
       hipLZ = -0.06;
@@ -422,7 +427,12 @@
       poseName === 'sit_read'
     ) {
       if (actor.contactShadow) actor.contactShadow.visible = false;
-      rigY = typeof cfg.rigOffsetY === 'number' ? cfg.rigOffsetY : -baseLeg * 0.52;
+      const rScaleY = (actor.rig && actor.rig.scale ? actor.rig.scale.y : 1) || 1;
+      if (typeof cfg.rigOffsetY === 'number') {
+        rigY = cfg.rigOffsetY >= -0.82 ? ((0.94 + cfg.rigOffsetY) / rScaleY) - baseLeg : cfg.rigOffsetY;
+      } else {
+        rigY = ((0.94 - 0.46) / rScaleY) - baseLeg;
+      }
       hipLX = -1.48;
       hipRX = -1.48;
       hipLZ = poseName === 'sofa' ? -0.08 : -0.03;
@@ -549,19 +559,19 @@
     } else if (poseName === 'dance') {
       if (actor.contactShadow) actor.contactShadow.visible = true;
       const waltz = t * 2.8;
-      rigRotY = t * 1.15;
-      rigY = Math.abs(Math.sin(waltz)) * 0.06;
-      hipLX = Math.sin(waltz) * 0.34;
-      hipRX = -Math.sin(waltz) * 0.34;
-      kneeLX = Math.max(0, Math.cos(waltz)) * 0.35;
-      kneeRX = Math.max(0, -Math.cos(waltz)) * 0.35;
-      armLX = -1.1 + Math.sin(waltz) * 0.12;
-      armRX = -1.1 - Math.sin(waltz) * 0.12;
-      armLZ = -0.55;
-      armRZ = 0.55;
-      bodyRotZ = Math.sin(waltz * 0.5) * 0.06;
+      rigRotY = Math.sin(t * 0.9) * 0.32;
+      rigY = Math.abs(Math.sin(waltz)) * 0.045;
+      hipLX = Math.sin(waltz) * 0.28;
+      hipRX = -Math.sin(waltz) * 0.28;
+      kneeLX = Math.max(0, Math.cos(waltz)) * 0.28;
+      kneeRX = Math.max(0, -Math.cos(waltz)) * 0.28;
+      armLX = -0.56 + Math.sin(waltz) * 0.22;
+      armRX = -0.68 - Math.sin(waltz) * 0.22;
+      armLZ = -0.16 - Math.abs(Math.cos(waltz)) * 0.08;
+      armRZ = 0.16 + Math.abs(Math.cos(waltz)) * 0.08;
+      bodyRotZ = Math.sin(waltz * 0.5) * 0.05;
       headRotY = Math.sin(waltz * 0.5) * 0.12;
-      skirtRotZ = Math.sin(waltz) * 0.12;
+      skirtRotZ = Math.sin(waltz) * 0.10;
     } else if (poseName === 'curtsy') {
       if (actor.contactShadow) actor.contactShadow.visible = true;
       const dip = 0.5 + 0.5 * Math.sin(t * 2.1);
@@ -835,25 +845,25 @@
       skirtScaleZ = 0.72;
     } else if (poseName === 'stargaze') {
       if (actor.contactShadow) actor.contactShadow.visible = true;
-      bodyRotX = 0.14;
-      armLX = -1.05;
-      armRX = -1.15;
-      armLZ = -0.14;
-      armRZ = 0.14;
-      headRotX = -0.22 + Math.sin(t * 0.9) * 0.05;
+      bodyRotX = -0.04;
+      armLX = -0.14;
+      armRX = -0.44 + Math.sin(t * 1.2) * 0.05;
+      armLZ = -0.07;
+      armRZ = 0.09;
+      headRotX = -0.20 + Math.sin(t * 0.9) * 0.04;
       headRotY = Math.sin(t * 0.55) * 0.12;
     } else if (poseName === 'converse') {
       if (actor.contactShadow) actor.contactShadow.visible = true;
-      const gWave = Math.sin(t * 3.1);
-      const nod = Math.sin(t * 2.2) * 0.07;
-      bodyRotX = 0.03;
-      bodyRotZ = Math.sin(t * 1.1) * 0.025;
-      armLX = -0.52 + Math.max(0, -gWave) * 0.42;
-      armRX = -0.68 + Math.max(0, gWave) * 0.48;
-      armLZ = -0.18 - Math.abs(Math.sin(t * 1.9)) * 0.1;
-      armRZ = 0.18 + Math.abs(Math.cos(t * 2.1)) * 0.12;
+      const gWave = Math.sin(t * 2.6);
+      const nod = Math.sin(t * 2.1) * 0.06;
+      bodyRotX = 0.02;
+      bodyRotZ = Math.sin(t * 1.1) * 0.02;
+      armLX = -0.24 + Math.max(0, -gWave) * 0.22;
+      armRX = -0.34 + Math.max(0, gWave) * 0.26;
+      armLZ = -0.08 - Math.abs(Math.sin(t * 1.6)) * 0.04;
+      armRZ = 0.08 + Math.abs(Math.cos(t * 1.8)) * 0.04;
       headRotX = nod;
-      headRotY = Math.sin(t * 1.35) * 0.11;
+      headRotY = Math.sin(t * 1.25) * 0.10;
     } else if (poseName === 'workout') {
       if (actor.contactShadow) actor.contactShadow.visible = true;
       const run = t * 6.8;

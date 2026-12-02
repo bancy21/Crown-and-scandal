@@ -142,7 +142,7 @@
             hint: '+14 Poise/s & +10 Hygiene/s',
             pose: 'powder',
             anchor: {
-              x: sit.x, y: y + 0.06, z: sit.z, yaw: (yaw || 0) + Math.PI, rigOffsetY: -0.46,
+              x: sit.x, y: y, z: sit.z, yaw: (yaw || 0) + Math.PI, rigOffsetY: -0.46,
               floorY: y - 0.02, exitX: ex.x, exitZ: ex.z, exitYaw: yaw || 0,
             },
             rates: { composure: 14, hygiene: 10, fun: 4 },
@@ -177,7 +177,7 @@
             hint: '+12 Poise/s & +7 Fun/s',
             pose: 'eat',
             anchor: {
-              x: sit.x, y: y + 0.06, z: sit.z, yaw: (yaw || 0) + Math.PI, rigOffsetY: -0.46,
+              x: sit.x, y: y, z: sit.z, yaw: (yaw || 0) + Math.PI, rigOffsetY: -0.46,
               floorY: y - 0.02, exitX: ex.x, exitZ: ex.z, exitYaw: yaw || 0,
             },
             rates: { composure: 12, fun: 7 },
@@ -212,7 +212,7 @@
             hint: '+11 Poise/s & +9 Fun/s',
             pose: 'sit_read',
             anchor: {
-              x: sit.x, y: y + 0.08, z: sit.z, yaw: yaw || 0, rigOffsetY: -0.46,
+              x: sit.x, y: y, z: sit.z, yaw: yaw || 0, rigOffsetY: -0.46,
               floorY: y - 0.02, exitX: ex.x, exitZ: ex.z, exitYaw: yaw || 0,
             },
             rates: { composure: 11, fun: 9, energy: 6 },
@@ -224,7 +224,7 @@
             hint: '+9 Energy/s & +7 Poise/s',
             pose: 'sit',
             anchor: {
-              x: sit.x, y: y + 0.08, z: sit.z, yaw: yaw || 0, rigOffsetY: -0.46,
+              x: sit.x, y: y, z: sit.z, yaw: yaw || 0, rigOffsetY: -0.46,
               floorY: y - 0.02, exitX: ex.x, exitZ: ex.z, exitYaw: yaw || 0,
             },
             rates: { energy: 9, composure: 7, fun: 4 },
@@ -560,7 +560,7 @@
           hint: '+16 Fun/s & +10 Poise/s',
           pose: 'chess',
           anchor: {
-            x: 0.2, y: 10.72, z: -19.54, yaw: Math.PI, rigOffsetY: -0.45,
+            x: 0.2, y: 10.67, z: -19.54, yaw: Math.PI, rigOffsetY: -0.45,
             floorY: 10.65, exitX: 1.4, exitZ: -19.54, exitYaw: Math.PI * 0.5,
           },
           rates: { fun: 16, composure: 10 },

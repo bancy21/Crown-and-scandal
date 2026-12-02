@@ -1274,7 +1274,7 @@
       actions: [
         {
           id: 'mall_read_book', label: 'Browse Art Books & Sip Espresso', hint: '+18 Poise/s & +12 Fun/s', pose: 'sit_read',
-          anchor: { x: 113.0, y: y2 + 0.08, z: 38.6, yaw: Math.PI * 0.5, rigOffsetY: -0.45, floorY: y2, exitX: 112.1, exitZ: 38.6, exitYaw: -Math.PI * 0.5 },
+          anchor: { x: 113.0, y: y2, z: 38.6, yaw: Math.PI * 0.5, rigOffsetY: -0.45, floorY: y2, exitX: 112.1, exitZ: 38.6, exitYaw: -Math.PI * 0.5 },
           rates: { composure: 18, fun: 12, energy: 6 }, statusText: 'Reading in the quiet 2F Librairie Café corner...',
         },
         {
@@ -1467,7 +1467,7 @@
         },
         {
           id: 'mall_salon_sit', label: 'Relax in Salon Styling Chair', hint: '+18 Poise/s & +14 Hygiene/s', pose: 'sit',
-          anchor: { x: 114.6, y: y3 + 0.08, z: 40.4, yaw: Math.PI * 0.5, rigOffsetY: -0.45, floorY: y3, exitX: 113.5, exitZ: 40.4, exitYaw: -Math.PI * 0.5 },
+          anchor: { x: 114.6, y: y3, z: 40.4, yaw: Math.PI * 0.5, rigOffsetY: -0.46, floorY: y3, exitX: 113.5, exitZ: 40.4, exitYaw: -Math.PI * 0.5 },
           rates: { composure: 18, hygiene: 14, fun: 12 }, statusText: 'Getting pampered at Lumina Mall Beauty Salon...',
         },
       ],
@@ -1647,7 +1647,7 @@
       actions: [
         {
           id: 'mall_watch_movie', label: 'Watch Premiere Film in Velvet Cinema Seat', hint: '+32 Fun/s & +10 Energy/s', pose: 'sofa',
-          anchor: { x: 113.5, y: y4 + 0.08, z: 41.5, yaw: Math.PI * 0.5, rigOffsetY: -0.45, floorY: y4, exitX: 112.3, exitZ: 41.5, exitYaw: -Math.PI * 0.5 },
+          anchor: { x: 113.5, y: y4, z: 41.5, yaw: Math.PI * 0.5, rigOffsetY: -0.50, floorY: y4, exitX: 112.3, exitZ: 41.5, exitYaw: -Math.PI * 0.5 },
           rates: { fun: 32, energy: 10, composure: 8 }, statusText: 'Watching Sunset Over Riviera Bay in 4F Boutique Cinema...',
         },
         {

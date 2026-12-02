@@ -934,8 +934,8 @@
           label: 'Sleep Inside Royal Canopy Suite',
           hint: '+20 Energy/s & +4 Poise/s with ocean breeze',
           pose: 'sleep',
-          anchor: { x: 0, y: 2.38, z: 10.2, yaw: 0, rigOffsetY: 0.14, floorY: 2.16, exitX: 0, exitZ: 8.2, exitYaw: Math.PI },
-          localAnchor: { lx: 0, ly: 2.42, lz: 10.2, lyaw: Math.PI, elx: 0, elz: 8.0, rigOffsetY: 0.14, floorLy: 2.16 },
+          anchor: { x: 0, y: 2.48, z: 9.65, yaw: 0, rigOffsetY: 0.12, floorY: 2.16, exitX: 0, exitZ: 8.0, exitYaw: Math.PI },
+          localAnchor: { lx: 0, ly: 2.48, lz: 9.65, lyaw: Math.PI, elx: 0, elz: 8.0, rigOffsetY: 0.12, floorLy: 2.16 },
           rates: { energy: 20, composure: 4 },
           statusText: 'Sleeping inside the gold-column Royal Canopy Suite...',
         },
@@ -944,8 +944,8 @@
           label: 'Rest & Power Nap on Canopy Bed',
           hint: '+15 Energy/s & +6 Fun/s',
           pose: 'nap',
-          anchor: { x: 0, y: 2.38, z: 10.2, yaw: 0, rigOffsetY: 0.14, floorY: 2.16, exitX: 0, exitZ: 8.2, exitYaw: Math.PI },
-          localAnchor: { lx: 0, ly: 2.42, lz: 10.2, lyaw: Math.PI, elx: 0, elz: 8.0, rigOffsetY: 0.14, floorLy: 2.16 },
+          anchor: { x: 0, y: 2.48, z: 9.65, yaw: 0, rigOffsetY: 0.12, floorY: 2.16, exitX: 0, exitZ: 8.0, exitYaw: Math.PI },
+          localAnchor: { lx: 0, ly: 2.48, lz: 9.65, lyaw: Math.PI, elx: 0, elz: 8.0, rigOffsetY: 0.12, floorLy: 2.16 },
           rates: { energy: 15, fun: 6 },
           statusText: 'Napping under the sheer white yacht canopy...',
         },
@@ -954,8 +954,8 @@
           label: 'Order Breakfast & Champagne in Bed',
           hint: '+18 Food/s, +10 Energy/s & +14 Fun/s',
           pose: 'eat_in_bed',
-          anchor: { x: 0, y: 2.42, z: 10.2, yaw: 0, rigOffsetY: 0.18, floorY: 2.16, exitX: 0, exitZ: 8.2, exitYaw: Math.PI },
-          localAnchor: { lx: 0, ly: 2.42, lz: 10.2, lyaw: Math.PI, elx: 0, elz: 8.0, rigOffsetY: 0.18, floorLy: 2.16 },
+          anchor: { x: 0, y: 2.48, z: 9.65, yaw: 0, rigOffsetY: 0.16, floorY: 2.16, exitX: 0, exitZ: 8.0, exitYaw: Math.PI },
+          localAnchor: { lx: 0, ly: 2.48, lz: 9.65, lyaw: Math.PI, elx: 0, elz: 8.0, rigOffsetY: 0.16, floorLy: 2.16 },
           rates: { hunger: 18, energy: 10, fun: 14, composure: 8 },
           statusText: 'Enjoying royal breakfast & champagne in the canopy bed...',
         },
@@ -1131,7 +1131,7 @@
               act.anchor.floorY = localToWorld(0, la.floorLy || la.ly, 0).y;
               act.anchor.exitX = ewp.x;
               act.anchor.exitZ = ewp.z;
-              act.anchor.exitYaw = yaw;
+              act.anchor.exitYaw = yaw + (la.lyaw || 0);
             }
           }
         }

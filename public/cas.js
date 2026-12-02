@@ -684,18 +684,22 @@
         }
       }
 
-      const payload = {
-        version: g.version,
-        household: g.household,
-        princess: g.princess,
-        roster: g.roster || [],
-        needs: g.needs,
-        money: g.money,
-        reputation: g.reputation,
-        dynasty: g.dynasty,
-        structures: g.structures,
-      };
-      localStorage.setItem(STORAGE_SAVE_KEY, JSON.stringify(payload));
+      if (window.CrownSave && typeof window.CrownSave.save === 'function') {
+        window.CrownSave.save(true);
+      } else {
+        const payload = {
+          version: g.version,
+          household: g.household,
+          princess: g.princess,
+          roster: g.roster || [],
+          needs: g.needs,
+          money: g.money,
+          reputation: g.reputation,
+          dynasty: g.dynasty,
+          structures: g.structures,
+        };
+        localStorage.setItem(STORAGE_SAVE_KEY, JSON.stringify(payload));
+      }
     } catch (_) {}
   }
 
@@ -791,6 +795,13 @@
       nameBadge.type = 'button';
       nameBadge.className = 'cas-name-badge';
       topPill.appendChild(nameBadge);
+
+      const loadPresetsBtn = document.createElement('button');
+      loadPresetsBtn.type = 'button';
+      loadPresetsBtn.className = 'cas-name-badge';
+      loadPresetsBtn.textContent = '8 Looks';
+      loadPresetsBtn.title = 'Load the 8 curated royal & street looks into this household';
+      topPill.appendChild(loadPresetsBtn);
       stage.appendChild(topPill);
 
       // Floating vertical tool rail on right edge of stage
@@ -987,6 +998,22 @@
         activeTab = 'identity';
         syncTabActive();
         renderPane();
+      });
+
+      loadPresetsBtn.addEventListener('click', function () {
+        const freshRoster = buildCharacterRoster(null);
+        roster.length = 0;
+        freshRoster.forEach(function (item) {
+          roster.push(item);
+        });
+        charIndex = 0;
+        draft = roster[0];
+        zoomMode = 'full';
+        syncTopBadge();
+        syncZoomButtons();
+        renderHouseholdStrip();
+        renderPane();
+        g.toast('Loaded all 8 curated looks (Sienna through Mateo)!');
       });
 
       function syncZoomButtons() {
@@ -1588,12 +1615,12 @@
 
         // Floor perspective band right above the household strip
         ctx.fillStyle = 'rgba(138, 110, 86, 0.26)';
-        ctx.fillRect(0, h * 0.78, w, h * 0.22);
+        ctx.fillRect(0, h * 0.70, w, h * 0.30);
         ctx.strokeStyle = 'rgba(184, 137, 56, 0.36)';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.moveTo(0, h * 0.78);
-        ctx.lineTo(w, h * 0.78);
+        ctx.moveTo(0, h * 0.70);
+        ctx.lineTo(w, h * 0.70);
         ctx.stroke();
       }
 
@@ -1625,8 +1652,8 @@
 
         const swayY = Math.sin(timeSec * 1.8) * (zoomMode === 'face' ? 1.1 : 0.8);
         const cx = w < 240 ? w * 0.43 : w * 0.47; // Clear of floating right tool rail on narrow mobile
-        let unitScale = Math.min(h * 0.78, w * 2.45);
-        let baseY = h * 0.83 + swayY;
+        let unitScale = Math.min(h * 0.64, w * 1.88);
+        let baseY = h * 0.73 + swayY;
 
         if (zoomMode === 'portrait') {
           unitScale = Math.min(h * 1.25, w * 2.85);
@@ -1637,9 +1664,9 @@
           const probeRig = B.computeRig(draft.body, cx, 0, unitScale);
           baseY = h * 0.42 - probeRig.joints.headCenter.y + swayY;
         } else {
-          // Full standing body fitted cleanly between top pill and bottom household strip
-          unitScale = Math.min(h * 0.74, w * 2.08);
-          baseY = h * 0.83 + swayY;
+          // Full standing body fitted cleanly between top pill and bottom household strip with shoes visible
+          unitScale = Math.min(h * 0.64, w * 1.88);
+          baseY = h * 0.73 + swayY;
         }
 
         const rig = B.computeRig(draft.body, cx, baseY, unitScale);

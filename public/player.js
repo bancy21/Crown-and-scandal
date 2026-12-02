@@ -932,10 +932,10 @@
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, size, size);
 
-    // Crisp silk hair strands & specular highlights
+    // Crisp silk hair strands & subtle specular highlights (matte-natural, zero glare)
     for (let x = 2; x < size; x += 5) {
-      ctx.strokeStyle = x % 15 === 0 ? hexToRgba(highlightHex, 0.42) : 'rgba(20, 12, 16, 0.18)';
-      ctx.lineWidth = x % 15 === 0 ? 2.2 : 1.1;
+      ctx.strokeStyle = x % 15 === 0 ? hexToRgba(highlightHex, 0.22) : 'rgba(20, 12, 16, 0.20)';
+      ctx.lineWidth = x % 15 === 0 ? 1.8 : 1.1;
       ctx.beginPath();
       ctx.moveTo(x, 0);
       ctx.bezierCurveTo(x - 4, size * 0.35, x + 5, size * 0.7, x, size);
@@ -1100,16 +1100,16 @@
     const chestScale = isMale ? 0.0 : 1.0;
 
     const rings = [
-      [0.0, 0.138 * hi, 0.098 * hi, 0.0],
-      [0.06, 0.184 * hi, 0.122 * hi, -0.008],
-      [0.12, 0.168 * hh, 0.112 * hh, -0.004],
-      [0.19, 0.124 * wa, 0.088 * wa, 0.002],
-      [0.26, 0.118 * wa, 0.086 * wa, 0.004],
-      [0.34, 0.144 * bu, 0.102 * bu, 0.014],
-      [0.42, 0.152 * bu, 0.112 * bu, 0.022],
-      [0.50, 0.156 * sh, 0.092, 0.004],
-      [0.56, 0.115 * sh, 0.072, 0.0],
-      [0.60, 0.048, 0.048, 0.0],
+      [ -0.035, 0.128 * hi, 0.094 * hi, 0.0 ],
+      [ 0.040, 0.150 * hi, 0.104 * hi, -0.005 ],
+      [ 0.115, 0.138 * hh, 0.098 * hh, -0.003 ],
+      [ 0.195, 0.114 * wa, 0.084 * wa, 0.002 ],
+      [ 0.265, 0.116 * wa, 0.084 * wa, 0.004 ],
+      [ 0.345, 0.138 * bu, 0.098 * bu, 0.012 ],
+      [ 0.425, 0.146 * bu, 0.106 * bu, 0.018 ],
+      [ 0.500, 0.146 * sh, 0.088, 0.004 ],
+      [ 0.560, 0.104 * sh, 0.070, 0.0 ],
+      [ 0.600, 0.048, 0.048, 0.0 ],
     ];
 
     const positions = [];
@@ -1134,14 +1134,14 @@
         if ((r === 5 || r === 6) && chestScale > 0) {
           const frontFactor = Math.max(0, cosT);
           const dualCurve = 0.72 + 0.28 * Math.sin(Math.abs(sinT) * Math.PI);
-          bustLift = frontFactor * dualCurve * 0.044 * bu * chestScale;
+          bustLift = frontFactor * dualCurve * 0.042 * bu * chestScale;
         } else if ((r === 5 || r === 6) && isMale) {
           bustLift = Math.max(0, cosT) * 0.012;
         }
         let hipLift = 0;
         if (r === 1 || r === 2) {
           const backFactor = Math.max(0, -cosT);
-          hipLift = -backFactor * 0.03 * hi * (isMale ? 0.45 : 1.0);
+          hipLift = -backFactor * 0.018 * hi * (isMale ? 0.45 : 1.0);
         }
 
         positions.push(sinT * rx, y, cosT * rz + zOff + bustLift + hipLift);
@@ -1281,9 +1281,9 @@
     const pts = [
       new THREE.Vector2(thighR * 0.56, -thighLen - 0.025),
       new THREE.Vector2(thighR * 0.62, -thighLen * 0.85),
-      new THREE.Vector2(thighR * 0.82, -thighLen * 0.48),
-      new THREE.Vector2(thighR * 0.96, -thighLen * 0.16),
-      new THREE.Vector2(thighR * 0.86, 0.01),
+      new THREE.Vector2(thighR * 0.84, -thighLen * 0.46),
+      new THREE.Vector2(thighR * 1.02, -thighLen * 0.14),
+      new THREE.Vector2(thighR * 0.94, 0.026),
     ];
     return new THREE.LatheGeometry(pts, 16);
   }
@@ -1505,17 +1505,27 @@
           clearcoatRoughness: 0.52,
         });
 
+    const isGownFab = role === 'royal' && outfitPal.category === 'gowns' && outfitPal.outfitId !== 'midnight-opera-slip';
     const fabricMat = isNPC
-      ? getCachedStdMat('fab|' + (fabricTex.uuid || dressHex), { map: fabricTex, roughness: 0.4, metalness: 0.08, side: THREE.DoubleSide })
-      : new THREE.MeshPhysicalMaterial({
-          map: fabricTex,
-          roughness: 0.36,
-          metalness: 0.08,
-          sheen: 0.72,
-          sheenRoughness: 0.4,
-          sheenColor: dressGold,
-          side: THREE.DoubleSide,
-        });
+      ? getCachedStdMat('fab|' + (fabricTex.uuid || dressHex), { map: fabricTex, roughness: 0.74, metalness: 0.03, envMapIntensity: 0.24, side: THREE.DoubleSide })
+      : isGownFab
+        ? new THREE.MeshPhysicalMaterial({
+            map: fabricTex,
+            roughness: 0.44,
+            metalness: 0.06,
+            sheen: 0.28,
+            sheenRoughness: 0.52,
+            sheenColor: dressGold,
+            envMapIntensity: 0.35,
+            side: THREE.DoubleSide,
+          })
+        : getCachedStdMat('pFab|' + (fabricTex.uuid || dressHex), {
+            map: fabricTex,
+            roughness: 0.76,
+            metalness: 0.03,
+            envMapIntensity: 0.24,
+            side: THREE.DoubleSide,
+          });
 
     // Dedicated Lower Garment & Skirt Material (keeps denim/fishnet/floral skirts independent of jackets!)
     let lowerKind = null;
@@ -1534,48 +1544,51 @@
     if (lowerKind) {
       const lKey = 'low|' + lowerKind + '|' + dressHex + '|' + goldHex + '|' + accentHex + '|' + lookInfo.skinHex;
       const lTex = _sharedTexCache[lKey] || (_sharedTexCache[lKey] = markShared(createLowerOutfitTexture(lowerKind, dressHex, outfitPal.outfitId === 'midnight-butterfly-flares' ? '#17151c' : goldHex, accentHex, lookInfo.skinHex, 256)));
-      lowerGarmentMat = getCachedStdMat('lowMat|' + (lTex.uuid || lKey), { map: lTex, roughness: 0.55, metalness: 0.04, side: THREE.DoubleSide });
+      lowerGarmentMat = getCachedStdMat('lowMat|' + (lTex.uuid || lKey), { map: lTex, roughness: 0.74, metalness: 0.02, envMapIntensity: 0.22, side: THREE.DoubleSide });
     }
 
     const swimFabricMat = getCachedStdMat('swimMat|' + (swimTex.uuid || swimKey), {
       map: swimTex,
-      roughness: 0.42,
-      metalness: 0.06,
+      roughness: 0.46,
+      metalness: 0.04,
+      envMapIntensity: 0.28,
       side: THREE.DoubleSide,
     });
 
     const trimMat = getCachedStdMat('trim|' + trimHex, {
       color: dressTrim,
-      roughness: 0.36,
-      metalness: 0.08,
+      roughness: 0.42,
+      metalness: 0.06,
+      envMapIntensity: 0.28,
     });
 
     const goldMat = getCachedStdMat('gold|' + goldHex, {
       color: dressGold,
-      roughness: 0.2,
-      metalness: 0.88,
+      roughness: 0.24,
+      metalness: 0.84,
     });
 
-    const hairCardMat = isNPC
-      ? getCachedStdMat('hcard|' + (hairTex.uuid || lookInfo.hairRootHex), { map: hairTex, roughness: 0.44, metalness: 0.05, alphaTest: 0.28, side: THREE.DoubleSide })
-      : new THREE.MeshPhysicalMaterial({
-          map: hairTex,
-          roughness: 0.38,
-          metalness: 0.05,
-          sheen: 0.65,
-          sheenColor: new THREE.Color(lookInfo.hairHighlightHex),
-          alphaTest: 0.28,
-          side: THREE.DoubleSide,
-        });
+    const jewelryGoldMat = getCachedStdMat('jGold', {
+      color: 0xdfc178,
+      roughness: 0.22,
+      metalness: 0.86,
+    });
 
-    const hairSolidMat = isNPC
-      ? getCachedStdMat('hsolid|' + lookInfo.hairRootHex, { color: new THREE.Color(lookInfo.hairRootHex), roughness: 0.48 })
-      : new THREE.MeshPhysicalMaterial({
-          color: new THREE.Color(lookInfo.hairRootHex),
-          roughness: 0.42,
-          sheen: 0.5,
-          sheenColor: new THREE.Color(lookInfo.hairHighlightHex),
-        });
+    const hairCardMat = getCachedStdMat('hcard|' + (hairTex.uuid || lookInfo.hairRootHex), {
+      map: hairTex,
+      roughness: 0.78,
+      metalness: 0.02,
+      envMapIntensity: 0.18,
+      alphaTest: 0.28,
+      side: THREE.DoubleSide,
+    });
+
+    const hairSolidMat = getCachedStdMat('hsolid|' + lookInfo.hairRootHex, {
+      color: new THREE.Color(lookInfo.hairRootHex),
+      roughness: 0.78,
+      metalness: 0.02,
+      envMapIntensity: 0.18,
+    });
 
     const gloveMat =
       role === 'guard'
@@ -1709,7 +1722,7 @@
 
     function makeLeg(side) {
       const hipPivot = new THREE.Group();
-      hipPivot.position.set(side * 0.088 * Math.max(0.92, hipScale * 0.9), pelvisY, 0);
+      hipPivot.position.set(side * 0.082 * (0.62 + hipScale * 0.38), pelvisY, 0);
 
       const legMat =
         role === 'guard'
@@ -1824,13 +1837,15 @@
       const skirtLen =
         role === 'maid' || role === 'nurse'
           ? legLen * 0.64
-          : outfitPal.outfitId === 'midnight-opera-slip' || outfitPal.outfitId === 'boho-ivory-maxi'
+          : outfitPal.outfitId === 'midnight-opera-slip'
             ? legLen * 0.94
-            : outfitPal.outfitId === 'argyle-mini-bolero'
-              ? legLen * 0.34
-              : outfitPal.outfitId === 'cobalt-floral-sundress'
-                ? legLen * 0.54
-                : legLen * 0.58;
+            : outfitPal.outfitId === 'boho-ivory-maxi'
+              ? legLen * 0.84
+              : outfitPal.outfitId === 'argyle-mini-bolero'
+                ? legLen * 0.34
+                : outfitPal.outfitId === 'cobalt-floral-sundress'
+                  ? legLen * 0.54
+                  : legLen * 0.58;
       const flare =
         outfitPal.outfitId === 'midnight-opera-slip'
           ? 0.24 * hipScale
@@ -1877,6 +1892,7 @@
     }
 
     if (
+      (isBallgown || outfitPal.outfitId === 'parisian-trench-chic') &&
       !isLingerie &&
       role !== 'guard' &&
       role !== 'doctor' &&
@@ -1886,8 +1902,8 @@
       role !== 'nurse'
     ) {
       const belt = new THREE.Mesh(
-        getCachedGeo('belt|' + waistScale.toFixed(2), function () { return new THREE.TorusGeometry(0.128 * waistScale, 0.014, 8, 18); }),
-        goldMat
+        getCachedGeo('belt|' + waistScale.toFixed(2), function () { return new THREE.TorusGeometry(0.122 * waistScale, 0.011, 8, 18); }),
+        jewelryGoldMat
       );
       belt.rotation.x = Math.PI / 2;
       belt.scale.set(1.02, 0.78, 1);
@@ -2036,7 +2052,7 @@
         ? getCachedStdMat('neck|blackChoker', { color: 0x16141a, roughness: 0.34, metalness: 0.12 })
         : isPearlNeck
           ? getCachedStdMat('neck|pearl', { color: 0xfaf4eb, roughness: 0.18, metalness: 0.15 })
-          : goldMat;
+          : jewelryGoldMat;
       const isChokerHigh = isBlackChoker || nId === 'pearl-choker';
       const collar = new THREE.Mesh(
         getCachedGeo(isChokerHigh ? 'necklaceChokerHigh' : 'necklaceCollar', function () {
@@ -2063,7 +2079,7 @@
           ? getCachedStdMat('pend|em', { color: 0x1c9c6b, roughness: 0.14, metalness: 0.35 })
           : nId === 'sapphire-tiara-set'
             ? getCachedStdMat('pend|sap', { color: 0x2659c7, roughness: 0.14, metalness: 0.35 })
-            : goldMat;
+            : jewelryGoldMat;
         const charm = new THREE.Mesh(
           getCachedGeo('neckCharm', function () { return new THREE.OctahedronGeometry(0.014, 1); }),
           pendMat
@@ -2076,7 +2092,7 @@
     }
 
     // 3. Continuous Seamless Arms + Hands (zero spherical joint seams!)
-    const shoulderSpan = 0.144 * shoulderScale;
+    const shoulderSpan = 0.130 * shoulderScale;
     const armR = 0.032 * armScale;
     const oIdArm = outfitPal.outfitId;
     const isCasualLongSleeve =
@@ -2159,7 +2175,7 @@
 
     function makeArm(side) {
       const armPivot = new THREE.Group();
-      armPivot.position.set(side * shoulderSpan, 0.525, 0.004);
+      armPivot.position.set(side * shoulderSpan, 0.515, 0.004);
 
       const armMat =
         role === 'guard' || hasUniformSleeves
@@ -2203,7 +2219,7 @@
           for (let bi = 0; bi < 3; bi++) {
             const bMesh = new THREE.Mesh(
               getCachedGeo('bangle|' + armR.toFixed(3), function () { return new THREE.TorusGeometry(armR * 0.64, 0.0045, 5, 12); }),
-              goldMat
+              jewelryGoldMat
             );
             bMesh.rotation.x = Math.PI * 0.52;
             bMesh.position.set(side * (0.046 + bi * 0.001), -0.415 - bi * 0.018, 0.036 + bi * 0.003);
@@ -2545,12 +2561,12 @@
 
       if (role === 'royal' && acc.earrings && acc.earrings !== 'none') {
         if (acc.earrings === 'gold-hoops' || acc.earrings === 'diamond-hoops') {
-          const hoop = new THREE.Mesh(earHoopGeo, acc.earrings === 'gold-hoops' ? goldMat : trimMat);
+          const hoop = new THREE.Mesh(earHoopGeo, acc.earrings === 'gold-hoops' ? jewelryGoldMat : trimMat);
           hoop.rotation.y = Math.PI * 0.5;
           hoop.position.set(side * 0.092, -0.032, -0.002);
           headGroup.add(hoop);
         } else if (acc.earrings === 'gold-drops' || acc.earrings === 'sapphire-drops' || acc.earrings === 'gold-chandelier') {
-          const drop = new THREE.Mesh(earDropGeo, goldMat);
+          const drop = new THREE.Mesh(earDropGeo, jewelryGoldMat);
           drop.scale.set(0.75, 1.65, 0.75);
           drop.position.set(side * 0.092, -0.03, -0.002);
           headGroup.add(drop);
@@ -2867,16 +2883,16 @@
       cH.position.set(0, 0.132, 0.034);
       headGroup.add(cH);
       swimHideMeshes.push(nurseCap, cV, cH);
-    } else if (role === 'royal' && !isYouth && (!acc.crown || acc.crown !== 'none')) {
+    } else if (role === 'royal' && !isYouth && acc.crown && acc.crown !== 'none') {
       const tiaraGroup = new THREE.Group();
       tiaraGroup.position.set(0, 0.116, 0.012);
-      const band = new THREE.Mesh(getCachedGeo('tiaraBand', function () { return new THREE.TorusGeometry(0.078, 0.008, 6, 16); }), goldMat);
+      const band = new THREE.Mesh(getCachedGeo('tiaraBand', function () { return new THREE.TorusGeometry(0.078, 0.008, 6, 16); }), jewelryGoldMat);
       band.rotation.x = Math.PI * 0.48;
       tiaraGroup.add(band);
       for (let i = -2; i <= 2; i++) {
         const ang = i * 0.32;
         const hPeak = i === 0 ? 0.058 : Math.abs(i) === 1 ? 0.038 : 0.024;
-        const spire = new THREE.Mesh(getCachedGeo('tiaraSpire|' + hPeak, function () { return new THREE.ConeGeometry(0.009, hPeak, 5); }), goldMat);
+        const spire = new THREE.Mesh(getCachedGeo('tiaraSpire|' + hPeak, function () { return new THREE.ConeGeometry(0.009, hPeak, 5); }), jewelryGoldMat);
         spire.position.set(Math.sin(ang) * 0.074, hPeak * 0.5, Math.cos(ang) * 0.074);
         tiaraGroup.add(spire);
       }
@@ -4105,8 +4121,8 @@
         const curX = grp.position.x;
         const curZ = grp.position.z;
         const nextX = THREE.MathUtils.clamp(curX + fwdX * transport.speed * dt, -242, 266);
-        const nextZ = THREE.MathUtils.clamp(curZ + fwdZ * transport.speed * dt, -52.0, 50.2);
-        let resolved = worldApi.resolveCollision(nextX, nextZ, 1.35, 0, {
+        const nextZ = THREE.MathUtils.clamp(curZ + fwdZ * transport.speed * dt, -176.0, 50.2);
+        let resolved = worldApi.resolveCollision(nextX, nextZ, 1.35, grp.position.y, {
           prevX: curX,
           prevZ: curZ,
           ignoreEntityId: car.id,
@@ -4119,10 +4135,10 @@
           if (!checkRoad(resolved.x, resolved.z)) {
             const curOnRoad = checkRoad(curX, curZ);
             if (curOnRoad) {
-              const rxOnly = worldApi.resolveCollision(nextX, curZ, 1.35, 0, {
+              const rxOnly = worldApi.resolveCollision(nextX, curZ, 1.35, grp.position.y, {
                 prevX: curX, prevZ: curZ, ignoreEntityId: car.id, excludePools: true,
               });
-              const rzOnly = worldApi.resolveCollision(curX, nextZ, 1.35, 0, {
+              const rzOnly = worldApi.resolveCollision(curX, nextZ, 1.35, grp.position.y, {
                 prevX: curX, prevZ: curZ, ignoreEntityId: car.id, excludePools: true,
               });
               if (checkRoad(rxOnly.x, curZ)) {
@@ -4147,7 +4163,14 @@
         }
         grp.position.x = resolved.x;
         grp.position.z = resolved.z;
-        grp.position.y = 0.02;
+        let carY = 0.02;
+        if (typeof worldApi.groundHeightAt === 'function') {
+          const gh = worldApi.groundHeightAt(resolved.x, resolved.z, grp.position.y);
+          if (gh < -0.1 || (grp.position.y < -0.1 && Math.abs(gh - grp.position.y) < 1.8)) {
+            carY = gh;
+          }
+        }
+        grp.position.y = carY;
         car.x = resolved.x;
         car.z = resolved.z;
         car.yaw = grp.rotation.y;
@@ -4215,7 +4238,7 @@
         const fwdX = Math.sin(grp.rotation.y);
         const fwdZ = Math.cos(grp.rotation.y);
         const nextX = THREE.MathUtils.clamp(grp.position.x + fwdX * transport.speed * dt, -246, 266);
-        const nextZ = THREE.MathUtils.clamp(grp.position.z + fwdZ * transport.speed * dt, -52.0, 50.2);
+        const nextZ = THREE.MathUtils.clamp(grp.position.z + fwdZ * transport.speed * dt, -176.0, 50.2);
         const resolved = worldApi.resolveCollision(nextX, nextZ, 0.72, 0, {
           prevX: grp.position.x,
           prevZ: grp.position.z,

@@ -255,6 +255,7 @@
     const btnContinue = document.getElementById('btn-continue');
     const topSaveLabel = document.getElementById('top-save-label');
     const saveHouseText = document.getElementById('save-house-text');
+    const hhListEl = document.getElementById('menu-households-list');
 
     if (g.saveExists && g.household && g.household.houseName) {
       if (btnContinue) btnContinue.disabled = false;
@@ -266,6 +267,31 @@
       if (btnContinue) btnContinue.disabled = true;
       if (topSaveLabel) topSaveLabel.textContent = 'No active dynasty';
       if (saveHouseText) saveHouseText.textContent = 'House: Unclaimed';
+    }
+
+    if (hhListEl && window.CrownSave && typeof window.CrownSave.listHouseholds === 'function') {
+      const list = window.CrownSave.listHouseholds();
+      hhListEl.innerHTML = '';
+      if (list.length > 0) {
+        hhListEl.classList.remove('hidden');
+        list.forEach(function (entry) {
+          const isCurrent = g.saveExists && g.household && g.household.id === entry.household.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'menu-hh-chip' + (isCurrent ? ' active' : '');
+          const count = Array.isArray(entry.roster) && entry.roster.length ? entry.roster.length : entry.princess ? 1 : 0;
+          btn.textContent = 'House ' + entry.household.houseName + (count ? ' (' + count + ')' : '');
+          btn.addEventListener('click', function () {
+            if (window.CrownSave.switchHousehold(entry.household.id)) {
+              g.toast('Loaded House ' + entry.household.houseName);
+              window.CrownGame.setScreen(window.CrownGame.princess ? 'game' : 'creator');
+            }
+          });
+          hhListEl.appendChild(btn);
+        });
+      } else {
+        hhListEl.classList.add('hidden');
+      }
     }
   }
 
@@ -342,4 +368,6 @@
     createFrame: buildScreenFrame,
     refreshSummary: refreshMenuSummary,
   };
+
+  refreshMenuSummary();
 })();

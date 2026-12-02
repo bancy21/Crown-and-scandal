@@ -949,9 +949,9 @@
       tagInteractable(island, mh.id + '_island');
       addBox(sharedColliders, cx + 3.6, cz - 2.3, 2.5, 1.0);
       const mhBarSeats = [
-        { x: cx + 3.1, y: y + 0.08, z: cz - 1.54, yaw: Math.PI, rigOffsetY: -0.45, floorY: y, exitX: cx + 3.1, exitZ: cz - 0.8, exitYaw: 0, approachX: cx + 3.1, approachZ: cz - 0.85 },
-        { x: cx + 3.85, y: y + 0.08, z: cz - 1.54, yaw: Math.PI, rigOffsetY: -0.45, floorY: y, exitX: cx + 3.85, exitZ: cz - 0.8, exitYaw: 0, approachX: cx + 3.85, approachZ: cz - 0.85 },
-        { x: cx + 4.5, y: y + 0.08, z: cz - 1.54, yaw: Math.PI, rigOffsetY: -0.45, floorY: y, exitX: cx + 4.5, exitZ: cz - 0.8, exitYaw: 0, approachX: cx + 4.5, approachZ: cz - 0.85 },
+        { x: cx + 3.1, y: y, z: cz - 1.54, yaw: Math.PI, rigOffsetY: -0.20, floorY: y, exitX: cx + 3.1, exitZ: cz - 0.8, exitYaw: 0, approachX: cx + 3.1, approachZ: cz - 0.85 },
+        { x: cx + 3.85, y: y, z: cz - 1.54, yaw: Math.PI, rigOffsetY: -0.20, floorY: y, exitX: cx + 3.85, exitZ: cz - 0.8, exitYaw: 0, approachX: cx + 3.85, approachZ: cz - 0.85 },
+        { x: cx + 4.5, y: y, z: cz - 1.54, yaw: Math.PI, rigOffsetY: -0.20, floorY: y, exitX: cx + 4.5, exitZ: cz - 0.8, exitYaw: 0, approachX: cx + 4.5, approachZ: cz - 0.85 },
       ];
       registerSpot({
         id: mh.id + '_island',
@@ -968,7 +968,7 @@
             hint: '+18 Food/s & +6 Fun/s',
             pose: 'eat',
             anchor: {
-              x: cx + 3.1, y: y + 0.08, z: cz - 1.54, yaw: Math.PI, rigOffsetY: -0.45, floorY: y, exitX: cx + 3.1, exitZ: cz - 0.8, exitYaw: 0,
+              x: cx + 3.1, y: y, z: cz - 1.54, yaw: Math.PI, rigOffsetY: -0.20, floorY: y, exitX: cx + 3.1, exitZ: cz - 0.8, exitYaw: 0,
               partnerAnchor: mhBarSeats[1],
               seats: mhBarSeats,
             },
@@ -1564,7 +1564,7 @@
           label: 'Rest & Read Under Park Gazebo',
           hint: '+12 Energy/s & +12 Poise/s',
           pose: 'sit_read',
-          anchor: { x: parkX - 1.5, y: 0.54, z: parkZ, yaw: Math.PI * 0.5, rigOffsetY: -0.44, floorY: 0.08, exitX: parkX, exitZ: parkZ + 3.4, exitYaw: 0 },
+          anchor: { x: parkX - 1.5, y: 0.42, z: parkZ, yaw: Math.PI * 0.5, rigOffsetY: -0.46, floorY: 0.42, exitX: parkX, exitZ: parkZ + 3.4, exitYaw: 0 },
           rates: { energy: 12, composure: 12, fun: 8 },
           statusText: "Relaxing inside Founders' Green Gazebo...",
         },
@@ -1597,7 +1597,7 @@
     townZones.push({ minX: parkX - 9.5, maxX: parkX + 9.5, minZ: parkZ - 6.0, maxZ: parkZ + 6.0, label: "Founders' Town Square Park" });
 
     // -----------------------------------------------------------
-    // 5. HOSPITAL — HÔPITAL ROYAL DE VERSAILLES (Delegated to hospital.js)
+    // 5. HOSPITAL — SEOUL ROYAL UNIVERSITY MEDICAL CENTRE (Delegated to hospital.js)
     // -----------------------------------------------------------
     let hospitalMod = null;
     if (window.CrownHospital && typeof window.CrownHospital.build === 'function') {
@@ -1614,6 +1614,8 @@
         driveMat: driveMat,
         clinicalFloorMat: clinicalFloorMat,
         hospitalWallMat: hospitalWallMat,
+        walkableFloors: walkableFloors,
+        poolZones: poolZones,
         addBox: addBox,
         addCircle: addCircle,
         addWallX: addWallX,
@@ -1706,7 +1708,7 @@
           actions: [
             {
               id: 'attend_hs_class', label: 'Attend Royal Etiquette & History Class', hint: '+16 Poise/s & Study Academic Skill', pose: 'sit_read',
-              anchor: { x: hs.cx + dp[0], y: hs.y + 0.08, z: hs.cz + dp[1] + 0.65, yaw: Math.PI, rigOffsetY: -0.45, floorY: hs.y, exitX: hs.cx - 2.4, exitZ: hs.cz + 1.8, exitYaw: 0 },
+              anchor: { x: hs.cx + dp[0], y: hs.y, z: hs.cz + dp[1] + 0.65, yaw: Math.PI, rigOffsetY: -0.45, floorY: hs.y, exitX: hs.cx - 2.4, exitZ: hs.cz + 1.8, exitYaw: 0 },
               rates: { composure: 16, fun: 6, energy: -2 }, statusText: 'Taking diligent notes in Académie Couronne class...',
             },
             {
@@ -2741,16 +2743,16 @@
       actions: [
         {
           id: 'dine_cabana', label: 'Dine & Sip Cocktails in Cabana', hint: '+30 Hunger/s & +14 Fun/s overlooking the lagoon', pose: 'eat',
-          anchor: { x: cabX - 0.62, y: 0.42, z: cabZ + 1.25, yaw: Math.PI, rigOffsetY: -0.46, floorY: 0.24, exitX: cabX - 0.62, exitZ: cabZ + 1.9, exitYaw: 0 },
+          anchor: { x: cabX - 0.62, y: 0.24, z: cabZ + 1.05, yaw: Math.PI, rigOffsetY: -0.49, floorY: 0.24, exitX: cabX - 0.62, exitZ: cabZ + 1.85, exitYaw: 0 },
           seats: cabSeatOffsets.map(function (cs) {
-            return { x: cabX + cs.dx, y: 0.42, z: cabZ + cs.dz, yaw: cs.yaw, rigOffsetY: -0.46, floorY: 0.24 };
+            return { x: cabX + cs.dx, y: 0.24, z: cabZ + cs.dz, yaw: cs.yaw, rigOffsetY: -0.49, floorY: 0.24 };
           }),
           rates: { hunger: 30, fun: 14, composure: 8 },
           statusText: 'Enjoying twilight bites & chilled rosé beneath the Villa Azure Cabana...',
         },
         {
           id: 'chat_cabana', label: 'Lounge & Chat in Shade', hint: '+12 Energy/s & +12 Composure/s', pose: 'sofa',
-          anchor: { x: cabX + 0.62, y: 0.42, z: cabZ + 1.25, yaw: Math.PI, rigOffsetY: -0.46, floorY: 0.24, exitX: cabX + 0.62, exitZ: cabZ + 1.9, exitYaw: 0 },
+          anchor: { x: cabX + 0.62, y: 0.24, z: cabZ + 1.05, yaw: Math.PI, rigOffsetY: -0.49, floorY: 0.24, exitX: cabX + 0.62, exitZ: cabZ + 1.85, exitYaw: 0 },
           rates: { energy: 12, composure: 12, fun: 10 },
           statusText: 'Relaxing under the dark-timber cabana overlooking the glowing lagoon...',
         },
@@ -2905,9 +2907,37 @@
             { seat: 'frontPass', hex: '#4b7a5e', trim: '#faf2e6', hair: 'romantic-bun', male: false },
           ],
         },
+        {
+          id: 'boulevard_ambulance_town',
+          paintHex: 'ambulance',
+          isSuv: true,
+          isConvertible: false,
+          isAmbulance: true,
+          speed: 7.4,
+          emergencySpeed: 10.2,
+          loop: [[-153.5, -10.5], [120.5, -10.5], [120.5, 0.0], [-153.5, 0.0]],
+          riders: [
+            { seat: 'driver', hex: '#1d4b6e', trim: '#eef6fc', hair: 'slick-gala', male: true },
+            { seat: 'frontPass', hex: '#1d4b6e', trim: '#a6e4ff', hair: 'romantic-bun', male: false },
+          ],
+        },
+        {
+          id: 'campus_er_ambulance',
+          paintHex: 'ambulance',
+          isSuv: true,
+          isConvertible: false,
+          isAmbulance: true,
+          speed: 6.2,
+          emergencySpeed: 9.2,
+          loop: [[77.6, -13.0], [77.6, -52.2], [55.5, -52.2], [55.5, -160.0], [112.5, -160.0], [112.5, -52.2], [81.2, -52.2], [81.2, -13.0]],
+          riders: [
+            { seat: 'driver', hex: '#1d4b6e', trim: '#eef6fc', hair: 'wavy-curtain-shag', male: true },
+            { seat: 'frontPass', hex: '#225e6e', trim: '#ffd6de', hair: 'riviera-bob', male: false },
+          ],
+        },
       ];
       cruiserDefs.forEach(function (cd) {
-        const car = kit.buildParkedCar(cd.paintHex, false, null, cd.isConvertible);
+        const car = kit.buildParkedCar(cd.paintHex, Boolean(cd.isSuv), null, cd.isConvertible);
         car.position.set(cd.loop[0][0], 0.03, cd.loop[0][1]);
         car.userData.noMerge = true;
         townGroup.add(car);
@@ -2955,6 +2985,8 @@
           z: cd.loop[0][1],
           yaw: Math.PI * 0.5,
           maxSpeed: cd.speed,
+          emergencySpeed: cd.emergencySpeed || cd.speed,
+          isAmbulance: Boolean(cd.isAmbulance),
           curSpeed: cd.speed,
           wheelRot: 0,
           radius: 1.5,
@@ -3009,7 +3041,8 @@
       grovePts.push([gx, -51.5], [gx, 52.8]);
     }
     for (let gx2 = 68; gx2 <= 148; gx2 += 12) {
-      grovePts.push([gx2, -51.5], [gx2, 52.8]);
+      if (gx2 < 52 || gx2 > 118) grovePts.push([gx2, -51.5]);
+      grovePts.push([gx2, 52.8]);
     }
     const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c412d, roughness: 0.9 });
     const leafMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.78 });
@@ -3265,6 +3298,10 @@
     }
 
     function groundHeightAtTown(x, z, yNow) {
+      if (hospitalMod && typeof hospitalMod.groundHeightAtHospital === 'function') {
+        const hoh = hospitalMod.groundHeightAtHospital(x, z, yNow);
+        if (typeof hoh === 'number') return hoh;
+      }
       if (universityMod && typeof universityMod.groundHeightAtUniversity === 'function') {
         const uh = universityMod.groundHeightAtUniversity(x, z, yNow);
         if (typeof uh === 'number') return uh;
@@ -3319,6 +3356,10 @@
       const mode = floorMode || 'auto';
       const forceExterior = mode === 'exterior';
       const forcedLevel = mode !== 'auto' && /^[1-7]f$/.test(mode) ? parseInt(mode.charAt(0), 10) : 0;
+
+      if (hospitalMod && typeof hospitalMod.updateCutaway === 'function') {
+        hospitalMod.updateCutaway(playerPos, mode, camPos);
+      }
 
       for (let i = 0; i < cutaways.length; i++) {
         const c = cutaways[i];
@@ -3398,6 +3439,10 @@
     }
 
     function detectTownZone(pos) {
+      if (hospitalMod && typeof hospitalMod.detectZone === 'function') {
+        const hoz = hospitalMod.detectZone(pos);
+        if (hoz) return hoz;
+      }
       if (universityMod && typeof universityMod.detectZone === 'function') {
         const uz = universityMod.detectZone(pos);
         if (uz) return uz;
@@ -3430,6 +3475,9 @@
     }
 
     function isOnUpperFloor(x, z, yNow) {
+      if (hospitalMod && typeof hospitalMod.isOnUpperFloor === 'function' && hospitalMod.isOnUpperFloor(x, z, yNow)) {
+        return true;
+      }
       if (universityMod && typeof universityMod.isOnUpperFloor === 'function' && universityMod.isOnUpperFloor(x, z, yNow)) {
         return true;
       }
@@ -3449,6 +3497,10 @@
     }
 
     function resolveUpperCollision(nx, nz, radius, yNow) {
+      if (hospitalMod && typeof hospitalMod.resolveHospitalCollision === 'function') {
+        const hrHosp = hospitalMod.resolveHospitalCollision(nx, nz, radius, yNow);
+        if (hrHosp) return hrHosp;
+      }
       if (universityMod && typeof universityMod.resolveUpperCollision === 'function') {
         const ur = universityMod.resolveUpperCollision(nx, nz, radius, yNow);
         if (ur) return ur;
@@ -3503,7 +3555,9 @@
       const activeCar = activeTransport && activeTransport.kind === 'car' ? activeTransport.entity : null;
       const activeSpeed = activeTransport ? Math.abs(activeTransport.speed || 0) : 0;
 
-      // Autonomous Boulevard Carpool Cruisers (yield smoothly if player/car is ahead!)
+      const isLiveEmergency = Boolean(window.CrownEmergencyActiveUntil && performance.now() < window.CrownEmergencyActiveUntil);
+
+      // Autonomous Boulevard Carpool Cruisers & Moving Ambulances (yield smoothly if player/car is ahead!)
       for (let ci = 0; ci < cruisers.length; ci++) {
         const cr = cruisers[ci];
         const targetPt = cr.loop[(cr.segIdx + 1) % cr.loop.length];
@@ -3524,7 +3578,8 @@
             yieldStop = true;
           }
         }
-        const goalSpeed = yieldStop ? 0 : cr.maxSpeed;
+        const targetMax = cr.isAmbulance && isLiveEmergency ? cr.emergencySpeed : cr.maxSpeed;
+        const goalSpeed = yieldStop ? 0 : targetMax;
         cr.curSpeed += (goalSpeed - cr.curSpeed) * Math.min(1, dtDoor * 6.0);
         cr.x += nx * cr.curSpeed * dtDoor;
         cr.z += nz * cr.curSpeed * dtDoor;
@@ -3548,6 +3603,12 @@
             ud.frontSteer[si].rotation.y = steerAng;
           }
         }
+        if (ud && ud.ambulanceLights) {
+          const flashRate = isLiveEmergency ? 12.0 : 5.5;
+          const phase = Math.sin(elapsedSec * flashRate + ci * 1.4) >= 0;
+          if (ud.ambulanceLights.redMat) ud.ambulanceLights.redMat.color.setHex(phase ? 0xff2b38 : 0x551218);
+          if (ud.ambulanceLights.blueMat) ud.ambulanceLights.blueMat.color.setHex(phase ? 0x163866 : 0x3ba8ff);
+        }
       }
 
       for (let v = 0; v < vehicles.length; v++) {
@@ -3555,6 +3616,13 @@
         if (vh.spot) {
           vh.spot.x = vh.group.position.x;
           vh.spot.z = vh.group.position.z;
+        }
+        const ambL = vh.group && vh.group.userData && vh.group.userData.ambulanceLights;
+        if (ambL) {
+          const activeAmb = isLiveEmergency || activeCar === vh;
+          const phase = Math.sin(elapsedSec * (isLiveEmergency ? 12.0 : 5.0)) >= 0;
+          if (ambL.redMat) ambL.redMat.color.setHex(activeAmb ? (phase ? 0xff2b38 : 0x551218) : 0xcf2532);
+          if (ambL.blueMat) ambL.blueMat.color.setHex(activeAmb ? (phase ? 0x163866 : 0x3ba8ff) : 0x2679e8);
         }
         const cd = vh.group && vh.group.userData && vh.group.userData.carDoors;
         if (cd) {
@@ -3763,8 +3831,12 @@
       detectTownZone: detectTownZone,
       isOnUpperFloor: isOnUpperFloor,
       resolveUpperCollision: resolveUpperCollision,
+      isInSubterraneanBasement: function (pos) {
+        return Boolean(hospitalMod && typeof hospitalMod.isInSubterraneanBasement === 'function' && hospitalMod.isInSubterraneanBasement(pos));
+      },
       isExtraDrivable: function (x, z, r) {
         return Boolean(
+          (hospitalMod && typeof hospitalMod.isExtraDrivable === 'function' && hospitalMod.isExtraDrivable(x, z, r)) ||
           (universityMod && typeof universityMod.isExtraDrivable === 'function' && universityMod.isExtraDrivable(x, z, r)) ||
           (expansionMod && typeof expansionMod.isExtraDrivable === 'function' && expansionMod.isExtraDrivable(x, z, r)) ||
           (part2Mod && typeof part2Mod.isExtraDrivable === 'function' && part2Mod.isExtraDrivable(x, z, r))
@@ -3779,6 +3851,7 @@
       jets: part2Mod && part2Mod.jets ? part2Mod.jets : [],
       poolZones: poolZones,
       dynamicNodes: dynamicNodes,
+      hospital: hospitalMod,
       update: update,
       dispose: function () {
         if (universityMod && typeof universityMod.dispose === 'function') universityMod.dispose();

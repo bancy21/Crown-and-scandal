@@ -4,7 +4,12 @@
   window.CrownGame = window.CrownGame || {};
 
   const STORAGE_KEY = 'crown_scandal_save_v1';
+  const STORAGE_ARCHIVE_KEY = 'crown_scandal_households_v1';
   let autoSaveTimer = 0;
+
+  function makeHouseholdId() {
+    return 'hh_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+  }
 
   function defaultWorldState() {
     return {
@@ -14,8 +19,8 @@
       playerPos: { x: 0, y: 0, z: 15 },
       playerYaw: Math.PI * 0.88,
       cameraYaw: 0,
-      cameraPitch: 0.4,
-      cameraDist: 8.6,
+      cameraPitch: 0.24,
+      cameraDist: 6.6,
       cameraMode: 'follow',
       timeScale: 1,
       season: 'spring',
@@ -28,6 +33,9 @@
   function ensureStateDefaults() {
     const g = window.CrownGame;
     if (!g.household) g.household = { houseName: '', homeland: '', allowance: 0 };
+    if (g.household.houseName && !g.household.id) {
+      g.household.id = 'hh_' + (g.household.foundedAt || 'legacy_' + String(g.household.houseName).toLowerCase().replace(/[^a-z0-9]/g, ''));
+    }
     if (!Array.isArray(g.roster)) g.roster = [];
     if (!g.needs) {
       g.needs = {
@@ -90,6 +98,63 @@
     };
   }
 
+  function readArchiveRaw() {
+    try {
+      const raw = localStorage.getItem(STORAGE_ARCHIVE_KEY);
+      if (!raw) return [];
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr.filter(function (x) { return x && x.household && x.household.houseName; }) : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function writeArchiveRaw(arr) {
+    try {
+      localStorage.setItem(STORAGE_ARCHIVE_KEY, JSON.stringify((arr || []).slice(0, 12)));
+    } catch (_) {}
+  }
+
+  function normalizeArchivedPayload(item) {
+    if (!item || !item.household || !item.household.houseName) return null;
+    if (!item.household.id) {
+      item.household.id = 'hh_' + (item.household.foundedAt || 'legacy_' + String(item.household.houseName).toLowerCase().replace(/[^a-z0-9]/g, ''));
+    }
+    return item;
+  }
+
+  function upsertArchive(payload) {
+    const clean = normalizeArchivedPayload(payload);
+    if (!clean) return;
+    const list = readArchiveRaw().map(normalizeArchivedPayload).filter(Boolean);
+    const idx = list.findIndex(function (entry) {
+      return entry.household.id === clean.household.id;
+    });
+    if (idx !== -1) {
+      list.splice(idx, 1);
+    }
+    list.unshift(clean);
+    writeArchiveRaw(list);
+  }
+
+  function applyPayloadToGame(data) {
+    const g = window.CrownGame;
+    g.household = data.household ? Object.assign({}, data.household) : { houseName: '', homeland: '', allowance: 0 };
+    g.princess = data.princess || null;
+    g.roster = Array.isArray(data.roster) ? data.roster : [];
+    g.needs = data.needs ? Object.assign({}, data.needs) : { hunger: 92, energy: 95, hygiene: 96, fun: 88, composure: 94, mood: 'Poised' };
+    g.money = typeof data.money === 'number' ? data.money : 0;
+    g.reputation = data.reputation ? Object.assign({}, data.reputation) : { clout: 50, scandal: 0, rank: 'Crown Heiress', queenMotherFavour: 60 };
+    g.dynasty = data.dynasty ? Object.assign({}, data.dynasty) : { members: [], alliances: [] };
+    g.structures = data.structures ? Object.assign({}, data.structures) : { customBuildings: [], routes: [] };
+    g.ownedProperties = Array.isArray(data.ownedProperties) ? data.ownedProperties.slice() : ['palace'];
+    g.homePropertyId = typeof data.homePropertyId === 'string' ? data.homePropertyId : 'palace';
+    g.world = data.world ? Object.assign(defaultWorldState(), data.world) : defaultWorldState();
+    g.gossipLog = Array.isArray(data.gossipLog) ? data.gossipLog.slice() : [];
+    g.saveExists = Boolean(g.household && g.household.houseName);
+    ensureStateDefaults();
+  }
+
   function save(silent) {
     try {
       const g = ensureStateDefaults();
@@ -98,6 +163,9 @@
       }
       const payload = buildPayload();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      if (g.saveExists) {
+        upsertArchive(payload);
+      }
       if (window.CrownMenu && typeof window.CrownMenu.refreshSummary === 'function') {
         window.CrownMenu.refreshSummary();
       }
@@ -114,35 +182,124 @@
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) {
+        const archived = readArchiveRaw().map(normalizeArchivedPayload).filter(Boolean);
+        if (archived.length > 0) {
+          applyPayloadToGame(archived[0]);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(archived[0]));
+          return gSaveLoaded();
+        }
         ensureStateDefaults();
         return false;
       }
       const data = JSON.parse(raw);
-      const g = window.CrownGame;
-      if (data.household) g.household = data.household;
-      if (data.princess) g.princess = data.princess;
-      if (Array.isArray(data.roster)) g.roster = data.roster;
-      if (data.needs) g.needs = Object.assign({}, g.needs || {}, data.needs);
-      if (typeof data.money === 'number') g.money = data.money;
-      if (data.reputation) g.reputation = Object.assign({}, g.reputation || {}, data.reputation);
-      if (data.dynasty) g.dynasty = Object.assign({}, g.dynasty || {}, data.dynasty);
-      if (data.structures) g.structures = Object.assign({}, g.structures || {}, data.structures);
-      if (Array.isArray(data.ownedProperties)) g.ownedProperties = data.ownedProperties;
-      if (typeof data.homePropertyId === 'string') g.homePropertyId = data.homePropertyId;
-      if (data.world) g.world = Object.assign(defaultWorldState(), data.world);
-      if (Array.isArray(data.gossipLog)) g.gossipLog = data.gossipLog;
-      g.saveExists = Boolean(g.household && g.household.houseName);
-      ensureStateDefaults();
-      return g.saveExists;
+      applyPayloadToGame(data);
+      if (window.CrownGame.saveExists) {
+        upsertArchive(buildPayload());
+      }
+      return window.CrownGame.saveExists;
     } catch (_) {
       ensureStateDefaults();
       return false;
     }
+    function gSaveLoaded() {
+      return Boolean(window.CrownGame.saveExists);
+    }
+  }
+
+  function listHouseholds() {
+    const g = ensureStateDefaults();
+    if (g.saveExists && g.household && g.household.houseName) {
+      upsertArchive(buildPayload());
+    }
+    return readArchiveRaw().map(normalizeArchivedPayload).filter(Boolean);
+  }
+
+  function switchHousehold(householdId) {
+    const g = ensureStateDefaults();
+    if (g.saveExists && g.household && g.household.houseName && g.household.id !== householdId) {
+      save(true);
+    }
+    const list = readArchiveRaw().map(normalizeArchivedPayload).filter(Boolean);
+    const target = list.find(function (entry) {
+      return entry.household.id === householdId;
+    });
+    if (!target) return false;
+    applyPayloadToGame(target);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(target));
+    } catch (_) {}
+    upsertArchive(target);
+    if (window.CrownMenu && typeof window.CrownMenu.refreshSummary === 'function') {
+      window.CrownMenu.refreshSummary();
+    }
+    return true;
+  }
+
+  function deleteHousehold(householdId) {
+    const g = ensureStateDefaults();
+    const nextList = readArchiveRaw()
+      .map(normalizeArchivedPayload)
+      .filter(function (entry) {
+        return entry && entry.household.id !== householdId;
+      });
+    writeArchiveRaw(nextList);
+    if (g.household && g.household.id === householdId) {
+      if (nextList.length > 0) {
+        applyPayloadToGame(nextList[0]);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(nextList[0]));
+        } catch (_) {}
+      } else {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (_) {}
+        g.saveExists = false;
+        g.household = { houseName: '', homeland: '', allowance: 0 };
+        g.princess = null;
+        g.roster = [];
+        g.money = 0;
+        g.ownedProperties = ['palace'];
+        g.homePropertyId = 'palace';
+        g.world = defaultWorldState();
+        g.gossipLog = [];
+        ensureStateDefaults();
+      }
+    }
+    if (window.CrownMenu && typeof window.CrownMenu.refreshSummary === 'function') {
+      window.CrownMenu.refreshSummary();
+    }
+    return true;
+  }
+
+  function startNewHouseholdDraft() {
+    const g = ensureStateDefaults();
+    if (g.saveExists && g.household && g.household.houseName) {
+      save(true);
+    }
+    g.saveExists = false;
+    g.household = { houseName: '', homeland: '', allowance: 0 };
+    g.princess = null;
+    g.roster = [];
+    g.money = 0;
+    g.reputation = {
+      clout: 50,
+      scandal: 0,
+      rank: 'Crown Heiress',
+      queenMotherFavour: 60,
+    };
+    g.dynasty = { members: [], alliances: [] };
+    g.structures = { customBuildings: [], routes: [] };
+    g.ownedProperties = ['palace'];
+    g.homePropertyId = 'palace';
+    g.world = defaultWorldState();
+    g.gossipLog = [];
+    ensureStateDefaults();
   }
 
   function reset() {
     try {
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(STORAGE_ARCHIVE_KEY);
     } catch (_) {}
     const g = window.CrownGame;
     g.saveExists = false;
@@ -198,12 +355,19 @@
 
   window.CrownSave = {
     STORAGE_KEY: STORAGE_KEY,
+    STORAGE_ARCHIVE_KEY: STORAGE_ARCHIVE_KEY,
+    makeHouseholdId: makeHouseholdId,
     defaultWorldState: defaultWorldState,
     ensureStateDefaults: ensureStateDefaults,
     save: save,
     load: load,
     reset: reset,
+    listHouseholds: listHouseholds,
+    switchHousehold: switchHousehold,
+    deleteHousehold: deleteHousehold,
+    startNewHouseholdDraft: startNewHouseholdDraft,
     formatCrowns: formatCrowns,
     grantAllowanceIfNewWeek: grantAllowanceIfNewWeek,
   };
 })();
+

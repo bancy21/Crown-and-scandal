@@ -548,7 +548,7 @@
           label: 'Rock Royal Cradle & Sing Lullaby',
           hint: '+18 Fun/s & +14 Poise/s',
           pose: 'sit',
-          anchor: { x: 2.8, y: y5 + 0.04, z: -22.6, yaw: Math.PI * 0.5, rigOffsetY: -0.46, floorY: y5, exitX: 4.5, exitZ: -21.6, exitYaw: 0 },
+          anchor: { x: 2.8, y: y5, z: -22.6, yaw: Math.PI * 0.5, rigOffsetY: -0.46, floorY: y5, exitX: 4.5, exitZ: -21.6, exitYaw: 0 },
           rates: { fun: 18, composure: 14 },
           statusText: 'Humming a royal lullaby beside the gilded nursery cradle...',
         },
