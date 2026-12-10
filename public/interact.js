@@ -59,6 +59,30 @@
         catalogList = Object.values(catalog);
       }
     }
+
+    function upsertDynamicSpot(spot) {
+      if (!spot || !spot.id) return null;
+      if (castle && castle.spots) {
+        castle.spots[spot.id] = spot;
+      }
+      catalog[spot.id] = spot;
+      lastSyncedSpotCount = castle && castle.spots ? Object.keys(castle.spots).length : lastSyncedSpotCount;
+      catalogList = Object.values(catalog);
+      return spot;
+    }
+
+    function removeDynamicSpot(spotId) {
+      if (!spotId) return false;
+      if (castle && castle.spots && castle.spots[spotId]) {
+        delete castle.spots[spotId];
+      }
+      if (catalog[spotId]) {
+        delete catalog[spotId];
+      }
+      lastSyncedSpotCount = castle && castle.spots ? Object.keys(castle.spots).length : lastSyncedSpotCount;
+      catalogList = Object.values(catalog);
+      return true;
+    }
     syncCastleSpots();
 
     // Add walk-to action for all 10 enterable cottages if castle exposes them
@@ -117,6 +141,7 @@
       if (castle && typeof castle.setShowerActive === 'function') {
         castle.setShowerActive(Boolean(spec.usesShowerSpray));
       }
+      const spotSeats = anc.seats || spec.seats || (spec.spotId && castle && castle.spots && castle.spots[spec.spotId] && castle.spots[spec.spotId].seats) || null;
       activeActivity = {
         id: spec.id || spec.pose,
         label: spec.label || 'Activity',
@@ -125,8 +150,11 @@
         rates: spec.rates || {},
         usesShowerSpray: Boolean(spec.usesShowerSpray),
         partnerAnchor: anc.partnerAnchor || spec.partnerAnchor || null,
-        seats: anc.seats || spec.seats || null,
+        seats: spotSeats,
         spotId: spec.spotId || null,
+        mealMode: spec.mealMode || (playerCtrl.actor && playerCtrl.actor.mealMode) || 'meal',
+        isMealConsumption: Boolean(spec.isMealConsumption),
+        mealDuration: typeof spec.mealDuration === 'number' ? spec.mealDuration : 10,
       };
       playerCtrl.setActivityPose({
         pose: spec.pose,
@@ -139,6 +167,7 @@
         exitX: anc.exitX,
         exitZ: anc.exitZ,
         exitYaw: anc.exitYaw,
+        mealMode: activeActivity.mealMode,
         onCancel: function () {
           if (castle && typeof castle.setShowerActive === 'function') {
             castle.setShowerActive(false);
@@ -147,7 +176,157 @@
           onStateChange(null);
         },
       });
+      if (typeof spec.onStart === 'function') {
+        spec.onStart({ game: game, playerCtrl: playerCtrl, castle: castle, activity: activeActivity });
+      }
       onStateChange(activeActivity);
+    }
+
+    function findNearestDiningSpot(refPos) {
+      syncCastleSpots();
+      const pos = refPos || (playerCtrl && playerCtrl.actor && playerCtrl.actor.root ? playerCtrl.actor.root.position : null);
+      if (!pos) return null;
+      let bestSpot = null;
+      let bestAction = null;
+      let bestDist = Infinity;
+      for (let i = 0; i < catalogList.length; i++) {
+        const item = catalogList[i];
+        if (!item || !Array.isArray(item.actions)) continue;
+        if (Math.abs((item.y || 0) - pos.y) > 2.4) continue;
+        const diningAct = item.actions.find(function (a) {
+          return a && (a.pose === 'eat' || a.pose === 'sit' || a.pose === 'sofa') && a.anchor;
+        });
+        if (!diningAct) continue;
+        const d = Math.hypot((item.x || 0) - pos.x, (item.z || 0) - pos.z);
+        if (d < bestDist) {
+          bestDist = d;
+          bestSpot = item;
+          bestAction = diningAct;
+        }
+      }
+      if (!bestSpot || !bestAction) return null;
+      return { spot: bestSpot, action: bestAction, dist: bestDist };
+    }
+
+    function makeCarriedMealAction(spot, baseAct, carried) {
+      const dishName = carried && carried.name ? carried.name : 'Meal';
+      const mMode = (carried && carried.mode) || 'meal';
+      const isDrink = mMode === 'drink';
+      const seatsList = (baseAct && baseAct.anchor && baseAct.anchor.seats) || (spot && spot.seats) || null;
+      const pAnc = (baseAct && baseAct.anchor && baseAct.anchor.partnerAnchor) || null;
+      return {
+        id: spot.id + '_eat_carried_meal',
+        label: (isDrink ? 'Sit & Sip Your ' : 'Sit & Eat Your ') + dishName,
+        hint: isDrink
+          ? ('Sit comfortably here and sip ' + dishName + ' (+' + (carried && carried.fun ? carried.fun : 14) + ' Fun)')
+          : ('Sit cleanly at this table and eat bite-by-bite like a human (+' + (carried && carried.nutrition ? carried.nutrition : 48) + ' Food)'),
+        pose: 'eat_meal',
+        mealMode: mMode,
+        isMealConsumption: true,
+        mealDuration: isDrink ? 8 : 10,
+        anchor: baseAct.anchor,
+        seats: seatsList,
+        partnerAnchor: pAnc,
+        spotId: spot.id,
+        rates: { hunger: isDrink ? 4.2 : 8.5, fun: 4.5, energy: 2.2 },
+        statusText: (isDrink ? 'Sitting at ' : 'Dining at ') + (spot.title || 'Table') + (isDrink ? ' sipping ' : ' eating ') + dishName + '...',
+        careerTask: 'eat_meal',
+      };
+    }
+
+    function sitAndEatNearestTable(actCtx) {
+      const carried = (game && game.carriedFood) || (playerCtrl && playerCtrl.getCarryingFood ? playerCtrl.getCarryingFood() : null);
+      if (!carried) {
+        toast('Order a meal, drink, pastry, or plate home food first!');
+        return false;
+      }
+      const nearest = findNearestDiningSpot(playerCtrl && playerCtrl.actor ? playerCtrl.actor.root.position : null);
+      if (!nearest) {
+        toast('Walk to any dining table, café seat, or sofa on this floor and tap Use / E to sit!');
+        return false;
+      }
+      const mealAct = makeCarriedMealAction(nearest.spot, nearest.action, carried);
+      if (actCtx && typeof actCtx.startPose === 'function') {
+        actCtx.startPose(mealAct);
+      } else {
+        startPose(mealAct);
+      }
+      if (window.CrownCareer && typeof window.CrownCareer.recordTask === 'function') {
+        window.CrownCareer.recordTask('eat_meal');
+      }
+      return true;
+    }
+
+    function orderFood(dishSpec, actCtx) {
+      const gRef = (actCtx && actCtx.game) || game;
+      const spec = dishSpec || {};
+      const cost = Number(spec.cost || 0);
+      if (cost > 0 && (gRef.money || 0) < cost) {
+        toast('Need ₡' + cost + ' Crowns for ' + (spec.name || 'this item') + '.');
+        return false;
+      }
+      if (cost > 0) gRef.money = Math.max(0, (gRef.money || 0) - cost);
+      const mMode = spec.mode || 'meal';
+      const trayObj = {
+        id: spec.id || 'meal_dish',
+        name: spec.name || (mMode === 'drink' ? 'Craft Beverage' : 'Hot Café Meal'),
+        mode: mMode,
+        nutrition: Number(spec.nutrition || (mMode === 'drink' ? 18 : 48)),
+        fun: Number(spec.fun || 14),
+        plateHex: spec.plateHex || 0xd97706,
+        soupHex: spec.soupHex || 0xb45309,
+        drinkHex: spec.drinkHex || 0x92400e,
+        purchasedAt: Date.now(),
+      };
+      gRef.carriedFood = trayObj;
+      if (playerCtrl && typeof playerCtrl.setCarryingFood === 'function') {
+        playerCtrl.setCarryingFood(trayObj);
+      }
+      if (window.CrownCareer && typeof window.CrownCareer.recordTask === 'function') {
+        if (spec.careerTask) window.CrownCareer.recordTask(spec.careerTask);
+        else window.CrownCareer.recordTask('buy_cafeteria_meal');
+      }
+      if (spec.autoSit) {
+        sitAndEatNearestTable(actCtx);
+      } else if (mMode === 'drink') {
+        toast('Picked up ' + trayObj.name + '! Carry it anywhere or sit at any table/lounge to sip.');
+      } else if (mMode === 'home') {
+        toast('Plated warm ' + trayObj.name + '! Carry it to your dining table and sit to eat.');
+      } else if (mMode === 'pastry') {
+        toast('Picked up ' + trayObj.name + '! Walk with your tray to any café table and sit to enjoy.');
+      } else {
+        toast('Picked up ' + trayObj.name + '! Walk with your tray to any dining table and sit to eat.');
+      }
+      onStateChange(activeActivity);
+      return true;
+    }
+
+    function decorateDiningActions(item) {
+      if (!item || !Array.isArray(item.actions)) return item ? item.actions : [];
+      const carried = (game && game.carriedFood) || (playerCtrl && playerCtrl.getCarryingFood ? playerCtrl.getCarryingFood() : null);
+      const baseDining = item.actions.find(function (a) {
+        return a && (a.pose === 'eat' || a.pose === 'sit') && a.anchor;
+      });
+      let list = item.actions;
+      if (carried && baseDining && !list.some(function (a) { return a && a.pose === 'eat_meal'; })) {
+        list = [makeCarriedMealAction(item, baseDining, carried)].concat(list);
+      }
+      if (
+        (baseDining || (Array.isArray(item.seats) && item.seats.length)) &&
+        !list.some(function (a) { return a && a.type === 'call_to_meal'; })
+      ) {
+        list = list.concat([
+          {
+            id: item.id + '_invite_group',
+            label: 'Eat With Friends, Nurses & Doctors...',
+            hint: 'Invite friends, fellow nurses, or doctors to sit here and eat real food/drinks together',
+            type: 'call_to_meal',
+            openSheet: true,
+            spotId: item.id,
+          },
+        ]);
+      }
+      return list;
     }
 
     function runAction(action) {
@@ -230,10 +409,19 @@
         window.CrownCommands.openJetPassengersSheet(action.jetId);
         return;
       }
-      if (action.type === 'call_to_meal' && window.CrownCommands && typeof window.CrownCommands.callGroupToMeal === 'function') {
+      if (action.type === 'call_to_meal' && window.CrownCommands) {
         const spot = action.spotId ? catalog[action.spotId] : null;
-        window.CrownCommands.callGroupToMeal(spot, action);
-        return;
+        if (action.openSheet && typeof window.CrownCommands.openDiningPartnerSheet === 'function') {
+          window.CrownCommands.openDiningPartnerSheet(spot);
+          return;
+        }
+        if (typeof window.CrownCommands.callGroupToMeal === 'function') {
+          window.CrownCommands.callGroupToMeal(spot, action);
+          return;
+        }
+      }
+      if (action.careerTask && window.CrownCareer && typeof window.CrownCareer.recordTask === 'function') {
+        window.CrownCareer.recordTask(action.careerTask);
       }
       if (action.instant && typeof action.onInstant === 'function') {
         action.onInstant({
@@ -242,6 +430,8 @@
           castle: castle,
           toast: toast,
           startPose: startPose,
+          orderFood: orderFood,
+          sitAndEatNearestTable: sitAndEatNearestTable,
         });
         return;
       }
@@ -287,8 +477,16 @@
       for (let j = 0; j < catalogList.length; j++) {
         const item = catalogList[j];
         if (item.isDirectoryOnly || /_entry$|_plot_visit$|_dir$/.test(item.id)) continue;
+        if (typeof item.getWorldPos === 'function') {
+          const wp = item.getWorldPos();
+          if (wp) {
+            item.x = wp.x;
+            item.y = wp.y;
+            item.z = wp.z;
+          }
+        }
         const dy = Math.abs(pos.y - (item.y || 0));
-        const maxDy = (item.isBoatSpot || item.isJetSpot) ? 3.2 : 2.4;
+        const maxDy = (item.isBoatSpot || item.isJetSpot || item.isDynamicEventSpot) ? 3.2 : 2.4;
         if (dy >= maxDy) continue;
         const rad = item.radius || 3.4;
         let d;
@@ -304,7 +502,7 @@
           if (Math.abs(dx) >= rad || Math.abs(dz) >= rad) continue;
           d = Math.hypot(dx, dz);
         }
-        const prio = item.isZoneFallback ? 0 : 1;
+        const prio = item.isDynamicEventSpot ? 2 : (item.isZoneFallback ? 0 : 1);
         if (
           d < rad &&
           (prio > bestPriority || (prio === bestPriority && d < bestDist))
@@ -315,7 +513,7 @@
             kind: 'object',
             id: item.id,
             title: item.title,
-            actions: item.actions,
+            actions: decorateDiningActions(item),
             object: item,
           };
         }
@@ -354,7 +552,7 @@
         kind: 'object',
         id: item.id,
         title: item.title,
-        actions: item.actions,
+        actions: decorateDiningActions(item),
         object: item,
       };
     }
@@ -492,6 +690,10 @@
       },
       listQuickShortcuts: listQuickShortcuts,
       listByCategory: listByCategory,
+      orderFood: orderFood,
+      sitAndEatNearestTable: sitAndEatNearestTable,
+      upsertDynamicSpot: upsertDynamicSpot,
+      removeDynamicSpot: removeDynamicSpot,
       getCatalogCount: function () {
         return Object.keys(catalog).length;
       },

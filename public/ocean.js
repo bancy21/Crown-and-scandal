@@ -565,6 +565,25 @@
           statusText: 'Dining overlooking the crystal-blue Riviera bay...',
         },
         {
+          id: 'beach_club_drink',
+          label: 'Order Iced Passionfruit Smoothie / Mocktail (₡14)',
+          hint: 'Carry seaside drink in hand & sip by the waves (+22 Food, +20 Fun)',
+          instant: true,
+          onInstant: function (ctx) {
+            if (ctx.orderFood) {
+              ctx.orderFood({
+                id: 'paloma_tropical_drink',
+                name: 'Riviera Passionfruit Cocktail',
+                cost: 14,
+                nutrition: 22,
+                fun: 20,
+                drinkHex: 0xf97316,
+                mode: 'drink',
+              }, ctx);
+            }
+          },
+        },
+        {
           id: 'beach_club_party',
           label: 'Host Royal Beach Club Event (₡120)',
           hint: 'Music, champagne & +35 Fun, +22 Poise & +6 Clout!',
@@ -714,6 +733,25 @@
           partnerAnchor: { x: ISLAND_DOR.x, y: 1.0, z: ISLAND_DOR.z - 2.7, yaw: 0 },
           rates: { fun: 30, composure: 24, hunger: 16 },
           statusText: 'Sharing a romantic ocean date on Private Island Île d’Or...',
+        },
+        {
+          id: 'island_drink',
+          label: 'Order Chilled Island Mango Champagne (₡18)',
+          hint: 'Carry chilled drink around Île d’Or or sip in pavilion',
+          instant: true,
+          onInstant: function (ctx) {
+            if (ctx.orderFood) {
+              ctx.orderFood({
+                id: 'ile_dor_mango_champagne',
+                name: 'Island Mango Champagne Flute',
+                cost: 18,
+                nutrition: 20,
+                fun: 24,
+                drinkHex: 0xfacc15,
+                mode: 'drink',
+              }, ctx);
+            }
+          },
         },
         {
           id: 'island_yacht_party',

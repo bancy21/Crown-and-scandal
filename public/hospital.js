@@ -14,28 +14,28 @@
     const townGroup = ctx.townGroup;
     if (!THREE || !kit || !townGroup) return null;
 
-    const sharedColliders = ctx.sharedColliders;
-    const walkableFloors = ctx.walkableFloors || [];
-    const poolZones = ctx.poolZones || [];
-    const townZones = ctx.townZones || [];
-    const townDirectory = ctx.townDirectory || [];
-    const asphaltMat = ctx.asphaltMat;
-    const sidewalkMat = ctx.sidewalkMat;
-    const roadLineMat = ctx.roadLineMat;
-    const driveMat = ctx.driveMat;
-    const addBox = ctx.addBox;
-    const addCircle = ctx.addCircle;
-    const tagInteractable = ctx.tagInteractable;
-    const registerSpot = ctx.registerSpot;
-    const registerDrivableCar = ctx.registerDrivableCar;
-    const recordDispatchGossip = ctx.recordDispatchGossip;
-
     const localMats = [];
     const localGeos = [];
     const localTex = [];
     function keepMat(m) { localMats.push(m); return m; }
     function keepGeo(g) { localGeos.push(g); return g; }
     function keepTex(t) { t.colorSpace = THREE.SRGBColorSpace; localTex.push(t); return t; }
+
+    const sharedColliders = ctx.sharedColliders;
+    const walkableFloors = ctx.walkableFloors || [];
+    const poolZones = ctx.poolZones || [];
+    const townZones = ctx.townZones || [];
+    const townDirectory = ctx.townDirectory || [];
+    const asphaltMat = ctx.asphaltMat || keepMat(new THREE.MeshStandardMaterial({ color: 0x3b404b, roughness: 0.86 }));
+    const sidewalkMat = ctx.sidewalkMat || keepMat(new THREE.MeshStandardMaterial({ color: 0xded6c8, roughness: 0.68 }));
+    const roadLineMat = ctx.roadLineMat || keepMat(new THREE.MeshBasicMaterial({ color: 0xf8f1df }));
+    const driveMat = ctx.driveMat || sidewalkMat;
+    const addBox = ctx.addBox;
+    const addCircle = ctx.addCircle;
+    const tagInteractable = ctx.tagInteractable;
+    const registerSpot = ctx.registerSpot;
+    const registerDrivableCar = ctx.registerDrivableCar;
+    const recordDispatchGossip = ctx.recordDispatchGossip;
 
     function makeCanvasTex(w, h, drawFn, repeat) {
       const c = document.createElement('canvas');
@@ -312,12 +312,16 @@
       if (obj && !obj.group.parent) {
         floorContainer.add(obj.group);
       }
+      hospRoot.visible = true;
+      floorContainer.visible = true;
       const keys = Object.keys(floorMgr.floorCache);
       for (let i = 0; i < keys.length; i++) {
         const k = keys[i];
         const cached = floorMgr.floorCache[k];
         if (cached && cached.group) {
-          cached.group.visible = (k === activeFloorKey);
+          const show = (k === activeFloorKey);
+          cached.group.visible = show;
+          if (show) cached.group.updateMatrixWorld(true);
         }
       }
       return obj;
@@ -328,8 +332,10 @@
       if (pc) lastPlayerCtrl = pc;
       const obj = setActiveFloor(targetKey);
       if (!obj) return;
+      const spawnPos = { x: 91.5, y: obj.def.y, z: -75.2 };
+      updateCutaway(spawnPos, 'auto', { x: 91.5, y: obj.def.y + 2.4, z: -81.4 });
       if (pc && typeof pc.teleport === 'function') {
-        pc.teleport(91.5, -75.2, Math.PI, obj.def.y);
+        pc.teleport(spawnPos.x, spawnPos.z, Math.PI, obj.def.y);
         if (lastCamCtrl && typeof lastCamCtrl.resetCamera === 'function') {
           lastCamCtrl.resetCamera(Math.PI);
         }
@@ -362,77 +368,64 @@
     hospRoot.add(basementSurround);
 
     // -----------------------------------------------------------
-    // BUILDING 1 — 15-STOREY MODERN KOREAN GLASS/STONE TOWER EXTERIOR (InstancedMesh)
+    // BUILDING 1 — 15-STOREY MODERN KOREAN GLASS/STONE TOWER EXTERIOR (Per-Floor Cutaway Tiers)
     // -----------------------------------------------------------
     const b1TowerUpper = new THREE.Group();
     const b1TowerGroundShell = new THREE.Group();
+    const b1CrownGroup = new THREE.Group();
+    const b1UpperTiers = {};
     const B = floorMgr.BOUNDS;
     const FH = floorMgr.FLOOR_HEIGHT;
     const uBox = kit.g.box1;
-
-    // 14 Upper Curtain-Wall Bands (2F..15F) using InstancedMesh for minimal draw calls
-    const upperBandCount = 13; // 2F..14F enclosed storeys (15F is Open Rooftop Healing Garden + Helipad!)
-    const stoneNSInst = new THREE.InstancedMesh(uBox, materials.ivoryWallMat, upperBandCount * 2);
-    const stoneEWInst = new THREE.InstancedMesh(uBox, materials.ivoryWallMat, upperBandCount * 2);
-    const glassNSInst = new THREE.InstancedMesh(uBox, materials.curtainGlassMat, upperBandCount * 2);
-    const glassEWInst = new THREE.InstancedMesh(uBox, materials.curtainGlassMat, upperBandCount * 2);
-    const finGoldInst = new THREE.InstancedMesh(uBox, materials.champagneMat, upperBandCount * 8);
     const dummy = new THREE.Object3D();
 
-    let nsIdx = 0;
-    let ewIdx = 0;
-    let finIdx = 0;
+    // Build per-floor facade tiers (fl = 1..13 -> 2F..14F) so lower floors always remain visible below any upper floor!
+    const upperBandCount = 13;
     for (let fl = 1; fl <= upperBandCount; fl++) {
+      const tier = new THREE.Group();
       const yMid = 0.12 + fl * FH + FH * 0.5;
       const ySlab = 0.12 + fl * FH + 0.4;
       [-1, 1].forEach(function (sideZ) {
-        dummy.position.set(B.cx, ySlab, B.cz + sideZ * (B.d * 0.5));
-        dummy.scale.set(B.w + 0.25, 0.95, 0.34);
-        dummy.updateMatrix();
-        stoneNSInst.setMatrixAt(nsIdx, dummy.matrix);
-
-        dummy.position.set(B.cx, yMid + 0.35, B.cz + sideZ * (B.d * 0.5));
-        dummy.scale.set(B.w - 1.4, FH - 1.15, 0.14);
-        dummy.updateMatrix();
-        glassNSInst.setMatrixAt(nsIdx, dummy.matrix);
-        nsIdx++;
+        const sNS = new THREE.Mesh(uBox, materials.ivoryWallMat);
+        sNS.scale.set(B.w + 0.25, 0.95, 0.34);
+        sNS.position.set(B.cx, ySlab, B.cz + sideZ * (B.d * 0.5));
+        const gNS = new THREE.Mesh(uBox, materials.curtainGlassMat);
+        gNS.scale.set(B.w - 1.4, FH - 1.15, 0.14);
+        gNS.position.set(B.cx, yMid + 0.35, B.cz + sideZ * (B.d * 0.5));
+        tier.add(sNS, gNS);
       });
       [-1, 1].forEach(function (sideX) {
-        dummy.position.set(B.cx + sideX * (B.w * 0.5), ySlab, B.cz);
-        dummy.scale.set(0.34, 0.95, B.d + 0.25);
-        dummy.updateMatrix();
-        stoneEWInst.setMatrixAt(ewIdx, dummy.matrix);
-
-        dummy.position.set(B.cx + sideX * (B.w * 0.5), yMid + 0.35, B.cz);
-        dummy.scale.set(0.14, FH - 1.15, B.d - 1.4);
-        dummy.updateMatrix();
-        glassEWInst.setMatrixAt(ewIdx, dummy.matrix);
-        ewIdx++;
+        const sEW = new THREE.Mesh(uBox, materials.ivoryWallMat);
+        sEW.scale.set(0.34, 0.95, B.d + 0.25);
+        sEW.position.set(B.cx + sideX * (B.w * 0.5), ySlab, B.cz);
+        const gEW = new THREE.Mesh(uBox, materials.curtainGlassMat);
+        gEW.scale.set(0.14, FH - 1.15, B.d - 1.4);
+        gEW.position.set(B.cx + sideX * (B.w * 0.5), yMid + 0.35, B.cz);
+        tier.add(sEW, gEW);
       });
       [-16, -6, 6, 16].forEach(function (fx) {
         [-1, 1].forEach(function (sz) {
-          dummy.position.set(B.cx + fx, yMid, B.cz + sz * (B.d * 0.5 + 0.18));
-          dummy.scale.set(0.24, FH, 0.24);
-          dummy.updateMatrix();
-          finGoldInst.setMatrixAt(finIdx++, dummy.matrix);
+          const fin = new THREE.Mesh(uBox, materials.champagneMat);
+          fin.scale.set(0.24, FH, 0.24);
+          fin.position.set(B.cx + fx, yMid, B.cz + sz * (B.d * 0.5 + 0.18));
+          tier.add(fin);
         });
       });
+      kit.mergeStaticGroup(tier);
+      b1UpperTiers[fl] = tier;
+      b1TowerUpper.add(tier);
     }
-    [stoneNSInst, stoneEWInst, glassNSInst, glassEWInst, finGoldInst].forEach(function (im) {
-      im.computeBoundingSphere();
-      b1TowerUpper.add(im);
-    });
 
-    // 15F Parapet Glass Guardrail & Helipad Crown Marker Visible from Ground!
+    // 15F Parapet Crown & Helipad Sign Visible from Ground and 15F!
     const topY = 0.12 + 14 * FH;
     const crownBand = new THREE.Mesh(uBox, materials.champagneMat);
     crownBand.scale.set(B.w + 0.5, 0.55, 0.45);
-    crownBand.position.set(B.cx, topY + 0.28, B.Z1 || B.maxZ);
-    b1TowerUpper.add(crownBand);
+    crownBand.position.set(B.cx, topY + 0.28, B.maxZ);
+    b1CrownGroup.add(crownBand);
 
     // Grand Illuminated Crown Medical Banner & Korean Signage at 3F + 15F Crown
     floorMgr.placeSign(b1TowerGroundShell, 'SEOUL ROYAL UNIVERSITY MEDICAL CENTRE', '서울로얄대학교병원 · 응급의료센터', B.cx, 4.4, B.maxZ + 0.35, 0, '#1e2c26', '#ebd08a', 14.5, 1.35);
-    floorMgr.placeSign(b1TowerUpper, 'SEOUL ROYAL MEDICAL CENTRE', '서울로얄대학교병원', B.cx, topY + 1.45, B.maxZ + 0.45, 0, '#1e2c26', '#f2d99b', 16.0, 1.85);
+    floorMgr.placeSign(b1CrownGroup, 'SEOUL ROYAL MEDICAL CENTRE', '서울로얄대학교병원', B.cx, topY + 1.45, B.maxZ + 0.45, 0, '#1e2c26', '#f2d99b', 16.0, 1.85);
 
     // Rooftop Red Crosses flanking Crown Sign
     [-11.5, 11.5].forEach(function (cxOff) {
@@ -442,8 +435,9 @@
       const cv = new THREE.Mesh(uBox, materials.erRedMat);
       cv.scale.set(0.65, 2.2, 0.3);
       cv.position.set(B.cx + cxOff, topY + 1.45, B.maxZ + 0.45);
-      b1TowerUpper.add(ch, cv);
+      b1CrownGroup.add(ch, cv);
     });
+    b1TowerUpper.add(b1CrownGroup);
 
     // Grand Architectural Entrance Canopy on Ground Floor South (x=84, z=-61..-56.4)
     const canopy = new THREE.Group();
@@ -498,10 +492,44 @@
     eastCampusAve.position.set(112.5, 0.029, -107.0);
     plazaGrp.add(ewCampus, northRing, westCampusAve, eastCampusAve);
 
-    // Drop-off Paved Plaza & Sidewalks at Main Entrance (z = -57..-61)
-    const dropPlaza = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(48.0, 0.08, 7.6)), sidewalkMat);
+    // Drop-off Paved Plaza, Forecourt Sidewalks & Landscaped Entry Aprons (z = -57..-13)
+    const dropPlaza = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(50.0, 0.08, 8.4)), materials.terrazzoMat);
     dropPlaza.position.set(84.0, 0.04, -57.2);
     plazaGrp.add(dropPlaza);
+    // West & East Boulevard Terrazzo Walkways + Curbs so grass never meets gatehouse directly
+    [
+      { x: 71.2, w: 5.4, z: -33.0, d: 44.0 },
+      { x: 88.2, w: 5.8, z: -33.0, d: 44.0 },
+    ].forEach(function (wk) {
+      const sw = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(wk.w, 0.07, wk.d)), sidewalkMat);
+      sw.position.set(wk.x, 0.035, wk.z);
+      sw.receiveShadow = true;
+      plazaGrp.add(sw);
+      walkableFloors.push({ minX: wk.x - wk.w * 0.5, maxX: wk.x + wk.w * 0.5, minZ: wk.z - wk.d * 0.5, maxZ: wk.z + wk.d * 0.5, y: 0.07 });
+    });
+    // Low landscaped hedge beds & warm bollard lamps lining arrival walkways
+    [68.8, 90.8].forEach(function (hx) {
+      const curb = new THREE.Mesh(uBox, materials.ivoryMat);
+      curb.scale.set(1.1, 0.24, 34.0);
+      curb.position.set(hx, 0.12, -33.0);
+      const hedge = new THREE.Mesh(uBox, materials.foliageMat);
+      hedge.scale.set(0.82, 0.44, 33.4);
+      hedge.position.set(hx, 0.38, -33.0);
+      plazaGrp.add(curb, hedge);
+      [-45.0, -35.0, -25.0].forEach(function (bz) {
+        const post = new THREE.Mesh(uBox, materials.darkMetalMat);
+        post.scale.set(0.16, 0.95, 0.16);
+        post.position.set(hx + (hx < 80 ? 0.95 : -0.95), 0.475, bz);
+        const cap = new THREE.Mesh(uBox, materials.warmGlowMat);
+        cap.scale.set(0.20, 0.22, 0.20);
+        cap.position.set(hx + (hx < 80 ? 0.95 : -0.95), 1.02, bz);
+        plazaGrp.add(post, cap);
+      });
+    });
+    // Paved ER Ambulance Arrival Apron (x = 62..74, z = -61..-53)
+    const erApron = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(12.5, 0.06, 7.6)), asphaltMat);
+    erApron.position.set(68.0, 0.035, -57.2);
+    plazaGrp.add(erApron);
 
     // Security Gatehouse Booth & Monument Sign at z = -18.5
     const gateBooth = new THREE.Mesh(uBox, materials.oakMat);
@@ -632,6 +660,11 @@
     // -----------------------------------------------------------
     // HEIGHT, COLLISION, DRIVABILITY & CUTAWAY HOOKS
     // -----------------------------------------------------------
+    const STAIR_BOUNDS = floorMgr.STAIR || {
+      x0: 97.6, x1: 102.4, landX0: 101.0,
+      z0: -77.68, z1: -74.84, zMid: -76.26,
+    };
+
     function groundHeightAtHospital(x, z, yNow) {
       // Underground Parking Ramp (x = 57.6..62.0, z = -54..-72)
       if (x >= 57.6 && x <= 62.2 && z <= -54.0 && z >= -72.0) {
@@ -643,9 +676,28 @@
       }
       // Building 1 Main General Hospital (19 Levels: B3..15F)
       if (x >= B.minX && x <= B.maxX && z >= B.minZ && z <= B.maxZ) {
-        const curObj = floorMgr.floorCache[activeFloorKey];
-        if (curObj && Math.abs(yNow - curObj.def.y) < 3.0) {
-          return curObj.def.y;
+        // Walkable Switchback Stairwell Core (x: 97.6..102.8, z: -77.15..-74.05)
+        if (x >= STAIR_BOUNDS.x0 - 0.12 && x <= STAIR_BOUNDS.x1 + 0.12 && z >= STAIR_BOUNDS.z0 - 0.12 && z <= STAIR_BOUNDS.z1 + 0.12) {
+          const defs = floorMgr.FLOOR_DEFS; // sorted 15F -> B3
+          const tRun = THREE.MathUtils.clamp((x - STAIR_BOUNDS.x0) / (STAIR_BOUNDS.landX0 - STAIR_BOUNDS.x0), 0, 1);
+          const isSouthLane = z >= STAIR_BOUNDS.zMid;
+          let bestY = null;
+          let bestDiff = Infinity;
+          for (let i = 0; i < defs.length - 1; i++) {
+            const upper = defs[i];
+            const lower = defs[i + 1];
+            const yMid = (lower.y + upper.y) * 0.5;
+            const candY = isSouthLane
+              ? lower.y + tRun * (yMid - lower.y)
+              : upper.y - tRun * (upper.y - yMid);
+            const diff = Math.abs(candY - yNow);
+            if (diff < bestDiff) {
+              bestDiff = diff;
+              bestY = candY;
+            }
+          }
+          // On B3 South end or 15F North end if near exact floor level
+          if (bestY !== null) return bestY;
         }
         return floorMgr.getFloorDefForY(yNow).y;
       }
@@ -699,25 +751,27 @@
       const bRes = campusMgr.resolveBuildingCollision(nx, nz, radius, yNow);
       if (bRes) return bRes;
 
-      // Building 1 active floor colliders (Upper floors, Basements, OR Ground Floor)
+      // Building 1 colliders for the entity's actual floor (never mutate activeFloorKey from NPC collisions!)
       if (isInBuilding1(nx, nz)) {
         const fDef = floorMgr.getFloorDefForY(yNow);
-        if (fDef.key !== activeFloorKey && Math.abs(yNow - fDef.y) < 1.5) {
-          setActiveFloor(fDef.key);
-        }
-        const curObj = floorMgr.floorCache[activeFloorKey];
-        if (curObj) {
+        const wasCached = Boolean(floorMgr.floorCache[fDef.key]);
+        const targetObj = floorMgr.getOrBuildFloor(fDef.key, openNavigator);
+        if (targetObj) {
+          if (!wasCached && targetObj.group && targetObj.group.parent !== floorContainer) {
+            targetObj.group.visible = (fDef.key === activeFloorKey);
+            floorContainer.add(targetObj.group);
+          }
           let rx = nx;
           let rz = nz;
-          if (activeFloorKey !== 'GF') {
-            // Keep player safely inside perimeter slab on elevated floors & basements (except B2 ramp doorway!)
-            const onB2RampDoor = activeFloorKey === 'B2' && nx < B.minX + 1.5 && nz >= -74.2 && nz <= -69.8;
+          if (fDef.key !== 'GF') {
+            // Keep actor safely inside perimeter slab on elevated floors & basements (except B2 ramp doorway!)
+            const onB2RampDoor = fDef.key === 'B2' && nx < B.minX + 1.5 && nz >= -74.2 && nz <= -69.8;
             if (!onB2RampDoor) {
               rx = THREE.MathUtils.clamp(rx, B.minX + 0.42, B.maxX - 0.42);
               rz = THREE.MathUtils.clamp(rz, B.minZ + 0.42, B.maxZ - 0.42);
             }
           }
-          return resolveBoxList(curObj.colliders, rx, rz, radius);
+          return resolveBoxList(targetObj.colliders, rx, rz, radius);
         }
       }
       return null;
@@ -757,6 +811,9 @@
 
     function applyWallCutaway(wallsObj, activeInside, bounds, playerPos, camPos) {
       if (!wallsObj) return;
+      if (wallsObj.ceilingGrp) {
+        wallsObj.ceilingGrp.visible = !activeInside || Boolean(camPos && camPos.y < (playerPos.y + 3.05));
+      }
       if (!activeInside) {
         if (wallsObj.wallN) wallsObj.wallN.visible = true;
         if (wallsObj.wallS) wallsObj.wallS.visible = true;
@@ -768,7 +825,7 @@
       let hideS = false;
       let hideE = false;
       let hideW = false;
-      if (!camPos || (camPos.y - playerPos.y > 10.0)) {
+      if (!camPos || (camPos.y - playerPos.y > 18.0)) {
         hideN = true; hideS = true; hideE = true; hideW = true;
       } else {
         hideN = camPos.z < bounds.minZ + 1.0 || (camPos.z < playerPos.z - 0.8 && camPos.z < bounds.cz);
@@ -797,11 +854,25 @@
       if (insideB1) {
         const fd = floorMgr.getFloorDefForY(playerPos.y);
         if (fd && fd.key !== activeFloorKey) setActiveFloor(fd.key);
-        b1TowerUpper.visible = (activeFloorKey === '15F');
-        b1TowerGroundShell.visible = (activeFloorKey === 'GF');
+        const activeFd = floorMgr.floorDefByKey[activeFloorKey] || fd;
+        const activeIdx = activeFd ? activeFd.idx : 0;
+        b1TowerUpper.visible = true;
+        // Show ground canopy + every exterior floor tier strictly below the active storey so 2F-15F never float in empty sky!
+        b1TowerGroundShell.visible = (activeIdx >= 0);
+        b1CrownGroup.visible = (activeIdx >= 14);
+        for (let fl = 1; fl <= upperBandCount; fl++) {
+          if (b1UpperTiers[fl]) b1UpperTiers[fl].visible = (activeIdx > fl);
+        }
       } else {
         b1TowerUpper.visible = true;
         b1TowerGroundShell.visible = true;
+        b1CrownGroup.visible = true;
+        for (let fl = 1; fl <= upperBandCount; fl++) {
+          if (b1UpperTiers[fl]) b1UpperTiers[fl].visible = true;
+        }
+        if (!forceExterior && Math.abs(playerPos.y) < 1.35 && activeFloorKey !== 'GF') {
+          setActiveFloor('GF');
+        }
       }
 
       const curObj = floorMgr.floorCache[activeFloorKey];
@@ -819,6 +890,13 @@
       return isInBuilding1(playerPos.x, playerPos.z) && playerPos.y < -1.0;
     }
 
+    function update(elapsedSec) {
+      const f15 = floorMgr.floorCache['15F'];
+      if (f15 && f15.heliRotor && f15.group && f15.group.visible) {
+        f15.heliRotor.rotation.y = elapsedSec * 14.0;
+      }
+    }
+
     return {
       groundHeightAtHospital: groundHeightAtHospital,
       isOnUpperFloor: isOnUpperFloor,
@@ -832,6 +910,7 @@
       setActiveFloor: setActiveFloor,
       openNavigator: openNavigator,
       goToFloor: goToFloor,
+      update: update,
       getActiveFloorKey: function () { return activeFloorKey; },
       FLOOR_DEFS: floorMgr.FLOOR_DEFS,
       dispose: function () {

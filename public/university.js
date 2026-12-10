@@ -901,10 +901,93 @@
     kit.addMesh(uni2Grp, kit.g.box1, darkMullionMat, mezW, 0.06, 0.09, mezCx, y2 + 1.02, mezCz + mezD * 0.5 - 0.05);
     kit.addMesh(uni2Grp, kit.g.box1, cathedralGlassMat, 0.06, 1.0, mezD, mezCx + mezW * 0.5 - 0.05, y2 + 0.50, mezCz);
 
+    // Compact InstancedMesh Stock Batcher for 2F/3F/4F (keeps bounding spheres valid & draw calls minimal)
+    function createFloorStockBatcher(parentGrp) {
+      const boxBuckets = new Map();
+      const cylBuckets = new Map();
+      const sphBuckets = new Map();
+      const bd = new THREE.Object3D();
+      function push(map, mat, x, y, z, sx, sy, sz, rx, ry, rz) {
+        if (!mat) return;
+        let arr = map.get(mat);
+        if (!arr) { arr = []; map.set(mat, arr); }
+        arr.push([x, y, z, sx, sy, sz, rx || 0, ry || 0, rz || 0]);
+      }
+      function emit(geo, map) {
+        map.forEach(function (list, mat) {
+          if (!list.length) return;
+          const im = new THREE.InstancedMesh(geo, mat, list.length);
+          for (let i = 0; i < list.length; i++) {
+            const it = list[i];
+            bd.position.set(it[0], it[1], it[2]);
+            bd.rotation.set(it[6], it[7], it[8]);
+            bd.scale.set(it[3], it[4], it[5]);
+            bd.updateMatrix();
+            im.setMatrixAt(i, bd.matrix);
+          }
+          im.computeBoundingBox();
+          im.computeBoundingSphere();
+          parentGrp.add(im);
+        });
+      }
+      return {
+        box: function (mat, x, y, z, sx, sy, sz, rx, ry, rz) { push(boxBuckets, mat, x, y, z, sx, sy, sz, rx, ry, rz); },
+        cyl: function (mat, x, y, z, sx, sy, sz, rx, ry, rz) { push(cylBuckets, mat, x, y, z, sx, sy, sz, rx, ry, rz); },
+        sph: function (mat, x, y, z, sx, sy, sz) { push(sphBuckets, mat, x, y, z, sx, sy, sz); },
+        flush: function () {
+          emit(kit.g.box1, boxBuckets);
+          emit(kit.g.cyl1, cylBuckets);
+          emit(kit.g.sphere1 || kit.g.cyl1, sphBuckets);
+        },
+      };
+    }
+
+    const laptopSilverMat = keepMat(new THREE.MeshStandardMaterial({ color: 0xc8cfd8, roughness: 0.28, metalness: 0.72 }));
+    const screenWarmMat = keepMat(new THREE.MeshBasicMaterial({ color: 0xe6f2ff }));
+    const brassPropMat = keepMat(new THREE.MeshStandardMaterial({ color: 0xd6b15e, roughness: 0.28, metalness: 0.78 }));
+    const crimsonBookMat = keepMat(new THREE.MeshStandardMaterial({ color: 0x8f2d3a, roughness: 0.62 }));
+    const navyBookMat = keepMat(new THREE.MeshStandardMaterial({ color: 0x26486b, roughness: 0.62 }));
+    const emeraldBookMat = keepMat(new THREE.MeshStandardMaterial({ color: 0x2d6b4c, roughness: 0.62 }));
+    const parchmentPropMat = keepMat(new THREE.MeshStandardMaterial({ color: 0xf7f1e1, roughness: 0.78 }));
+    const walnutWoodMat = keepMat(new THREE.MeshStandardMaterial({ color: 0x563925, roughness: 0.48 }));
+    const ceramicCupMat = keepMat(new THREE.MeshStandardMaterial({ color: 0xfaf7f0, roughness: 0.28 }));
+    const bookColors = [crimsonBookMat, navyBookMat, emeraldBookMat, parchmentPropMat];
+
+    function stockDeskSurface(sb, dx, dy, dz, rotY) {
+      const sn = Math.sin(rotY);
+      const cs = Math.cos(rotY);
+      function wx(lx, lz) { return dx + lx * cs + lz * sn; }
+      function wz(lx, lz) { return dz - lx * sn + lz * cs; }
+      // Open laptop + glowing screen + open textbook + mug
+      sb.box(laptopSilverMat, wx(-0.18, 0.02), dy + 0.76, wz(-0.18, 0.02), 0.30, 0.02, 0.22, 0, rotY, 0);
+      sb.box(screenWarmMat, wx(-0.18, -0.08), dy + 0.86, wz(-0.18, -0.08), 0.28, 0.20, 0.02, -0.22, rotY, 0);
+      sb.box(navyBookMat, wx(0.22, 0.04), dy + 0.76, wz(0.22, 0.04), 0.24, 0.03, 0.18, 0, rotY + 0.15, 0);
+      sb.box(parchmentPropMat, wx(0.22, 0.04), dy + 0.78, wz(0.22, 0.04), 0.21, 0.02, 0.15, 0, rotY + 0.15, 0);
+      sb.cyl(ceramicCupMat, wx(0.38, -0.10), dy + 0.80, wz(0.38, -0.10), 0.07, 0.10, 0.07);
+    }
+
     const upShelf = kit.buildBookshelf('uni_mezz_books', false);
-    upShelf.position.set(cx + 3.2, y2, zN + 0.65);
+    upShelf.position.set(cx + 2.8, y2, zN + 0.65);
     uni2Grp.add(upShelf);
-    addBox(floor2Colliders, cx + 3.2, zN + 0.65, 1.8, 0.55);
+    addBox(floor2Colliders, cx + 2.8, zN + 0.65, 1.8, 0.55);
+
+    const upShelf2 = kit.buildBookshelf('uni_mezz_books_2', false);
+    upShelf2.position.set(cx + 5.2, y2, zN + 0.65);
+    uni2Grp.add(upShelf2);
+    addBox(floor2Colliders, cx + 5.2, zN + 0.65, 1.8, 0.55);
+
+    const mezzPlant = kit.buildPedestalPlant(true);
+    mezzPlant.position.set(cx + 6.9, y2, zN + 0.8);
+    uni2Grp.add(mezzPlant);
+    addCircle(floor2Colliders, cx + 6.9, zN + 0.8, 0.35);
+
+    // Mezzanine Oak Reading Table & Armchair
+    kit.addMesh(uni2Grp, kit.g.box1, walnutWoodMat, 1.45, 0.06, 0.85, cx + 4.2, y2 + 0.76, mezCz);
+    [[-0.62, -0.34], [0.62, -0.34], [-0.62, 0.34], [0.62, 0.34]].forEach(function (lo) {
+      kit.addMesh(uni2Grp, kit.g.cyl1, brassPropMat, 0.06, 0.74, 0.06, cx + 4.2 + lo[0], y2 + 0.37, mezCz + lo[1]);
+    });
+    addBox(floor2Colliders, cx + 4.2, mezCz, 1.55, 0.95);
+
     placeArmchair(uni2Grp, floor2Colliders, {
       id: 'uni_mezz_chair',
       title: 'Cathedral Mezzanine Reading Chair',
@@ -929,6 +1012,31 @@
     tagInteractable(chalk201, 'uni_classroom_201');
     addBox(floor2Colliders, cx - 2.2, cz - 2.6, 3.6, 1.1);
 
+    // Law Library Bookshelf along Classroom 201 East partition + Credenza along West rail
+    const lawShelf201 = kit.buildBookshelf('uni_classroom_201', false);
+    lawShelf201.rotation.y = -Math.PI * 0.5;
+    lawShelf201.position.set(cx + 0.72, y2, cz - 1.6);
+    uni2Grp.add(lawShelf201);
+    tagInteractable(lawShelf201, 'uni_classroom_201');
+    addBox(floor2Colliders, cx + 0.72, cz - 1.6, 0.55, 1.8);
+
+    const sb2F = createFloorStockBatcher(uni2Grp);
+    // Mezzanine reading table props (banker lamp, globe, stacked law tomes, mug)
+    sb2F.cyl(brassPropMat, cx + 3.78, y2 + 0.94, mezCz - 0.16, 0.09, 0.30, 0.09);
+    sb2F.cyl(emeraldBookMat, cx + 3.78, y2 + 1.10, mezCz - 0.16, 0.22, 0.14, 0.22);
+    sb2F.sph(navyBookMat, cx + 4.62, y2 + 0.96, mezCz - 0.12, 0.14, 0.14, 0.14);
+    sb2F.box(crimsonBookMat, cx + 4.18, y2 + 0.82, mezCz + 0.12, 0.30, 0.06, 0.22);
+    sb2F.box(parchmentPropMat, cx + 4.18, y2 + 0.86, mezCz + 0.12, 0.26, 0.03, 0.19);
+    sb2F.cyl(ceramicCupMat, cx + 4.55, y2 + 0.84, mezCz + 0.18, 0.07, 0.10, 0.07);
+    // Books stacked along top of Mezzanine bookshelves
+    for (let bi = 0; bi < 8; bi++) {
+      sb2F.box(bookColors[bi % bookColors.length], cx + 2.2 + bi * 0.18, y2 + 1.98, zN + 0.65, 0.10, 0.22, 0.24);
+      sb2F.box(bookColors[(bi + 1) % bookColors.length], cx + 4.6 + bi * 0.18, y2 + 1.98, zN + 0.65, 0.10, 0.22, 0.24);
+    }
+    // Classroom 201 Lectern Folio & Pointer
+    sb2F.box(crimsonBookMat, cx - 2.2, y2 + 1.06, cz - 2.2, 0.32, 0.05, 0.24);
+    sb2F.box(parchmentPropMat, cx - 2.2, y2 + 1.09, cz - 2.2, 0.28, 0.02, 0.20);
+
     const class201Seats = [];
     [[cx - 3.6, cz - 0.8], [cx - 0.8, cz - 0.8]].forEach(function (dp) {
       const dSet = kit.buildSchoolDeskSet('uni_classroom_201');
@@ -936,6 +1044,7 @@
       uni2Grp.add(dSet);
       tagInteractable(dSet, 'uni_classroom_201');
       addBox(floor2Colliders, dp[0], dp[1], 1.15, 0.95);
+      stockDeskSurface(sb2F, dp[0], y2, dp[1], 0);
       class201Seats.push({
         x: dp[0], y: y2, z: dp[1] + 0.65, yaw: Math.PI, rigOffsetY: -0.45,
         floorY: y2, exitX: dp[0], exitZ: dp[1] + 1.25, exitYaw: Math.PI,
@@ -989,6 +1098,22 @@
     tagInteractable(chalk202, 'uni_classroom_202');
     addBox(floor2Colliders, cx - 5.2, cz + 3.4, 1.1, 3.4);
 
+    // Classroom 202 South Bookshelf & Plant
+    const econShelf202 = kit.buildBookshelf('uni_classroom_202', false);
+    econShelf202.rotation.y = Math.PI;
+    econShelf202.position.set(cx - 2.2, y2, zS - 0.52);
+    uni2Grp.add(econShelf202);
+    tagInteractable(econShelf202, 'uni_classroom_202');
+    addBox(floor2Colliders, cx - 2.2, zS - 0.52, 1.8, 0.55);
+
+    const plant202 = kit.buildPedestalPlant(true);
+    plant202.position.set(cx + 0.4, y2, zS - 0.65);
+    uni2Grp.add(plant202);
+    addCircle(floor2Colliders, cx + 0.4, zS - 0.65, 0.35);
+
+    sb2F.box(navyBookMat, cx - 4.8, y2 + 1.06, cz + 3.4, 0.24, 0.05, 0.32);
+    sb2F.flush();
+
     const class202Seats = [];
     [[cx - 2.8, cz + 2.4], [cx - 2.8, cz + 4.4], [cx - 0.6, cz + 2.4], [cx - 0.6, cz + 4.4]].forEach(function (dp) {
       const dSet = kit.buildSchoolDeskSet('uni_classroom_202');
@@ -997,11 +1122,14 @@
       uni2Grp.add(dSet);
       tagInteractable(dSet, 'uni_classroom_202');
       addBox(floor2Colliders, dp[0], dp[1], 0.95, 1.15);
+      stockDeskSurface(sb2F, dp[0], y2, dp[1], Math.PI * 0.5);
       class202Seats.push({
         x: dp[0] + 0.65, y: y2, z: dp[1], yaw: -Math.PI * 0.5, rigOffsetY: -0.45,
         floorY: y2, exitX: dp[0] + 1.25, exitZ: dp[1], exitYaw: -Math.PI * 0.5,
       });
     });
+    sb2F.flush();
+
     registerSpot({
       id: 'uni_classroom_202',
       title: 'Classroom 202: Economics & Diplomacy (2F)',
@@ -1059,6 +1187,26 @@
     tagInteractable(labBench, 'uni_science_lab');
     addBox(floor3Colliders, cx - 2.6, cz + 0.2, 4.5, 1.45);
 
+    // Second Lab Reagent Bench + South Chemical Storage Shelving
+    kit.addMesh(uni3Grp, kit.g.box1, silverMetalMat, 3.8, 0.86, 1.15, cx - 2.6, y3 + 0.43, cz - 2.2);
+    kit.addMesh(uni3Grp, kit.g.box1, darkMullionMat, 3.86, 0.06, 1.22, cx - 2.6, y3 + 0.89, cz - 2.2);
+    addBox(floor3Colliders, cx - 2.6, cz - 2.2, 3.9, 1.25);
+
+    [-4.1, -1.2].forEach(function (sx) {
+      kit.addMesh(uni3Grp, kit.g.box1, walnutWoodMat, 2.2, 2.0, 0.52, cx + sx, y3 + 1.0, zS - 0.52);
+      addBox(floor3Colliders, cx + sx, zS - 0.52, 2.3, 0.60);
+    });
+
+    const sb3F = createFloorStockBatcher(uni3Grp);
+    // Lab flasks, microscope turrets, telemetry tablets & chemical bottles across both benches & shelves
+    [-1.4, -0.4, 0.5, 1.3].forEach(function (ox, oi) {
+      sb3F.cyl(labCyanMat, cx - 2.6 + ox, y3 + 1.04, cz - 2.3, 0.08, 0.24, 0.08);
+      sb3F.cyl(brassPropMat, cx - 2.6 + ox - 0.22, y3 + 1.08, cz - 2.0, 0.07, 0.32, 0.07);
+      sb3F.box(laptopSilverMat, cx - 2.6 + ox + 0.2, y3 + 0.94, cz + 0.55, 0.26, 0.03, 0.20);
+      sb3F.cyl([crimsonBookMat, navyBookMat, emeraldBookMat, labCyanMat][oi], cx - 4.1 + ox * 0.65, y3 + 2.12, zS - 0.52, 0.09, 0.24, 0.09);
+      sb3F.box(bookColors[oi], cx - 1.2 + ox * 0.65, y3 + 2.14, zS - 0.52, 0.18, 0.26, 0.28);
+    });
+
     const labSeats = [
       { x: cx - 4.0, y: y3, z: cz + 1.4, yaw: Math.PI, rigOffsetY: -0.45, floorY: y3, exitX: cx - 4.0, exitZ: cz + 2.1, exitYaw: Math.PI },
       { x: cx - 1.2, y: y3, z: cz + 1.4, yaw: Math.PI, rigOffsetY: -0.45, floorY: y3, exitX: cx - 1.2, exitZ: cz + 2.1, exitYaw: Math.PI },
@@ -1100,6 +1248,17 @@
       tagInteractable(eas, 'uni_arts_classroom');
       addCircle(floor3Colliders, ex, cz - 3.4, 0.7);
     });
+    // Sculpture Pedestal + Paint-Supply Worktable + Architectural Drafting Table
+    kit.addMesh(uni3Grp, kit.g.box1, oakTableMat, 1.8, 0.78, 0.9, cx + 5.0, y3 + 0.39, cz - 1.2);
+    addBox(floor3Colliders, cx + 5.0, cz - 1.2, 1.9, 1.0);
+    kit.addMesh(uni3Grp, kit.g.box1, ivoryMat, 0.78, 1.0, 0.78, cx + 9.2, y3 + 0.50, cz - 2.8);
+    addBox(floor3Colliders, cx + 9.2, cz - 2.8, 0.88, 0.88);
+    sb3F.sph(parchmentPropMat, cx + 9.2, y3 + 1.32, cz - 2.8, 0.24, 0.32, 0.24);
+    [-0.55, -0.18, 0.2, 0.55].forEach(function (px, pi) {
+      sb3F.cyl(bookColors[pi], cx + 5.0 + px, y3 + 0.86, cz - 1.25, 0.06, 0.16, 0.06);
+      sb3F.box(parchmentPropMat, cx + 5.0 + px, y3 + 0.80, cz - 0.95, 0.26, 0.03, 0.20);
+    });
+
     registerSpot({
       id: 'uni_arts_classroom',
       title: 'Room 302: Architecture & Fine Arts Classroom (3F)',
@@ -1121,11 +1280,36 @@
     });
 
     // Room 303 — Dean Beaumont's Office & 3F Washroom (SE 3F)
+    const deanRug = kit.buildRug(4.6, 3.4, 'crimson');
+    deanRug.position.set(cx + 3.6, y3, cz + 3.2);
+    uni3Grp.add(deanRug);
     const deanDesk = kit.buildWritingDesk('uni_dean_office', 'crimson');
     deanDesk.position.set(cx + 3.6, y3, cz + 3.2);
     uni3Grp.add(deanDesk);
     tagInteractable(deanDesk, 'uni_dean_office');
     addBox(floor3Colliders, cx + 3.6, cz + 3.2, 1.9, 0.95);
+
+    // Tall filled Dean Bookcases + Visitor Armchairs + Plant + Banker's Lamp/Ledger
+    [cx + 1.5, cx + 5.7].forEach(function (bx) {
+      const sh3 = kit.buildBookshelf('uni_dean_office', true);
+      sh3.rotation.y = Math.PI;
+      sh3.position.set(bx, y3, zS - 0.52);
+      uni3Grp.add(sh3);
+      addBox(floor3Colliders, bx, zS - 0.52, 1.8, 0.55);
+    });
+    placeArmchair(uni3Grp, floor3Colliders, { id: 'uni_dean_visitor_1', title: 'Dean Office Guest Chair', floor: 2, x: cx + 2.4, y: y3, z: cz + 1.8, yaw: 0.25, tone: 'crimson' });
+    placeArmchair(uni3Grp, floor3Colliders, { id: 'uni_dean_visitor_2', title: 'Dean Office Guest Chair', floor: 2, x: cx + 4.8, y: y3, z: cz + 1.8, yaw: -0.25, tone: 'crimson' });
+    const deanPlant = kit.buildPedestalPlant(true);
+    deanPlant.position.set(cx + 6.9, y3, cz + 1.4);
+    uni3Grp.add(deanPlant);
+    addCircle(floor3Colliders, cx + 6.9, cz + 1.4, 0.35);
+
+    sb3F.cyl(brassPropMat, cx + 3.05, y3 + 0.94, cz + 3.1, 0.08, 0.30, 0.08);
+    sb3F.cyl(emeraldBookMat, cx + 3.05, y3 + 1.10, cz + 3.1, 0.22, 0.14, 0.22);
+    sb3F.box(crimsonBookMat, cx + 3.65, y3 + 0.80, cz + 3.25, 0.36, 0.05, 0.26);
+    sb3F.sph(brassPropMat, cx + 4.22, y3 + 0.94, cz + 3.12, 0.13, 0.13, 0.13);
+    sb3F.flush();
+
     registerSpot({
       id: 'uni_dean_office',
       title: 'Room 303: Dean Beaumont’s Office (3F)',
@@ -1165,6 +1349,24 @@
     uni4Grp.add(skyBarCounter);
     tagInteractable(skyBarCounter, 'uni_4f_bistro');
     addBox(floor4Colliders, cx - 1.8, zN + 1.6, 2.8, 0.95);
+
+    if (typeof kit.buildBeverageCooler === 'function') {
+      const unionCooler = kit.buildBeverageCooler();
+      unionCooler.position.set(cx - 4.4, y4, zN + 0.65);
+      uni4Grp.add(unionCooler);
+      tagInteractable(unionCooler, 'uni_4f_bistro');
+      addBox(floor4Colliders, cx - 4.4, zN + 0.65, 1.35, 0.78);
+    }
+
+    const sb4F = createFloorStockBatcher(uni4Grp);
+    // Stock 4F Bistro Counter (espresso machine, glass pastry dome with croissants, matcha tins, stacked mugs)
+    sb4F.box(silverMetalMat, cx - 2.55, y4 + 1.18, zN + 1.55, 0.56, 0.42, 0.42);
+    sb4F.box(cathedralGlassMat, cx - 1.55, y4 + 1.14, zN + 1.58, 0.76, 0.34, 0.44);
+    sb4F.sph(brassPropMat, cx - 1.70, y4 + 1.06, zN + 1.58, 0.10, 0.07, 0.10);
+    sb4F.sph(crimsonBookMat, cx - 1.40, y4 + 1.06, zN + 1.58, 0.10, 0.08, 0.10);
+    sb4F.cyl(emeraldBookMat, cx - 0.92, y4 + 1.10, zN + 1.52, 0.12, 0.22, 0.12);
+    sb4F.cyl(ceramicCupMat, cx - 0.70, y4 + 1.08, zN + 1.62, 0.08, 0.18, 0.08);
+
     registerSpot({
       id: 'uni_4f_bistro',
       title: '4F Student Union Bistro & Espresso Bar',
@@ -1174,30 +1376,74 @@
       y: y4,
       z: zN + 1.6,
       radius: 4.0,
-      actions: [{
-        id: 'uni_4f_order',
-        label: 'Grab 4F Rooftop Matcha & Bistro Bowl (₡18)',
-        hint: '+40 Food, +18 Energy & +14 Fun',
-        instant: true,
-        onInstant: function (actCtx) {
-          if ((actCtx.game.money || 0) < 18) return actCtx.toast('Need ₡18 Crowns.');
-          actCtx.game.money -= 18;
-          if (window.CrownNeeds) window.CrownNeeds.applyBoost({ hunger: 40, energy: 18, fun: 14 });
-          actCtx.toast('Enjoyed matcha & warm pastry at 4F Union Bistro! (+40 Food)');
+      actions: [
+        {
+          id: 'uni_4f_order',
+          label: 'Order 4F Rooftop Bistro Rice Bowl & Matcha Tray (₡18)',
+          hint: 'Carry real 3D tray · Sit at Panoramic Sky Tables to eat (+44 Food)',
+          instant: true,
+          onInstant: function (actCtx) {
+            if (actCtx.orderFood) {
+              actCtx.orderFood({
+                id: 'uni_4f_bento',
+                name: '4F Union Teriyaki Bowl & Matcha',
+                cost: 18,
+                nutrition: 44,
+                fun: 16,
+                plateHex: 0xd97706,
+                soupHex: 0x92400e,
+                drinkHex: 0x16a34a,
+                mode: 'meal',
+              }, actCtx);
+            }
+          },
         },
-      }],
+        {
+          id: 'uni_4f_espresso',
+          label: 'Order 4F Iced Oat Espresso Drink (₡7)',
+          hint: 'Carry drink in hand & sip while studying or chatting (+18 Food)',
+          instant: true,
+          onInstant: function (actCtx) {
+            if (actCtx.orderFood) {
+              actCtx.orderFood({
+                id: 'uni_4f_latte',
+                name: 'Iced Oat Espresso Latte',
+                cost: 7,
+                nutrition: 18,
+                fun: 15,
+                drinkHex: 0x78350f,
+                mode: 'drink',
+              }, actCtx);
+            }
+          },
+        },
+      ],
     });
 
+    // 4 Bistro Dining Tables across 4F (West-Center & East Sky Hall), each stocked with plates, bowls, cups & books
     const skySeats = [];
-    [cx + 3.2, cx + 7.0].forEach(function (tx) {
+    [
+      [cx - 3.6, cz + 0.6],
+      [cx - 3.6, cz + 3.8],
+      [cx + 3.2, cz + 0.6],
+      [cx + 7.0, cz + 0.6],
+    ].forEach(function (tp) {
+      const tx = tp[0];
+      const tz = tp[1];
       const tbl = kit.buildTableSet('uni_4f_dining', false);
-      tbl.position.set(tx, y4, cz + 0.6);
+      tbl.position.set(tx, y4, tz);
       uni4Grp.add(tbl);
       tagInteractable(tbl, 'uni_4f_dining');
-      addBox(floor4Colliders, tx, cz + 0.6, 1.5, 1.0);
+      addBox(floor4Colliders, tx, tz, 1.5, 1.0);
+      // Meals, bowls, matcha cups & laptops on table
+      sb4F.cyl(ceramicCupMat, tx - 0.34, y4 + 0.78, tz - 0.12, 0.22, 0.03, 0.22);
+      sb4F.cyl(emeraldBookMat, tx - 0.34, y4 + 0.83, tz - 0.12, 0.14, 0.08, 0.14);
+      sb4F.cyl(ceramicCupMat, tx + 0.34, y4 + 0.78, tz + 0.12, 0.22, 0.03, 0.22);
+      sb4F.cyl(brassPropMat, tx + 0.34, y4 + 0.83, tz + 0.12, 0.14, 0.08, 0.14);
+      sb4F.cyl(emeraldBookMat, tx, y4 + 0.84, tz, 0.07, 0.16, 0.07);
       skySeats.push(
-        { x: tx - 0.92, y: y4, z: cz + 0.6, yaw: Math.PI * 0.5, rigOffsetY: -0.45, floorY: y4, exitX: tx - 1.4, exitZ: cz + 1.8, exitYaw: 0 },
-        { x: tx + 0.92, y: y4, z: cz + 0.6, yaw: -Math.PI * 0.5, rigOffsetY: -0.45, floorY: y4, exitX: tx + 1.4, exitZ: cz + 1.8, exitYaw: 0 }
+        { x: tx - 0.92, y: y4, z: tz, yaw: Math.PI * 0.5, rigOffsetY: -0.45, floorY: y4, exitX: tx - 1.4, exitZ: tz + 1.2, exitYaw: 0 },
+        { x: tx + 0.92, y: y4, z: tz, yaw: -Math.PI * 0.5, rigOffsetY: -0.45, floorY: y4, exitX: tx + 1.4, exitZ: tz + 1.2, exitYaw: 0 }
       );
     });
     registerSpot({
@@ -1205,10 +1451,10 @@
       title: '4F Student Union Panoramic Tables',
       floor: 3,
       category: 'schools',
-      x: cx + 5.0,
+      x: cx + 2.0,
       y: y4,
       z: cz + 0.6,
-      radius: 5.0,
+      radius: 6.0,
       seats: skySeats,
       actions: [{
         id: 'uni_4f_sit',
@@ -1216,25 +1462,73 @@
         hint: '+16 Food/s, +14 Fun/s & +12 Poise/s',
         pose: 'eat',
         anchor: {
-          x: skySeats[0].x, y: y4, z: skySeats[0].z, yaw: Math.PI * 0.5, rigOffsetY: -0.45,
-          floorY: y4, exitX: skySeats[0].exitX, exitZ: skySeats[0].exitZ, exitYaw: 0,
-          partnerAnchor: skySeats[1], seats: skySeats,
+          x: skySeats[4].x, y: y4, z: skySeats[4].z, yaw: Math.PI * 0.5, rigOffsetY: -0.45,
+          floorY: y4, exitX: skySeats[4].exitX, exitZ: skySeats[4].exitZ, exitYaw: 0,
+          partnerAnchor: skySeats[5], seats: skySeats,
         },
         rates: { hunger: 16, fun: 14, composure: 12 },
         statusText: 'Relaxing in the 4F Student Union Sky Hall...',
       }],
     });
+
+    // 4F Lounge Rug, Coffee Table, Flanked Armchairs, Honors Bookshelves & Plants
+    const unionRug = kit.buildRug(5.8, 3.4, 'crimson');
+    unionRug.position.set(cx + 5.0, y4, zS - 2.3);
+    uni4Grp.add(unionRug);
+    const unionCoffee = kit.buildCoffeeTable(false);
+    unionCoffee.position.set(cx + 5.0, y4, zS - 2.9);
+    uni4Grp.add(unionCoffee);
+    addBox(floor4Colliders, cx + 5.0, zS - 2.9, 1.35, 0.78);
+    sb4F.cyl(brassPropMat, cx + 4.75, y4 + 0.52, zS - 2.9, 0.16, 0.18, 0.16);
+    sb4F.box(navyBookMat, cx + 5.25, y4 + 0.46, zS - 2.85, 0.28, 0.05, 0.22);
+
     placeSofa(uni4Grp, floor4Colliders, {
       id: 'uni_4f_sofa',
       title: '4F Union Panoramic Velvet Sofa',
       floor: 3,
       x: cx + 5.0,
       y: y4,
-      z: zS - 1.6,
+      z: zS - 1.5,
       yaw: Math.PI,
       tone: 'crimson',
       w: 2.5,
     });
+    placeArmchair(uni4Grp, floor4Colliders, {
+      id: 'uni_4f_lounge_chair_w',
+      title: '4F Student Union Reading Chair',
+      floor: 3,
+      x: cx + 2.7,
+      y: y4,
+      z: zS - 2.8,
+      yaw: Math.PI * 0.5,
+      tone: 'champagne',
+    });
+    placeArmchair(uni4Grp, floor4Colliders, {
+      id: 'uni_4f_lounge_chair_e',
+      title: '4F Student Union Reading Chair',
+      floor: 3,
+      x: cx + 7.3,
+      y: y4,
+      z: zS - 2.8,
+      yaw: -Math.PI * 0.5,
+      tone: 'champagne',
+    });
+
+    // East Wall Archive Bookcases + Corner Plants on 4F
+    [cz - 3.6, cz + 3.6].forEach(function (bz) {
+      const sh4 = kit.buildBookshelf('uni_4f_dining', true);
+      sh4.rotation.y = -Math.PI * 0.5;
+      sh4.position.set(xR - 0.65, y4, bz);
+      uni4Grp.add(sh4);
+      addBox(floor4Colliders, xR - 0.65, bz, 0.55, 1.8);
+    });
+    [[cx - 6.8, zN + 0.8], [cx + 8.8, zN + 0.8], [cx - 6.8, zS - 0.8], [cx + 8.8, zS - 0.8]].forEach(function (pp) {
+      const pl4 = kit.buildPedestalPlant(true);
+      pl4.position.set(pp[0], y4, pp[1]);
+      uni4Grp.add(pl4);
+      addCircle(floor4Colliders, pp[0], pp[1], 0.35);
+    });
+    sb4F.flush();
 
     // Campus Wayfinding Directory Sign Plaza on Cherry Blossom Quad Corner (x=118.4, z=19.8)
     const waySign = new THREE.Group();

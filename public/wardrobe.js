@@ -145,6 +145,118 @@
       defaultTheme: 'crimson-velvet',
     },
     {
+      id: 'athleisure-shrug-set',
+      category: 'casual',
+      label: 'Pilates Shrug & Yoga Shorts',
+      desc: 'Sculpted sports bra, bike shorts & sheer athleisure shrug',
+      defaultTheme: 'noir-satin',
+    },
+    {
+      id: 'seamstress-linen-apron',
+      category: 'casual',
+      label: 'Seamstress Linen Atelier Dress',
+      desc: 'Cotton bodice, puffed sleeves & tied artisan linen apron',
+      defaultTheme: 'ivory-gold',
+    },
+    {
+      id: 'bridal-lace-gown',
+      category: 'gowns',
+      label: 'Chantilly Lace Bridal Gown',
+      desc: 'Illusion lace sweetheart bodice with cathedral veil train',
+      defaultTheme: 'ivory-gold',
+    },
+    {
+      id: 'royal-court-baroque',
+      category: 'gowns',
+      label: 'Baroque Gold-Trimmed Court Coat',
+      desc: '18th-century velvet swallowtail coat, cravat & gilded breeches',
+      defaultTheme: 'midnight-sapphire',
+    },
+    {
+      id: 'ribbed-button-shirt',
+      category: 'casual',
+      label: 'Ribbed Button Shirt & Jeans',
+      desc: 'Tailored ribbed V-neck shirt with folded collar, pearl buttons & trousers',
+      defaultTheme: 'cream-ribbed',
+    },
+    {
+      id: 'daisy-denim-kid',
+      category: 'casual',
+      label: 'Pastel Tee & Daisy Denim',
+      desc: 'Soft pastel tee paired with cuffed light-wash daisy jeans',
+      defaultTheme: 'pastel-daisy',
+    },
+    {
+      id: 'bunny-pajama-socks',
+      category: 'pajamas',
+      label: 'Bunny Sleep Tee & Loungewear',
+      desc: 'Cozy pastel bunny sleep tee & comfy lounge shorts',
+      defaultTheme: 'pastel-rose-denim',
+    },
+    {
+      id: 'kid-chef-apron',
+      category: 'casual',
+      label: 'Bear Kitchen Apron Set',
+      desc: 'Playful bear-pocket apron layered over pastel tee & shorts',
+      defaultTheme: 'pastel-daisy',
+    },
+    {
+      id: 'slip-moto-jacket',
+      category: 'casual',
+      label: 'Satin Slip & Moto Jacket',
+      desc: 'Cropped leather biker jacket with silver zip over satin slip dress',
+      defaultTheme: 'noir-satin',
+    },
+    {
+      id: 'coquette-corset-mini',
+      category: 'casual',
+      label: 'Coquette Ruffle Corset',
+      desc: 'Boned sweetheart corset, puff sleeves & double-tiered ruffle mini',
+      defaultTheme: 'blush-rose',
+    },
+    {
+      id: 'oversized-hoodie-biker',
+      category: 'casual',
+      label: 'Cropped Hoodie & Cycle Shorts',
+      desc: 'Plush zip hoodie with cowl hood & sculpted high-waist shorts',
+      defaultTheme: 'pastel-rose-denim',
+    },
+    {
+      id: 'turtleneck-leather-midi',
+      category: 'casual',
+      label: 'Cashmere Knit & Leather Slit',
+      desc: 'Ribbed turtleneck tucked into sculpted faux-leather slit midi',
+      defaultTheme: 'mocha-cream',
+    },
+    {
+      id: 'tailored-double-suit',
+      category: 'gowns',
+      label: 'Double-Breasted Couture Suit',
+      desc: 'Sharp peak-lapel tailored blazer, satin shell & pressed trousers',
+      defaultTheme: 'midnight-sapphire',
+    },
+    {
+      id: 'preppy-cardigan-tennis',
+      category: 'casual',
+      label: 'Cardigan & Pleated Tennis',
+      desc: 'Cropped knit cardigan layered over collar tee & knife-pleat mini',
+      defaultTheme: 'cobalt-ivory',
+    },
+    {
+      id: 'parachute-cargo-puffer',
+      category: 'casual',
+      label: 'Cropped Puffer & Parachute',
+      desc: 'Quilted high-collar puffer crop over wide parachute cargo pants',
+      defaultTheme: 'grunge-charcoal',
+    },
+    {
+      id: 'satin-drape-slit-gown',
+      category: 'gowns',
+      label: 'Atelier Draped Slit Gown',
+      desc: 'One-shoulder liquid silk gown with ruched waist & high thigh slit',
+      defaultTheme: 'court-emerald',
+    },
+    {
       id: 'foundation-slip',
       category: 'lingerie',
       label: 'Bra & Panties (Body Check)',
@@ -169,6 +281,81 @@
     { id: 'cobalt-ivory', label: 'Cobalt & Ivory', primary: '#f3eee8', secondary: '#1c4fb8', accent: '#4e88e6', trim: '#dce8fa' },
     { id: 'plaid-denim', label: 'Navy Plaid & Wash', primary: '#274375', secondary: '#7fa1c8', accent: '#e5e9f2', trim: '#1d2d4a' },
     { id: 'espresso-slate', label: 'Espresso & Charcoal', primary: '#493125', secondary: '#4d525c', accent: '#1e1c20', trim: '#a68974' },
+    { id: 'cream-ribbed', label: 'Cream & Tailored Slate', primary: '#f3eee7', secondary: '#344156', accent: '#dcd2c4', trim: '#fffcf7' },
+    { id: 'pastel-daisy', label: 'Pastel Blush & Daisy', primary: '#f4b8c8', secondary: '#789ec8', accent: '#fff4c2', trim: '#fffaf4' },
+    { id: 'mocha-cream', label: 'Mocha Leather & Oat', primary: '#ede3d7', secondary: '#42291f', accent: '#c59c6c', trim: '#faf5ee' },
+    { id: 'cherry-noir', label: 'Cherry Lacquer & Noir', primary: '#6f1423', secondary: '#1a171c', accent: '#e7b5be', trim: '#f7edf0' },
+  ];
+
+  const OUTFIT_CATEGORIES = [
+    { id: 'everyday', label: 'Everyday', defaultOutfitId: 'versailles-ivory-gown', defaultTheme: 'signature' },
+    { id: 'formal', label: 'Formal', defaultOutfitId: 'imperial-gold-crimson', defaultTheme: 'imperial-crimson' },
+    { id: 'athletic', label: 'Athletic', defaultOutfitId: 'athleisure-shrug-set', defaultTheme: 'noir-satin' },
+    { id: 'sleepwear', label: 'Sleep', defaultOutfitId: 'silk-robe-pajamas', defaultTheme: 'blush-rose' },
+    { id: 'party', label: 'Party', defaultOutfitId: 'argyle-mini-bolero', defaultTheme: 'periwinkle-argyle' },
+    { id: 'swimwear', label: 'Swim', defaultOutfitId: 'foundation-slip', defaultTheme: 'riviera-sky' },
+  ];
+
+  const TOP_ITEMS = [
+    { id: 'corset-bodice', label: 'Laced Velvet Corset', desc: 'Sculpted sweetheart corset bodice', sleeve: 'offshoulder', crop: false, neck: 'sweetheart', pattern: 'brocade' },
+    { id: 'ribbed-button', label: 'Ribbed Button Shirt', desc: 'Folded collar knit shirt with pearl buttons', sleeve: 'long', crop: false, neck: 'collar', pattern: 'ribbed' },
+    { id: 'silk-camisole', label: 'Bias Silk Camisole', desc: 'Draped satin cami with delicate straps', sleeve: 'none', crop: false, neck: 'scoop', pattern: 'satin' },
+    { id: 'cowl-halter', label: 'Cowl Halter Crop', desc: 'Soft draped neckline halter crop top', sleeve: 'none', crop: true, neck: 'halter', pattern: 'satin' },
+    { id: 'cozy-knit', label: 'Striped Off-Shoulder Knit', desc: 'Relaxed slouchy knit sweater with horizontal stripes', sleeve: 'long', crop: false, neck: 'offshoulder', pattern: 'striped' },
+    { id: 'tailored-blazer', label: 'Tailored Royal Blazer', desc: 'Structured double-breasted jacket over silk shell', sleeve: 'long', crop: false, neck: 'collar', pattern: 'tailored' },
+    { id: 'tie-front-crop', label: 'Plaid Tie-Front Crop', desc: 'Short tartan collared tie-front crop top', sleeve: 'short', crop: true, neck: 'collar', pattern: 'plaid' },
+    { id: 'relaxed-tee', label: 'Relaxed Atelier Tee', desc: 'Soft combed cotton crew-neck everyday tee', sleeve: 'short', crop: false, neck: 'scoop', pattern: 'solid' },
+    { id: 'shearling-jacket', label: 'Shearling Zip Jacket', desc: 'Cropped plush-collar jacket over knit layer', sleeve: 'long', crop: false, neck: 'collar', pattern: 'jacket' },
+    { id: 'athletic-crop', label: 'Sculpted Sports Crop', desc: 'Contoured fitness bralette & shrug sleeves', sleeve: 'long', crop: true, neck: 'halter', pattern: 'solid' },
+    { id: 'cropped-moto', label: 'Cropped Leather Moto', desc: 'Asymmetrical biker jacket with silver zip', sleeve: 'long', crop: true, neck: 'collar', pattern: 'leather' },
+    { id: 'zip-hoodie', label: 'Slouchy Zip Hoodie', desc: 'Plush drawstring hoodie layered over tee', sleeve: 'long', crop: false, neck: 'hoodie', pattern: 'fleece' },
+    { id: 'puff-milkmaid', label: 'Milkmaid Puff Corset', desc: 'Gathered sweetheart bust & sculpted puff sleeves', sleeve: 'puff', crop: true, neck: 'sweetheart', pattern: 'satin' },
+    { id: 'cardigan-knit', label: 'Preppy Knit Cardigan', desc: 'Buttoned V-neck cardigan over collared blouse', sleeve: 'long', crop: false, neck: 'collar', pattern: 'ribbed' },
+    { id: 'cashmere-turtleneck', label: 'Cashmere Turtleneck', desc: 'Sleek fitted mock-neck knit with vertical rib', sleeve: 'long', crop: false, neck: 'turtleneck', pattern: 'ribbed' },
+    { id: 'puffer-vest', label: 'Cropped Puffer Jacket', desc: 'Quilted down puffer with tall mock collar', sleeve: 'long', crop: true, neck: 'turtleneck', pattern: 'quilted' },
+    { id: 'draped-bodysuit', label: 'Off-Shoulder Draped Top', desc: 'Contoured fold-over bardot neckline & bell sleeves', sleeve: 'bell', crop: false, neck: 'offshoulder', pattern: 'satin' },
+    { id: 'tailored-waistcoat', label: 'Sartorial Suit Vest', desc: 'Structured V-neck button waistcoat', sleeve: 'none', crop: false, neck: 'vneck', pattern: 'tailored' },
+  ];
+
+  const BOTTOM_ITEMS = [
+    { id: 'flare-denim', label: 'Low-Rise Flare Jeans', desc: 'Sculpted denim flared gracefully past the ankles', kind: 'pants', len: 'full', flare: true, pattern: 'denim' },
+    { id: 'wide-cargo', label: 'Wide-Leg Cargo Denim', desc: 'Relaxed baggy jeans with twin cargo pockets', kind: 'pants', len: 'full', flare: true, cargo: true, pattern: 'denim' },
+    { id: 'tailored-trousers', label: 'Tailored High Trousers', desc: 'Crisp pleated court trousers with gold belt', kind: 'pants', len: 'full', flare: false, pattern: 'tailored' },
+    { id: 'pleated-mini', label: 'Pleated Mini Skirt', desc: 'Flared high-waisted pleated mini skirt', kind: 'skirt', len: 'short', flare: true, pattern: 'pleat' },
+    { id: 'a-line-midi', label: 'Flowing Midi Skirt', desc: 'Breezy mid-calf A-line silk skirt', kind: 'skirt', len: 'midi', flare: true, pattern: 'satin' },
+    { id: 'tiered-maxi', label: 'Tiered Maxi Skirt', desc: 'Floor-skimming bohemian tiered maxi skirt', kind: 'skirt', len: 'maxi', flare: true, pattern: 'tiered' },
+    { id: 'pencil-skirt', label: 'Tailored Pencil Skirt', desc: 'Figure-hugging knee-length satin skirt', kind: 'skirt', len: 'midi', flare: false, pattern: 'satin' },
+    { id: 'biker-shorts', label: 'High-Waist Pilates Shorts', desc: 'Contoured sculpted athletic shorts', kind: 'shorts', len: 'short', flare: false, pattern: 'solid' },
+    { id: 'studded-shorts', label: 'Cuffed Lounge Shorts', desc: 'Tailored everyday shorts with metallic studs', kind: 'shorts', len: 'short', flare: false, pattern: 'denim' },
+    { id: 'leather-slit-midi', label: 'Faux-Leather Slit Midi', desc: 'Glossy high-waist pencil skirt with thigh slit', kind: 'skirt', len: 'midi', flare: false, slit: true, pattern: 'leather' },
+    { id: 'parachute-cargos', label: 'Baggy Parachute Cargos', desc: 'Wide utility trousers with cargo pockets & cinch cuff', kind: 'pants', len: 'full', flare: true, cargo: true, pattern: 'cargo' },
+    { id: 'ruffle-micro-mini', label: 'Coquette Ruffle Mini', desc: 'Tiered flared satin mini skirt with bow trim', kind: 'skirt', len: 'short', flare: true, ruffle: true, pattern: 'satin' },
+    { id: 'tailored-pleated-bermuda', label: 'Tailored Pleat Shorts', desc: 'Crisp A-line pleated dress shorts', kind: 'shorts', len: 'bermuda', flare: true, pattern: 'tailored' },
+    { id: 'skinny-leather-pants', label: 'Glossy Moto Leggings', desc: 'Second-skin sculpted leather pants with knee seams', kind: 'pants', len: 'full', flare: false, skinny: true, pattern: 'leather' },
+    { id: 'wide-palazzo', label: 'Satin Palazzo Trousers', desc: 'Floor-grazing fluid high-waist wide trousers', kind: 'pants', len: 'full', flare: true, pattern: 'satin' },
+  ];
+
+  const SEPARATE_SWATCHES = [
+    { id: 'ivory', label: 'Ivory Cream', hex: '#efe9e0' },
+    { id: 'noir', label: 'Midnight Noir', hex: '#221e25' },
+    { id: 'cobalt', label: 'Royal Cobalt', hex: '#2856a8' },
+    { id: 'rose', label: 'Versailles Rose', hex: '#c87088' },
+    { id: 'blush', label: 'Pastel Blush', hex: '#eeb6c7' },
+    { id: 'crimson', label: 'Crimson Velvet', hex: '#8f1e32' },
+    { id: 'emerald', label: 'Court Emerald', hex: '#1e634c' },
+    { id: 'gold', label: 'Champagne Gold', hex: '#cfa54c' },
+    { id: 'sky', label: 'Riviera Sky', hex: '#6da8cc' },
+    { id: 'light-denim', label: 'Light-Wash Denim', hex: '#789cc4' },
+    { id: 'indigo-denim', label: 'Indigo Denim', hex: '#2b3f63' },
+    { id: 'charcoal', label: 'Charcoal Slate', hex: '#444852' },
+    { id: 'espresso', label: 'Espresso Suede', hex: '#4a3226' },
+    { id: 'lavender', label: 'Lavender Mist', hex: '#b6a4d6' },
+    { id: 'sage', label: 'Olive Sage', hex: '#5f7359' },
+    { id: 'pearl', label: 'Pure White', hex: '#f8f6f2' },
+    { id: 'burgundy', label: 'Oxblood Cherry', hex: '#6b1826' },
+    { id: 'mocha', label: 'Warm Mocha', hex: '#8c644b' },
+    { id: 'champagne', label: 'Oat Champagne', hex: '#e5d4be' },
+    { id: 'matcha', label: 'Matcha Cream', hex: '#9ab389' },
   ];
 
   let activeCategory = 'all';
@@ -206,19 +393,65 @@
     return 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + Math.max(0, Math.min(1, alpha)).toFixed(3) + ')';
   }
 
-  function clampWardrobe(raw) {
-    const src = raw || {};
-    const id = src.outfitId === 'foundation-lingerie' ? 'foundation-slip' : src.outfitId;
-    const outfit = findById(OUTFITS, id, 0);
-    const theme = findById(COLOR_THEMES, src.themeId, 0);
+  function clampHex(hex, fallback) {
+    return typeof hex === 'string' && /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : fallback;
+  }
+
+  function clampSlotData(src, fallbackOutfitId, fallbackThemeId) {
+    const s = src || {};
+    const id = s.outfitId === 'foundation-lingerie' ? 'foundation-slip' : s.outfitId;
+    const outfit = findById(OUTFITS, id || fallbackOutfitId, 0);
+    const theme = findById(COLOR_THEMES, s.themeId || fallbackThemeId, 0);
+    const top = findById(TOP_ITEMS, s.topId, 0);
+    const bottom = findById(BOTTOM_ITEMS, s.bottomId, 0);
     return {
+      mode: s.mode === 'separates' ? 'separates' : 'fullbody',
       outfitId: outfit.id,
       themeId: theme.id,
+      topId: top.id,
+      bottomId: bottom.id,
+      topColor: clampHex(s.topColor, '#efe9e0'),
+      bottomColor: clampHex(s.bottomColor, '#2b3f63'),
+    };
+  }
+
+  function clampWardrobe(raw) {
+    const src = raw || {};
+    const activeCatObj = findById(OUTFIT_CATEGORIES, src.activeCategory, 0);
+    const baseSlot = clampSlotData(src, activeCatObj.defaultOutfitId, activeCatObj.defaultTheme);
+    const rawSlots = src.slots && typeof src.slots === 'object' ? src.slots : {};
+    const slots = {};
+    OUTFIT_CATEGORIES.forEach(function (cat) {
+      if (rawSlots[cat.id]) {
+        slots[cat.id] = clampSlotData(rawSlots[cat.id], cat.defaultOutfitId, cat.defaultTheme);
+      } else if (cat.id === activeCatObj.id) {
+        slots[cat.id] = Object.assign({}, baseSlot);
+      } else {
+        slots[cat.id] = clampSlotData(null, cat.defaultOutfitId, cat.defaultTheme);
+      }
+    });
+    // Keep active slot synchronized with top-level properties for backwards compatibility
+    if (src.outfitId || src.mode === 'separates' || src.topId || src.bottomId) {
+      slots[activeCatObj.id] = Object.assign({}, baseSlot);
+    }
+    const activeSlot = slots[activeCatObj.id];
+    return {
+      activeCategory: activeCatObj.id,
+      mode: activeSlot.mode,
+      outfitId: activeSlot.outfitId,
+      themeId: activeSlot.themeId,
+      topId: activeSlot.topId,
+      bottomId: activeSlot.bottomId,
+      topColor: activeSlot.topColor,
+      bottomColor: activeSlot.bottomColor,
+      slots: slots,
     };
   }
 
   function createDefaultWardrobe() {
     return clampWardrobe({
+      activeCategory: 'everyday',
+      mode: 'fullbody',
       outfitId: 'versailles-ivory-gown',
       themeId: 'signature',
     });
@@ -240,88 +473,107 @@
   }
 
   /**
-   * Traces the shared body-fitted corset bodice contour strictly from rig joints & fit metrics.
+   * Computes body-fitted garment control coordinates directly from rig.joints & rig.fit
+   * so clothes hug every slider extreme (bust, waist, highHip, hip, shoulder, calves, male/female/child).
    */
-  function traceFittedBodice(ctx, rig, topY, centerDipY, pad) {
-    const j = rig.joints;
-    const f = rig.fit;
-    const bustW = f.bustHalf + pad;
-    const waistW = f.waistHalf + pad;
-    const cx = rig.cx;
-
-    ctx.beginPath();
-    ctx.moveTo(cx - bustW, topY);
-    ctx.quadraticCurveTo(cx - bustW * 0.45, topY - rig.headR * 0.14, cx, centerDipY);
-    ctx.quadraticCurveTo(cx + bustW * 0.45, topY - rig.headR * 0.14, cx + bustW, topY);
-    ctx.bezierCurveTo(
-      cx + bustW * 0.96,
-      (topY + j.waistR.y) * 0.56,
-      cx + waistW,
-      j.waistR.y - rig.headR * 0.1,
-      cx + waistW,
-      j.waistR.y + pad * 0.5
-    );
-    ctx.quadraticCurveTo(cx + waistW * 0.45, j.waistR.y + rig.headR * 0.38, cx, j.waistR.y + rig.headR * 0.56);
-    ctx.quadraticCurveTo(cx - waistW * 0.45, j.waistL.y + rig.headR * 0.38, cx - waistW, j.waistL.y + pad * 0.5);
-    ctx.bezierCurveTo(
-      cx - waistW,
-      j.waistL.y - rig.headR * 0.1,
-      cx - bustW * 0.96,
-      (topY + j.waistL.y) * 0.56,
-      cx - bustW,
-      topY
-    );
-    ctx.closePath();
-  }
-
-  /**
-   * Draws an anatomical sleeve hugging from upper arm/deltoid down to wrist or elbow.
-   */
-  function drawFittedSleeve(ctx, rig, side, startFrac, endFrac, fillStyle, borderHex, cuffTrimHex) {
+  function resolveGarmentFit(rig, lookConfig, padExtra) {
     const j = rig.joints;
     const f = rig.fit;
     const hr = rig.headR;
+    const pad = Math.max(1.4, hr * 0.044) + (padExtra || 0);
+    const isMale = !!(lookConfig && lookConfig.gender === 'male');
+    const isChild = !!(rig.age && rig.age.id === 'child');
+
+    const bustW = f.bustHalf + pad;
+    const ribW = Math.max(f.ribcageHalf || f.waistHalf * 1.15, f.waistHalf * 1.04) + pad;
+    const waistW = f.waistHalf + pad;
+    const highHipW = Math.max(f.highHipHalf, f.hipHalf * 0.92) + pad;
+    const lowerHipW = Math.max(f.hipHalf, f.highHipHalf * 0.94) + pad;
+    const skirtHipMax = Math.max(f.hipHalf, f.highHipHalf);
+    const calfScale = f.calves !== undefined ? f.calves : 0.96;
+    const calfHalf = f.armThickness * (0.98 * calfScale + (f.thighHalf / Math.max(1, hr * 0.88) - 1) * 0.18) + pad * 0.55;
+    const ankleHalf = f.armThickness * 0.58 + pad * 0.45;
+    const ribY = j.bustY + (j.waistL.y - j.bustY) * 0.44;
+    return {
+      isMale: isMale,
+      isChild: isChild,
+      pad: pad,
+      bustW: bustW,
+      ribW: ribW,
+      waistW: waistW,
+      highHipW: highHipW,
+      lowerHipW: lowerHipW,
+      skirtHipMax: skirtHipMax,
+      calfHalf: calfHalf,
+      ankleHalf: ankleHalf,
+      ribY: ribY,
+      thighHalf: f.thighHalf + pad * 0.65,
+      kneeHalf: f.armThickness * 0.92 + pad * 0.5,
+    };
+  }
+
+  /**
+   * Traces an anatomical fitted sleeve hugging shoulder slope, deltoid, elbow & wrist,
+   * supporting 'standard', 'puff', 'bell', or 'offshoulder' CC sleeve shapes.
+   */
+  function drawFittedSleeve(ctx, rig, side, startFrac, endFrac, fillStyle, borderHex, cuffTrimHex, opts) {
+    const j = rig.joints;
+    const f = rig.fit;
+    const hr = rig.headR;
+    const o = opts || {};
     const sh = side < 0 ? j.shoulderL : j.shoulderR;
     const delt = side < 0 ? j.deltoidL : j.deltoidR;
     const elb = side < 0 ? j.elbowL : j.elbowR;
     const wr = side < 0 ? j.wristL : j.wristR;
 
-    const wTop = f.armThickness * 1.02;
-    const wMid = f.armThickness * 0.86;
-    const wBot = f.armThickness * 0.58;
+    const wTop = f.armThickness * (o.puff ? 1.56 : 1.04);
+    const wMid = f.armThickness * (o.bell ? 1.02 : 0.88);
+    const wBot = f.armThickness * (o.bell ? 1.24 : 0.62);
 
-    const topOuterX = delt.x + side * wTop * 0.44;
-    const topOuterY = sh.y + (delt.y - sh.y) * startFrac;
-    const topInnerX = rig.cx + side * f.bustHalf * 0.96;
-    const topInnerY = j.bustY - hr * 0.06;
+    const topOuterX = o.offshoulder ? delt.x + side * f.armThickness * 0.42 : sh.x + side * f.armThickness * 0.16;
+    const topOuterY = o.offshoulder ? delt.y + hr * 0.02 : sh.y + (delt.y - sh.y) * startFrac - hr * 0.04;
+    const topInnerX = rig.cx + side * f.bustHalf * 0.95;
+    const topInnerY = j.bustY - hr * 0.08;
 
     const endX = elb.x + (wr.x - elb.x) * endFrac;
     const endY = elb.y + (wr.y - elb.y) * endFrac;
-    const endHalf = wMid + (wBot - wMid) * endFrac;
+    const endHalf = endFrac > 0.05 ? wMid + (wBot - wMid) * endFrac : wMid * (o.puff ? 0.96 : 1.0);
 
+    ctx.save();
     ctx.fillStyle = fillStyle;
     ctx.beginPath();
     ctx.moveTo(topOuterX, topOuterY);
-    ctx.bezierCurveTo(
-      delt.x + side * wTop * 0.46,
-      (topOuterY + elb.y) * 0.5,
-      elb.x + side * wMid * 0.98,
-      elb.y - hr * 0.1,
-      elb.x + side * wMid * 0.96,
-      elb.y
-    );
+    if (o.puff) {
+      ctx.bezierCurveTo(
+        delt.x + side * wTop * 0.72,
+        sh.y + hr * 0.06,
+        delt.x + side * wTop * 0.88,
+        delt.y + hr * 0.24,
+        elb.x + side * wMid * 0.98,
+        elb.y
+      );
+    } else {
+      ctx.bezierCurveTo(
+        delt.x + side * wTop * 0.44,
+        (topOuterY + elb.y) * 0.5,
+        elb.x + side * wMid * 0.98,
+        elb.y - hr * 0.1,
+        elb.x + side * wMid * 0.96,
+        elb.y
+      );
+    }
     if (endFrac > 0.05) {
       ctx.bezierCurveTo(
-        elb.x + side * wMid * 0.9,
+        elb.x + side * wMid * 0.92,
         (elb.y + endY) * 0.5,
+        endX + side * endHalf * 0.98,
+        endY - hr * 0.16,
         endX + side * endHalf * 0.96,
-        endY - hr * 0.15,
-        endX + side * endHalf * 0.94,
         endY
       );
-      ctx.lineTo(endX - side * endHalf * 0.9, endY);
+      ctx.quadraticCurveTo(endX, endY + hr * (o.bell ? 0.08 : 0.03), endX - side * endHalf * 0.92, endY);
       ctx.bezierCurveTo(
-        endX - side * endHalf * 0.88,
+        endX - side * endHalf * 0.90,
         (elb.y + endY) * 0.5,
         elb.x - side * wMid * 0.82,
         elb.y + hr * 0.06,
@@ -329,7 +581,7 @@
         elb.y
       );
     } else {
-      ctx.lineTo(elb.x - side * wMid * 0.84, elb.y);
+      ctx.quadraticCurveTo(elb.x, elb.y + hr * 0.04, elb.x - side * wMid * 0.84, elb.y);
     }
     ctx.bezierCurveTo(
       elb.x - side * wMid * 0.72,
@@ -339,24 +591,615 @@
       topInnerX,
       topInnerY
     );
-    ctx.quadraticCurveTo((topOuterX + topInnerX) * 0.5, topOuterY - hr * 0.1, topOuterX, topOuterY);
+    ctx.quadraticCurveTo((topOuterX + topInnerX) * 0.5, topOuterY - hr * 0.12, topOuterX, topOuterY);
     ctx.closePath();
     ctx.fill();
+
+    // Cylindrical bicep/forearm garment highlight ribbon + elbow fold crease
+    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+    ctx.lineWidth = Math.max(1.1, f.armThickness * 0.24);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(delt.x + side * f.armThickness * 0.14, topOuterY + hr * 0.12);
+    ctx.quadraticCurveTo(elb.x + side * wMid * 0.24, elb.y, endX + side * endHalf * 0.2, endY - hr * 0.06);
+    ctx.stroke();
+
+    if (endFrac > 0.45) {
+      ctx.strokeStyle = rgba(borderHex || '#1f181c', 0.24);
+      ctx.lineWidth = Math.max(0.75, hr * 0.02);
+      ctx.beginPath();
+      ctx.moveTo(elb.x - side * wMid * 0.55, elb.y + hr * 0.02);
+      ctx.quadraticCurveTo(elb.x, elb.y - hr * 0.04, elb.x + side * wMid * 0.45, elb.y + hr * 0.03);
+      ctx.stroke();
+    }
 
     if (borderHex) {
       ctx.strokeStyle = borderHex;
       ctx.lineWidth = Math.max(0.9, hr * 0.028);
+      ctx.beginPath();
+      ctx.moveTo(topOuterX, topOuterY);
+      ctx.lineTo(elb.x + side * wMid * 0.96, elb.y);
       ctx.stroke();
     }
 
     if (cuffTrimHex) {
       ctx.strokeStyle = cuffTrimHex;
-      ctx.lineWidth = Math.max(1.4, hr * 0.052);
+      ctx.lineWidth = Math.max(1.5, hr * 0.055);
       ctx.beginPath();
       ctx.moveTo(endX - side * endHalf * 0.92, endY);
-      ctx.lineTo(endX + side * endHalf * 0.94, endY);
+      ctx.quadraticCurveTo(endX, endY + hr * (o.bell ? 0.07 : 0.03), endX + side * endHalf * 0.96, endY);
       ctx.stroke();
     }
+    ctx.restore();
+  }
+
+  /**
+   * Traces and fills sculpted body-fitted pants (skinny, tailored, flare, or parachute cargo)
+   * using exact hip, thigh, knee, calf, and ankle stations.
+   */
+  function drawContouredPants(ctx, rig, gFit, colHex, opts) {
+    const j = rig.joints;
+    const f = rig.fit;
+    const hr = rig.headR;
+    const cx = rig.cx;
+    const o = opts || {};
+    const darkHex = mixHex(colHex, '#141218', 0.36);
+    const lightHex = mixHex(colHex, '#ffffff', 0.26);
+    const topY = o.lowRise ? j.highHipL.y - hr * 0.04 : j.waistL.y + hr * 0.06;
+    const topW = o.lowRise ? gFit.highHipW : gFit.waistW;
+    const pantBotY = j.ankleL.y + hr * (o.cuffed ? 0.14 : 0.26);
+
+    [-1, 1].forEach(function (side) {
+      const knee = side < 0 ? j.kneeL : j.kneeR;
+      const calf = side < 0 ? j.calfL : j.calfR;
+      const ank = side < 0 ? j.ankleL : j.ankleR;
+
+      const kneeOut = knee.x + side * gFit.kneeHalf * (o.wide ? 1.38 : o.skinny ? 0.96 : 1.08);
+      const kneeIn = knee.x - side * gFit.kneeHalf * (o.wide ? 1.15 : o.skinny ? 0.92 : 1.00);
+      const calfOut = calf.x + side * gFit.calfHalf * (o.flare ? 1.48 : o.wide ? 1.56 : o.skinny ? 1.00 : 1.12);
+      const calfIn = calf.x - side * gFit.calfHalf * (o.flare ? 1.18 : o.wide ? 1.24 : o.skinny ? 0.94 : 1.04);
+      const ankOut = ank.x + side * gFit.ankleHalf * (o.flare ? 2.15 : o.wide ? 2.05 : o.skinny ? 1.04 : 1.28);
+      const ankIn = ank.x - side * gFit.ankleHalf * (o.flare ? 1.65 : o.wide ? 1.55 : o.skinny ? 0.96 : 1.12);
+
+      const outHipX = cx + side * gFit.lowerHipW * (o.wide ? 1.08 : 1.03);
+      const inTopX = cx + side * hr * 0.04;
+      const crotchY = j.hipL.y + f.thighHalf * 0.48;
+
+      const legGrad = ctx.createLinearGradient(cx - side * hr * 0.3, topY, ank.x + side * gFit.ankleHalf, pantBotY);
+      legGrad.addColorStop(0, colHex);
+      legGrad.addColorStop(0.45, o.gloss ? lightHex : mixHex(colHex, '#ffffff', 0.12));
+      legGrad.addColorStop(1, darkHex);
+
+      ctx.fillStyle = legGrad;
+      ctx.beginPath();
+      ctx.moveTo(cx, topY);
+      ctx.lineTo(cx + side * topW, topY);
+      if (!o.lowRise) {
+        ctx.bezierCurveTo(
+          cx + side * topW,
+          topY + hr * 0.14,
+          cx + side * gFit.highHipW,
+          j.highHipL.y - hr * 0.08,
+          cx + side * gFit.highHipW,
+          j.highHipL.y
+        );
+      }
+      ctx.bezierCurveTo(cx + side * gFit.highHipW, j.highHipL.y + hr * 0.16, outHipX, j.hipL.y - hr * 0.14, outHipX, j.hipL.y + hr * 0.12);
+      ctx.bezierCurveTo(outHipX, (j.hipL.y + knee.y) * 0.55, kneeOut, knee.y - hr * 0.32, kneeOut, knee.y);
+      ctx.bezierCurveTo(calfOut, calf.y - hr * 0.18, ankOut, pantBotY - hr * 0.3, ankOut, pantBotY);
+      ctx.quadraticCurveTo(ank.x, pantBotY + hr * 0.08, ankIn, pantBotY);
+      ctx.bezierCurveTo(ankIn, pantBotY - hr * 0.3, calfIn, calf.y - hr * 0.18, kneeIn, knee.y);
+      ctx.bezierCurveTo(kneeIn, knee.y - hr * 0.28, cx + side * hr * 0.18, crotchY + hr * 0.35, inTopX, crotchY);
+      ctx.lineTo(cx, topY);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = darkHex;
+      ctx.lineWidth = Math.max(0.85, hr * 0.025);
+      ctx.stroke();
+
+      // Tailored crease / moto knee seaming / glossy sheen
+      if (o.gloss) {
+        ctx.strokeStyle = rgba('#ffffff', 0.24);
+        ctx.lineWidth = Math.max(1.4, f.armThickness * 0.26);
+        ctx.beginPath();
+        ctx.moveTo(cx + side * gFit.thighHalf * 0.45, j.hipL.y + hr * 0.35);
+        ctx.quadraticCurveTo(knee.x, knee.y, ank.x, pantBotY - hr * 0.25);
+        ctx.stroke();
+      } else if (o.crease) {
+        ctx.strokeStyle = rgba(lightHex, 0.32);
+        ctx.lineWidth = Math.max(0.8, hr * 0.022);
+        ctx.beginPath();
+        ctx.moveTo(cx + side * gFit.thighHalf * 0.42, j.highHipL.y + hr * 0.3);
+        ctx.lineTo(knee.x, knee.y);
+        ctx.lineTo(ank.x, pantBotY - hr * 0.06);
+        ctx.stroke();
+      }
+
+      // Twin Cargo Pockets
+      if (o.cargo) {
+        const px = knee.x + side * gFit.kneeHalf * 0.55;
+        const py = (j.hipL.y + knee.y) * 0.56;
+        const pw = hr * 0.30;
+        const ph = hr * 0.42;
+        ctx.fillStyle = mixHex(colHex, '#0e1218', 0.14);
+        ctx.fillRect(px - pw * 0.5, py - ph * 0.5, pw, ph);
+        ctx.strokeStyle = darkHex;
+        ctx.lineWidth = Math.max(0.8, hr * 0.022);
+        ctx.strokeRect(px - pw * 0.5, py - ph * 0.5, pw, ph);
+        ctx.beginPath();
+        ctx.moveTo(px - pw * 0.5, py - ph * 0.22);
+        ctx.lineTo(px, py - ph * 0.14);
+        ctx.lineTo(px + pw * 0.5, py - ph * 0.22);
+        ctx.stroke();
+      }
+
+      // Rolled Denim Cuff
+      if (o.cuffed) {
+        ctx.fillStyle = o.cuffHex || lightHex;
+        ctx.beginPath();
+        ctx.moveTo(ankIn, pantBotY - hr * 0.24);
+        ctx.lineTo(ankOut, pantBotY - hr * 0.24);
+        ctx.lineTo(ankOut, pantBotY);
+        ctx.quadraticCurveTo(ank.x, pantBotY + hr * 0.07, ankIn, pantBotY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = darkHex;
+        ctx.stroke();
+      }
+    });
+
+    // Sculpted Waistband & Fly Stitch
+    ctx.fillStyle = o.waistbandHex || mixHex(colHex, '#141218', 0.18);
+    ctx.beginPath();
+    ctx.moveTo(cx - topW, topY);
+    ctx.quadraticCurveTo(cx, topY + hr * 0.07, cx + topW, topY);
+    ctx.lineTo(cx + topW * 1.01, topY + hr * 0.18);
+    ctx.quadraticCurveTo(cx, topY + hr * 0.24, cx - topW * 1.01, topY + hr * 0.18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = rgba(darkHex, 0.65);
+    ctx.lineWidth = Math.max(0.8, hr * 0.024);
+    ctx.stroke();
+  }
+
+  /**
+   * Traces contoured body-fitted shorts (athletic biker, cuffed denim, or A-line bermuda)
+   * following natural waist -> highHip -> hip -> sculpted outer thigh hem.
+   */
+  function drawContouredShorts(ctx, rig, gFit, colHex, opts) {
+    const j = rig.joints;
+    const f = rig.fit;
+    const hr = rig.headR;
+    const cx = rig.cx;
+    const o = opts || {};
+    const darkHex = mixHex(colHex, '#141218', 0.36);
+    const lightHex = mixHex(colHex, '#ffffff', 0.22);
+    const topY = o.lowRise ? j.highHipL.y - hr * 0.04 : j.waistL.y + hr * 0.06;
+    const topW = o.lowRise ? gFit.highHipW : gFit.waistW;
+    const sBotY = o.len === 'bermuda' ? j.kneeL.y - hr * 0.32 : o.len === 'micro' ? j.hipL.y + f.thighHalf * 0.85 : j.hipL.y + f.thighHalf * 1.32;
+    const flareMult = o.flare ? 1.14 : 1.03;
+
+    const shGrad = ctx.createLinearGradient(cx - gFit.lowerHipW, topY, cx + gFit.lowerHipW, sBotY);
+    shGrad.addColorStop(0, darkHex);
+    shGrad.addColorStop(0.42, lightHex);
+    shGrad.addColorStop(0.65, colHex);
+    shGrad.addColorStop(1, darkHex);
+
+    ctx.fillStyle = shGrad;
+    ctx.beginPath();
+    ctx.moveTo(cx - topW, topY);
+    ctx.quadraticCurveTo(cx, topY + hr * 0.07, cx + topW, topY);
+    if (!o.lowRise) {
+      ctx.bezierCurveTo(cx + topW, topY + hr * 0.16, cx + gFit.highHipW, j.highHipR.y - hr * 0.1, cx + gFit.highHipW, j.highHipR.y);
+    }
+    ctx.bezierCurveTo(cx + gFit.highHipW, j.highHipR.y + hr * 0.16, cx + gFit.lowerHipW * flareMult, j.hipR.y, cx + gFit.lowerHipW * flareMult, sBotY);
+    ctx.quadraticCurveTo(cx + gFit.lowerHipW * 0.55, sBotY + hr * 0.06, cx + hr * 0.13, sBotY);
+    ctx.lineTo(cx, j.hipL.y + f.thighHalf * 0.48);
+    ctx.lineTo(cx - hr * 0.13, sBotY);
+    ctx.quadraticCurveTo(cx - gFit.lowerHipW * 0.55, sBotY + hr * 0.06, cx - gFit.lowerHipW * flareMult, sBotY);
+    ctx.bezierCurveTo(cx - gFit.lowerHipW * flareMult, j.hipL.y, cx - gFit.highHipW, j.highHipL.y + hr * 0.16, cx - gFit.highHipW, j.highHipL.y);
+    if (!o.lowRise) {
+      ctx.bezierCurveTo(cx - gFit.highHipW, j.highHipL.y - hr * 0.1, cx - topW, topY + hr * 0.16, cx - topW, topY);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = darkHex;
+    ctx.lineWidth = Math.max(0.85, hr * 0.025);
+    ctx.stroke();
+
+    // Sculpted waistband
+    ctx.fillStyle = mixHex(colHex, '#141218', 0.16);
+    ctx.fillRect(cx - topW, topY, topW * 2, hr * 0.16);
+  }
+
+  /**
+   * Traces contoured skirt (mini, pleated tennis, coquette ruffle, midi slit leather, or maxi)
+   * following natural waist -> highHip shelf -> lower hip -> silhouette hem.
+   */
+  function drawContouredSkirt(ctx, rig, gFit, colHex, opts) {
+    const j = rig.joints;
+    const hr = rig.headR;
+    const cx = rig.cx;
+    const o = opts || {};
+    const darkHex = mixHex(colHex, '#141218', 0.38);
+    const lightHex = mixHex(colHex, '#ffffff', 0.26);
+    const topY = j.waistL.y + hr * 0.05;
+    const hemY =
+      o.len === 'short'
+        ? j.hipL.y + rig.fit.thighHalf * 1.42
+        : o.len === 'midi'
+        ? j.kneeL.y + hr * 0.92
+        : rig.baseY - hr * 0.22;
+    const flareW = o.flare ? Math.max(gFit.skirtHipMax * 1.44, rig.fit.shoulderHalf * 1.18) : gFit.lowerHipW * 1.03;
+
+    const skGrad = ctx.createLinearGradient(cx - flareW, topY, cx + flareW, hemY);
+    skGrad.addColorStop(0, darkHex);
+    skGrad.addColorStop(0.38, o.gloss ? lightHex : colHex);
+    skGrad.addColorStop(0.65, colHex);
+    skGrad.addColorStop(1, darkHex);
+
+    ctx.fillStyle = skGrad;
+    ctx.beginPath();
+    ctx.moveTo(cx - gFit.waistW, topY);
+    ctx.quadraticCurveTo(cx, topY + hr * 0.08, cx + gFit.waistW, topY);
+    ctx.bezierCurveTo(cx + gFit.highHipW, j.waistR.y + hr * 0.18, cx + gFit.highHipW, j.highHipR.y, cx + gFit.lowerHipW, j.hipR.y);
+    ctx.bezierCurveTo(cx + gFit.lowerHipW, j.hipR.y + hr * 0.35, cx + flareW, (j.hipR.y + hemY) * 0.58, cx + flareW, hemY);
+    if (o.slit) {
+      const slitTopY = j.hipR.y + rig.fit.thighHalf * 0.95;
+      ctx.lineTo(cx + flareW * 0.56, hemY - hr * 0.06);
+      ctx.lineTo(cx + flareW * 0.44, slitTopY);
+      ctx.lineTo(cx + flareW * 0.32, hemY);
+    }
+    ctx.quadraticCurveTo(cx, hemY + hr * (o.len === 'short' ? 0.16 : 0.24), cx - flareW, hemY);
+    ctx.bezierCurveTo(cx - flareW, (j.hipL.y + hemY) * 0.58, cx - gFit.lowerHipW, j.hipL.y + hr * 0.35, cx - gFit.lowerHipW, j.hipL.y);
+    ctx.bezierCurveTo(cx - gFit.highHipW, j.highHipL.y, cx - gFit.highHipW, j.waistL.y + hr * 0.18, cx - gFit.waistW, topY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = darkHex;
+    ctx.lineWidth = Math.max(0.95, hr * 0.028);
+    ctx.stroke();
+
+    if (o.pleat) {
+      ctx.strokeStyle = rgba(darkHex, 0.36);
+      ctx.lineWidth = Math.max(0.9, hr * 0.025);
+      for (let p = -3; p <= 3; p++) {
+        ctx.beginPath();
+        ctx.moveTo(cx + (p / 3.8) * gFit.waistW, topY + hr * 0.14);
+        ctx.lineTo(cx + (p / 3.4) * flareW * 0.92, hemY + hr * 0.05);
+        ctx.stroke();
+      }
+    }
+    if (o.ruffle) {
+      const midTierY = (j.highHipL.y + hemY) * 0.54;
+      const midW = gFit.lowerHipW * 1.18;
+      ctx.strokeStyle = rgba(lightHex, 0.55);
+      ctx.lineWidth = Math.max(1.2, hr * 0.042);
+      ctx.beginPath();
+      ctx.moveTo(cx - midW, midTierY);
+      ctx.quadraticCurveTo(cx, midTierY + hr * 0.16, cx + midW, midTierY);
+      ctx.stroke();
+    }
+    if (o.tiered) {
+      ctx.strokeStyle = rgba(darkHex, 0.34);
+      ctx.lineWidth = Math.max(0.9, hr * 0.028);
+      [0.34, 0.68].forEach(function (frac) {
+        const ty = topY + (hemY - topY) * frac;
+        const tw = gFit.waistW + (flareW - gFit.waistW) * frac;
+        ctx.beginPath();
+        ctx.moveTo(cx - tw, ty);
+        ctx.quadraticCurveTo(cx, ty + hr * 0.14, cx + tw, ty);
+        ctx.stroke();
+      });
+    }
+    // Fitted waistband
+    ctx.fillStyle = mixHex(colHex, '#141218', 0.18);
+    ctx.fillRect(cx - gFit.waistW, topY, gFit.waistW * 2, hr * 0.16);
+  }
+
+  /**
+   * Traces and fills an anatomical contoured torso garment (bodice, tee, hoodie, jacket, corset, knit)
+   * using neckBase -> shoulderSlope -> bust -> ribcage -> waist -> hip stations.
+   */
+  function drawContouredTop(ctx, rig, gFit, colHex, opts) {
+    const j = rig.joints;
+    const f = rig.fit;
+    const hr = rig.headR;
+    const cx = rig.cx;
+    const o = opts || {};
+    const darkHex = mixHex(colHex, '#141218', 0.36);
+    const lightHex = mixHex(colHex, '#ffffff', 0.30);
+
+    const botY = o.crop ? j.bustY + hr * 0.52 : o.belowWaist ? j.highHipL.y - hr * 0.02 : j.waistL.y + hr * 0.14;
+    const botW = o.crop ? (gFit.ribW + gFit.waistW) * 0.52 : o.belowWaist ? gFit.highHipW : gFit.waistW;
+
+    const topGrad = ctx.createLinearGradient(cx - gFit.bustW, j.neckBase.y, cx + gFit.bustW, botY);
+    topGrad.addColorStop(0, darkHex);
+    topGrad.addColorStop(0.36, lightHex);
+    topGrad.addColorStop(0.65, colHex);
+    topGrad.addColorStop(1, darkHex);
+
+    const shX = f.shoulderHalf * 0.78 + gFit.pad * 0.5;
+    const shY = j.shoulderL.y + hr * 0.04;
+    const nkX = f.neckHalf * 1.02;
+    const nkY = j.neckBase.y + hr * 0.06;
+
+    // Straps for sleeveless/halter/cami/sweetheart corsets
+    if (o.neck === 'halter') {
+      ctx.strokeStyle = colHex;
+      ctx.lineWidth = Math.max(1.8, hr * 0.068);
+      [-1, 1].forEach(function (side) {
+        ctx.beginPath();
+        ctx.moveTo(cx + side * gFit.bustW * 0.52, j.bustY - hr * 0.14);
+        ctx.lineTo(cx + side * f.neckHalf * 0.94, j.neck.y + hr * 0.14);
+        ctx.stroke();
+      });
+    } else if (o.neck === 'scoop' && o.sleeveless) {
+      ctx.strokeStyle = colHex;
+      ctx.lineWidth = Math.max(1.4, hr * 0.046);
+      [-1, 1].forEach(function (side) {
+        ctx.beginPath();
+        ctx.moveTo(cx + side * gFit.bustW * 0.62, j.bustY - hr * 0.12);
+        ctx.lineTo(cx + side * f.shoulderHalf * 0.54, nkY + hr * 0.06);
+        ctx.stroke();
+      });
+    }
+
+    ctx.fillStyle = topGrad;
+    ctx.beginPath();
+    if (o.neck === 'sweetheart' || (o.sleeveless && o.neck === 'scoop')) {
+      const bTopY = j.bustY - hr * 0.22;
+      const dipY = o.neck === 'sweetheart' ? j.bustY + hr * 0.14 : j.bustY + hr * 0.02;
+      ctx.moveTo(cx - gFit.bustW, bTopY);
+      ctx.quadraticCurveTo(cx - gFit.bustW * 0.44, bTopY - hr * 0.12, cx, dipY);
+      ctx.quadraticCurveTo(cx + gFit.bustW * 0.44, bTopY - hr * 0.12, cx + gFit.bustW, bTopY);
+    } else if (o.neck === 'offshoulder') {
+      ctx.moveTo(cx - shX * 1.06, j.deltoidL.y - hr * 0.04);
+      ctx.quadraticCurveTo(cx, j.clavicleY + hr * 0.34, cx + shX * 1.06, j.deltoidR.y - hr * 0.04);
+      ctx.lineTo(cx + gFit.bustW, j.bustY);
+    } else {
+      ctx.moveTo(cx - shX, shY);
+      ctx.quadraticCurveTo(cx - (shX + nkX) * 0.5, nkY + hr * 0.06, cx - nkX, nkY);
+      if (o.neck === 'collar' || o.neck === 'vneck') {
+        ctx.lineTo(cx, j.bustY - hr * 0.04);
+        ctx.lineTo(cx + nkX, nkY);
+      } else if (o.neck === 'hoodie') {
+        ctx.quadraticCurveTo(cx, j.clavicleY + hr * 0.24, cx + nkX, nkY);
+      } else {
+        ctx.quadraticCurveTo(cx, j.clavicleY + hr * 0.18, cx + nkX, nkY);
+      }
+      ctx.quadraticCurveTo(cx + (shX + nkX) * 0.5, nkY + hr * 0.06, cx + shX, shY);
+      ctx.lineTo(cx + gFit.bustW, j.bustY - hr * 0.06);
+    }
+
+    // Right contoured ribcage -> waist
+    ctx.bezierCurveTo(cx + gFit.bustW * 0.98, gFit.ribY - hr * 0.1, cx + gFit.ribW, gFit.ribY, cx + botW, botY);
+    ctx.quadraticCurveTo(cx, botY + hr * (o.crop ? 0.08 : 0.12), cx - botW, botY);
+    // Left contoured waist -> ribcage -> bust
+    ctx.bezierCurveTo(cx - gFit.ribW, gFit.ribY, cx - gFit.bustW * 0.98, gFit.ribY - hr * 0.1, cx - gFit.bustW, j.bustY - hr * 0.06);
+    if (o.neck === 'offshoulder') {
+      ctx.lineTo(cx - shX * 1.06, j.deltoidL.y - hr * 0.04);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = darkHex;
+    ctx.lineWidth = Math.max(0.9, hr * 0.026);
+    ctx.stroke();
+
+    // Turtleneck collar wrap
+    if (o.neck === 'turtleneck') {
+      ctx.fillStyle = mixHex(colHex, '#ffffff', 0.1);
+      ctx.beginPath();
+      ctx.roundRect(cx - nkX * 0.96, j.neck.y + hr * 0.02, nkX * 1.92, (nkY - j.neck.y) + hr * 0.06, hr * 0.08);
+      ctx.fill();
+      ctx.strokeStyle = darkHex;
+      ctx.stroke();
+    }
+
+    // Anatomical underbust / pec dart contour shading so top reads curved on chest
+    if (!gFit.isChild) {
+      ctx.strokeStyle = rgba(darkHex, gFit.isMale ? 0.16 : 0.24);
+      ctx.lineWidth = Math.max(0.9, hr * 0.028);
+      [-1, 1].forEach(function (side) {
+        ctx.beginPath();
+        ctx.moveTo(cx + side * gFit.bustW * 0.22, j.bustY + hr * 0.22);
+        ctx.quadraticCurveTo(cx + side * gFit.bustW * 0.48, j.bustY + hr * 0.34, cx + side * gFit.ribW * 0.72, j.bustY + hr * 0.18);
+        ctx.stroke();
+      });
+    }
+
+    // Knit ribbing / quilting / stripes / blazer lapels / zipper / collar details
+    if (o.pattern === 'ribbed') {
+      ctx.strokeStyle = rgba(darkHex, 0.2);
+      ctx.lineWidth = Math.max(0.65, hr * 0.018);
+      for (let rx = -4; rx <= 4; rx++) {
+        ctx.beginPath();
+        ctx.moveTo(cx + rx * gFit.bustW * 0.18, j.clavicleY + hr * 0.22);
+        ctx.lineTo(cx + rx * botW * 0.18, botY - hr * 0.04);
+        ctx.stroke();
+      }
+    } else if (o.pattern === 'quilted') {
+      ctx.strokeStyle = rgba(darkHex, 0.32);
+      ctx.lineWidth = Math.max(0.9, hr * 0.026);
+      [0.34, 0.64].forEach(function (frac) {
+        const qy = j.clavicleY + (botY - j.clavicleY) * frac;
+        ctx.beginPath();
+        ctx.moveTo(cx - gFit.ribW * 0.92, qy);
+        ctx.quadraticCurveTo(cx, qy + hr * 0.08, cx + gFit.ribW * 0.92, qy);
+        ctx.stroke();
+      });
+    } else if (o.pattern === 'striped') {
+      ctx.strokeStyle = 'rgba(246, 240, 232, 0.46)';
+      ctx.lineWidth = Math.max(1.2, hr * 0.042);
+      for (let s = 0; s < 4; s++) {
+        const sy = j.bustY - hr * 0.04 + s * hr * 0.32;
+        if (sy < botY - hr * 0.08) {
+          ctx.beginPath();
+          ctx.moveTo(cx - gFit.ribW * 0.9, sy);
+          ctx.quadraticCurveTo(cx, sy + hr * 0.06, cx + gFit.ribW * 0.9, sy);
+          ctx.stroke();
+        }
+      }
+    }
+
+    if (o.neck === 'collar') {
+      [-1, 1].forEach(function (side) {
+        ctx.fillStyle = mixHex(colHex, '#ffffff', 0.18);
+        ctx.beginPath();
+        ctx.moveTo(cx + side * nkX * 0.9, nkY);
+        ctx.lineTo(cx + side * hr * 0.48, j.clavicleY + hr * 0.3);
+        ctx.lineTo(cx + side * hr * 0.05, j.bustY - hr * 0.04);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = darkHex;
+        ctx.stroke();
+      });
+    }
+
+    if (o.zipper) {
+      ctx.strokeStyle = '#d4dae6';
+      ctx.lineWidth = Math.max(1.2, hr * 0.04);
+      ctx.beginPath();
+      ctx.moveTo(cx + (o.pattern === 'leather' ? hr * 0.18 : 0), j.clavicleY + hr * 0.12);
+      ctx.lineTo(cx + (o.pattern === 'leather' ? hr * 0.08 : 0), botY);
+      ctx.stroke();
+    }
+  }
+
+  /**
+   * Draws an anatomical 3D-shaded separates outfit fitting all body sliders and gender proportions.
+   */
+  function drawSeparatesOutfit(ctx, rig, cfg, lookConfig) {
+    const gFit = resolveGarmentFit(rig, lookConfig, 0);
+    const j = rig.joints;
+    const hr = rig.headR;
+    const cx = rig.cx;
+    const topObj = findById(TOP_ITEMS, cfg.topId, 0);
+    const botObj = findById(BOTTOM_ITEMS, cfg.bottomId, 0);
+    const topCol = cfg.topColor || '#efe9e0';
+    const topDark = mixHex(topCol, '#161218', 0.36);
+    const botCol = cfg.bottomColor || '#2b3f63';
+
+    ctx.save();
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+
+    // 1. Contoured Bottom Garment
+    if (botObj.kind === 'skirt') {
+      drawContouredSkirt(ctx, rig, gFit, botCol, {
+        len: botObj.len,
+        flare: botObj.flare,
+        slit: botObj.slit,
+        pleat: botObj.pattern === 'pleat',
+        ruffle: botObj.ruffle,
+        tiered: botObj.pattern === 'tiered',
+        gloss: botObj.pattern === 'leather' || botObj.pattern === 'satin',
+      });
+    } else if (botObj.kind === 'shorts') {
+      drawContouredShorts(ctx, rig, gFit, botCol, {
+        len: botObj.len,
+        flare: botObj.flare,
+        lowRise: botObj.id === 'studded-shorts',
+      });
+    } else {
+      drawContouredPants(ctx, rig, gFit, botCol, {
+        flare: botObj.flare,
+        wide: botObj.id === 'wide-cargo' || botObj.id === 'parachute-cargos' || botObj.id === 'wide-palazzo',
+        skinny: botObj.skinny,
+        cargo: botObj.cargo,
+        lowRise: botObj.id === 'flare-denim' || botObj.id === 'wide-cargo',
+        crease: botObj.pattern === 'tailored' || botObj.pattern === 'satin',
+        gloss: botObj.pattern === 'leather',
+      });
+    }
+
+    // 2. Anatomical Sleeves
+    const slCol = topCol;
+    if (topObj.sleeve === 'long') {
+      drawFittedSleeve(ctx, rig, -1, 0, 0.94, slCol, topDark, mixHex(slCol, '#ffffff', 0.25));
+      drawFittedSleeve(ctx, rig, 1, 0, 0.94, slCol, topDark, mixHex(slCol, '#ffffff', 0.25));
+    } else if (topObj.sleeve === 'short') {
+      drawFittedSleeve(ctx, rig, -1, 0, 0.34, slCol, topDark, null);
+      drawFittedSleeve(ctx, rig, 1, 0, 0.34, slCol, topDark, null);
+    } else if (topObj.sleeve === 'puff') {
+      drawFittedSleeve(ctx, rig, -1, 0, 0.18, slCol, topDark, null, { puff: true });
+      drawFittedSleeve(ctx, rig, 1, 0, 0.18, slCol, topDark, null, { puff: true });
+    } else if (topObj.sleeve === 'bell') {
+      drawFittedSleeve(ctx, rig, -1, 0.18, 0.96, slCol, topDark, null, { bell: true, offshoulder: true });
+      drawFittedSleeve(ctx, rig, 1, 0.18, 0.96, slCol, topDark, null, { bell: true, offshoulder: true });
+    } else if (topObj.sleeve === 'offshoulder') {
+      drawOffShoulderBands(ctx, rig, j.bustY - hr * 0.14, hr * 0.22, {
+        primary: slCol,
+        secondary: slCol,
+        secondaryLight: mixHex(slCol, '#ffffff', 0.28),
+        secondaryDark: topDark,
+      });
+    }
+
+    // 3. Anatomical Top Bodice
+    drawContouredTop(ctx, rig, gFit, topCol, {
+      crop: topObj.crop,
+      neck: topObj.neck,
+      sleeveless: topObj.sleeve === 'none',
+      pattern: topObj.pattern,
+      zipper: topObj.id === 'cropped-moto' || topObj.id === 'zip-hoodie' || topObj.id === 'shearling-jacket' || topObj.id === 'puffer-vest',
+    });
+
+    // Drawstring hood collar if hoodie
+    if (topObj.id === 'zip-hoodie') {
+      ctx.fillStyle = mixHex(topCol, '#141218', 0.18);
+      ctx.beginPath();
+      ctx.ellipse(cx, j.neckBase.y + hr * 0.08, rig.fit.neckHalf * 1.48, hr * 0.22, 0, 0, Math.PI);
+      ctx.fill();
+      ctx.strokeStyle = '#f6f2eb';
+      ctx.lineWidth = Math.max(1.1, hr * 0.032);
+      [-1, 1].forEach(function (side) {
+        ctx.beginPath();
+        ctx.moveTo(cx + side * hr * 0.12, j.clavicleY + hr * 0.1);
+        ctx.lineTo(cx + side * hr * 0.14, j.bustY + hr * 0.22);
+        ctx.stroke();
+      });
+    }
+
+    ctx.restore();
+  }
+
+  /**
+   * Traces the shared body-fitted corset bodice contour strictly from rig joints & fit metrics.
+   */
+  function traceFittedBodice(ctx, rig, topY, centerDipY, pad) {
+    const j = rig.joints;
+    const f = rig.fit;
+    const bustW = f.bustHalf + pad;
+    const ribW = Math.max(f.ribcageHalf || f.waistHalf * 1.15, f.waistHalf * 1.02) + pad;
+    const waistW = f.waistHalf + pad;
+    const cx = rig.cx;
+    const ribY = j.bustY + (j.waistL.y - j.bustY) * 0.46;
+
+    ctx.beginPath();
+    ctx.moveTo(cx - bustW, topY);
+    ctx.quadraticCurveTo(cx - bustW * 0.45, topY - rig.headR * 0.14, cx, centerDipY);
+    ctx.quadraticCurveTo(cx + bustW * 0.45, topY - rig.headR * 0.14, cx + bustW, topY);
+    ctx.bezierCurveTo(
+      cx + bustW * 0.96,
+      ribY - rig.headR * 0.1,
+      cx + ribW,
+      ribY,
+      cx + waistW,
+      j.waistR.y + pad * 0.5
+    );
+    ctx.quadraticCurveTo(cx + waistW * 0.45, j.waistR.y + rig.headR * 0.38, cx, j.waistR.y + rig.headR * 0.56);
+    ctx.quadraticCurveTo(cx - waistW * 0.45, j.waistL.y + rig.headR * 0.38, cx - waistW, j.waistL.y + pad * 0.5);
+    ctx.bezierCurveTo(
+      cx - ribW,
+      ribY,
+      cx - bustW * 0.96,
+      ribY - rig.headR * 0.1,
+      cx - bustW,
+      topY
+    );
+    ctx.closePath();
   }
 
   /**
@@ -393,12 +1236,17 @@
     });
   }
 
-  function drawOutfit(ctx, rig, wardrobeConfig) {
+  function drawOutfit(ctx, rig, wardrobeConfig, lookConfig) {
     const cfg = clampWardrobe(wardrobeConfig);
+    if (cfg.mode === 'separates') {
+      drawSeparatesOutfit(ctx, rig, cfg, lookConfig);
+      return;
+    }
     if (cfg.outfitId === 'foundation-slip') return; // Shows clean Bra & Panties from bodies.js!
 
     const outfit = findById(OUTFITS, cfg.outfitId, 0);
     const col = resolveColors(outfit, cfg.themeId);
+    const gFit = resolveGarmentFit(rig, lookConfig, 0);
     const j = rig.joints;
     const f = rig.fit;
     const hr = rig.headR;
@@ -1277,50 +2125,27 @@
     // 16. CASUAL: PLAID TIE-CROP & WIDE JEANS (Look #7)
     // ---------------------------------------------------------
     } else if (cfg.outfitId === 'plaid-tiecrop-widejeans') {
-      // Light-wash wide-leg low-rise jeans with darker waistband & cargo pockets
-      const pantBotY = j.ankleL.y + hr * 0.28;
-      const wGrad = ctx.createLinearGradient(cx - lowerHipW, j.highHipL.y, cx + lowerHipW, pantBotY);
-      wGrad.addColorStop(0, col.secondary);
-      wGrad.addColorStop(1, mixHex(col.secondary, '#dce8f6', 0.28));
-
-      ctx.fillStyle = wGrad;
-      [-1, 1].forEach(function (side) {
-        const knee = side < 0 ? j.kneeL : j.kneeR;
-        const ank = side < 0 ? j.ankleL : j.ankleR;
-        const outTop = cx + side * highHipW * 1.04;
-        const outHip = cx + side * lowerHipW * 1.08;
-        ctx.beginPath();
-        ctx.moveTo(cx, j.highHipL.y);
-        ctx.lineTo(outTop, j.highHipL.y);
-        ctx.lineTo(outHip, j.hipL.y + hr * 0.25);
-        ctx.lineTo(ank.x + side * f.armThickness * 1.72, pantBotY);
-        ctx.lineTo(ank.x - side * f.armThickness * 1.15, pantBotY);
-        ctx.lineTo(knee.x - side * f.armThickness * 0.96, knee.y);
-        ctx.lineTo(cx, j.hipL.y + f.thighHalf * 0.56);
-        ctx.closePath();
-        ctx.fill();
+      drawContouredPants(ctx, rig, gFit, col.secondary, {
+        wide: true,
+        flare: true,
+        cargo: true,
+        lowRise: true,
+        waistbandHex: col.trim,
       });
-      ctx.fillStyle = col.trim;
-      ctx.fillRect(cx - highHipW, j.highHipL.y, highHipW * 2, hr * 0.24);
 
-      // Navy plaid short-sleeve tie-front crop top
       drawFittedSleeve(ctx, rig, -1, 0, 0.28, col.primary, col.trim, col.accent);
       drawFittedSleeve(ctx, rig, 1, 0, 0.28, col.primary, col.trim, col.accent);
-      const cropBotY = j.bustY + hr * 0.5;
-      ctx.fillStyle = col.primary;
-      ctx.beginPath();
-      ctx.moveTo(cx - f.bustHalf * 0.98, j.shoulderL.y + hr * 0.14);
-      ctx.lineTo(cx + f.bustHalf * 0.98, j.shoulderR.y + hr * 0.14);
-      ctx.lineTo(cx + f.waistHalf + pad, cropBotY);
-      ctx.lineTo(cx - f.waistHalf - pad, cropBotY);
-      ctx.closePath();
-      ctx.fill();
+      drawContouredTop(ctx, rig, gFit, col.primary, {
+        crop: true,
+        neck: 'collar',
+        pattern: 'striped',
+      });
       ctx.strokeStyle = rgba(col.accent, 0.55);
       ctx.lineWidth = Math.max(0.9, hr * 0.028);
       for (let p = -2; p <= 2; p++) {
         ctx.beginPath();
-        ctx.moveTo(cx + p * hr * 0.26, j.shoulderL.y + hr * 0.2);
-        ctx.lineTo(cx + p * hr * 0.26, cropBotY);
+        ctx.moveTo(cx + p * hr * 0.24, j.clavicleY + hr * 0.2);
+        ctx.lineTo(cx + p * hr * 0.20, j.bustY + hr * 0.5);
         ctx.stroke();
       }
 
@@ -1328,50 +2153,33 @@
     // 17. CASUAL: UTILITY CHORE JACKET & WIDE JEANS (Look #8 Male)
     // ---------------------------------------------------------
     } else if (cfg.outfitId === 'chore-jacket-widejeans') {
-      // Baggy washed charcoal-grey wide-leg jeans
-      const pantBotY = j.ankleL.y + hr * 0.28;
-      const gGrad = ctx.createLinearGradient(cx - lowerHipW, j.waistL.y, cx + lowerHipW, pantBotY);
-      gGrad.addColorStop(0, col.secondary);
-      gGrad.addColorStop(1, mixHex(col.secondary, '#262930', 0.45));
-
-      ctx.fillStyle = gGrad;
-      [-1, 1].forEach(function (side) {
-        const knee = side < 0 ? j.kneeL : j.kneeR;
-        const ank = side < 0 ? j.ankleL : j.ankleR;
-        ctx.beginPath();
-        ctx.moveTo(cx, j.waistL.y + hr * 0.12);
-        ctx.lineTo(cx + side * highHipW * 1.04, j.waistL.y + hr * 0.12);
-        ctx.lineTo(cx + side * lowerHipW * 1.08, j.hipL.y + hr * 0.3);
-        ctx.lineTo(ank.x + side * f.armThickness * 1.72, pantBotY);
-        ctx.lineTo(ank.x - side * f.armThickness * 1.15, pantBotY);
-        ctx.lineTo(knee.x - side * f.armThickness * 0.98, knee.y);
-        ctx.lineTo(cx, j.hipL.y + f.thighHalf * 0.54);
-        ctx.closePath();
-        ctx.fill();
+      drawContouredPants(ctx, rig, gFit, col.secondary, {
+        wide: true,
+        flare: true,
+        crease: false,
       });
 
-      // Black crew-neck tee inner layer
-      ctx.fillStyle = col.accent;
-      ctx.fillRect(cx - f.bustHalf * 0.85, j.neckBase.y + hr * 0.14, f.bustHalf * 1.7, j.waistL.y - j.neckBase.y + hr * 0.1);
+      // Contoured inner tee
+      drawContouredTop(ctx, rig, gFit, col.accent, { neck: 'scoop', pattern: 'solid' });
 
-      // Espresso brown boxy utility chore jacket & sleeves
+      // Espresso chore jacket sleeves & contoured open-front jacket panels
       drawFittedSleeve(ctx, rig, -1, 0, 0.94, col.primary, '#261812', col.trim);
       drawFittedSleeve(ctx, rig, 1, 0, 0.94, col.primary, '#261812', col.trim);
-      const jBot = j.highHipL.y + hr * 0.16;
-      const jW = Math.max(f.bustHalf, f.waistHalf) + pad * 1.4;
+      const jBot = j.highHipL.y + hr * 0.14;
       [-1, 1].forEach(function (side) {
         ctx.fillStyle = col.primary;
         ctx.beginPath();
-        ctx.moveTo(cx + side * f.neckHalf * 0.95, j.neckBase.y + hr * 0.08);
-        ctx.lineTo(cx + side * f.shoulderHalf * 0.94, j.shoulderL.y + hr * 0.08);
-        ctx.lineTo(cx + side * jW, jBot);
+        ctx.moveTo(cx + side * f.neckHalf * 0.98, j.neckBase.y + hr * 0.08);
+        ctx.lineTo(cx + side * f.shoulderHalf * 0.88, j.shoulderL.y + hr * 0.06);
+        ctx.lineTo(cx + side * gFit.bustW * 1.03, j.bustY - hr * 0.04);
+        ctx.bezierCurveTo(cx + side * gFit.ribW * 1.04, gFit.ribY, cx + side * gFit.waistW * 1.06, j.waistL.y, cx + side * gFit.highHipW * 1.04, jBot);
         ctx.lineTo(cx + side * hr * 0.16, jBot);
         ctx.lineTo(cx + side * hr * 0.18, j.neckBase.y + hr * 0.24);
         ctx.closePath();
         ctx.fill();
         ctx.strokeStyle = col.trim;
         ctx.lineWidth = Math.max(0.9, hr * 0.028);
-        ctx.strokeRect(cx + side * hr * 0.42 - hr * 0.16, j.bustY + hr * 0.12, hr * 0.32, hr * 0.36);
+        ctx.strokeRect(cx + side * hr * 0.44 - hr * 0.15, j.bustY + hr * 0.12, hr * 0.30, hr * 0.34);
       });
 
     // ---------------------------------------------------------
@@ -1492,13 +2300,305 @@
       // Satin wrap tie sash at waist
       ctx.fillStyle = col.secondary;
       ctx.fillRect(cx - f.waistHalf - pad, j.waistL.y - hr * 0.1, (f.waistHalf + pad) * 2, hr * 0.22);
+
+    // ---------------------------------------------------------
+    // 13. PILATES SHRUG & YOGA SHORTS
+    // ---------------------------------------------------------
+    } else if (cfg.outfitId === 'athleisure-shrug-set') {
+      const topFill = col.primary === '#ece7e1' ? '#242329' : col.primary;
+      drawContouredShorts(ctx, rig, gFit, topFill, { len: 'short', flare: false });
+      drawFittedSleeve(ctx, rig, -1, 0.04, 0.96, rgba(topFill, 0.72), col.primaryDark, col.trim);
+      drawFittedSleeve(ctx, rig, 1, 0.04, 0.96, rgba(topFill, 0.72), col.primaryDark, col.trim);
+      drawContouredTop(ctx, rig, gFit, topFill, { crop: true, neck: 'halter', sleeveless: true });
+
+    // ---------------------------------------------------------
+    // 14. SEAMSTRESS LINEN ATELIER DRESS
+    // ---------------------------------------------------------
+    } else if (cfg.outfitId === 'seamstress-linen-apron') {
+      const hemY = j.kneeL.y + hr * 0.9;
+      drawFittedSleeve(ctx, rig, -1, 0, 0.44, col.trim, col.primaryDark, col.secondary, { puff: true });
+      drawFittedSleeve(ctx, rig, 1, 0, 0.44, col.trim, col.primaryDark, col.secondary, { puff: true });
+      drawContouredSkirt(ctx, rig, gFit, '#5e7a96', { len: 'midi', flare: true });
+      drawContouredTop(ctx, rig, gFit, '#5e7a96', { neck: 'sweetheart' });
+      // Tied Artisan Linen Apron overlay hugging waist & ribcage
+      ctx.fillStyle = col.trim;
+      ctx.beginPath();
+      ctx.moveTo(cx - gFit.waistW * 0.68, topY + hr * 0.2);
+      ctx.lineTo(cx + gFit.waistW * 0.68, topY + hr * 0.2);
+      ctx.lineTo(cx + gFit.waistW * 0.85, j.waistR.y);
+      ctx.lineTo(cx + gFit.lowerHipW * 1.12, hemY - hr * 0.16);
+      ctx.quadraticCurveTo(cx, hemY, cx - gFit.lowerHipW * 1.12, hemY - hr * 0.16);
+      ctx.lineTo(cx - gFit.waistW * 0.85, j.waistL.y);
+      ctx.closePath();
+      ctx.fill();
+
+    // ---------------------------------------------------------
+    // 15. CHANTILLY LACE BRIDAL GOWN
+    // ---------------------------------------------------------
+    } else if (cfg.outfitId === 'bridal-lace-gown') {
+      const skirtBotY = rig.baseY - hr * 0.08;
+      const skirtFlareX = Math.max(skirtHipMax * 2.0, f.shoulderHalf * 1.6);
+      const bGrad = ctx.createLinearGradient(cx - skirtFlareX, j.waistL.y, cx + skirtFlareX, skirtBotY);
+      bGrad.addColorStop(0, '#ebe3d8');
+      bGrad.addColorStop(0.5, '#fffdf9');
+      bGrad.addColorStop(1, '#e8dfd4');
+      ctx.fillStyle = bGrad;
+      ctx.beginPath();
+      ctx.moveTo(cx - f.waistHalf - pad, j.waistL.y);
+      ctx.bezierCurveTo(cx - skirtHipMax * 1.45, j.highHipL.y, cx - skirtFlareX, j.kneeL.y, cx - skirtFlareX, skirtBotY);
+      ctx.quadraticCurveTo(cx, skirtBotY + hr * 0.45, cx + skirtFlareX, skirtBotY);
+      ctx.bezierCurveTo(cx + skirtFlareX, j.kneeR.y, cx + skirtHipMax * 1.45, j.highHipR.y, cx + f.waistHalf + pad, j.waistR.y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#fffcf8';
+      traceFittedBodice(ctx, rig, topY, centerDipY, pad);
+      ctx.fill();
+      ctx.strokeStyle = col.secondary;
+      ctx.lineWidth = Math.max(1.4, hr * 0.05);
+      ctx.stroke();
+
+    // ---------------------------------------------------------
+    // 16. BAROQUE GOLD-TRIMMED COURT COAT
+    // ---------------------------------------------------------
+    } else if (cfg.outfitId === 'royal-court-baroque') {
+      drawContouredPants(ctx, rig, gFit, col.trim, { skinny: true });
+      drawFittedSleeve(ctx, rig, -1, 0, 0.94, col.primary, col.primaryDark, col.secondary);
+      drawFittedSleeve(ctx, rig, 1, 0, 0.94, col.primary, col.primaryDark, col.secondary);
+      drawContouredTop(ctx, rig, gFit, col.primary, { neck: 'collar', belowWaist: true });
+      ctx.fillStyle = col.trim;
+      ctx.beginPath();
+      ctx.moveTo(cx - f.neckHalf * 0.65, j.neckBase.y + hr * 0.16);
+      ctx.lineTo(cx + f.neckHalf * 0.65, j.neckBase.y + hr * 0.16);
+      ctx.lineTo(cx + gFit.waistW * 0.34, j.waistL.y);
+      ctx.lineTo(cx - gFit.waistW * 0.34, j.waistL.y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = col.secondary;
+      for (let bi = 0; bi < 4; bi++) {
+        ctx.beginPath();
+        ctx.arc(cx, j.bustY + bi * hr * 0.38, hr * 0.072, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+    // ---------------------------------------------------------
+    // 17. TAILORED RIBBED BUTTON SHIRT & JEANS
+    // ---------------------------------------------------------
+    } else if (cfg.outfitId === 'ribbed-button-shirt') {
+      drawContouredPants(ctx, rig, gFit, col.secondary, { crease: true });
+      drawFittedSleeve(ctx, rig, -1, 0, 0.94, col.primary, col.primaryDark, col.trim);
+      drawFittedSleeve(ctx, rig, 1, 0, 0.94, col.primary, col.primaryDark, col.trim);
+      drawContouredTop(ctx, rig, gFit, col.primary, { neck: 'collar', pattern: 'ribbed' });
+      ctx.strokeStyle = rgba(col.primaryDark, 0.32);
+      ctx.lineWidth = Math.max(0.8, hr * 0.024);
+      ctx.beginPath();
+      ctx.moveTo(cx, j.bustY - hr * 0.04);
+      ctx.lineTo(cx, j.waistL.y + hr * 0.14);
+      ctx.stroke();
+      for (let bi = 0; bi < 4; bi++) {
+        ctx.fillStyle = '#fffdf8';
+        ctx.beginPath();
+        ctx.arc(cx, j.bustY + hr * (0.08 + bi * 0.28), Math.max(1.4, hr * 0.048), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(170, 155, 140, 0.65)';
+        ctx.stroke();
+      }
+
+    // ---------------------------------------------------------
+    // 18. PASTEL TEE & DAISY CUFFED DENIM
+    // ---------------------------------------------------------
+    } else if (cfg.outfitId === 'daisy-denim-kid') {
+      drawContouredPants(ctx, rig, gFit, col.secondary, { wide: true, cuffed: true, cuffHex: '#eef4fb' });
+      const pantBotY = j.ankleL.y + hr * 0.14;
+      [[-0.45, 0.35], [0.48, 0.55], [-0.42, 0.72]].forEach(function (pt) {
+        const dx = cx + pt[0] * hr * 1.1;
+        const dy = j.hipL.y + pt[1] * (pantBotY - j.hipL.y);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(dx, dy, hr * 0.10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#f2cc54';
+        ctx.beginPath();
+        ctx.arc(dx, dy, hr * 0.046, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      drawFittedSleeve(ctx, rig, -1, 0, 0.3, col.primary, col.primaryDark, col.trim);
+      drawFittedSleeve(ctx, rig, 1, 0, 0.3, col.primary, col.primaryDark, col.trim);
+      drawContouredTop(ctx, rig, gFit, col.primary, { neck: 'scoop' });
+
+    // ---------------------------------------------------------
+    // 19. BUNNY SLEEP TEE & LOUNGE SHORTS
+    // ---------------------------------------------------------
+    } else if (cfg.outfitId === 'bunny-pajama-socks') {
+      drawContouredShorts(ctx, rig, gFit, col.secondary, { len: 'short', flare: true });
+      drawFittedSleeve(ctx, rig, -1, 0, 0.34, col.primary, col.primaryDark, col.trim);
+      drawFittedSleeve(ctx, rig, 1, 0, 0.34, col.primary, col.primaryDark, col.trim);
+      drawContouredTop(ctx, rig, gFit, col.primary, { neck: 'scoop', belowWaist: true });
+      ctx.fillStyle = '#fff9fc';
+      ctx.beginPath();
+      ctx.ellipse(cx - hr * 0.09, j.bustY - hr * 0.06, hr * 0.06, hr * 0.18, -0.15, 0, Math.PI * 2);
+      ctx.ellipse(cx + hr * 0.09, j.bustY - hr * 0.06, hr * 0.06, hr * 0.18, 0.15, 0, Math.PI * 2);
+      ctx.arc(cx, j.bustY + hr * 0.12, hr * 0.18, 0, Math.PI * 2);
+      ctx.fill();
+
+    // ---------------------------------------------------------
+    // 20. KID BEAR KITCHEN APRON SET
+    // ---------------------------------------------------------
+    } else if (cfg.outfitId === 'kid-chef-apron') {
+      drawContouredShorts(ctx, rig, gFit, col.secondary, { len: 'short', flare: true });
+      drawFittedSleeve(ctx, rig, -1, 0, 0.3, col.primary, col.primaryDark, col.trim);
+      drawFittedSleeve(ctx, rig, 1, 0, 0.3, col.primary, col.primaryDark, col.trim);
+      drawContouredTop(ctx, rig, gFit, col.primary, { neck: 'scoop' });
+      const sBotY = j.hipL.y + f.thighHalf * 1.12;
+      ctx.fillStyle = col.trim;
+      ctx.beginPath();
+      ctx.moveTo(cx - gFit.waistW * 0.68, topY + hr * 0.16);
+      ctx.lineTo(cx + gFit.waistW * 0.68, topY + hr * 0.16);
+      ctx.lineTo(cx + gFit.waistW * 0.92, j.waistR.y + hr * 0.12);
+      ctx.lineTo(cx + gFit.lowerHipW * 0.86, sBotY - hr * 0.12);
+      ctx.lineTo(cx - gFit.lowerHipW * 0.86, sBotY - hr * 0.12);
+      ctx.lineTo(cx - gFit.waistW * 0.92, j.waistL.y + hr * 0.12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#c88d65';
+      ctx.beginPath();
+      ctx.arc(cx - hr * 0.12, j.waistL.y + hr * 0.36, hr * 0.07, 0, Math.PI * 2);
+      ctx.arc(cx + hr * 0.12, j.waistL.y + hr * 0.36, hr * 0.07, 0, Math.PI * 2);
+      ctx.arc(cx, j.waistL.y + hr * 0.48, hr * 0.16, 0, Math.PI * 2);
+      ctx.fill();
+
+    // ---------------------------------------------------------
+    // 21. ALPHA CC: SATIN SLIP & CROPPED MOTO JACKET
+    // ---------------------------------------------------------
+    } else if (cfg.outfitId === 'slip-moto-jacket') {
+      drawContouredSkirt(ctx, rig, gFit, col.trim, { len: 'midi', flare: false, slit: true, gloss: true });
+      drawContouredTop(ctx, rig, gFit, col.trim, { neck: 'scoop', sleeveless: true });
+      drawFittedSleeve(ctx, rig, -1, 0, 0.94, col.primary, col.primaryDark, '#d0d7e3');
+      drawFittedSleeve(ctx, rig, 1, 0, 0.94, col.primary, col.primaryDark, '#d0d7e3');
+      drawContouredTop(ctx, rig, gFit, col.primary, { crop: true, neck: 'collar', pattern: 'leather', zipper: true });
+
+    // ---------------------------------------------------------
+    // 22. ALPHA CC: COQUETTE RUFFLE CORSET MINI
+    // ---------------------------------------------------------
+    } else if (cfg.outfitId === 'coquette-corset-mini') {
+      drawContouredSkirt(ctx, rig, gFit, col.primary, { len: 'short', flare: true, ruffle: true });
+      drawFittedSleeve(ctx, rig, -1, 0, 0.18, col.primaryLight, col.primaryDark, col.trim, { puff: true });
+      drawFittedSleeve(ctx, rig, 1, 0, 0.18, col.primaryLight, col.primaryDark, col.trim, { puff: true });
+      drawContouredTop(ctx, rig, gFit, col.primary, { neck: 'sweetheart', sleeveless: false });
+      ctx.fillStyle = col.trim;
+      ctx.beginPath();
+      ctx.arc(cx, j.bustY + hr * 0.14, hr * 0.09, 0, Math.PI * 2);
+      ctx.fill();
+
+    // ---------------------------------------------------------
+    // 23. ALPHA CC: CROPPED HOODIE & CYCLE SHORTS
+    // ---------------------------------------------------------
+    } else if (cfg.outfitId === 'oversized-hoodie-biker') {
+      drawContouredShorts(ctx, rig, gFit, col.secondary, { len: 'short', flare: false });
+      drawFittedSleeve(ctx, rig, -1, 0, 0.94, col.primary, col.primaryDark, col.trim);
+      drawFittedSleeve(ctx, rig, 1, 0, 0.94, col.primary, col.primaryDark, col.trim);
+      drawContouredTop(ctx, rig, gFit, col.primary, { crop: true, neck: 'hoodie', zipper: true });
+
+    // ---------------------------------------------------------
+    // 24. ALPHA CC: CASHMERE TURTLENECK & LEATHER SLIT MIDI
+    // ---------------------------------------------------------
+    } else if (cfg.outfitId === 'turtleneck-leather-midi') {
+      drawContouredSkirt(ctx, rig, gFit, col.secondary, { len: 'midi', flare: false, slit: true, gloss: true });
+      drawFittedSleeve(ctx, rig, -1, 0, 0.94, col.primary, col.primaryDark, null);
+      drawFittedSleeve(ctx, rig, 1, 0, 0.94, col.primary, col.primaryDark, null);
+      drawContouredTop(ctx, rig, gFit, col.primary, { neck: 'turtleneck', pattern: 'ribbed' });
+
+    // ---------------------------------------------------------
+    // 25. ALPHA CC: DOUBLE-BREASTED COUTURE SUIT
+    // ---------------------------------------------------------
+    } else if (cfg.outfitId === 'tailored-double-suit') {
+      drawContouredPants(ctx, rig, gFit, col.primary, { crease: true });
+      drawContouredTop(ctx, rig, gFit, col.trim, { neck: 'scoop' });
+      drawFittedSleeve(ctx, rig, -1, 0, 0.95, col.primary, col.primaryDark, col.secondary);
+      drawFittedSleeve(ctx, rig, 1, 0, 0.95, col.primary, col.primaryDark, col.secondary);
+      drawContouredTop(ctx, rig, gFit, col.primary, { neck: 'collar', belowWaist: true });
+      ctx.fillStyle = col.secondary;
+      [-1, 1].forEach(function (side) {
+        [0, 1].forEach(function (r) {
+          ctx.beginPath();
+          ctx.arc(cx + side * gFit.waistW * 0.28, j.bustY + hr * (0.48 + r * 0.36), hr * 0.065, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      });
+
+    // ---------------------------------------------------------
+    // 26. ALPHA CC: CARDIGAN & PLEATED TENNIS MINI
+    // ---------------------------------------------------------
+    } else if (cfg.outfitId === 'preppy-cardigan-tennis') {
+      drawContouredSkirt(ctx, rig, gFit, col.secondary, { len: 'short', flare: true, pleat: true });
+      drawContouredTop(ctx, rig, gFit, col.trim, { neck: 'collar' });
+      drawFittedSleeve(ctx, rig, -1, 0, 0.92, col.primary, col.primaryDark, col.accent);
+      drawFittedSleeve(ctx, rig, 1, 0, 0.92, col.primary, col.primaryDark, col.accent);
+      [-1, 1].forEach(function (side) {
+        ctx.fillStyle = col.primary;
+        ctx.beginPath();
+        ctx.moveTo(cx + side * f.neckHalf * 1.0, j.neckBase.y + hr * 0.08);
+        ctx.lineTo(cx + side * f.shoulderHalf * 0.78, j.shoulderL.y + hr * 0.05);
+        ctx.lineTo(cx + side * gFit.bustW, j.bustY);
+        ctx.lineTo(cx + side * gFit.waistW, j.waistL.y + hr * 0.14);
+        ctx.lineTo(cx + side * hr * 0.14, j.waistL.y + hr * 0.14);
+        ctx.closePath();
+        ctx.fill();
+      });
+
+    // ---------------------------------------------------------
+    // 27. ALPHA CC: CROPPED PUFFER & PARACHUTE CARGOS
+    // ---------------------------------------------------------
+    } else if (cfg.outfitId === 'parachute-cargo-puffer') {
+      drawContouredPants(ctx, rig, gFit, col.secondary, { wide: true, flare: true, cargo: true });
+      drawContouredTop(ctx, rig, gFit, col.trim, { crop: true, neck: 'scoop' });
+      drawFittedSleeve(ctx, rig, -1, 0, 0.94, col.primary, '#111115', col.accent);
+      drawFittedSleeve(ctx, rig, 1, 0, 0.94, col.primary, '#111115', col.accent);
+      drawContouredTop(ctx, rig, gFit, col.primary, { crop: true, neck: 'turtleneck', pattern: 'quilted', zipper: true });
+
+    // ---------------------------------------------------------
+    // 28. ALPHA CC: ATELIER DRAPED THIGH-SLIT GOWN
+    // ---------------------------------------------------------
+    } else if (cfg.outfitId === 'satin-drape-slit-gown') {
+      drawContouredSkirt(ctx, rig, gFit, col.primary, { len: 'maxi', flare: false, slit: true, gloss: true });
+      drawFittedSleeve(ctx, rig, -1, 0, 0.94, col.primary, col.primaryDark, col.secondary);
+      drawContouredTop(ctx, rig, gFit, col.primary, { neck: 'sweetheart' });
+      ctx.fillStyle = col.secondary;
+      ctx.fillRect(cx - gFit.waistW, j.waistL.y - hr * 0.08, gFit.waistW * 2, hr * 0.18);
     }
 
     ctx.restore();
   }
 
+  function syncActiveSlotToTop(w) {
+    const cat = w.activeCategory || 'everyday';
+    const slot = (w.slots && w.slots[cat]) || {};
+    w.mode = slot.mode || 'fullbody';
+    w.outfitId = slot.outfitId || 'versailles-ivory-gown';
+    w.themeId = slot.themeId || 'signature';
+    w.topId = slot.topId || TOP_ITEMS[0].id;
+    w.bottomId = slot.bottomId || BOTTOM_ITEMS[0].id;
+    w.topColor = slot.topColor || '#efe9e0';
+    w.bottomColor = slot.bottomColor || '#2b3f63';
+  }
+
+  function switchCategory(wardrobe, categoryId) {
+    const w = clampWardrobe(wardrobe);
+    const target = findById(OUTFIT_CATEGORIES, categoryId, 0);
+    w.activeCategory = target.id;
+    syncActiveSlotToTop(w);
+    return w;
+  }
+
   function renderSelector(container, draft, onChange) {
     draft.wardrobe = clampWardrobe(draft.wardrobe);
+    const w = draft.wardrobe;
+    const curSlot = w.slots[w.activeCategory];
+
+    function updateSlot(patch) {
+      Object.assign(curSlot, patch);
+      syncActiveSlotToTop(w);
+      onChange();
+    }
 
     function addSectionLabel(text) {
       const el = document.createElement('span');
@@ -1507,100 +2607,220 @@
       container.appendChild(el);
     }
 
-    addSectionLabel('Wardrobe Category');
-    const cats = [
-      { id: 'all', label: 'All (' + OUTFITS.length + ')' },
-      { id: 'gowns', label: 'Gowns' },
-      { id: 'casual', label: 'Casual' },
-      { id: 'pajamas', label: 'Pajamas' },
-      { id: 'lingerie', label: 'Bra & Panties' },
-    ];
-    const catRow = document.createElement('div');
-    catRow.className = 'cas-swatch-grid';
-    cats.forEach(function (cat) {
+    // 1. Sims 4 Outfit Context Slots (Everyday / Formal / Athletic / Sleep / Party / Swim)
+    addSectionLabel('Outfit Slot (Context Attire)');
+    const slotRow = document.createElement('div');
+    slotRow.className = 'cas-swatch-grid';
+    OUTFIT_CATEGORIES.forEach(function (cat) {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'cas-swatch' + (cat.id === activeCategory ? ' active' : '');
+      btn.className = 'cas-swatch' + (cat.id === w.activeCategory ? ' active' : '');
       btn.textContent = cat.label;
       btn.addEventListener('click', function () {
-        activeCategory = cat.id;
+        draft.wardrobe = switchCategory(w, cat.id);
         onChange();
       });
-      catRow.appendChild(btn);
+      slotRow.appendChild(btn);
     });
-    container.appendChild(catRow);
+    container.appendChild(slotRow);
 
-    const visibleOutfits =
-      activeCategory === 'all'
-        ? OUTFITS
-        : OUTFITS.filter(function (o) {
-            return o.category === activeCategory;
-          });
-
-    addSectionLabel('Outfits & Attire');
-    const grid = document.createElement('div');
-    grid.className = 'cas-grid';
-    visibleOutfits.forEach(function (item) {
+    // 2. Full Outfits vs Mix & Match Separates toggle
+    addSectionLabel('Styling Mode');
+    const modeRow = document.createElement('div');
+    modeRow.className = 'cas-swatch-grid';
+    [
+      { id: 'fullbody', label: 'Full Outfits (' + OUTFITS.length + ')' },
+      { id: 'separates', label: 'Mix & Match (Tops + Bottoms)' },
+    ].forEach(function (m) {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'cas-choice' + (item.id === draft.wardrobe.outfitId ? ' active' : '');
-      btn.innerHTML = '<span>' + item.label + '</span><span class="cas-choice-sub">' + item.desc + '</span>';
+      btn.className = 'cas-swatch' + (m.id === w.mode ? ' active' : '');
+      btn.textContent = m.label;
       btn.addEventListener('click', function () {
-        draft.wardrobe.outfitId = item.id;
-        onChange();
+        updateSlot({ mode: m.id });
       });
-      grid.appendChild(btn);
+      modeRow.appendChild(btn);
     });
-    container.appendChild(grid);
+    container.appendChild(modeRow);
 
-    addSectionLabel('Silk & Velvet Palette Swatches');
-    const swatchRow = document.createElement('div');
-    swatchRow.className = 'cas-swatch-grid';
-    COLOR_THEMES.forEach(function (theme) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'cas-swatch' + (theme.id === draft.wardrobe.themeId ? ' active' : '');
-      btn.innerHTML =
-        '<span class="cas-dot" style="background:linear-gradient(135deg,' +
-        theme.primary +
-        ' 55%,' +
-        theme.secondary +
-        ' 55%)"></span><span>' +
-        theme.label +
-        '</span>';
-      btn.addEventListener('click', function () {
-        draft.wardrobe.themeId = theme.id;
-        onChange();
-      });
-      swatchRow.appendChild(btn);
-    });
-    container.appendChild(swatchRow);
-
-    // Quick Footwear Strip right inside Wardrobe for convenience
-    if (window.CrownAccessories && window.CrownAccessories.SHOES && draft.accessories) {
-      addSectionLabel('Footwear');
-      const shoeGrid = document.createElement('div');
-      shoeGrid.className = 'cas-swatch-grid';
-      window.CrownAccessories.SHOES.forEach(function (shoe) {
+    if (w.mode === 'separates') {
+      addSectionLabel('Tops (' + TOP_ITEMS.length + ')');
+      const topGrid = document.createElement('div');
+      topGrid.className = 'cas-grid';
+      TOP_ITEMS.forEach(function (item) {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'cas-swatch' + (shoe.id === draft.accessories.shoes ? ' active' : '');
-        btn.textContent = shoe.label;
+        btn.className = 'cas-choice' + (item.id === w.topId ? ' active' : '');
+        btn.innerHTML = '<span>' + item.label + '</span><span class="cas-choice-sub">' + item.desc + '</span>';
         btn.addEventListener('click', function () {
-          draft.accessories.shoes = shoe.id;
+          updateSlot({ topId: item.id, mode: 'separates' });
+        });
+        topGrid.appendChild(btn);
+      });
+      container.appendChild(topGrid);
+
+      addSectionLabel('Top Color');
+      const topSwatchRow = document.createElement('div');
+      topSwatchRow.className = 'cas-swatch-grid';
+      SEPARATE_SWATCHES.forEach(function (sw) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cas-swatch' + (sw.hex.toLowerCase() === String(w.topColor).toLowerCase() ? ' active' : '');
+        btn.innerHTML = '<span class="cas-dot" style="background:' + sw.hex + '"></span><span>' + sw.label + '</span>';
+        btn.addEventListener('click', function () {
+          updateSlot({ topColor: sw.hex, mode: 'separates' });
+        });
+        topSwatchRow.appendChild(btn);
+      });
+      container.appendChild(topSwatchRow);
+
+      addSectionLabel('Bottoms (' + BOTTOM_ITEMS.length + ')');
+      const botGrid = document.createElement('div');
+      botGrid.className = 'cas-grid';
+      BOTTOM_ITEMS.forEach(function (item) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cas-choice' + (item.id === w.bottomId ? ' active' : '');
+        btn.innerHTML = '<span>' + item.label + '</span><span class="cas-choice-sub">' + item.desc + '</span>';
+        btn.addEventListener('click', function () {
+          updateSlot({ bottomId: item.id, mode: 'separates' });
+        });
+        botGrid.appendChild(btn);
+      });
+      container.appendChild(botGrid);
+
+      addSectionLabel('Bottom Color');
+      const botSwatchRow = document.createElement('div');
+      botSwatchRow.className = 'cas-swatch-grid';
+      SEPARATE_SWATCHES.forEach(function (sw) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cas-swatch' + (sw.hex.toLowerCase() === String(w.bottomColor).toLowerCase() ? ' active' : '');
+        btn.innerHTML = '<span class="cas-dot" style="background:' + sw.hex + '"></span><span>' + sw.label + '</span>';
+        btn.addEventListener('click', function () {
+          updateSlot({ bottomColor: sw.hex, mode: 'separates' });
+        });
+        botSwatchRow.appendChild(btn);
+      });
+      container.appendChild(botSwatchRow);
+    } else {
+      addSectionLabel('Filter Outfits');
+      const cats = [
+        { id: 'all', label: 'All (' + OUTFITS.length + ')' },
+        { id: 'gowns', label: 'Gowns' },
+        { id: 'casual', label: 'Casual' },
+        { id: 'pajamas', label: 'Pajamas' },
+        { id: 'lingerie', label: 'Bra & Panties' },
+      ];
+      const catRow = document.createElement('div');
+      catRow.className = 'cas-swatch-grid';
+      cats.forEach(function (cat) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cas-swatch' + (cat.id === activeCategory ? ' active' : '');
+        btn.textContent = cat.label;
+        btn.addEventListener('click', function () {
+          activeCategory = cat.id;
           onChange();
         });
-        shoeGrid.appendChild(btn);
+        catRow.appendChild(btn);
       });
-      container.appendChild(shoeGrid);
+      container.appendChild(catRow);
+
+      const visibleOutfits =
+        activeCategory === 'all'
+          ? OUTFITS
+          : OUTFITS.filter(function (o) {
+              return o.category === activeCategory;
+            });
+
+      addSectionLabel('Full Outfits & Attire');
+      const grid = document.createElement('div');
+      grid.className = 'cas-grid';
+      visibleOutfits.forEach(function (item) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cas-choice' + (item.id === w.outfitId ? ' active' : '');
+        btn.innerHTML = '<span>' + item.label + '</span><span class="cas-choice-sub">' + item.desc + '</span>';
+        btn.addEventListener('click', function () {
+          updateSlot({ outfitId: item.id, mode: 'fullbody' });
+        });
+        grid.appendChild(btn);
+      });
+      container.appendChild(grid);
+
+      addSectionLabel('Silk & Velvet Palette Swatches');
+      const swatchRow = document.createElement('div');
+      swatchRow.className = 'cas-swatch-grid';
+      COLOR_THEMES.forEach(function (theme) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cas-swatch' + (theme.id === w.themeId ? ' active' : '');
+        btn.innerHTML =
+          '<span class="cas-dot" style="background:linear-gradient(135deg,' +
+          theme.primary +
+          ' 55%,' +
+          theme.secondary +
+          ' 55%)"></span><span>' +
+          theme.label +
+          '</span>';
+        btn.addEventListener('click', function () {
+          updateSlot({ themeId: theme.id });
+        });
+        swatchRow.appendChild(btn);
+      });
+      container.appendChild(swatchRow);
+    }
+
+    // Quick Socks/Tights & Footwear Strip right inside Wardrobe
+    if (window.CrownAccessories && draft.accessories) {
+      if (window.CrownAccessories.SOCKS) {
+        addSectionLabel('Socks & Hosiery');
+        const sockGrid = document.createElement('div');
+        sockGrid.className = 'cas-swatch-grid';
+        window.CrownAccessories.SOCKS.forEach(function (sock) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cas-swatch' + (sock.id === (draft.accessories.socks || 'none') ? ' active' : '');
+          btn.textContent = sock.label;
+          btn.addEventListener('click', function () {
+            draft.accessories.socks = sock.id;
+            onChange();
+          });
+          sockGrid.appendChild(btn);
+        });
+        container.appendChild(sockGrid);
+      }
+      if (window.CrownAccessories.SHOES) {
+        addSectionLabel('Footwear');
+        const shoeGrid = document.createElement('div');
+        shoeGrid.className = 'cas-swatch-grid';
+        window.CrownAccessories.SHOES.forEach(function (shoe) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cas-swatch' + (shoe.id === draft.accessories.shoes ? ' active' : '');
+          btn.textContent = shoe.label;
+          btn.addEventListener('click', function () {
+            draft.accessories.shoes = shoe.id;
+            onChange();
+          });
+          shoeGrid.appendChild(btn);
+        });
+        container.appendChild(shoeGrid);
+      }
     }
   }
 
   window.CrownWardrobe = {
     OUTFITS: OUTFITS,
     COLOR_THEMES: COLOR_THEMES,
+    OUTFIT_CATEGORIES: OUTFIT_CATEGORIES,
+    TOP_ITEMS: TOP_ITEMS,
+    BOTTOM_ITEMS: BOTTOM_ITEMS,
+    SEPARATE_SWATCHES: SEPARATE_SWATCHES,
     createDefaultWardrobe: createDefaultWardrobe,
     clampWardrobe: clampWardrobe,
+    switchCategory: switchCategory,
     drawOutfit: drawOutfit,
     renderSelector: renderSelector,
   };

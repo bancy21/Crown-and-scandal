@@ -222,6 +222,94 @@
     playChamberVoice(1174.66, 0.48, 0.18, 'sine', sfxGain, 0.21);
   }
 
+  let noiseBuffer = null;
+  function ensureNoiseBuffer() {
+    if (noiseBuffer || !ctx) return noiseBuffer;
+    const len = Math.floor(ctx.sampleRate * 1.6);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+    noiseBuffer = buf;
+    return noiseBuffer;
+  }
+
+  function playFlush() {
+    if (!isSoundEnabled()) return;
+    const audioCtx = ensureContext();
+    if (!audioCtx) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(function () {});
+    const buf = ensureNoiseBuffer();
+    if (!buf) return;
+    const now = audioCtx.currentTime;
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf;
+    const bp = audioCtx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.Q.value = 1.6;
+    bp.frequency.setValueAtTime(740, now);
+    bp.frequency.exponentialRampToValueAtTime(240, now + 0.65);
+    bp.frequency.exponentialRampToValueAtTime(480, now + 1.25);
+    const env = audioCtx.createGain();
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.linearRampToValueAtTime(0.24, now + 0.08);
+    env.gain.exponentialRampToValueAtTime(0.08, now + 0.72);
+    env.gain.exponentialRampToValueAtTime(0.0001, now + 1.38);
+    src.connect(bp);
+    bp.connect(env);
+    env.connect(sfxGain);
+    src.start(now);
+    src.stop(now + 1.42);
+    playChamberVoice(440.0, 0.22, 0.05, 'sine', sfxGain, 1.05);
+  }
+
+  function playClosetWhoosh() {
+    if (!isSoundEnabled()) return;
+    const audioCtx = ensureContext();
+    if (!audioCtx) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(function () {});
+    playChamberVoice(440.0, 0.16, 0.09, 'sine', sfxGain, 0);
+    playChamberVoice(659.25, 0.18, 0.10, 'triangle', sfxGain, 0.04);
+    playChamberVoice(880.0, 0.22, 0.09, 'sine', sfxGain, 0.09);
+  }
+
+  function playSplash() {
+    if (!isSoundEnabled()) return;
+    const audioCtx = ensureContext();
+    if (!audioCtx) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(function () {});
+    const buf = ensureNoiseBuffer();
+    if (buf) {
+      const now = audioCtx.currentTime;
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      const lp = audioCtx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(1150, now);
+      lp.frequency.exponentialRampToValueAtTime(420, now + 0.34);
+      const env = audioCtx.createGain();
+      env.gain.setValueAtTime(0.001, now);
+      env.gain.linearRampToValueAtTime(0.16, now + 0.03);
+      env.gain.exponentialRampToValueAtTime(0.0001, now + 0.36);
+      src.connect(lp);
+      lp.connect(env);
+      env.connect(sfxGain);
+      src.start(now);
+      src.stop(now + 0.38);
+    }
+    playChamberVoice(520.0, 0.12, 0.08, 'sine', sfxGain, 0.04);
+  }
+
+  function playMealChime() {
+    if (!isSoundEnabled()) return;
+    const audioCtx = ensureContext();
+    if (!audioCtx) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(function () {});
+    playChamberVoice(659.25, 0.18, 0.11, 'sine', sfxGain, 0);
+    playChamberVoice(987.77, 0.24, 0.10, 'triangle', sfxGain, 0.05);
+  }
+
   // Unlock audio cleanly on first gesture anywhere in the app
   ['pointerdown', 'touchstart', 'keydown'].forEach(function (evt) {
     window.addEventListener(
@@ -270,5 +358,9 @@
     playSelect: playSelect,
     playBack: playBack,
     playSuccess: playSuccess,
+    playFlush: playFlush,
+    playClosetWhoosh: playClosetWhoosh,
+    playSplash: playSplash,
+    playMealChime: playMealChime,
   };
 })();

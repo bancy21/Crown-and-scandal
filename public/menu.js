@@ -276,6 +276,9 @@
         hhListEl.classList.remove('hidden');
         list.forEach(function (entry) {
           const isCurrent = g.saveExists && g.household && g.household.id === entry.household.id;
+          const item = document.createElement('div');
+          item.className = 'menu-hh-item' + (isCurrent ? ' active' : '');
+
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'menu-hh-chip' + (isCurrent ? ' active' : '');
@@ -287,7 +290,36 @@
               window.CrownGame.setScreen(window.CrownGame.princess ? 'game' : 'creator');
             }
           });
-          hhListEl.appendChild(btn);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'menu-hh-del';
+          delBtn.setAttribute('aria-label', 'Delete House ' + entry.household.houseName);
+          delBtn.title = 'Delete House ' + entry.household.houseName;
+          delBtn.textContent = '×';
+          let armed = false;
+          let armTimer = 0;
+          delBtn.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            if (!armed) {
+              armed = true;
+              delBtn.classList.add('armed');
+              delBtn.textContent = 'Delete?';
+              armTimer = setTimeout(function () {
+                armed = false;
+                delBtn.classList.remove('armed');
+                delBtn.textContent = '×';
+              }, 3000);
+              return;
+            }
+            if (armTimer) clearTimeout(armTimer);
+            window.CrownSave.deleteHousehold(entry.household.id);
+            g.toast('Deleted House ' + entry.household.houseName);
+          });
+
+          item.appendChild(btn);
+          item.appendChild(delBtn);
+          hhListEl.appendChild(item);
         });
       } else {
         hhListEl.classList.add('hidden');

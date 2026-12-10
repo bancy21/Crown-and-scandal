@@ -148,6 +148,18 @@
             rates: { composure: 14, hygiene: 10, fun: 4 },
             statusText: 'Powdering cheeks & fixing hair at ' + title + '...',
           },
+          {
+            id: id + '_admire',
+            label: 'Admire Self & Practice Royal Speech',
+            hint: '+18 Poise/s & +8 Clout Confidence',
+            pose: 'admire_mirror',
+            anchor: {
+              x: sit.x, y: y, z: sit.z, yaw: (yaw || 0) + Math.PI, rigOffsetY: -0.46,
+              floorY: y - 0.02, exitX: ex.x, exitZ: ex.z, exitYaw: yaw || 0,
+            },
+            rates: { composure: 18, fun: 8 },
+            statusText: 'Admiring gown & rehearsing royal decrees in the mirror...',
+          },
         ],
       });
     }
@@ -173,15 +185,30 @@
         actions: [
           {
             id: id + '_write',
-            label: 'Write Private Diary & Royal Letters',
-            hint: '+12 Poise/s & +7 Fun/s',
-            pose: 'eat',
+            label: 'Write With Feather Quill & Parchment',
+            hint: '+14 Poise/s & +8 Fun/s',
+            pose: 'write_quill',
             anchor: {
               x: sit.x, y: y, z: sit.z, yaw: (yaw || 0) + Math.PI, rigOffsetY: -0.46,
               floorY: y - 0.02, exitX: ex.x, exitZ: ex.z, exitYaw: yaw || 0,
             },
-            rates: { composure: 12, fun: 7 },
-            statusText: 'Writing secrets into your gilded journal...',
+            rates: { composure: 14, fun: 8 },
+            statusText: 'Dipping white quill & inscribing royal parchment...',
+          },
+          {
+            id: id + '_bills',
+            label: 'Review & Pay Household Bills',
+            hint: 'Settle palace upkeep & estate debt',
+            instant: true,
+            onInstant: function (actCtx) {
+              if (window.CrownCommands && typeof window.CrownCommands.openBillsLedger === 'function') {
+                window.CrownCommands.openBillsLedger();
+              } else {
+                const gState = actCtx && actCtx.game;
+                const due = (gState && gState.bills && gState.bills.debtBalance) || 0;
+                actCtx.toast(due > 0 ? ('Current estate bills due: ₡' + due) : 'All household bills are settled!');
+              }
+            },
           },
         ],
       });

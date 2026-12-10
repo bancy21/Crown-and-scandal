@@ -640,27 +640,43 @@
       actions: [
         {
           id: 'buy_macaron_box',
-          label: 'Buy Royal Ribbon Macaron Gift Box (₡32)',
-          hint: '+42 Food, +18 Fun & +2 Clout',
+          label: 'Buy Royal Macaron Dessert Plate & Tea (₡32)',
+          hint: 'Receive 3D meal tray · Walk with it or sit at Tea Salon (+48 Food, +2 Clout)',
           instant: true,
           onInstant: function (actCtx) {
-            if ((actCtx.game.money || 0) < 32) return actCtx.toast('Need ₡32 Crowns.');
-            actCtx.game.money -= 32;
-            if (window.CrownNeeds) window.CrownNeeds.applyBoost({ hunger: 42, fun: 18 });
-            if (recordDispatchGossip) recordDispatchGossip(actCtx, 'Royal Princess spotted leaving Wallflour & Maison Brioche with ribboned macarons!', 2, 0);
-            actCtx.toast('Delicious rose & pistachio macarons! (+42 Food, +2 Clout)');
+            const ok = actCtx.orderFood
+              ? actCtx.orderFood({
+                  id: 'royal_macaron_plate',
+                  name: 'Rose & Pistachio Macaron Plate + Tea',
+                  cost: 32,
+                  nutrition: 48,
+                  fun: 18,
+                  plateHex: 0xf472b6,
+                  soupHex: 0xfde68a,
+                  drinkHex: 0xfb7185,
+                }, actCtx)
+              : false;
+            if (ok && recordDispatchGossip) recordDispatchGossip(actCtx, 'Royal Princess spotted carrying gilded macaron tray at Maison Brioche!', 2, 0);
           },
         },
         {
           id: 'buy_fresh_baguette',
-          label: 'Buy Warm Artisan Baguette Basket (₡14)',
-          hint: '+30 Food & +10 Fun',
+          label: 'Buy Artisan Croissant & Soup Tray (₡14)',
+          hint: 'Receive 3D tray · Sit at any table to eat (+38 Food)',
           instant: true,
           onInstant: function (actCtx) {
-            if ((actCtx.game.money || 0) < 14) return actCtx.toast('Need ₡14 Crowns.');
-            actCtx.game.money -= 14;
-            if (window.CrownNeeds) window.CrownNeeds.applyBoost({ hunger: 30, fun: 10 });
-            actCtx.toast('Crusty warm French baguettes straight from the oven! (+30 Food)');
+            if (actCtx.orderFood) {
+              actCtx.orderFood({
+                id: 'baguette_soup_tray',
+                name: 'Artisan Croissant & French Onion Bowl',
+                cost: 14,
+                nutrition: 38,
+                fun: 12,
+                plateHex: 0xd97706,
+                soupHex: 0x92400e,
+                drinkHex: 0x78350f,
+              }, actCtx);
+            }
           },
         },
       ],
@@ -685,14 +701,63 @@
       actions: [
         {
           id: 'buy_croissant',
-          label: 'Buy Fresh Croissant & Rose Latte (₡18)',
-          hint: '+35 Food, +14 Fun',
+          label: 'Buy Fraisier Shortcake & Rose Latte Tray (₡18)',
+          hint: 'Receive real 3D food tray · Sit at Tea Table to eat (+42 Food)',
           instant: true,
           onInstant: function (actCtx) {
-            if ((actCtx.game.money || 0) < 18) return actCtx.toast('Need ₡18 Crowns.');
-            actCtx.game.money -= 18;
-            if (window.CrownNeeds) window.CrownNeeds.applyBoost({ hunger: 35, fun: 14 });
-            actCtx.toast('Enjoying warm butter croissants & rose latte! (+35 Food)');
+            if (actCtx.orderFood) {
+              actCtx.orderFood({
+                id: 'fraisier_tray',
+                name: 'Fraisier Strawberry Shortcake & Latte',
+                cost: 18,
+                nutrition: 42,
+                fun: 15,
+                plateHex: 0xfb7185,
+                soupHex: 0xfef3c7,
+                drinkHex: 0xd97706,
+              }, actCtx);
+            }
+          },
+        },
+        {
+          id: 'buy_croissant_sit',
+          label: 'Buy Shortcake Tray & Sit at Tea Table (₡18)',
+          hint: 'Order meal tray and immediately take a seat to eat bite-by-bite',
+          instant: true,
+          onInstant: function (actCtx) {
+            if (actCtx.orderFood) {
+              actCtx.orderFood({
+                id: 'fraisier_tray',
+                name: 'Fraisier Strawberry Shortcake & Latte',
+                cost: 18,
+                nutrition: 42,
+                fun: 15,
+                plateHex: 0xfb7185,
+                soupHex: 0xfef3c7,
+                drinkHex: 0xd97706,
+                mode: 'pastry',
+                autoSit: true,
+              }, actCtx);
+            }
+          },
+        },
+        {
+          id: 'buy_rose_latte_drink',
+          label: 'Order Iced Rose Espresso Latte (₡9)',
+          hint: 'Carry drink in hand & sip at any café table or sofa (+24 Food, +16 Fun)',
+          instant: true,
+          onInstant: function (actCtx) {
+            if (actCtx.orderFood) {
+              actCtx.orderFood({
+                id: 'bakery_rose_latte',
+                name: 'Iced Rose Espresso Latte',
+                cost: 9,
+                nutrition: 24,
+                fun: 16,
+                drinkHex: 0xf472b6,
+                mode: 'drink',
+              }, actCtx);
+            }
           },
         },
         {
@@ -929,6 +994,51 @@
     upperChand.position.set(bx + 1.8, y2 + 3.05, bz);
     roof2FGrp.add(upperChand);
 
+    // Stocked 2F Patisserie China Bookcase, Tea & Macaron Sideboard & Pedestal Planters
+    if (typeof kit.buildBookshelf === 'function') {
+      const bakShelf = kit.buildBookshelf('bakery_upstairs_salon', false);
+      bakShelf.position.set(bx - 2.4, y2, zN + 0.55);
+      upper2FGrp.add(bakShelf);
+      tagInteractable(bakShelf, 'bakery_upstairs_salon');
+    }
+    const bakCre = new THREE.Group();
+    bakCre.position.set(bx + 0.4, y2, zN + 0.65);
+    const creBody = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(1.85, 0.88, 0.62)), creamBoiserieMat);
+    creBody.position.y = 0.44;
+    const creTop = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(1.92, 0.06, 0.68)), ivoryMat);
+    creTop.position.y = 0.91;
+    // Gold 2-tier macaron stand + pastel macarons + glass cake cloche + teapot
+    const standPole = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.03, 0.05, 0.38, 10)), goldMat);
+    standPole.position.set(-0.48, 1.12, 0);
+    const tier1 = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.24, 0.24, 0.03, 14)), goldMat);
+    tier1.position.set(-0.48, 1.02, 0);
+    const tier2 = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.16, 0.16, 0.03, 14)), goldMat);
+    tier2.position.set(-0.48, 1.24, 0);
+    const cakeDome = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.18, 0.22, 0.22, 12)), conservatoryGlassMat);
+    cakeDome.position.set(0.05, 1.06, 0);
+    const sponge = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.14, 0.14, 0.12, 12)), roseBlossomMat);
+    sponge.position.set(0.05, 1.00, 0);
+    const pot = new THREE.Mesh(keepGeo(new THREE.SphereGeometry(0.11, 10, 8)), powderBlueMat);
+    pot.position.set(0.56, 1.04, 0);
+    bakCre.add(creBody, creTop, standPole, tier1, tier2, cakeDome, sponge, pot);
+    const macCols = [roseBlossomMat, peachBlossomMat, lavenderBlossomMat, honeyGoldMat];
+    for (let mi = 0; mi < 4; mi++) {
+      const ang = (mi / 4) * Math.PI * 2;
+      const mac = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.045, 0.045, 0.035, 8)), macCols[mi]);
+      mac.position.set(-0.48 + Math.cos(ang) * 0.14, 1.055, Math.sin(ang) * 0.14);
+      bakCre.add(mac);
+    }
+    upper2FGrp.add(bakCre);
+    tagInteractable(bakCre, 'bakery_upstairs_salon');
+
+    if (typeof kit.buildPedestalPlant === 'function') {
+      [bx - 4.8, bx + 4.8].forEach(function (px) {
+        const bp = kit.buildPedestalPlant(true);
+        bp.position.set(px, y2, zS - 0.85);
+        upper2FGrp.add(bp);
+      });
+    }
+
     registerSpot({
       id: 'bakery_upstairs_salon',
       title: '2F Patisserie Loft & Tasting Lounge',
@@ -1110,13 +1220,40 @@
         {
           id: 'buy_honey_cake',
           label: 'Order Layered Honey Cake & Earl Grey (₡22)',
-          hint: '+40 Food, +16 Fun & +10 Poise',
+          hint: 'Receive 3D pastry tray · Sit at Glasshouse Table to eat (+42 Food, +16 Fun)',
           instant: true,
           onInstant: function (actCtx) {
-            if ((actCtx.game.money || 0) < 22) return actCtx.toast('Need ₡22 Crowns.');
-            actCtx.game.money -= 22;
-            if (window.CrownNeeds) window.CrownNeeds.applyBoost({ hunger: 40, fun: 16, composure: 10 });
-            actCtx.toast('Wildflower Honey Cake & Earl Grey Tea served under the ivy skylights!');
+            if (actCtx.orderFood) {
+              actCtx.orderFood({
+                id: 'honey_cake_tray',
+                name: 'Wildflower Honey Cake & Earl Grey',
+                cost: 22,
+                nutrition: 42,
+                fun: 16,
+                plateHex: 0xf59e0b,
+                drinkHex: 0xb45309,
+                mode: 'pastry',
+              }, actCtx);
+            }
+          },
+        },
+        {
+          id: 'buy_honey_lemonade',
+          label: 'Order Sparkled Wildflower Honey Lemonade (₡8)',
+          hint: 'Carry drink anywhere or sit to sip (+20 Food, +15 Fun)',
+          instant: true,
+          onInstant: function (actCtx) {
+            if (actCtx.orderFood) {
+              actCtx.orderFood({
+                id: 'honey_lemonade_drink',
+                name: 'Wildflower Honey Lemonade',
+                cost: 8,
+                nutrition: 20,
+                fun: 15,
+                drinkHex: 0xfacc15,
+                mode: 'drink',
+              }, actCtx);
+            }
           },
         },
         {

@@ -8,12 +8,24 @@
   const STORAGE_SAVE_KEY = 'crown_scandal_save_v1';
 
   const ROYAL_TRAITS = [
+    { id: 'monarch', label: 'Monarch', desc: 'Reigning sovereign: assign court titles, set ruling style & command bows' },
     { id: 'poised', label: 'Ice Poise', desc: 'Composure drops slower under paparazzi pressure' },
     { id: 'schemer', label: 'Velvet Schemer', desc: 'Rumor & frame plots gain higher intrigue success' },
     { id: 'charmer', label: 'Salon Charmer', desc: 'Faster friendships & higher Queen Mother favour' },
     { id: 'rebel', label: 'Riviera Rebel', desc: 'Thrives on scandal & bold coastal escapes' },
     { id: 'patron', label: 'Arts Patron', desc: 'Bonus clout at galas, opera & royal balls' },
     { id: 'vigilant', label: 'Sharp-Eyed', desc: 'Easier to spot palace spies & bribed guards' },
+    { id: 'cheerful', label: 'Cheerful', desc: 'Uplifts royal court & boosts Fun faster with friends' },
+    { id: 'high-maintenance', label: 'High-Maintenance', desc: 'Craves pampering, spa facials & mirror admiration' },
+    { id: 'romantic', label: 'Romantic', desc: 'Faster Romance affinity & dreamy daydream bonuses' },
+    { id: 'overbearing', label: 'Overbearing', desc: 'Stronger Iron-Fisted authority in royal decrees' },
+    { id: 'creative', label: 'Creative', desc: 'Higher painting, sewing couture & music quality' },
+    { id: 'self-assured', label: 'Self-Assured', desc: 'Bonus confidence during speeches & public court' },
+  ];
+
+  const RULE_STYLES = [
+    { id: 'benevolent', label: 'Benevolent Beloved Monarch' },
+    { id: 'iron-fisted', label: 'Feared Iron-Fisted Ruler' },
   ];
 
   const VOICE_TONES = [
@@ -423,7 +435,8 @@
       title: base.title || 'Crown Princess',
       fullName: (base.firstName || 'Camille') + ' of ' + houseName,
       voice: base.voice || 'velvet',
-      traits: Array.isArray(base.traits) && base.traits.length ? base.traits.slice(0, 3) : ['poised', 'charmer'],
+      ruleStyle: base.ruleStyle || 'benevolent',
+      traits: Array.isArray(base.traits) && base.traits.length ? base.traits.slice(0, 3) : ['monarch', 'poised', 'charmer'],
       body: B.clampBody(base.body || B.createDefaultBody('hourglass')),
       look: L.clampLook(base.look || L.createDefaultLook()),
       wardrobe: W ? W.clampWardrobe(base.wardrobe || W.createDefaultWardrobe()) : base.wardrobe || null,
@@ -645,6 +658,57 @@
         wardrobe: W ? W.clampWardrobe({ outfitId: 'chore-jacket-widejeans', themeId: 'espresso-slate' }) : null,
         accessories: A ? A.clampAccessories({ crown: 'none', earrings: 'none', necklace: 'none', bracelets: 'none', shoes: 'chunky-sneakers' }) : null,
       },
+      {
+        firstName: 'Lottie',
+        title: 'Little Princess',
+        voice: 'warm',
+        traits: ['charmer', 'patron'],
+        body: B.clampBody({
+          bodyType: 'rectangle',
+          ageLook: 'child',
+          sliders: {
+            height: 0.96,
+            legLength: 0.96,
+            shoulders: 0.94,
+            bust: 0.84,
+            waist: 0.98,
+            highHip: 0.95,
+            hips: 0.94,
+            thighs: 0.92,
+            arms: 0.92,
+          },
+        }),
+        look: L.clampLook({
+          gender: 'female',
+          skinToneId: 'peach-ivory',
+          eyeColorId: 'emerald',
+          eyeColorHex: '#347a5e',
+          pupilShape: 'dilated',
+          blush: 'peach-glow',
+          blushIntensity: 0.56,
+          browStyle: 'soft-straight',
+          jawShape: 'oval-soft',
+          hairStyle: 'braided-pigtails',
+          hairPresetId: 'honey-caramel',
+          hairRootHex: '#6c482c',
+          hairTipHex: '#cfa069',
+          hairHighlightHex: '#f2cb97',
+          eyeshadow: 'none',
+          eyeliner: 'none',
+          lipstick: 'natural',
+          highlighter: 'none',
+          faceSliders: {
+            eyeSize: 1.12,
+            eyeSpacing: 1.02,
+            noseLength: 0.9,
+            lipFullness: 1.0,
+            jawWidth: 0.96,
+            cheekbones: 1.02,
+          },
+        }),
+        wardrobe: W ? W.clampWardrobe({ outfitId: 'daisy-denim-kid', themeId: 'pastel-daisy' }) : null,
+        accessories: A ? A.clampAccessories({ crown: 'pink-newsboy', earrings: 'none', necklace: 'none', bracelets: 'none', shoes: 'polka-socks' }) : null,
+      },
     ];
 
     const roster = presets.map(function (p) {
@@ -799,8 +863,8 @@
       const loadPresetsBtn = document.createElement('button');
       loadPresetsBtn.type = 'button';
       loadPresetsBtn.className = 'cas-name-badge';
-      loadPresetsBtn.textContent = '8 Looks';
-      loadPresetsBtn.title = 'Load the 8 curated royal & street looks into this household';
+      loadPresetsBtn.textContent = '9 Looks';
+      loadPresetsBtn.title = 'Load the 9 curated royal, street & child looks into this household';
       topPill.appendChild(loadPresetsBtn);
       stage.appendChild(topPill);
 
@@ -1013,7 +1077,7 @@
         syncZoomButtons();
         renderHouseholdStrip();
         renderPane();
-        g.toast('Loaded all 8 curated looks (Sienna through Mateo)!');
+        g.toast('Loaded all 9 curated looks (Sienna through Lottie)!');
       });
 
       function syncZoomButtons() {
@@ -1056,24 +1120,41 @@
         draft.look = L.clampLook({
           skinToneId: skin.id,
           undertone: skin.undertone,
+          bodyGlow: L.BODY_GLOW_STYLES ? (Math.random() < 0.6 ? 'soft-lotion' : pickRandom(L.BODY_GLOW_STYLES).id) : 'none',
+          bodyFreckles: L.BODY_FRECKLE_STYLES && Math.random() < 0.18 ? pickRandom(L.BODY_FRECKLE_STYLES).id : 'none',
+          bodyScar: L.BODY_SCAR_STYLES && Math.random() < 0.10 ? pickRandom(L.BODY_SCAR_STYLES).id : 'none',
+          bodyVitiligo: L.BODY_VITILIGO_STYLES && Math.random() < 0.08 ? pickRandom(L.BODY_VITILIGO_STYLES).id : 'none',
           freckles: Math.random() < 0.25 ? pickRandom(L.FRECKLE_STYLES).id : 'none',
           mole: Math.random() < 0.2 ? pickRandom(L.MOLE_STYLES).id : 'none',
           blush: 'soft-rose',
           blushIntensity: 0.46,
           scar: 'none',
+          skinDetail: L.SKIN_DETAILS ? (Math.random() < 0.35 ? pickRandom(L.SKIN_DETAILS).id : 'smooth') : 'smooth',
+          tattoo: L.TATTOOS ? (Math.random() < 0.18 ? pickRandom(L.TATTOOS).id : 'none') : 'none',
+          earShape: L.EAR_SHAPES ? pickRandom(L.EAR_SHAPES).id : 'classic',
+          teethStyle: L.TEETH_STYLES ? (Math.random() < 0.15 ? pickRandom(L.TEETH_STYLES).id : 'classic') : 'classic',
+          lashStyle: L.LASH_STYLES ? pickRandom(L.LASH_STYLES).id : 'wispy-mink',
+          mascaraLevel: L.MASCARA_LEVELS ? pickRandom(L.MASCARA_LEVELS).id : 'lush',
+          walkStyle: L.WALK_STYLES ? pickRandom(L.WALK_STYLES).id : 'classic',
           eyeShape: pickRandom(L.EYE_SHAPES).id,
           eyeColorId: eyeCol.id,
           eyeColorHex: eyeCol.hex,
           pupilShape: pickRandom(L.PUPIL_SHAPES).id,
           eyeDepth: Number((0.2 + Math.random() * 0.72).toFixed(2)),
           browStyle: pickRandom(L.BROW_STYLES).id,
+          browColorHex: hairCol.root,
           noseShape: pickRandom(L.NOSE_SHAPES).id,
           lipShape: pickRandom(L.LIP_SHAPES).id,
+          lipFinish: L.LIP_FINISHES ? pickRandom(L.LIP_FINISHES).id : 'gloss',
           jawShape: pickRandom(L.JAW_SHAPES).id,
+          contourStyle: L.CONTOUR_STYLES ? pickRandom(L.CONTOUR_STYLES).id : 'soft-sculpt',
+          contourIntensity: Number((0.25 + Math.random() * 0.45).toFixed(2)),
           eyeliner: pickRandom(L.EYELINER_STYLES).id,
           eyeshadow: pickRandom(L.EYESHADOW_PALETTES).id,
           lipstick: pickRandom(L.LIPSTICK_SHADES).id,
           highlighter: pickRandom(L.HIGHLIGHTERS).id,
+          highlightIntensity: Number((0.35 + Math.random() * 0.45).toFixed(2)),
+          laidEdges: L.LAID_EDGE_STYLES ? pickRandom(L.LAID_EDGE_STYLES).id : 'soft-baby-hairs',
           hairStyle: pickRandom(L.HAIR_STYLES).id,
           hairPresetId: hairCol.id,
           hairRootHex: hairCol.root,
@@ -1084,22 +1165,45 @@
         });
 
         if (window.CrownWardrobe) {
-          const outfits = window.CrownWardrobe.OUTFITS.filter(function (o) {
-            return o.id !== 'foundation-slip';
-          });
-          draft.wardrobe = window.CrownWardrobe.clampWardrobe({
-            outfitId: pickRandom(outfits).id,
-            themeId: Math.random() < 0.5 ? 'signature' : pickRandom(window.CrownWardrobe.COLOR_THEMES).id,
-          });
+          const useSeparates = Math.random() < 0.45 && Array.isArray(window.CrownWardrobe.TOP_ITEMS) && Array.isArray(window.CrownWardrobe.BOTTOM_ITEMS);
+          if (useSeparates) {
+            const sw = window.CrownWardrobe.SEPARATE_SWATCHES || [];
+            draft.wardrobe = window.CrownWardrobe.clampWardrobe({
+              mode: 'separates',
+              topId: pickRandom(window.CrownWardrobe.TOP_ITEMS).id,
+              bottomId: pickRandom(window.CrownWardrobe.BOTTOM_ITEMS).id,
+              topColor: sw.length ? pickRandom(sw).hex : '#f7f3ee',
+              bottomColor: sw.length ? pickRandom(sw).hex : '#2a2632',
+            });
+          } else {
+            const outfits = window.CrownWardrobe.OUTFITS.filter(function (o) {
+              return o.id !== 'foundation-slip';
+            });
+            draft.wardrobe = window.CrownWardrobe.clampWardrobe({
+              mode: 'outfit',
+              outfitId: pickRandom(outfits).id,
+              themeId: Math.random() < 0.5 ? 'signature' : pickRandom(window.CrownWardrobe.COLOR_THEMES).id,
+            });
+          }
         }
         if (window.CrownAccessories) {
-          draft.accessories = window.CrownAccessories.clampAccessories({
-            crown: pickRandom(window.CrownAccessories.CROWNS).id,
-            earrings: pickRandom(window.CrownAccessories.EARRINGS).id,
-            necklace: pickRandom(window.CrownAccessories.NECKLACES).id,
-            gloves: Math.random() < 0.35 ? pickRandom(window.CrownAccessories.GLOVES).id : 'none',
-            eyewear: 'none',
-            shoes: pickRandom(window.CrownAccessories.SHOES).id,
+          const A = window.CrownAccessories;
+          draft.accessories = A.clampAccessories({
+            crown: Math.random() < 0.55 ? pickRandom(A.CROWNS).id : 'none',
+            earrings: pickRandom(A.EARRINGS).id,
+            piercings: A.PIERCINGS && Math.random() < 0.2 ? pickRandom(A.PIERCINGS).id : 'none',
+            necklace: pickRandom(A.NECKLACES).id,
+            bracelets: A.BRACELETS && Math.random() < 0.45 ? pickRandom(A.BRACELETS).id : 'none',
+            watch: A.WATCHES && Math.random() < 0.25 ? pickRandom(A.WATCHES).id : 'none',
+            rings: A.RINGS && Math.random() < 0.45 ? pickRandom(A.RINGS).id : 'none',
+            nailShape: A.NAIL_SHAPES ? pickRandom(A.NAIL_SHAPES).id : 'short-round',
+            nailColor: A.NAIL_COLORS ? pickRandom(A.NAIL_COLORS).id : 'bare',
+            gloves: Math.random() < 0.25 ? pickRandom(A.GLOVES).id : 'none',
+            eyewear: A.EYEWEAR && Math.random() < 0.28 ? pickRandom(A.EYEWEAR).id : 'none',
+            belt: A.BELTS && Math.random() < 0.4 ? pickRandom(A.BELTS).id : 'none',
+            bag: A.BAGS && Math.random() < 0.45 ? pickRandom(A.BAGS).id : 'none',
+            socks: A.SOCKS && Math.random() < 0.35 ? pickRandom(A.SOCKS).id : 'none',
+            shoes: pickRandom(A.SHOES).id,
           });
         }
 
@@ -1236,10 +1340,33 @@
             draft.body.ageLook = item.id;
           });
 
-          addLabel('Anatomical Proportions');
+          const bodySliderGroups = [
+            { label: 'Neck, Collarbones & Shoulders', keys: ['neckLength', 'neckWidth', 'collarboneDef', 'shoulders', 'shoulderSlope'] },
+            { label: 'Torso, Chest & Back', keys: ['height', 'ribcage', 'bust', 'waist', 'belly', 'torsoDef'] },
+            { label: 'Arms, Elbows & Hands', keys: ['armLength', 'arms', 'armDef'] },
+            { label: 'Hips & Glutes', keys: ['highHip', 'hips', 'glutes'] },
+            { label: 'Legs, Knees, Calves & Feet', keys: ['legLength', 'thighs', 'calves', 'legDef'] },
+            { label: 'Body Tone & Posture', keys: ['muscle', 'fat', 'posture'] },
+          ];
+          const renderedKeys = {};
+          bodySliderGroups.forEach(function (grp) {
+            const keysPresent = grp.keys.filter(function (k) { return Boolean(B.SLIDER_LIMITS[k]); });
+            if (!keysPresent.length) return;
+            addLabel(grp.label);
+            keysPresent.forEach(function (key) {
+              renderedKeys[key] = true;
+              const lim = B.SLIDER_LIMITS[key];
+              const cur = draft.body.sliders[key] !== undefined ? draft.body.sliders[key] : (lim.def !== undefined ? lim.def : 1.0);
+              addSlider(lim.label, cur, lim.min, lim.max, lim.step, function (val) {
+                draft.body.sliders[key] = val;
+              });
+            });
+          });
           Object.keys(B.SLIDER_LIMITS).forEach(function (key) {
+            if (renderedKeys[key]) return;
             const lim = B.SLIDER_LIMITS[key];
-            addSlider(lim.label, draft.body.sliders[key], lim.min, lim.max, lim.step, function (val) {
+            const cur = draft.body.sliders[key] !== undefined ? draft.body.sliders[key] : (lim.def !== undefined ? lim.def : 1.0);
+            addSlider(lim.label, cur, lim.min, lim.max, lim.step, function (val) {
               draft.body.sliders[key] = val;
             });
           });
@@ -1249,20 +1376,129 @@
             draft.look.browStyle = item.id;
           });
 
+          if (L.BROW_COLOR_PRESETS) {
+            const curBrowHex = String(draft.look.browColorHex || draft.look.hairRootHex || '#4a2b1c').toLowerCase();
+            const browPresetItems = [
+              { id: 'match-hair', label: 'Match Hair', hex: draft.look.hairRootHex || '#4a2b1c', isMatch: true },
+            ].concat(L.BROW_COLOR_PRESETS);
+            const activeBrowPreset =
+              curBrowHex === String(draft.look.hairRootHex || '').toLowerCase()
+                ? 'match-hair'
+                : (L.BROW_COLOR_PRESETS.find(function (p) { return p.hex.toLowerCase() === curBrowHex; }) || {}).id || '';
+            addSwatchRow(
+              browPresetItems,
+              activeBrowPreset,
+              function (item) { return item.hex; },
+              function (item) {
+                draft.look.browColorHex = item.isMatch ? (draft.look.hairRootHex || item.hex) : item.hex;
+              }
+            );
+          }
+
+          const customBrow = document.createElement('div');
+          customBrow.className = 'cas-color-box';
+          customBrow.innerHTML = '<span>Eyebrow Colour</span>';
+          const browPicker = document.createElement('input');
+          browPicker.type = 'color';
+          browPicker.className = 'cas-color-input';
+          browPicker.value = draft.look.browColorHex || draft.look.hairRootHex || '#4a2b1c';
+          browPicker.addEventListener('input', function () {
+            draft.look.browColorHex = browPicker.value;
+            scheduleThumbRefresh();
+          });
+          customBrow.appendChild(browPicker);
+          paneHost.appendChild(customBrow);
+
+          ['browThickness', 'browHeight', 'browArch', 'browSpacing', 'browTilt'].forEach(function (bKey) {
+            const bLim = L.FACE_SLIDER_LIMITS[bKey];
+            if (!bLim) return;
+            const def = bLim.default !== undefined ? bLim.default : 1.0;
+            const cur = draft.look.faceSliders[bKey] !== undefined ? draft.look.faceSliders[bKey] : def;
+            const fmtFn = bKey === 'browTilt'
+              ? function (v) {
+                  const pct = Math.round(v * 100);
+                  return (pct > 0 ? '+' : '') + pct + '%';
+                }
+              : undefined;
+            addSlider(bLim.label, cur, bLim.min, bLim.max, bLim.step, function (val) {
+              draft.look.faceSliders[bKey] = val;
+            }, fmtFn);
+          });
+
           addLabel('Nose Shape');
           addChoiceGrid(L.NOSE_SHAPES, draft.look.noseShape, 'cas-grid', function (item) {
             draft.look.noseShape = item.id;
           });
 
-          addLabel('Lip Shape');
+          ['noseLength', 'bridgeWidth', 'noseBridge', 'noseTipSize', 'noseTipLift', 'noseWidth'].forEach(function (nKey) {
+            const nLim = L.FACE_SLIDER_LIMITS[nKey];
+            if (!nLim) return;
+            const def = nLim.default !== undefined ? nLim.default : 1.0;
+            const cur = draft.look.faceSliders[nKey] !== undefined ? draft.look.faceSliders[nKey] : def;
+            const fmtFn = nKey === 'noseTipLift'
+              ? function (v) {
+                  const pct = Math.round(v * 100);
+                  return (pct > 0 ? '+' : '') + pct + '%';
+                }
+              : undefined;
+            addSlider(nLim.label, cur, nLim.min, nLim.max, nLim.step, function (val) {
+              draft.look.faceSliders[nKey] = val;
+            }, fmtFn);
+          });
+
+          addLabel('Lips, Mouth & Smile');
           addChoiceGrid(L.LIP_SHAPES, draft.look.lipShape, 'cas-grid', function (item) {
             draft.look.lipShape = item.id;
           });
+          ['lipFullness', 'lipWidth', 'cupidsBow', 'smileLift'].forEach(function (lKey) {
+            const lLim = L.FACE_SLIDER_LIMITS[lKey];
+            if (!lLim) return;
+            const def = lLim.default !== undefined ? lLim.default : 1.0;
+            const cur = draft.look.faceSliders[lKey] !== undefined ? draft.look.faceSliders[lKey] : def;
+            const fmtFn = lKey === 'smileLift'
+              ? function (v) {
+                  if (Math.abs(v) < 0.01) return 'Neutral';
+                  return v > 0 ? '+' + Math.round(v * 100) + '% Smile' : Math.round(v * 100) + '% Pout';
+                }
+              : function (v) { return Math.round(v * 100) + '%'; };
+            addSlider(lLim.label, cur, lLim.min, lLim.max, lLim.step, function (val) {
+              draft.look.faceSliders[lKey] = val;
+            }, fmtFn);
+          });
+
+          addLabel('Lipstick');
+          addSwatchRow(
+            L.LIPSTICK_SHADES,
+            draft.look.lipstick,
+            function (item) { return item.hex; },
+            function (item) { draft.look.lipstick = item.id; }
+          );
+
+          if (L.LIP_FINISHES) {
+            addLabel('Lip Finish');
+            addChoiceGrid(L.LIP_FINISHES, draft.look.lipFinish || 'gloss', 'cas-grid-3', function (item) {
+              draft.look.lipFinish = item.id;
+            });
+          }
+
+          if (L.TEETH_STYLES) {
+            addLabel('Teeth & Smile');
+            addChoiceGrid(L.TEETH_STYLES, draft.look.teethStyle || 'classic', 'cas-grid', function (item) {
+              draft.look.teethStyle = item.id;
+            });
+          }
 
           addLabel('Jaw & Cheekbone');
           addChoiceGrid(L.JAW_SHAPES, draft.look.jawShape, 'cas-grid', function (item) {
             draft.look.jawShape = item.id;
           });
+
+          if (L.EAR_SHAPES) {
+            addLabel('Ear Shape');
+            addChoiceGrid(L.EAR_SHAPES, draft.look.earShape || 'classic', 'cas-grid', function (item) {
+              draft.look.earShape = item.id;
+            });
+          }
 
           if (L.FACIAL_HAIR_STYLES) {
             addLabel('Facial Hair');
@@ -1284,18 +1520,36 @@
             function (item) { draft.look.eyeshadow = item.id; }
           );
 
-          addLabel('Lipstick');
-          addSwatchRow(
-            L.LIPSTICK_SHADES,
-            draft.look.lipstick,
-            function (item) { return item.hex; },
-            function (item) { draft.look.lipstick = item.id; }
-          );
+          if (L.CONTOUR_STYLES) {
+            addLabel('Facial Contour & Sculpt');
+            addChoiceGrid(L.CONTOUR_STYLES, draft.look.contourStyle || 'soft-sculpt', 'cas-grid', function (item) {
+              draft.look.contourStyle = item.id;
+            });
+            addSlider(
+              'Contour Intensity',
+              draft.look.contourIntensity !== undefined ? draft.look.contourIntensity : 0.42,
+              0,
+              1,
+              0.02,
+              function (val) {
+                draft.look.contourIntensity = val;
+              }
+            );
+          }
 
           addLabel('Facial Sliders');
-          ['noseLength', 'lipFullness', 'jawWidth', 'cheekbones'].forEach(function (key) {
+          [
+            'foreheadHeight',
+            'jawWidth',
+            'chinLength',
+            'cheekbones',
+            'earSize',
+          ].forEach(function (key) {
             const lim = L.FACE_SLIDER_LIMITS[key];
-            addSlider(lim.label, draft.look.faceSliders[key], lim.min, lim.max, lim.step, function (val) {
+            if (!lim) return;
+            const def = lim.default !== undefined ? lim.default : 1.0;
+            const cur = draft.look.faceSliders[key] !== undefined ? draft.look.faceSliders[key] : def;
+            addSlider(lim.label, cur, lim.min, lim.max, lim.step, function (val) {
               draft.look.faceSliders[key] = val;
             });
           });
@@ -1346,9 +1600,26 @@
             draft.look.eyeShape = item.id;
           });
 
-          ['eyeSize', 'eyeSpacing'].forEach(function (key) {
+          if (L.LASH_STYLES) {
+            addLabel('Eyelashes');
+            addChoiceGrid(L.LASH_STYLES, draft.look.lashStyle || 'wispy-mink', 'cas-grid', function (item) {
+              draft.look.lashStyle = item.id;
+            });
+          }
+
+          if (L.MASCARA_LEVELS) {
+            addLabel('Mascara Volume');
+            addChoiceGrid(L.MASCARA_LEVELS, draft.look.mascaraLevel || 'lush', 'cas-grid-3', function (item) {
+              draft.look.mascaraLevel = item.id;
+            });
+          }
+
+          ['eyeSize', 'eyeSpacing', 'eyeTilt'].forEach(function (key) {
             const lim = L.FACE_SLIDER_LIMITS[key];
-            addSlider(lim.label, draft.look.faceSliders[key], lim.min, lim.max, lim.step, function (val) {
+            if (!lim) return;
+            const def = lim.default !== undefined ? lim.default : 1.0;
+            const cur = draft.look.faceSliders[key] !== undefined ? draft.look.faceSliders[key] : def;
+            addSlider(lim.label, cur, lim.min, lim.max, lim.step, function (val) {
               draft.look.faceSliders[key] = val;
             });
           });
@@ -1431,6 +1702,13 @@
           addSlider('Highlight Shimmer', draft.look.hairHighlightStrength, 0, 1, 0.02, function (val) {
             draft.look.hairHighlightStrength = val;
           });
+
+          if (L.LAID_EDGE_STYLES) {
+            addLabel('Hairline & Baby Hairs');
+            addChoiceGrid(L.LAID_EDGE_STYLES, draft.look.laidEdges || 'soft-baby-hairs', 'cas-grid', function (item) {
+              draft.look.laidEdges = item.id;
+            });
+          }
         } else if (activeTab === 'skin') {
           addLabel('Skin Tone');
           addSwatchRow(
@@ -1451,6 +1729,13 @@
             function (item) { draft.look.undertone = item.id; }
           );
 
+          if (L.SKIN_FINISHES) {
+            addLabel('Skin Finish');
+            addChoiceGrid(L.SKIN_FINISHES, draft.look.skinFinish || 'satin', 'cas-grid-3', function (item) {
+              draft.look.skinFinish = item.id;
+            });
+          }
+
           addLabel('Blush');
           addSwatchRow(
             L.BLUSH_STYLES,
@@ -1458,6 +1743,13 @@
             function (item) { return item.hex; },
             function (item) { draft.look.blush = item.id; }
           );
+
+          if (L.BLUSH_PLACEMENTS) {
+            addLabel('Blush Placement');
+            addChoiceGrid(L.BLUSH_PLACEMENTS, draft.look.blushPlacement || 'draped', 'cas-grid', function (item) {
+              draft.look.blushPlacement = item.id;
+            });
+          }
 
           addSlider('Blush Intensity', draft.look.blushIntensity, 0, 1, 0.02, function (val) {
             draft.look.blushIntensity = val;
@@ -1467,6 +1759,17 @@
           addChoiceGrid(L.HIGHLIGHTERS, draft.look.highlighter, 'cas-grid-3', function (item) {
             draft.look.highlighter = item.id;
           });
+
+          addSlider(
+            'Highlight Glow',
+            draft.look.highlightIntensity !== undefined ? draft.look.highlightIntensity : 0.56,
+            0,
+            1,
+            0.02,
+            function (val) {
+              draft.look.highlightIntensity = val;
+            }
+          );
 
           addLabel('Freckles');
           addChoiceGrid(L.FRECKLE_STYLES, draft.look.freckles, 'cas-grid', function (item) {
@@ -1482,6 +1785,84 @@
           addChoiceGrid(L.SCAR_STYLES, draft.look.scar, 'cas-grid', function (item) {
             draft.look.scar = item.id;
           });
+
+          if (L.SKIN_DETAILS) {
+            addLabel('Skin Details & Aging');
+            addChoiceGrid(L.SKIN_DETAILS, draft.look.skinDetail || 'smooth', 'cas-grid', function (item) {
+              draft.look.skinDetail = item.id;
+              if (item.id === 'vitiligo' && (!draft.look.bodyVitiligo || draft.look.bodyVitiligo === 'none')) {
+                draft.look.bodyVitiligo = 'editorial-bi-tone';
+              }
+            });
+          }
+
+          if (L.BODY_GLOW_STYLES) {
+            addLabel('Body Glow & Oil');
+            addChoiceGrid(L.BODY_GLOW_STYLES, draft.look.bodyGlow || 'none', 'cas-grid', function (item) {
+              draft.look.bodyGlow = item.id;
+              if (zoomMode === 'face') {
+                zoomMode = 'full';
+                syncZoomButtons();
+              }
+            });
+          }
+
+          if (L.BODY_FRECKLE_STYLES) {
+            addLabel('Body Freckles');
+            addChoiceGrid(L.BODY_FRECKLE_STYLES, draft.look.bodyFreckles || 'none', 'cas-grid', function (item) {
+              draft.look.bodyFreckles = item.id;
+              if (zoomMode === 'face') {
+                zoomMode = 'full';
+                syncZoomButtons();
+              }
+            });
+          }
+
+          if (L.BODY_SCAR_STYLES) {
+            addLabel('Body Scars');
+            addChoiceGrid(L.BODY_SCAR_STYLES, draft.look.bodyScar || 'none', 'cas-grid', function (item) {
+              draft.look.bodyScar = item.id;
+              if (zoomMode === 'face') {
+                zoomMode = 'full';
+                syncZoomButtons();
+              }
+            });
+          }
+
+          if (L.BODY_VITILIGO_STYLES) {
+            addLabel('Body Vitiligo');
+            addChoiceGrid(L.BODY_VITILIGO_STYLES, draft.look.bodyVitiligo || 'none', 'cas-grid', function (item) {
+              draft.look.bodyVitiligo = item.id;
+              if (zoomMode === 'face') {
+                zoomMode = 'full';
+                syncZoomButtons();
+              }
+            });
+          }
+
+          if (L.TATTOOS) {
+            addLabel('Tattoos');
+            addChoiceGrid(L.TATTOOS, draft.look.tattoo || 'none', 'cas-grid', function (item) {
+              draft.look.tattoo = item.id;
+            });
+          }
+
+          if (L.BODY_HAIR_STYLES) {
+            if (draft.look.gender === 'male') {
+              addLabel('Chest Hair');
+              addChoiceGrid(L.BODY_HAIR_STYLES, draft.look.chestHair || 'none', 'cas-grid-3', function (item) {
+                draft.look.chestHair = item.id;
+              });
+            }
+            addLabel('Arm Hair');
+            addChoiceGrid(L.BODY_HAIR_STYLES, draft.look.armHair || 'none', 'cas-grid-3', function (item) {
+              draft.look.armHair = item.id;
+            });
+            addLabel('Leg Hair');
+            addChoiceGrid(L.BODY_HAIR_STYLES, draft.look.legHair || 'none', 'cas-grid-3', function (item) {
+              draft.look.legHair = item.id;
+            });
+          }
         } else if (activeTab === 'wardrobe') {
           if (window.CrownWardrobe && typeof window.CrownWardrobe.renderSelector === 'function') {
             window.CrownWardrobe.renderSelector(paneHost, draft, function () {
@@ -1520,6 +1901,13 @@
             draft.voice = item.id;
           });
 
+          if (L.WALK_STYLES) {
+            addLabel('Walk Style');
+            addChoiceGrid(L.WALK_STYLES, draft.look.walkStyle || 'classic', 'cas-grid', function (item) {
+              draft.look.walkStyle = item.id;
+            });
+          }
+
           addLabel('Royal Traits (Up to 3)');
           const traitGrid = document.createElement('div');
           traitGrid.className = 'cas-grid';
@@ -1543,6 +1931,16 @@
             traitGrid.appendChild(btn);
           });
           paneHost.appendChild(traitGrid);
+
+          if (draft.traits.indexOf('monarch') !== -1) {
+            addLabel('Monarch Ruling Reputation');
+            addChoiceGrid(RULE_STYLES, draft.ruleStyle || 'benevolent', 'cas-grid', function (item) {
+              draft.ruleStyle = item.id;
+              if (window.CrownGame && window.CrownGame.reputation) {
+                window.CrownGame.reputation.ruleStyle = item.id;
+              }
+            });
+          }
         }
       }
 

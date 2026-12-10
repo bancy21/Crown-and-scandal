@@ -248,32 +248,109 @@
           label: 'Run Cardio Sprint on Club Treadmill',
           hint: '+20 Fun/s & +14 Poise/s',
           pose: 'workout',
-          anchor: { x: -172.6, y: 0.28, z: 33.8, yaw: Math.PI, floorY: 0.12, exitX: -172.6, exitZ: 31.6, exitYaw: 0 },
+          anchor: { x: -172.8, y: 0.28, z: 33.8, yaw: Math.PI, floorY: 0.12, exitX: -172.8, exitZ: 31.6, exitYaw: 0 },
           rates: { fun: 20, composure: 14, energy: -2 },
           statusText: 'Running brisk cardio intervals at Couronne Athletic Club...',
         },
         {
+          id: 'town_gym_pilates',
+          label: 'Train Core on Pilates Reformer Bed',
+          hint: '+18 Poise/s & +12 Energy/s',
+          pose: 'pilates_reformer',
+          anchor: { x: -170.2, y: 0.42, z: 33.9, yaw: 0, rigOffsetY: 0.06, floorY: 0.12, exitX: -170.2, exitZ: 31.8, exitYaw: 0 },
+          rates: { composure: 18, energy: 12, fun: 10 },
+          statusText: 'Gliding smoothly through Pilates reformer carriage drills...',
+        },
+        {
+          id: 'town_gym_barbell',
+          label: 'Lift Heavy Gold Barbell at Squat Rack',
+          hint: '+22 Fun/s & +16 Poise/s',
+          pose: 'barbell_squat',
+          anchor: { x: -167.8, y: 0.12, z: 33.2, yaw: Math.PI, floorY: 0.12, exitX: -167.8, exitZ: 31.6, exitYaw: 0 },
+          rates: { fun: 22, composure: 16, energy: -3 },
+          statusText: 'Pushing weighted Olympic barbell squats cleanly...',
+        },
+        {
+          id: 'town_gym_boxing',
+          label: 'Strike Crimson Heavy Boxing Bag',
+          hint: '+24 Fun/s & +12 Poise/s',
+          pose: 'box_bag',
+          anchor: { x: -172.8, y: 0.12, z: 30.8, yaw: Math.PI, floorY: 0.12, exitX: -171.6, exitZ: 30.2, exitYaw: 0 },
+          rates: { fun: 24, composure: 12, energy: -3 },
+          statusText: 'Throwing sharp boxing combinations against the heavy bag...',
+        },
+        {
           id: 'town_gym_yoga',
-          label: 'Guided Pilates & Stretching Class',
-          hint: '+16 Poise/s & +10 Energy/s',
-          pose: 'curtsy',
-          anchor: { x: -167.0, y: 0.14, z: 31.4, yaw: Math.PI, floorY: 0.12, exitX: -167.0, exitZ: 29.8, exitYaw: 0 },
-          rates: { composure: 16, energy: 10, fun: 8 },
-          statusText: 'Following Pilates & posture flow at the Athletic Club...',
+          label: 'Center Balance on Studio Yoga Mat',
+          hint: '+16 Poise/s & +12 Energy/s',
+          pose: 'yoga_stretch',
+          anchor: { x: -168.4, y: 0.14, z: 30.2, yaw: Math.PI, floorY: 0.12, exitX: -168.4, exitZ: 28.8, exitYaw: 0 },
+          rates: { composure: 16, energy: 12, fun: 10 },
+          statusText: 'Flowing through sun-salutation yoga stretches...',
         },
       ],
     });
-    [-172.6, -170.2].forEach(function (tx) {
+    // 1. Touchscreen Treadmill (-172.8, 34.0)
+    (function () {
       const tm = new THREE.Group();
-      tm.position.set(tx, 0.12, 34.0);
+      tm.position.set(-172.8, 0.12, 34.0);
       kit.addMesh(tm, kit.g.box1, kit.palette.iron || gymFloorDarkMat, 0.96, 0.16, 1.9, 0, 0.08, 0);
       kit.addMesh(tm, kit.g.cyl1, kit.palette.gold, 0.06, 1.15, 0.06, -0.4, 0.65, -0.78);
       kit.addMesh(tm, kit.g.cyl1, kit.palette.gold, 0.06, 1.15, 0.06, 0.4, 0.65, -0.78);
       kit.addMesh(tm, kit.g.box1, kit.palette.iron || gymFloorDarkMat, 0.88, 0.32, 0.24, 0, 1.24, -0.78, -0.45, 0, 0);
       townGroup.add(tm);
       tagInteractable(tm, 'town_gym');
-      addBox(sharedColliders, tx, 34.0, 1.05, 1.95);
-    });
+      addBox(sharedColliders, -172.8, 34.0, 1.05, 1.95);
+    })();
+    // 2. Pilates Reformer Machine (-170.2, 34.0)
+    (function () {
+      const pr = new THREE.Group();
+      pr.position.set(-170.2, 0.12, 34.0);
+      kit.addMesh(pr, kit.g.box1, kit.palette.woodDark || gymFloorDarkMat, 0.88, 0.24, 2.25, 0, 0.24, 0);
+      kit.addMesh(pr, kit.g.box1, kit.palette.fabricColors.champagne, 0.72, 0.12, 1.15, 0, 0.41, 0.15);
+      kit.addMesh(pr, kit.g.cyl1, kit.palette.gold, 0.04, 0.82, 0.04, 0, 0.54, -0.98, 0, 0, Math.PI * 0.5);
+      townGroup.add(pr);
+      tagInteractable(pr, 'town_gym');
+      addBox(sharedColliders, -170.2, 34.0, 0.95, 2.3);
+    })();
+    // 3. Squat Rack & Gold Barbell (-167.8, 34.0)
+    (function () {
+      const sq = new THREE.Group();
+      sq.position.set(-167.8, 0.12, 34.0);
+      [-0.68, 0.68].forEach(function (px) {
+        kit.addMesh(sq, kit.g.box1, kit.palette.iron || gymFloorDarkMat, 0.1, 2.05, 0.1, px, 1.02, 0);
+        kit.addMesh(sq, kit.g.box1, kit.palette.iron || gymFloorDarkMat, 0.16, 0.08, 1.1, px, 0.04, 0);
+      });
+      kit.addMesh(sq, kit.g.cyl1, kit.palette.gold, 0.035, 1.85, 0.035, 0, 1.32, 0.08, 0, 0, Math.PI * 0.5);
+      [-0.78, 0.78].forEach(function (wx) {
+        kit.addMesh(sq, kit.g.cyl1, kit.palette.iron || gymFloorDarkMat, 0.21, 0.09, 0.21, wx, 1.32, 0.08, 0, 0, Math.PI * 0.5);
+      });
+      townGroup.add(sq);
+      tagInteractable(sq, 'town_gym');
+      addBox(sharedColliders, -167.8, 34.0, 1.65, 1.15);
+    })();
+    // 4. Crimson Heavy Boxing Bag Stand (-172.8, 29.9)
+    (function () {
+      const bx = new THREE.Group();
+      bx.position.set(-172.8, 0.12, 29.9);
+      kit.addMesh(bx, kit.g.box1, kit.palette.iron || gymFloorDarkMat, 0.9, 0.08, 0.9, 0, 0.04, -0.35);
+      kit.addMesh(bx, kit.g.cyl1, kit.palette.iron || gymFloorDarkMat, 0.06, 2.18, 0.06, 0, 1.09, -0.42);
+      kit.addMesh(bx, kit.g.box1, kit.palette.iron || gymFloorDarkMat, 0.1, 0.1, 0.56, 0, 2.15, -0.18);
+      kit.addMesh(bx, kit.g.cyl1, kit.palette.fabricColors.crimson, 0.22, 1.05, 0.22, 0, 1.36, 0.06);
+      townGroup.add(bx);
+      tagInteractable(bx, 'town_gym');
+      addCircle(sharedColliders, -172.8, 29.9, 0.48);
+    })();
+    // 5. Pastel Rose Yoga Mat (-168.4, 30.2)
+    (function () {
+      const ym = new THREE.Mesh(
+        new THREE.BoxGeometry(0.86, 0.03, 1.92),
+        kit.palette.fabricColors.rose
+      );
+      ym.position.set(-168.4, 0.135, 30.2);
+      townGroup.add(ym);
+      tagInteractable(ym, 'town_gym');
+    })();
     placeShower(townGroup, sharedColliders, { id: 'town_gym_shower', title: 'Athletic Club Locker Shower', floor: 0, x: -165.4, y: 0.12, z: 34.8, yaw: 0 });
     placeToilet(townGroup, sharedColliders, { id: 'town_gym_toilet', title: 'Athletic Club Toilet', floor: 0, x: -165.4, y: 0.12, z: 29.2, yaw: -Math.PI * 0.5 });
 
@@ -584,6 +661,38 @@
     placeSofa(aptUpperGrp, apt2FColliders, { id: 'apt_2f_sofa', title: 'Belvedere Apt 2F Sky Sofa', floor: 2, x: aptCx + 2.4, y: aptY2, z: aptCz + 2.4, yaw: 0, tone: 'lavender', w: 2.4 });
     placeToilet(aptUpperGrp, apt2FColliders, { id: 'apt_2f_toilet', title: 'Belvedere Apt 2F Bath Toilet', floor: 2, x: aptCx - 4.8, y: aptY2, z: aptCz - 2.2, yaw: Math.PI * 0.5 });
     placeShower(aptUpperGrp, apt2FColliders, { id: 'apt_2f_shower', title: 'Belvedere Apt 2F Rain Shower', floor: 2, x: aptCx - 4.6, y: aptY2, z: aptCz - 0.2, yaw: Math.PI * 0.5 });
+
+    if (typeof kit.buildRug === 'function') {
+      const apt2Rug = kit.buildRug(3.8, 2.8, 'rose');
+      apt2Rug.position.set(aptCx + 2.4, aptY2, aptCz + 0.6);
+      aptUpperGrp.add(apt2Rug);
+    }
+    if (typeof kit.buildCoffeeTable === 'function') {
+      const apt2Tbl = kit.buildCoffeeTable(false, false);
+      apt2Tbl.position.set(aptCx + 2.4, aptY2, aptCz + 0.2);
+      aptUpperGrp.add(apt2Tbl);
+      addBox(apt2FColliders, aptCx + 2.4, aptCz + 0.2, 1.5, 0.9);
+    }
+    if (typeof kit.buildBookshelf === 'function') {
+      const apt2Shelf = kit.buildBookshelf('town_apartments', false);
+      apt2Shelf.position.set(aptCx + 0.4, aptY2, aptCz - aptD * 0.5 + 0.55);
+      aptUpperGrp.add(apt2Shelf);
+      addBox(apt2FColliders, aptCx + 0.4, aptCz - aptD * 0.5 + 0.55, 1.75, 0.55);
+    }
+    if (typeof kit.buildSideTableLamp === 'function') {
+      const apt2Lamp = kit.buildSideTableLamp('rose');
+      apt2Lamp.position.set(aptCx - 5.1, aptY2, aptCz + 3.1);
+      aptUpperGrp.add(apt2Lamp);
+      addCircle(apt2FColliders, aptCx - 5.1, aptCz + 3.1, 0.32);
+    }
+    if (typeof kit.buildPedestalPlant === 'function') {
+      [aptCz - 3.6, aptCz + 3.4].forEach(function (pz) {
+        const p2 = kit.buildPedestalPlant(true);
+        p2.position.set(aptCx + 4.8, aptY2, pz);
+        aptUpperGrp.add(p2);
+        addCircle(apt2FColliders, aptCx + 4.8, pz, 0.34);
+      });
+    }
 
     const aptSpot = {
       id: 'town_apartments',

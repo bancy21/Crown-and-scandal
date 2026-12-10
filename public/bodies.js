@@ -18,6 +18,7 @@
         highHip: 1.06,
         hips: 1.16,
         thighs: 1.06,
+        calves: 0.98,
         arms: 0.94,
       },
     },
@@ -34,6 +35,7 @@
         highHip: 1.03,
         hips: 1.15,
         thighs: 1.14,
+        calves: 1.06,
         arms: 0.88,
       },
     },
@@ -50,6 +52,7 @@
         highHip: 1.12,
         hips: 1.16,
         thighs: 1.14,
+        calves: 1.04,
         arms: 0.9,
       },
     },
@@ -66,6 +69,7 @@
         highHip: 1.04,
         hips: 0.93,
         thighs: 0.84,
+        calves: 0.88,
         arms: 1.04,
       },
     },
@@ -82,6 +86,7 @@
         highHip: 0.96,
         hips: 0.95,
         thighs: 0.93,
+        calves: 0.94,
         arms: 0.94,
       },
     },
@@ -98,6 +103,7 @@
         highHip: 0.87,
         hips: 0.85,
         thighs: 0.86,
+        calves: 0.9,
         arms: 1.03,
       },
     },
@@ -114,6 +120,7 @@
         highHip: 0.92,
         hips: 0.92,
         thighs: 0.88,
+        calves: 0.88,
         arms: 0.86,
       },
     },
@@ -130,6 +137,7 @@
         highHip: 1.22,
         hips: 1.24,
         thighs: 1.22,
+        calves: 1.12,
         arms: 1.15,
       },
     },
@@ -146,6 +154,7 @@
         highHip: 0.95,
         hips: 0.96,
         thighs: 0.92,
+        calves: 0.94,
         arms: 0.92,
       },
     },
@@ -162,31 +171,52 @@
         highHip: 0.88,
         hips: 0.9,
         thighs: 0.95,
+        calves: 1.02,
         arms: 1.03,
       },
     },
   ];
 
   const AGE_LOOKS = [
+    { id: 'child', label: 'Child', posture: 0, jawSoftness: 1.15, cheekDepth: 0.05 },
+    { id: 'teen', label: 'Teen', posture: -0.01, jawSoftness: 1.04, cheekDepth: 0.12 },
     { id: 'young-adult', label: 'Young Adult', posture: 0, jawSoftness: 1.0, cheekDepth: 0.16 },
     { id: 'adult', label: 'Adult', posture: 0.01, jawSoftness: 0.86, cheekDepth: 0.3 },
     { id: 'mature', label: 'Mature', posture: 0.02, jawSoftness: 0.74, cheekDepth: 0.44 },
+    { id: 'elder', label: 'Elder', posture: 0.045, jawSoftness: 0.68, cheekDepth: 0.58 },
   ];
 
   const SLIDER_LIMITS = {
-    height: { label: 'Height', min: 0.88, max: 1.12, step: 0.01 },
-    legLength: { label: 'Leg Length', min: 0.88, max: 1.12, step: 0.01 },
-    shoulders: { label: 'Shoulders', min: 0.84, max: 1.18, step: 0.01 },
-    bust: { label: 'Bust & Chest', min: 0.8, max: 1.24, step: 0.01 },
-    waist: { label: 'Waist', min: 0.74, max: 1.24, step: 0.01 },
-    highHip: { label: 'High Hip Shelf', min: 0.82, max: 1.28, step: 0.01 },
-    hips: { label: 'Lower Hips', min: 0.82, max: 1.26, step: 0.01 },
-    thighs: { label: 'Thighs', min: 0.8, max: 1.26, step: 0.01 },
-    arms: { label: 'Arms', min: 0.8, max: 1.2, step: 0.01 },
+    height: { label: 'Height', min: 0.88, max: 1.12, step: 0.01, def: 1.0 },
+    legLength: { label: 'Leg Length', min: 0.88, max: 1.12, step: 0.01, def: 1.0 },
+    shoulders: { label: 'Shoulders', min: 0.84, max: 1.18, step: 0.01, def: 1.0 },
+    shoulderSlope: { label: 'Shoulder Slope', min: -0.12, max: 0.12, step: 0.01, def: 0.0 },
+    neckLength: { label: 'Neck Length', min: 0.9, max: 1.14, step: 0.01, def: 1.0 },
+    neckWidth: { label: 'Neck Width', min: 0.85, max: 1.18, step: 0.01, def: 1.0 },
+    collarboneDef: { label: 'Collarbone Definition', min: 0.0, max: 1.0, step: 0.02, def: 0.62 },
+    ribcage: { label: 'Ribcage Width', min: 0.86, max: 1.16, step: 0.01, def: 1.0 },
+    torsoDef: { label: 'Chest & Back Definition', min: 0.0, max: 1.0, step: 0.02, def: 0.56 },
+    bust: { label: 'Bust & Chest', min: 0.8, max: 1.24, step: 0.01, def: 1.0 },
+    waist: { label: 'Waist', min: 0.74, max: 1.24, step: 0.01, def: 0.9 },
+    belly: { label: 'Belly Curve', min: 0.85, max: 1.25, step: 0.01, def: 1.0 },
+    highHip: { label: 'High Hip Shelf', min: 0.82, max: 1.28, step: 0.01, def: 1.0 },
+    hips: { label: 'Lower Hips', min: 0.82, max: 1.26, step: 0.01, def: 1.0 },
+    glutes: { label: 'Glutes Lift', min: 0.85, max: 1.25, step: 0.01, def: 1.0 },
+    thighs: { label: 'Thighs', min: 0.8, max: 1.26, step: 0.01, def: 1.0 },
+    calves: { label: 'Calves', min: 0.8, max: 1.24, step: 0.01, def: 0.96 },
+    legDef: { label: 'Knee & Leg Definition', min: 0.0, max: 1.0, step: 0.02, def: 0.56 },
+    armLength: { label: 'Arm Length', min: 0.9, max: 1.12, step: 0.01, def: 1.0 },
+    arms: { label: 'Arm Thickness', min: 0.8, max: 1.2, step: 0.01, def: 0.94 },
+    armDef: { label: 'Arm & Hand Definition', min: 0.0, max: 1.0, step: 0.02, def: 0.56 },
+    muscle: { label: 'Muscle Definition', min: 0.0, max: 1.0, step: 0.02, def: 0.18 },
+    fat: { label: 'Body Softness / Fat', min: 0.0, max: 1.0, step: 0.02, def: 0.16 },
+    posture: { label: 'Spine Posture', min: -0.1, max: 0.1, step: 0.01, def: 0.0 },
   };
 
   function clamp(val, min, max) {
-    return Math.max(min, Math.min(max, Number(val) || min));
+    const n = Number(val);
+    if (!Number.isFinite(n)) return min;
+    return Math.max(min, Math.min(max, n));
   }
 
   function clampBody(raw) {
@@ -200,14 +230,15 @@
     const out = {};
     Object.keys(SLIDER_LIMITS).forEach(function (key) {
       const lim = SLIDER_LIMITS[key];
-      const fallback = typeObj.sliders[key] !== undefined ? typeObj.sliders[key] : 1.0;
-      out[key] = Number(clamp(src[key] !== undefined ? src[key] : fallback, lim.min, lim.max).toFixed(2));
+      const presetFallback = typeObj.sliders[key] !== undefined ? typeObj.sliders[key] : (lim.def !== undefined ? lim.def : 1.0);
+      const val = src[key] !== undefined ? src[key] : presetFallback;
+      out[key] = Number(clamp(val, lim.min, lim.max).toFixed(2));
     });
 
     const ageObj =
       AGE_LOOKS.find(function (a) {
         return a.id === base.ageLook;
-      }) || AGE_LOOKS[0];
+      }) || AGE_LOOKS[2];
 
     return {
       bodyType: typeObj.id,
@@ -243,6 +274,16 @@
     return 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + alpha + ')';
   }
 
+  function mixHex(hexA, hexB, t) {
+    const ratio = clamp(t, 0, 1);
+    const a = parseHex(hexA);
+    const b = parseHex(hexB);
+    const toHex = function (v) {
+      return Math.round(clamp(v, 0, 255)).toString(16).padStart(2, '0');
+    };
+    return '#' + toHex(a.r + (b.r - a.r) * ratio) + toHex(a.g + (b.g - a.g) * ratio) + toHex(a.b + (b.b - a.b) * ratio);
+  }
+
   /**
    * Computes anatomically accurate joints & multi-station fit metrics
    * (neck -> trapezius -> deltoid -> ribcage -> natural waist -> high-hip shelf -> lower hip -> thigh -> calf -> ankle).
@@ -253,12 +294,17 @@
     const age =
       AGE_LOOKS.find(function (a) {
         return a.id === cfg.ageLook;
-      }) || AGE_LOOKS[0];
+      }) || AGE_LOOKS[2];
 
-    const H = (unitScale || 260) * s.height;
-    const legH = H * 0.47 * s.legLength;
+    const isChild = age.id === 'child';
+    const isTeen = age.id === 'teen';
+    const fatBoost = 1 + (s.fat || 0) * 0.14;
+    const muscBoost = 1 + (s.muscle || 0) * 0.08;
+    const ageMult = isChild ? 0.78 : isTeen ? 0.94 : 1.0;
+    const H = (unitScale || 260) * s.height * ageMult;
+    const legH = H * (isChild ? 0.44 : 0.47) * s.legLength;
     const torsoH = H * 0.345;
-    const headR = (unitScale || 260) * 0.068;
+    const headR = (unitScale || 260) * (isChild ? 0.072 : isTeen ? 0.070 : 0.068);
 
     const ankleY = baseY - H * 0.03;
     const calfY = ankleY - legH * 0.32;
@@ -269,22 +315,34 @@
     const bustY = hipY - torsoH * 0.68;
     const shoulderY = hipY - torsoH;
 
+    const neckLen = s.neckLength !== undefined ? s.neckLength : 1.0;
+    const neckWidth = s.neckWidth !== undefined ? s.neckWidth : 1.0;
+    const clavicleDef = s.collarboneDef !== undefined ? s.collarboneDef : 0.62;
+    const ribcageScale = s.ribcage !== undefined ? s.ribcage : 1.0;
+    const torsoDef = s.torsoDef !== undefined ? s.torsoDef : 0.56;
     const neckBaseY = shoulderY - headR * 0.08;
-    const neckY = shoulderY - headR * 0.54;
+    const neckY = shoulderY - headR * (0.54 * neckLen);
     const headCy = neckY - headR * 0.96;
 
-    const shoulderHalf = headR * 2.08 * s.shoulders;
-    const bustHalf = headR * 1.66 * (s.bust * 0.72 + s.shoulders * 0.18 + s.waist * 0.1);
-    const waistHalf = headR * 1.15 * s.waist;
-    const highHipHalf = headR * 1.68 * s.highHip;
-    const hipHalf = headR * 1.92 * s.hips;
-    const armThickness = headR * 0.34 * s.arms;
-    const thighHalf = headR * 0.88 * (0.35 + s.thighs * 0.65);
+    const shoulderHalf = headR * (isChild ? 1.66 : 2.08) * s.shoulders * muscBoost;
+    const ribcageHalf = headR * (isChild ? 1.32 : 1.50) * ribcageScale * (1 + (s.fat || 0) * 0.08);
+    const bustHalf = isChild
+      ? headR * 1.38 * (s.shoulders * 0.38 + ribcageScale * 0.24 + s.waist * 0.38)
+      : headR * 1.66 * (s.bust * 0.64 + ribcageScale * 0.14 + s.shoulders * 0.14 + s.waist * 0.08) * (1 + (s.fat || 0) * 0.08);
+    const waistHalf = headR * (isChild ? 1.24 : 1.15) * s.waist * (0.94 + (s.belly || 1) * 0.06) * fatBoost;
+    const highHipHalf = headR * (isChild ? 1.36 : 1.68) * s.highHip * fatBoost;
+    const hipHalf = headR * (isChild ? 1.44 : 1.92) * s.hips * (0.94 + (s.glutes || 1) * 0.06) * fatBoost;
+    const armThickness = headR * (isChild ? 0.3 : 0.34) * s.arms * (1 + (s.muscle || 0) * 0.1 + (s.fat || 0) * 0.12);
+    const thighHalf = headR * (isChild ? 0.72 : 0.88) * (0.35 + s.thighs * 0.65) * (1 + (s.muscle || 0) * 0.07 + (s.fat || 0) * 0.12);
 
-    const shoulderDropY = shoulderY + headR * 0.36;
+    const armLen = s.armLength !== undefined ? s.armLength : 1.0;
+    const armDef = s.armDef !== undefined ? s.armDef : 0.56;
+    const calvesScale = s.calves !== undefined ? s.calves : 0.96;
+    const legDef = s.legDef !== undefined ? s.legDef : 0.56;
+    const shoulderDropY = shoulderY + headR * (0.36 + (s.shoulderSlope || 0) * 0.7);
     const deltoidY = shoulderDropY + headR * 0.46;
-    const elbowY = shoulderDropY + torsoH * 0.48;
-    const wristY = hipY + legH * 0.04;
+    const elbowY = shoulderDropY + torsoH * 0.48 * armLen;
+    const wristY = elbowY + (hipY + legH * 0.04 - elbowY) * armLen;
 
     const deltoidX = shoulderHalf + armThickness * 0.22;
     const maxBodyHalf = Math.max(shoulderHalf, hipHalf, waistHalf);
@@ -330,7 +388,12 @@
         ankleR: { x: cx + stanceX * 0.72, y: ankleY },
       },
       fit: {
-        neckHalf: headR * 0.34,
+        neckHalf: headR * 0.34 * neckWidth,
+        neckLength: neckLen,
+        collarboneDef: clavicleDef,
+        ribcage: ribcageScale,
+        ribcageHalf: ribcageHalf,
+        torsoDef: torsoDef,
         shoulderHalf: shoulderHalf,
         bustHalf: bustHalf,
         waistHalf: waistHalf,
@@ -338,8 +401,12 @@
         hipHalf: hipHalf,
         armThickness: armThickness,
         thighHalf: thighHalf,
+        calves: calvesScale,
+        legDef: legDef,
+        armLength: armLen,
+        armDef: armDef,
         stanceX: stanceX,
-        collarRadius: headR * 0.48,
+        collarRadius: headR * 0.48 * neckWidth,
         crownWidth: headR * 1.65,
         skirtPad: armThickness * 0.65,
       },
@@ -365,55 +432,110 @@
     ctx.ellipse(rig.cx, rig.baseY, f.hipHalf * 1.24, f.armThickness * 1.05, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // 2. Sculpted Anatomical Legs (outer thigh swell -> knee -> gastrocnemius calf -> tapered ankle)
+    // 2. Sculpted Anatomical Legs + Sims 4 Alpha CC Knees, Calves, Ankles & Feet
+    const legHlHex = (skin && skin.highlighterHex) || skin.highlight;
+    const legBlushHex = (skin && skin.blush) || '#df8b82';
+    const bodyGlowMode = (skin && skin.bodyGlow) || 'none';
+    const oilSheen = bodyGlowMode === 'riviera-gloss' ? 1.0 : bodyGlowMode === 'satin-oil' ? 0.65 : bodyGlowMode === 'soft-lotion' ? 0.30 : 0.0;
+    const vitMode = (skin && skin.bodyVitiligo && skin.bodyVitiligo !== 'none')
+      ? skin.bodyVitiligo
+      : (skin && skin.skinDetail === 'vitiligo' ? 'editorial-bi-tone' : 'none');
+    const vitLightHex = mixHex(skin.highlight, '#fff8f2', 0.72);
+    const vitRimHex = mixHex(skin.shadow, skin.base, 0.45);
+    const bFreckleMode = (skin && skin.bodyFreckles) || 'none';
+    const bScarMode = (skin && skin.bodyScar) || 'none';
+    const isChildLeg = rig.age && rig.age.id === 'child';
+    const legDefVal = clamp((f.legDef !== undefined ? f.legDef : 0.56) * (1 - (rig.config.sliders.fat || 0) * 0.34) * (isChildLeg ? 0.38 : 1.0), 0.08, 1.0);
+    const legMuscVal = clamp((rig.config.sliders.muscle || 0.18) * (1 - (rig.config.sliders.fat || 0) * 0.36), 0, 1);
+
+    function drawVitPatch2D(vx, vy, rx, ry, rot) {
+      const vg = ctx.createRadialGradient(vx, vy, Math.min(rx, ry) * 0.12, vx, vy, Math.max(rx, ry));
+      vg.addColorStop(0, rgba(vitLightHex, 0.80));
+      vg.addColorStop(0.72, rgba(vitLightHex, 0.56));
+      vg.addColorStop(0.90, rgba(vitRimHex, 0.22));
+      vg.addColorStop(1, rgba(vitLightHex, 0));
+      ctx.fillStyle = vg;
+      ctx.beginPath();
+      ctx.ellipse(vx, vy, rx, ry, rot || 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawBodyScar2D(x0, y0, cx1, cy1, x1, y1, lw) {
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = rgba(mixHex(skin.shadow, '#7c454a', 0.36), 0.48);
+      ctx.lineWidth = Math.max(1.4, lw * 1.9);
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.quadraticCurveTo(cx1, cy1, x1, y1);
+      ctx.stroke();
+      ctx.strokeStyle = rgba(mixHex(skin.highlight, '#f9e3df', 0.52), 0.78);
+      ctx.lineWidth = Math.max(0.7, lw * 0.9);
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.quadraticCurveTo(cx1, cy1, x1, y1);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     function drawLeg(side) {
       const thighCenter = rig.cx + side * f.stanceX;
       const knee = side < 0 ? j.kneeL : j.kneeR;
       const calf = side < 0 ? j.calfL : j.calfR;
       const ankle = side < 0 ? j.ankleL : j.ankleR;
-      const calfHalf = f.armThickness * (0.94 + (f.thighHalf / Math.max(1, hr * 0.88) - 1) * 0.28);
+      const calfScale = f.calves !== undefined ? f.calves : 0.96;
+      const calfHalf = f.armThickness * (0.96 * calfScale + (f.thighHalf / Math.max(1, hr * 0.88) - 1) * 0.20) * (1 + legMuscVal * 0.08);
+      const ankleHalf = f.armThickness * 0.54;
+      const footLen = f.armThickness * 1.48;
 
-      const legGrad = ctx.createLinearGradient(thighCenter - f.thighHalf, j.hipL.y, thighCenter + f.thighHalf, ankle.y);
+      const legGrad = ctx.createLinearGradient(thighCenter - f.thighHalf, j.hipL.y, thighCenter + f.thighHalf, ankle.y + footLen);
       legGrad.addColorStop(0, skin.base);
       legGrad.addColorStop(0.45, skin.highlight);
       legGrad.addColorStop(1, skin.shadow);
 
       ctx.fillStyle = legGrad;
       ctx.beginPath();
-      // Outer thigh from hip shelf
       const outerTopX = rig.cx + side * f.hipHalf * 0.96;
       const innerTopX = rig.cx + side * Math.max(hr * 0.08, f.stanceX - f.thighHalf * 0.66);
 
       if (side < 0) {
         ctx.moveTo(outerTopX, j.hipL.y);
+        // Outer thigh vastus lateralis sweep to knee
         ctx.bezierCurveTo(
-          outerTopX - f.thighHalf * 0.14,
-          j.hipL.y + hr * 0.85,
+          outerTopX - f.thighHalf * 0.16,
+          j.hipL.y + hr * 0.88,
           knee.x - f.thighHalf * 0.52,
-          knee.y - hr * 0.35,
-          knee.x - f.armThickness * 0.92,
+          knee.y - hr * 0.36,
+          knee.x - f.armThickness * 0.90,
           knee.y
         );
+        // Outer gastrocnemius calf -> outer ankle malleolus bump -> ankle
         ctx.bezierCurveTo(
           calf.x - calfHalf * 1.18,
-          calf.y - hr * 0.25,
-          ankle.x - f.armThickness * 0.62,
-          ankle.y - hr * 0.35,
-          ankle.x - f.armThickness * 0.56,
-          ankle.y
+          calf.y - hr * 0.26,
+          ankle.x - ankleHalf * 1.18,
+          ankle.y - hr * 0.32,
+          ankle.x - ankleHalf,
+          ankle.y - hr * 0.06
         );
-        ctx.quadraticCurveTo(ankle.x, ankle.y + f.armThickness * 1.15, ankle.x + f.armThickness * 0.56, ankle.y);
+        // Lateral ankle malleolus & contoured bare foot -> 5-toe forefoot
+        ctx.quadraticCurveTo(ankle.x - ankleHalf * 1.16, ankle.y + hr * 0.02, ankle.x - ankleHalf * 0.96, ankle.y + footLen * 0.35);
+        ctx.quadraticCurveTo(ankle.x - ankleHalf * 1.24, ankle.y + footLen * 0.86, ankle.x - ankleHalf * 0.86, ankle.y + footLen * 0.98);
+        ctx.quadraticCurveTo(ankle.x, ankle.y + footLen * 1.16, ankle.x + ankleHalf * 0.84, ankle.y + footLen * 1.04);
+        ctx.quadraticCurveTo(ankle.x + ankleHalf * 1.12, ankle.y + footLen * 0.84, ankle.x + ankleHalf * 0.92, ankle.y + footLen * 0.36);
+        // Medial ankle malleolus -> inner Achilles -> medial calf (slightly lower belly) -> inner knee
+        ctx.quadraticCurveTo(ankle.x + ankleHalf * 1.14, ankle.y, ankle.x + ankleHalf, ankle.y - hr * 0.06);
         ctx.bezierCurveTo(
-          ankle.x + f.armThickness * 0.62,
-          ankle.y - hr * 0.35,
-          calf.x + calfHalf * 1.04,
-          calf.y - hr * 0.25,
-          knee.x + f.armThickness * 0.9,
+          ankle.x + ankleHalf * 1.14,
+          ankle.y - hr * 0.32,
+          calf.x + calfHalf * 1.08,
+          calf.y - hr * 0.16,
+          knee.x + f.armThickness * 0.88,
           knee.y
         );
         ctx.bezierCurveTo(
           knee.x + f.thighHalf * 0.44,
-          knee.y - hr * 0.35,
+          knee.y - hr * 0.36,
           innerTopX - f.thighHalf * 0.08,
           j.hipL.y + hr * 0.9,
           innerTopX,
@@ -425,32 +547,36 @@
           innerTopX + f.thighHalf * 0.08,
           j.hipR.y + hr * 0.9,
           knee.x - f.thighHalf * 0.44,
-          knee.y - hr * 0.35,
-          knee.x - f.armThickness * 0.9,
+          knee.y - hr * 0.36,
+          knee.x - f.armThickness * 0.88,
           knee.y
         );
         ctx.bezierCurveTo(
-          calf.x - calfHalf * 1.04,
-          calf.y - hr * 0.25,
-          ankle.x - f.armThickness * 0.62,
-          ankle.y - hr * 0.35,
-          ankle.x - f.armThickness * 0.56,
-          ankle.y
+          calf.x - calfHalf * 1.08,
+          calf.y - hr * 0.16,
+          ankle.x - ankleHalf * 1.14,
+          ankle.y - hr * 0.32,
+          ankle.x - ankleHalf,
+          ankle.y - hr * 0.06
         );
-        ctx.quadraticCurveTo(ankle.x, ankle.y + f.armThickness * 1.15, ankle.x + f.armThickness * 0.56, ankle.y);
+        ctx.quadraticCurveTo(ankle.x - ankleHalf * 1.14, ankle.y, ankle.x - ankleHalf * 0.92, ankle.y + footLen * 0.36);
+        ctx.quadraticCurveTo(ankle.x - ankleHalf * 1.12, ankle.y + footLen * 0.84, ankle.x - ankleHalf * 0.84, ankle.y + footLen * 1.04);
+        ctx.quadraticCurveTo(ankle.x, ankle.y + footLen * 1.16, ankle.x + ankleHalf * 0.86, ankle.y + footLen * 0.98);
+        ctx.quadraticCurveTo(ankle.x + ankleHalf * 1.24, ankle.y + footLen * 0.86, ankle.x + ankleHalf * 0.96, ankle.y + footLen * 0.35);
+        ctx.quadraticCurveTo(ankle.x + ankleHalf * 1.16, ankle.y + hr * 0.02, ankle.x + ankleHalf, ankle.y - hr * 0.06);
         ctx.bezierCurveTo(
-          ankle.x + f.armThickness * 0.62,
-          ankle.y - hr * 0.35,
+          ankle.x + ankleHalf * 1.18,
+          ankle.y - hr * 0.32,
           calf.x + calfHalf * 1.18,
-          calf.y - hr * 0.25,
-          knee.x + f.armThickness * 0.92,
+          calf.y - hr * 0.26,
+          knee.x + f.armThickness * 0.90,
           knee.y
         );
         ctx.bezierCurveTo(
           knee.x + f.thighHalf * 0.52,
-          knee.y - hr * 0.35,
-          outerTopX + f.thighHalf * 0.14,
-          j.hipR.y + hr * 0.85,
+          knee.y - hr * 0.36,
+          outerTopX + f.thighHalf * 0.16,
+          j.hipR.y + hr * 0.88,
           outerTopX,
           j.hipR.y
         );
@@ -460,27 +586,178 @@
       ctx.strokeStyle = rgba(skin.shadow, 0.42);
       ctx.lineWidth = 0.9;
       ctx.stroke();
+
+      // Sims 4 Alpha CC Leg, Knee, Calf, Ankle & Foot Shading
+      // 1) Quadriceps front-outer thigh specular sheen & inner-thigh contour shadow
+      const quadX = (thighCenter + knee.x) * 0.5 + side * f.thighHalf * 0.14;
+      const quadY = (j.hipL.y + knee.y) * 0.52;
+      const quadGrad = ctx.createRadialGradient(quadX, quadY, 2, quadX, quadY, f.thighHalf * 1.18);
+      quadGrad.addColorStop(0, rgba(legHlHex, 0.22 + legDefVal * 0.20));
+      quadGrad.addColorStop(0.65, rgba(skin.highlight, 0.10));
+      quadGrad.addColorStop(1, rgba(skin.highlight, 0));
+      ctx.fillStyle = quadGrad;
+      ctx.beginPath();
+      ctx.ellipse(quadX, quadY, f.thighHalf * 0.46, (knee.y - j.hipL.y) * 0.36, side * -0.08, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = rgba(skin.shadow, 0.12 + legDefVal * 0.18 + legMuscVal * 0.14);
+      ctx.lineWidth = Math.max(0.8, hr * 0.022);
+      ctx.beginPath();
+      ctx.moveTo(innerTopX - side * f.thighHalf * 0.14, j.hipL.y + hr * 0.42);
+      ctx.quadraticCurveTo(knee.x - side * f.armThickness * 0.38, knee.y - hr * 0.48, knee.x - side * f.armThickness * 0.28, knee.y - hr * 0.18);
+      ctx.stroke();
+
+      // 2) Patella (kneecap) warm rosy blush, top/bottom patellar creases & specular crest dot
+      const kneeBlush = ctx.createRadialGradient(knee.x, knee.y, 1, knee.x, knee.y, f.armThickness * 0.95);
+      kneeBlush.addColorStop(0, rgba(legBlushHex, 0.16 + legDefVal * 0.14));
+      kneeBlush.addColorStop(1, rgba(skin.shadow, 0));
+      ctx.fillStyle = kneeBlush;
+      ctx.beginPath();
+      ctx.ellipse(knee.x, knee.y, f.armThickness * 0.72, hr * 0.24, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = rgba(skin.shadow, 0.18 + legDefVal * 0.24);
+      ctx.lineWidth = Math.max(0.7, hr * 0.017);
+      ctx.beginPath();
+      ctx.arc(knee.x, knee.y - hr * 0.04, f.armThickness * 0.48, Math.PI * 1.18, Math.PI * 1.82);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(knee.x, knee.y + hr * 0.05, f.armThickness * 0.50, Math.PI * 0.16, Math.PI * 0.84);
+      ctx.stroke();
+
+      const patellaHl = ctx.createRadialGradient(knee.x, knee.y - hr * 0.02, 1, knee.x, knee.y - hr * 0.02, f.armThickness * 0.46);
+      patellaHl.addColorStop(0, rgba(legHlHex, 0.30 + legDefVal * 0.24));
+      patellaHl.addColorStop(1, rgba(legHlHex, 0));
+      ctx.fillStyle = patellaHl;
+      ctx.beginPath();
+      ctx.ellipse(knee.x, knee.y - hr * 0.02, f.armThickness * 0.38, hr * 0.13, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 3) Anterior Tibia (shinbone) gleam + gastrocnemius medial shadow + malleolus ankle bone gleam
+      const shinHl = ctx.createLinearGradient(0, knee.y + hr * 0.18, 0, ankle.y - hr * 0.08);
+      shinHl.addColorStop(0, rgba(legHlHex, 0));
+      shinHl.addColorStop(0.45, rgba(legHlHex, 0.22 + legDefVal * 0.22));
+      shinHl.addColorStop(1, rgba(legHlHex, 0));
+      ctx.strokeStyle = shinHl;
+      ctx.lineWidth = Math.max(1.3, f.armThickness * 0.30);
+      ctx.beginPath();
+      ctx.moveTo(knee.x, knee.y + hr * 0.18);
+      ctx.quadraticCurveTo((knee.x + calf.x) * 0.5, calf.y, ankle.x, ankle.y - hr * 0.06);
+      ctx.stroke();
+
+      ctx.strokeStyle = rgba(skin.shadow, 0.14 + legDefVal * 0.18 + legMuscVal * 0.12);
+      ctx.lineWidth = Math.max(0.75, hr * 0.018);
+      ctx.beginPath();
+      ctx.moveTo(calf.x - side * calfHalf * 0.48, knee.y + hr * 0.28);
+      ctx.quadraticCurveTo(calf.x - side * calfHalf * 0.62, calf.y + hr * 0.06, ankle.x - side * ankleHalf * 0.35, ankle.y - hr * 0.24);
+      ctx.stroke();
+
+      // Ankle malleolus highlights & warm anterior tendon crease
+      [-1, 1].forEach(function (ms) {
+        ctx.fillStyle = rgba(legHlHex, 0.22 + legDefVal * 0.20);
+        ctx.beginPath();
+        ctx.arc(ankle.x + ms * ankleHalf * 0.72, ankle.y - (ms === side ? hr * 0.01 : hr * 0.03), Math.max(1.3, ankleHalf * 0.22), 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 4) Dorsal foot blush, instep gleam & subtle 4 toe separation ticks
+      const footBlush = ctx.createRadialGradient(ankle.x, ankle.y + footLen * 0.62, 1, ankle.x, ankle.y + footLen * 0.62, ankleHalf * 1.15);
+      footBlush.addColorStop(0, rgba(legBlushHex, 0.14 + legDefVal * 0.12));
+      footBlush.addColorStop(1, rgba(legBlushHex, 0));
+      ctx.fillStyle = footBlush;
+      ctx.beginPath();
+      ctx.ellipse(ankle.x, ankle.y + footLen * 0.62, ankleHalf * 0.95, footLen * 0.36, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = rgba(skin.shadow, 0.28);
+      ctx.lineWidth = Math.max(0.55, hr * 0.012);
+      [-0.46, -0.14, 0.18, 0.50].forEach(function (toff, ti) {
+        const tx = ankle.x + side * ankleHalf * toff;
+        const tyTop = ankle.y + footLen * (0.80 + ti * 0.02);
+        const tyBot = ankle.y + footLen * (1.02 - ti * 0.02);
+        ctx.beginPath();
+        ctx.moveTo(tx, tyTop);
+        ctx.lineTo(tx + side * ankleHalf * 0.04, tyBot);
+        ctx.stroke();
+      });
+
+      // Step 5 overlays on legs: Body Glow / Oil sheen ribbons, Leg Vitiligo, Full-Body Freckles, Knee Scar
+      if (oilSheen > 0.05) {
+        const oilThigh = ctx.createLinearGradient(0, j.hipL.y + hr * 0.25, 0, knee.y - hr * 0.12);
+        oilThigh.addColorStop(0, rgba('#ffffff', 0));
+        oilThigh.addColorStop(0.5, rgba(legHlHex, 0.22 * oilSheen));
+        oilThigh.addColorStop(1, rgba('#ffffff', 0));
+        ctx.strokeStyle = oilThigh;
+        ctx.lineWidth = Math.max(1.6, f.thighHalf * 0.26);
+        ctx.beginPath();
+        ctx.moveTo(quadX, j.hipL.y + hr * 0.36);
+        ctx.quadraticCurveTo(quadX - side * f.thighHalf * 0.06, quadY, knee.x + side * f.armThickness * 0.12, knee.y - hr * 0.14);
+        ctx.stroke();
+
+        ctx.strokeStyle = rgba('#ffffff', 0.24 * oilSheen);
+        ctx.lineWidth = Math.max(1.2, f.armThickness * 0.18);
+        ctx.beginPath();
+        ctx.moveTo(knee.x, knee.y + hr * 0.16);
+        ctx.quadraticCurveTo((knee.x + calf.x) * 0.5, calf.y, ankle.x, ankle.y - hr * 0.08);
+        ctx.stroke();
+      }
+
+      if (vitMode !== 'none') {
+        if (vitMode === 'symmetric-limbs' || side > 0 || vitMode === 'editorial-bi-tone') {
+          drawVitPatch2D(knee.x + side * f.armThickness * 0.10, knee.y + hr * 0.02, f.armThickness * 0.62, hr * 0.24, side * 0.15);
+          drawVitPatch2D(ankle.x - side * ankleHalf * 0.12, ankle.y + footLen * 0.42, ankleHalf * 0.62, footLen * 0.26, 0);
+        }
+        if (vitMode === 'editorial-bi-tone' && side < 0) {
+          drawVitPatch2D(quadX - side * f.thighHalf * 0.06, quadY - hr * 0.12, f.thighHalf * 0.46, hr * 0.42, -0.12);
+          drawVitPatch2D(calf.x - side * calfHalf * 0.16, calf.y + hr * 0.18, calfHalf * 0.56, hr * 0.34, 0.18);
+        }
+      }
+
+      if (bFreckleMode === 'full-body') {
+        const fColA = mixHex(skin.shadow, '#7c4423', 0.48);
+        const fColB = mixHex(skin.shadow, '#9c6239', 0.36);
+        for (let lfi = 0; lfi < 14; lfi++) {
+          const s1 = Math.sin((lfi + side * 7) * 19.1);
+          const s2 = (lfi % 7) / 6;
+          const fx = (quadX + knee.x) * 0.5 + s1 * f.thighHalf * 0.44;
+          const fy = j.hipL.y + hr * 0.35 + s2 * (ankle.y - j.hipL.y - hr * 0.6);
+          ctx.fillStyle = rgba(lfi % 2 === 0 ? fColA : fColB, 0.32 + (lfi % 3) * 0.08);
+          ctx.beginPath();
+          ctx.arc(fx, fy, Math.max(0.5, hr * 0.011), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      if (bScarMode === 'knee-scrape' && side > 0) {
+        drawBodyScar2D(knee.x - f.armThickness * 0.32, knee.y - hr * 0.08, knee.x + f.armThickness * 0.05, knee.y + hr * 0.06, knee.x + f.armThickness * 0.36, knee.y + hr * 0.18, hr * 0.022);
+      }
     }
 
     drawLeg(-1);
     drawLeg(1);
 
-    // 3. Arms + Continuous Sloping Trapezius/Deltoid Contour
+    // 3. Arms + Continuous Sloping Trapezius/Deltoid Contour, Elbow Crease, Forearm & Articulated Hand
+    const armHlHex = (skin && skin.highlighterHex) || skin.highlight;
+    const armDefVal = clamp((f.armDef !== undefined ? f.armDef : 0.56) * (1 - (rig.config.sliders.fat || 0) * 0.34), 0.10, 1.0);
+    const armMuscVal = clamp((rig.config.sliders.muscle || 0.18) * (1 - (rig.config.sliders.fat || 0) * 0.36), 0, 1);
+
     function drawArmBehind(side) {
       const sh = side < 0 ? j.shoulderL : j.shoulderR;
       const delt = side < 0 ? j.deltoidL : j.deltoidR;
       const elb = side < 0 ? j.elbowL : j.elbowR;
       const wr = side < 0 ? j.wristL : j.wristR;
       const wTop = f.armThickness * 0.96;
-      const wMid = f.armThickness * 0.8;
-      const wBot = f.armThickness * 0.52;
+      const wMid = f.armThickness * 0.80;
+      const wBot = f.armThickness * 0.50;
+      const handLen = f.armThickness * 2.18;
 
       const neckAttachX = rig.cx + side * f.neckHalf * 0.96;
       const neckAttachY = j.neckBase.y - hr * 0.14;
 
-      const armGrad = ctx.createLinearGradient(neckAttachX, neckAttachY, wr.x, wr.y);
+      const armGrad = ctx.createLinearGradient(neckAttachX, neckAttachY, wr.x, wr.y + handLen);
       armGrad.addColorStop(0, skin.highlight);
-      armGrad.addColorStop(0.45, skin.base);
+      armGrad.addColorStop(0.42, skin.base);
+      armGrad.addColorStop(0.84, skin.base);
       armGrad.addColorStop(1, skin.shadow);
 
       function traceArmOuter() {
@@ -496,37 +773,59 @@
         ctx.bezierCurveTo(
           delt.x + side * wTop * 0.42,
           (delt.y + elb.y) * 0.5,
-          elb.x + side * wMid * 0.92,
+          elb.x + side * wMid * 0.94,
           elb.y - hr * 0.12,
-          elb.x + side * wMid * 0.9,
+          elb.x + side * wMid * 0.88,
           elb.y
         );
+        // Subtle brachioradialis upper-forearm fullness tapering gracefully to wrist
         ctx.bezierCurveTo(
-          elb.x + side * wMid * 0.82,
-          (elb.y + wr.y) * 0.5,
+          elb.x + side * wMid * 0.92,
+          elb.y + (wr.y - elb.y) * 0.32,
           wr.x + side * wBot * 0.88,
-          wr.y - hr * 0.25,
-          wr.x + side * wBot * 0.84,
+          wr.y - hr * 0.24,
+          wr.x + side * wBot * 0.82,
           wr.y
         );
+        // Sculpted outer hand -> pinky -> ring -> middle -> index -> tucked thumb
         ctx.quadraticCurveTo(
-          wr.x + side * wBot * 0.64,
-          wr.y + f.armThickness * 1.92,
-          wr.x - side * wBot * 0.14,
-          wr.y + f.armThickness * 2.12
+          wr.x + side * wBot * 1.12,
+          wr.y + handLen * 0.36,
+          wr.x + side * wBot * 0.88,
+          wr.y + handLen * 0.72
+        );
+        // Pinky & ring outer taper -> middle finger apex
+        ctx.quadraticCurveTo(
+          wr.x + side * wBot * 0.68,
+          wr.y + handLen * 0.92,
+          wr.x + side * wBot * 0.24,
+          wr.y + handLen * 0.98
         );
         ctx.quadraticCurveTo(
-          wr.x - side * wBot * 0.88,
-          wr.y + f.armThickness * 1.32,
-          wr.x - side * wBot * 0.82,
+          wr.x - side * wBot * 0.12,
+          wr.y + handLen * 1.04,
+          wr.x - side * wBot * 0.52,
+          wr.y + handLen * 0.86
+        );
+        // Thumb cleft & tucked inner thumb toward wrist
+        ctx.quadraticCurveTo(
+          wr.x - side * wBot * 0.72,
+          wr.y + handLen * 0.58,
+          wr.x - side * wBot * 1.06,
+          wr.y + handLen * 0.52
+        );
+        ctx.quadraticCurveTo(
+          wr.x - side * wBot * 1.12,
+          wr.y + handLen * 0.26,
+          wr.x - side * wBot * 0.78,
           wr.y
         );
         ctx.bezierCurveTo(
-          wr.x - side * wBot * 0.8,
+          wr.x - side * wBot * 0.76,
           (elb.y + wr.y) * 0.5,
-          elb.x - side * wMid * 0.76,
+          elb.x - side * wMid * 0.74,
           elb.y + hr * 0.08,
-          elb.x - side * wMid * 0.8,
+          elb.x - side * wMid * 0.78,
           elb.y
         );
         ctx.bezierCurveTo(
@@ -551,6 +850,125 @@
       ctx.beginPath();
       traceArmOuter();
       ctx.stroke();
+
+      // Sims 4 Alpha CC Arm, Elbow, Forearm & Hand Anatomical Shading
+      // Deltoid-to-bicep separation + outer upper-arm & forearm highlight ribbon
+      ctx.strokeStyle = rgba(skin.shadow, 0.12 + armDefVal * 0.18 + armMuscVal * 0.14);
+      ctx.lineWidth = Math.max(0.8, hr * 0.022);
+      ctx.beginPath();
+      ctx.moveTo(delt.x - side * wTop * 0.10, delt.y + hr * 0.06);
+      ctx.quadraticCurveTo(delt.x + side * wTop * 0.08, delt.y + hr * 0.26, delt.x - side * wTop * 0.02, (delt.y + elb.y) * 0.52);
+      ctx.stroke();
+
+      const bicepHl = ctx.createLinearGradient(delt.x, delt.y, elb.x + side * wMid * 0.4, elb.y);
+      bicepHl.addColorStop(0, rgba(armHlHex, 0.24 + armDefVal * 0.18));
+      bicepHl.addColorStop(0.6, rgba(skin.highlight, 0.14));
+      bicepHl.addColorStop(1, rgba(skin.highlight, 0));
+      ctx.strokeStyle = bicepHl;
+      ctx.lineWidth = Math.max(1.4, wMid * 0.36);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(delt.x + side * wTop * 0.14, delt.y + hr * 0.04);
+      ctx.quadraticCurveTo((delt.x + elb.x) * 0.5 + side * wMid * 0.24, (delt.y + elb.y) * 0.5, elb.x + side * wMid * 0.32, elb.y - hr * 0.08);
+      ctx.stroke();
+
+      // Antecubital inner elbow warmth & crease + outer elbow olecranon highlight
+      const elbBlush = ctx.createRadialGradient(elb.x - side * wMid * 0.10, elb.y, 1, elb.x - side * wMid * 0.10, elb.y, wMid * 0.95);
+      elbBlush.addColorStop(0, rgba(skin.blush || '#df8b82', 0.16 + armDefVal * 0.14));
+      elbBlush.addColorStop(1, rgba(skin.shadow, 0));
+      ctx.fillStyle = elbBlush;
+      ctx.beginPath();
+      ctx.ellipse(elb.x - side * wMid * 0.06, elb.y, wMid * 0.72, hr * 0.18, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = rgba(skin.shadow, 0.22 + armDefVal * 0.22);
+      ctx.lineWidth = Math.max(0.75, hr * 0.018);
+      ctx.beginPath();
+      ctx.moveTo(elb.x - side * wMid * 0.54, elb.y + hr * 0.03);
+      ctx.quadraticCurveTo(elb.x - side * wMid * 0.08, elb.y - hr * 0.04, elb.x + side * wMid * 0.34, elb.y + hr * 0.04);
+      ctx.stroke();
+
+      // Brachioradialis forearm highlight + ulnar styloid wrist bone gleam & carpal crease
+      ctx.strokeStyle = rgba(armHlHex, 0.18 + armDefVal * 0.20);
+      ctx.lineWidth = Math.max(1.1, wBot * 0.34);
+      ctx.beginPath();
+      ctx.moveTo(elb.x + side * wMid * 0.44, elb.y + hr * 0.08);
+      ctx.quadraticCurveTo(wr.x + side * wBot * 0.36, (elb.y + wr.y) * 0.52, wr.x + side * wBot * 0.34, wr.y - hr * 0.05);
+      ctx.stroke();
+
+      ctx.strokeStyle = rgba(skin.shadow, 0.18 + armDefVal * 0.16);
+      ctx.lineWidth = Math.max(0.65, hr * 0.014);
+      ctx.beginPath();
+      ctx.moveTo(wr.x - side * wBot * 0.56, wr.y);
+      ctx.quadraticCurveTo(wr.x, wr.y + hr * 0.022, wr.x + side * wBot * 0.56, wr.y);
+      ctx.stroke();
+
+      ctx.fillStyle = rgba(armHlHex, 0.28 + armDefVal * 0.22);
+      ctx.beginPath();
+      ctx.arc(wr.x + side * wBot * 0.52, wr.y - hr * 0.02, Math.max(1.4, wBot * 0.22), 0, Math.PI * 2);
+      ctx.fill();
+
+      // Subtle knuckle blush, metacarpal highlights & finger-cleft creases
+      const knuckBlush = ctx.createRadialGradient(wr.x + side * wBot * 0.08, wr.y + handLen * 0.52, 1, wr.x + side * wBot * 0.08, wr.y + handLen * 0.52, wBot * 1.15);
+      knuckBlush.addColorStop(0, rgba(skin.blush || '#df8b82', 0.14 + armDefVal * 0.12));
+      knuckBlush.addColorStop(1, rgba(skin.shadow, 0));
+      ctx.fillStyle = knuckBlush;
+      ctx.beginPath();
+      ctx.ellipse(wr.x + side * wBot * 0.08, wr.y + handLen * 0.52, wBot * 0.85, handLen * 0.28, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = rgba(skin.shadow, 0.26);
+      ctx.lineWidth = Math.max(0.55, hr * 0.012);
+      [0.42, 0.02, -0.34].forEach(function (foff, idx) {
+        const fx = wr.x + side * wBot * foff;
+        const fyTop = wr.y + handLen * (0.64 - idx * 0.02);
+        const fyBot = wr.y + handLen * (0.90 - (idx === 0 ? 0.06 : idx === 2 ? 0.04 : 0));
+        ctx.beginPath();
+        ctx.moveTo(fx, fyTop);
+        ctx.lineTo(fx - side * wBot * 0.08, fyBot);
+        ctx.stroke();
+      });
+
+      // Step 5 overlays on arms & hands: Body Oil sheen ribbon, Arm/Hand Vitiligo, Arm Freckles, Forearm Duel Scar
+      if (oilSheen > 0.05) {
+        ctx.strokeStyle = rgba('#ffffff', 0.22 * oilSheen);
+        ctx.lineWidth = Math.max(1.2, wMid * 0.20);
+        ctx.beginPath();
+        ctx.moveTo(delt.x + side * wTop * 0.18, delt.y + hr * 0.02);
+        ctx.quadraticCurveTo((delt.x + elb.x) * 0.5 + side * wMid * 0.28, (delt.y + elb.y) * 0.5, elb.x + side * wMid * 0.36, elb.y - hr * 0.04);
+        ctx.stroke();
+      }
+
+      if (vitMode !== 'none') {
+        if (vitMode === 'symmetric-limbs' || side < 0 || vitMode === 'editorial-bi-tone') {
+          drawVitPatch2D(wr.x + side * wBot * 0.06, wr.y + handLen * 0.45, wBot * 0.84, handLen * 0.32, 0);
+          drawVitPatch2D(elb.x + side * wMid * 0.14, elb.y - hr * 0.04, wMid * 0.62, hr * 0.20, side * 0.18);
+        }
+        if (vitMode === 'editorial-bi-tone' && side > 0) {
+          drawVitPatch2D(delt.x + side * wTop * 0.06, delt.y + hr * 0.16, wTop * 0.68, hr * 0.32, -0.2);
+          drawVitPatch2D((elb.x + wr.x) * 0.5 + side * wBot * 0.16, (elb.y + wr.y) * 0.5, wBot * 0.64, hr * 0.36, 0.12);
+        }
+      }
+
+      if (bFreckleMode === 'sun-dusted' || bFreckleMode === 'full-body') {
+        const fColA = mixHex(skin.shadow, '#7c4423', 0.48);
+        const fColB = mixHex(skin.shadow, '#9c6239', 0.36);
+        for (let afi = 0; afi < 12; afi++) {
+          const t = (afi + 0.5) / 12;
+          const ax = delt.x + (wr.x - delt.x) * t + Math.sin(afi * 13.7 + side) * wMid * 0.42;
+          const ay = delt.y + (wr.y - delt.y) * t + Math.cos(afi * 7.3) * hr * 0.08;
+          ctx.fillStyle = rgba(afi % 2 === 0 ? fColA : fColB, 0.34 + (afi % 3) * 0.08);
+          ctx.beginPath();
+          ctx.arc(ax, ay, Math.max(0.5, hr * 0.011), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      if (bScarMode === 'forearm-duel' && side < 0) {
+        const fxMid = (elb.x + wr.x) * 0.5;
+        const fyMid = (elb.y + wr.y) * 0.5;
+        drawBodyScar2D(fxMid - wBot * 0.45, fyMid - hr * 0.16, fxMid, fyMid, fxMid + wBot * 0.42, fyMid + hr * 0.18, hr * 0.022);
+      }
     }
 
     drawArmBehind(-1);
@@ -681,68 +1099,411 @@
       ctx.stroke();
     });
 
-    // 4. Soft Chin Cast Shadow & Subtle Clavicle Shading
-    const chinShadow = ctx.createLinearGradient(0, j.chin.y - hr * 0.1, 0, j.neckBase.y + hr * 0.24);
-    chinShadow.addColorStop(0, rgba(skin.shadow, 0.6));
+    // 4. Sims 4 Alpha CC Neck Tendons, Throat Notch, Collarbones & Deltoid Shoulder Caps
+    const clavDef = clamp((f.collarboneDef !== undefined ? f.collarboneDef : 0.62) * (1 - (rig.config.sliders.fat || 0) * 0.34), 0.12, 1.05);
+    const bodyHlHex = (skin && skin.highlighterHex) || skin.highlight;
+    const bodyHlAlpha = clamp(((skin && skin.highlightIntensity !== undefined ? skin.highlightIntensity : 0.56) * 0.48 + clavDef * 0.34) * (skin && skin.skinFinish === 'dewy' ? 1.18 : 1.0) * (1 + oilSheen * 0.42), 0.12, 0.88);
+
+    // Jaw-to-neck warm ambient cast shadow + lateral neck subsurface depth
+    const chinShadow = ctx.createLinearGradient(0, j.chin.y - hr * 0.12, 0, j.neckBase.y + hr * 0.28);
+    chinShadow.addColorStop(0, rgba(skin.shadow, 0.66));
+    chinShadow.addColorStop(0.55, rgba(skin.shadow, 0.24));
     chinShadow.addColorStop(1, rgba(skin.shadow, 0));
     ctx.fillStyle = chinShadow;
     ctx.beginPath();
-    ctx.ellipse(rig.cx, j.chin.y + hr * 0.14, neckHalf * 0.98, hr * 0.34, 0, 0, Math.PI * 2);
+    ctx.ellipse(rig.cx, j.chin.y + hr * 0.16, neckHalf * 0.98, hr * 0.38, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.strokeStyle = rgba(skin.shadow, 0.4);
-    ctx.lineWidth = Math.max(1, hr * 0.034);
+    // Central throat light column & sternocleidomastoid (SCM) diagonal V-tendons
+    const throatCenterY = (j.chin.y + j.neckBase.y) * 0.54;
+    const throatGlow = ctx.createRadialGradient(rig.cx, throatCenterY, hr * 0.04, rig.cx, throatCenterY, neckHalf * 0.86);
+    throatGlow.addColorStop(0, rgba(skin.highlight, 0.26));
+    throatGlow.addColorStop(1, rgba(skin.highlight, 0));
+    ctx.fillStyle = throatGlow;
+    ctx.beginPath();
+    ctx.ellipse(rig.cx, throatCenterY, neckHalf * 0.42, hr * 0.26, 0, 0, Math.PI * 2);
+    ctx.fill();
+
     [-1, 1].forEach(function (side) {
+      // Lateral neck hollow behind SCM muscle cord
+      const sideGrad = ctx.createLinearGradient(rig.cx + side * neckHalf * 0.35, j.neck.y, rig.cx + side * neckHalf * 1.05, j.neckBase.y);
+      sideGrad.addColorStop(0, rgba(skin.shadow, 0.04));
+      sideGrad.addColorStop(0.5, rgba(skin.shadow, 0.26));
+      sideGrad.addColorStop(1, rgba(skin.shadow, 0.06));
+      ctx.fillStyle = sideGrad;
       ctx.beginPath();
-      ctx.moveTo(rig.cx + side * hr * 0.14, j.clavicleY + hr * 0.14);
-      ctx.quadraticCurveTo(
-        rig.cx + side * f.shoulderHalf * 0.42,
-        j.clavicleY + hr * 0.02,
-        rig.cx + side * f.shoulderHalf * 0.72,
-        j.clavicleY + hr * 0.14
+      ctx.ellipse(rig.cx + side * neckHalf * 0.64, throatCenterY, neckHalf * 0.34, hr * 0.32, side * -0.18, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Sternocleidomastoid (SCM) diagonal V-tendon shadow + crest highlight
+      const scmTopX = rig.cx + side * neckHalf * 0.84;
+      const scmTopY = j.chin.y - hr * 0.06;
+      const scmBotX = rig.cx + side * hr * 0.11;
+      const scmBotY = j.clavicleY + hr * 0.08;
+      ctx.strokeStyle = rgba(skin.shadow, 0.18 + clavDef * 0.18);
+      ctx.lineWidth = Math.max(0.9, hr * 0.032);
+      ctx.beginPath();
+      ctx.moveTo(scmTopX, scmTopY);
+      ctx.quadraticCurveTo(rig.cx + side * neckHalf * 0.46, j.neckBase.y - hr * 0.04, scmBotX, scmBotY);
+      ctx.stroke();
+
+      ctx.strokeStyle = rgba(skin.highlight, 0.16 + clavDef * 0.16);
+      ctx.lineWidth = Math.max(0.7, hr * 0.020);
+      ctx.beginPath();
+      ctx.moveTo(scmTopX - side * hr * 0.03, scmTopY + hr * 0.03);
+      ctx.quadraticCurveTo(rig.cx + side * neckHalf * 0.39, j.neckBase.y - hr * 0.04, scmBotX - side * hr * 0.02, scmBotY);
+      ctx.stroke();
+
+      // Trapezius slope gradient + subtle shoulder cap specular gleam
+      const trapShad = ctx.createRadialGradient(
+        rig.cx + side * f.shoulderHalf * 0.48,
+        j.neckBase.y + hr * 0.10,
+        hr * 0.06,
+        rig.cx + side * f.shoulderHalf * 0.48,
+        j.neckBase.y + hr * 0.14,
+        f.shoulderHalf * 0.42
       );
+      trapShad.addColorStop(0, rgba(skin.shadow, 0.22));
+      trapShad.addColorStop(1, rgba(skin.shadow, 0));
+      ctx.fillStyle = trapShad;
+      ctx.beginPath();
+      ctx.ellipse(rig.cx + side * f.shoulderHalf * 0.46, j.neckBase.y + hr * 0.12, f.shoulderHalf * 0.34, hr * 0.14, side * 0.26, 0, Math.PI * 2);
+      ctx.fill();
+
+      const deltSpot = side < 0 ? j.deltoidL : j.deltoidR;
+      const shSpot = side < 0 ? j.shoulderL : j.shoulderR;
+      const capX = (shSpot.x + deltSpot.x) * 0.5;
+      const capY = shSpot.y + hr * 0.14;
+      const deltHl = ctx.createRadialGradient(capX, capY, 1, capX, capY, f.armThickness * 1.12);
+      deltHl.addColorStop(0, rgba(bodyHlHex, bodyHlAlpha * 0.56));
+      deltHl.addColorStop(0.65, rgba(skin.highlight, bodyHlAlpha * 0.24));
+      deltHl.addColorStop(1, rgba(skin.highlight, 0));
+      ctx.fillStyle = deltHl;
+      ctx.beginPath();
+      ctx.ellipse(capX, capY, f.armThickness * 0.85, f.armThickness * 1.12, side * 0.28, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Anterior axillary (shoulder-to-bust) crease anchoring upper arm cleanly to torso
+      ctx.strokeStyle = rgba(skin.shadow, 0.28);
+      ctx.lineWidth = Math.max(0.8, hr * 0.024);
+      ctx.beginPath();
+      ctx.moveTo(rig.cx + side * f.shoulderHalf * 0.82, j.clavicleY + hr * 0.20);
+      ctx.quadraticCurveTo(rig.cx + side * f.bustHalf * 0.90, j.bustY - hr * 0.20, rig.cx + side * f.bustHalf * 0.93, j.bustY - hr * 0.02);
       ctx.stroke();
     });
 
-    // Subtle soft midsection / bust under-shading so Apple vs Hourglass depth reads in 3D
-    if (rig.config.sliders.waist > 1.06) {
-      const bellyGrad = ctx.createRadialGradient(
-        rig.cx,
-        j.waistL.y + hr * 0.22,
-        hr * 0.1,
-        rig.cx,
-        j.waistL.y + hr * 0.24,
-        f.waistHalf * 0.85
-      );
-      bellyGrad.addColorStop(0, rgba(skin.highlight, 0.32));
-      bellyGrad.addColorStop(0.65, rgba(skin.shadow, 0.08));
-      bellyGrad.addColorStop(1, rgba(skin.shadow, 0.24));
-      ctx.fillStyle = bellyGrad;
+    // Suprasternal (jugular) throat hollow between inner collarbone heads
+    const notchY = j.clavicleY + hr * 0.10;
+    const notchGrad = ctx.createRadialGradient(rig.cx, notchY, hr * 0.01, rig.cx, notchY + hr * 0.02, hr * 0.16);
+    notchGrad.addColorStop(0, rgba(skin.shadow, 0.34 + clavDef * 0.30));
+    notchGrad.addColorStop(0.62, rgba(skin.shadow, 0.14 + clavDef * 0.14));
+    notchGrad.addColorStop(1, rgba(skin.shadow, 0));
+    ctx.fillStyle = notchGrad;
+    ctx.beginPath();
+    ctx.ellipse(rig.cx, notchY + hr * 0.01, hr * 0.15, hr * 0.11, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Sculpted S-curve Collarbones: supraclavicular hollow shadow -> specular bone crest -> under-clavicle shadow
+    [-1, 1].forEach(function (side) {
+      const cX0 = rig.cx + side * hr * 0.12;
+      const cY0 = j.clavicleY + hr * 0.13;
+      const cMidX = rig.cx + side * f.shoulderHalf * 0.44;
+      const cMidY = j.clavicleY + hr * 0.03;
+      const cX1 = rig.cx + side * f.shoulderHalf * 0.78;
+      const cY1 = j.clavicleY + hr * 0.11;
+
+      // Supraclavicular fossa (hollow above bone)
+      const fossaGrad = ctx.createRadialGradient(cMidX, cMidY - hr * 0.06, hr * 0.02, cMidX, cMidY - hr * 0.06, f.shoulderHalf * 0.32);
+      fossaGrad.addColorStop(0, rgba(skin.shadow, 0.18 + clavDef * 0.22));
+      fossaGrad.addColorStop(1, rgba(skin.shadow, 0));
+      ctx.fillStyle = fossaGrad;
       ctx.beginPath();
-      ctx.ellipse(rig.cx, j.waistL.y + hr * 0.24, f.waistHalf * 0.72, hr * 0.48, 0, 0, Math.PI * 2);
+      ctx.ellipse(cMidX, cMidY - hr * 0.05, f.shoulderHalf * 0.30, hr * 0.075, side * -0.10, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Soft under-clavicle shadow arc
+      ctx.strokeStyle = rgba(skin.shadow, 0.24 + clavDef * 0.32);
+      ctx.lineWidth = Math.max(1.1, hr * (0.028 + clavDef * 0.018));
+      ctx.beginPath();
+      ctx.moveTo(cX0, cY0 + hr * 0.022);
+      ctx.bezierCurveTo(cX0 + side * f.shoulderHalf * 0.18, cY0 - hr * 0.04, cMidX + side * f.shoulderHalf * 0.18, cMidY + hr * 0.01, cX1, cY1 + hr * 0.015);
+      ctx.stroke();
+
+      // Crisp specular bone highlight crest right along collarbone ridge
+      ctx.strokeStyle = rgba(bodyHlHex, bodyHlAlpha * (0.62 + clavDef * 0.45));
+      ctx.lineWidth = Math.max(0.8, hr * (0.018 + clavDef * 0.014));
+      ctx.beginPath();
+      ctx.moveTo(cX0 + side * hr * 0.02, cY0 - hr * 0.006);
+      ctx.bezierCurveTo(cX0 + side * f.shoulderHalf * 0.18, cY0 - hr * 0.065, cMidX + side * f.shoulderHalf * 0.18, cMidY - hr * 0.018, cX1 - side * hr * 0.03, cY1 - hr * 0.008);
+      ctx.stroke();
+    });
+
+    // 4B. Sims 4 Alpha CC Upper Chest, Sternum, Ribcage, Waist & Abdomen Shading
+    const isMasc = rig.config.bodyType === 'tailored-masc' || Boolean(skin && skin.isMale);
+    const isChildBody = rig.age && rig.age.id === 'child';
+    const tDef = clamp(
+      (f.torsoDef !== undefined ? f.torsoDef : 0.56) *
+      (1 - (rig.config.sliders.fat || 0) * 0.34) *
+      (isChildBody ? 0.32 : 1.0),
+      0.10,
+      1.05
+    );
+    const muscAmt = clamp((rig.config.sliders.muscle || 0.18) * (1 - (rig.config.sliders.fat || 0) * 0.38), 0, 1);
+
+    // Upper sternum gleam & central chest trough
+    const sternTopY = j.clavicleY + hr * 0.22;
+    const sternBotY = j.bustY + hr * 0.36;
+    const sternHl = ctx.createLinearGradient(0, sternTopY, 0, j.bustY + hr * 0.12);
+    sternHl.addColorStop(0, rgba(bodyHlHex, bodyHlAlpha * 0.42));
+    sternHl.addColorStop(0.55, rgba(skin.highlight, bodyHlAlpha * 0.24));
+    sternHl.addColorStop(1, rgba(skin.highlight, 0));
+    ctx.fillStyle = sternHl;
+    ctx.beginPath();
+    ctx.ellipse(rig.cx, (sternTopY + j.bustY) * 0.5, hr * 0.22, (j.bustY - sternTopY) * 0.72, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (!isChildBody) {
+      const cleftGrad = ctx.createLinearGradient(0, j.bustY - hr * 0.14, 0, sternBotY);
+      cleftGrad.addColorStop(0, rgba(skin.shadow, 0));
+      cleftGrad.addColorStop(0.45, rgba(skin.shadow, (isMasc ? 0.18 : 0.24) + tDef * 0.18));
+      cleftGrad.addColorStop(1, rgba(skin.shadow, 0));
+      ctx.fillStyle = cleftGrad;
+      ctx.beginPath();
+      ctx.ellipse(rig.cx, j.bustY + hr * 0.14, hr * (isMasc ? 0.11 : 0.085), hr * 0.26, 0, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // 5. Symmetrical Undergarments (masculine boxers vs satin lingerie)
-    const isMasc = rig.config.bodyType === 'tailored-masc' || Boolean(skin && skin.isMale);
+    // Symmetrical upper chest / pectoral swell highlights & sub-pectoral / costal arch contour
+    [-1, 1].forEach(function (side) {
+      const pecX = rig.cx + side * f.bustHalf * 0.44;
+      const pecY = j.bustY - hr * 0.02;
+      const pecHl = ctx.createRadialGradient(pecX, pecY, 1, pecX, pecY, f.bustHalf * 0.48);
+      pecHl.addColorStop(0, rgba(bodyHlHex, bodyHlAlpha * (isChildBody ? 0.22 : 0.42)));
+      pecHl.addColorStop(0.65, rgba(skin.highlight, 0.12));
+      pecHl.addColorStop(1, rgba(skin.highlight, 0));
+      ctx.fillStyle = pecHl;
+      ctx.beginPath();
+      ctx.ellipse(pecX, pecY, f.bustHalf * 0.40, hr * 0.22, side * -0.14, 0, Math.PI * 2);
+      ctx.fill();
 
-    if (isMasc) {
-      // Subtle pectoral & collarbone athletic contour
-      [-1, 1].forEach(function (side) {
-        ctx.strokeStyle = rgba(skin.shadow, 0.36);
-        ctx.lineWidth = Math.max(1.0, hr * 0.032);
+      if (!isChildBody) {
+        // Under-bust / lower pectoral arc shadow
+        ctx.strokeStyle = rgba(skin.shadow, (isMasc ? 0.24 : 0.20) + tDef * 0.20);
+        ctx.lineWidth = Math.max(0.95, hr * (0.026 + tDef * 0.012));
         ctx.beginPath();
-        ctx.moveTo(rig.cx + side * hr * 0.08, j.bustY + hr * 0.16);
-        ctx.quadraticCurveTo(rig.cx + side * f.bustHalf * 0.56, j.bustY + hr * 0.28, rig.cx + side * f.bustHalf * 0.88, j.bustY + hr * 0.02);
+        ctx.moveTo(rig.cx + side * hr * 0.10, j.bustY + hr * 0.22);
+        ctx.quadraticCurveTo(
+          rig.cx + side * f.bustHalf * 0.54,
+          j.bustY + hr * (isMasc ? 0.30 : 0.34),
+          rig.cx + side * f.bustHalf * 0.86,
+          j.bustY + hr * 0.06
+        );
+        ctx.stroke();
+
+        // Costal arch (ribcage border) & oblique / serratus flank contour
+        const ribY0 = j.bustY + hr * 0.36;
+        const ribY1 = j.waistL.y - hr * 0.12;
+        ctx.strokeStyle = rgba(skin.shadow, 0.10 + tDef * 0.18);
+        ctx.lineWidth = Math.max(0.8, hr * 0.024);
+        ctx.beginPath();
+        ctx.moveTo(rig.cx + side * hr * 0.08, ribY0);
+        ctx.quadraticCurveTo(
+          rig.cx + side * f.waistHalf * 0.54,
+          (ribY0 + ribY1) * 0.5 + hr * 0.06,
+          rig.cx + side * f.waistHalf * 0.84,
+          ribY1
+        );
+        ctx.stroke();
+
+        // Linea semilunaris (gentle vertical ab-border & waist highlight)
+        if (tDef > 0.22 || muscAmt > 0.15) {
+          const abAlpha = clamp(tDef * 0.18 + muscAmt * 0.22, 0.05, 0.34);
+          ctx.strokeStyle = rgba(skin.shadow, abAlpha);
+          ctx.lineWidth = Math.max(0.8, hr * 0.022);
+          ctx.beginPath();
+          ctx.moveTo(rig.cx + side * f.waistHalf * 0.38, j.bustY + hr * 0.44);
+          ctx.quadraticCurveTo(
+            rig.cx + side * f.waistHalf * 0.46,
+            j.waistL.y,
+            rig.cx + side * f.waistHalf * 0.34,
+            j.highHipL.y - hr * 0.06
+          );
+          ctx.stroke();
+        }
+      }
+
+      // Lateral rib-to-waist ambient contour shadow
+      const flankX = rig.cx + side * ((f.bustHalf + f.waistHalf) * 0.46);
+      const flankGrad = ctx.createLinearGradient(rig.cx + side * f.waistHalf * 0.52, j.waistL.y, rig.cx + side * f.waistHalf * 1.02, j.waistL.y);
+      flankGrad.addColorStop(0, rgba(skin.shadow, 0));
+      flankGrad.addColorStop(1, rgba(skin.shadow, 0.20 + tDef * 0.12));
+      ctx.fillStyle = flankGrad;
+      ctx.beginPath();
+      ctx.ellipse(flankX, (j.bustY + j.highHipL.y) * 0.52, f.waistHalf * 0.28, hr * 0.56, 0, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Solar plexus soft hollow + linea alba center vertical groove down to navel
+    if (!isChildBody) {
+      const solarY = j.bustY + hr * 0.44;
+      const solarGrad = ctx.createRadialGradient(rig.cx, solarY, 1, rig.cx, solarY, hr * 0.18);
+      solarGrad.addColorStop(0, rgba(skin.shadow, 0.14 + tDef * 0.16));
+      solarGrad.addColorStop(1, rgba(skin.shadow, 0));
+      ctx.fillStyle = solarGrad;
+      ctx.beginPath();
+      ctx.ellipse(rig.cx, solarY, hr * 0.14, hr * 0.18, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = rgba(skin.shadow, 0.10 + tDef * 0.16);
+      ctx.lineWidth = Math.max(0.75, hr * 0.018);
+      ctx.beginPath();
+      ctx.moveTo(rig.cx, solarY);
+      ctx.lineTo(rig.cx, j.waistL.y + hr * 0.14);
+      ctx.stroke();
+    }
+
+    // Center torso skin highlight / softer belly fullness glow
+    const bellySwell = rig.config.sliders.waist > 1.04 || (rig.config.sliders.belly || 1.0) > 1.03;
+    const midGlow = ctx.createRadialGradient(
+      rig.cx,
+      j.waistL.y + hr * 0.16,
+      hr * 0.06,
+      rig.cx,
+      j.waistL.y + hr * 0.20,
+      f.waistHalf * (bellySwell ? 0.85 : 0.62)
+    );
+    midGlow.addColorStop(0, rgba(skin.highlight, bellySwell ? 0.34 : bodyHlAlpha * 0.36));
+    midGlow.addColorStop(0.65, rgba(skin.shadow, bellySwell ? 0.06 : 0));
+    midGlow.addColorStop(1, rgba(skin.shadow, bellySwell ? 0.22 : 0));
+    ctx.fillStyle = midGlow;
+    ctx.beginPath();
+    ctx.ellipse(rig.cx, j.waistL.y + hr * 0.20, f.waistHalf * 0.68, hr * 0.44, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Sculpted Navel (hood shadow + recessed core + soft bottom rim gleam)
+    const navY = j.waistL.y + hr * 0.18;
+    ctx.fillStyle = rgba(skin.shadow, 0.36 + tDef * 0.16);
+    ctx.beginPath();
+    ctx.ellipse(rig.cx, navY, hr * 0.032, hr * 0.048, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = rgba(bodyHlHex, bodyHlAlpha * 0.46);
+    ctx.lineWidth = Math.max(0.6, hr * 0.015);
+    ctx.beginPath();
+    ctx.arc(rig.cx, navY + hr * 0.008, hr * 0.038, 0.2 * Math.PI, 0.8 * Math.PI);
+    ctx.stroke();
+
+    // 4C. Step 5 Body Skin Overlay & Details on Torso, Chest & Neck (Oil Sheen, Vitiligo, Freckles, Scars)
+    if (oilSheen > 0.05) {
+      [-1, 1].forEach(function (side) {
+        const clavY0 = j.clavicleY + hr * 0.11;
+        ctx.strokeStyle = rgba('#ffffff', 0.30 * oilSheen);
+        ctx.lineWidth = Math.max(1.0, hr * 0.034);
+        ctx.beginPath();
+        ctx.moveTo(rig.cx + side * hr * 0.15, clavY0 - hr * 0.01);
+        ctx.quadraticCurveTo(rig.cx + side * f.shoulderHalf * 0.44, j.clavicleY + hr * 0.01, rig.cx + side * f.shoulderHalf * 0.74, clavY0 - hr * 0.01);
+        ctx.stroke();
+
+        const pecOil = ctx.createRadialGradient(rig.cx + side * f.bustHalf * 0.42, j.bustY - hr * 0.05, 1, rig.cx + side * f.bustHalf * 0.42, j.bustY - hr * 0.05, f.bustHalf * 0.36);
+        pecOil.addColorStop(0, rgba('#ffffff', 0.24 * oilSheen));
+        pecOil.addColorStop(1, rgba('#ffffff', 0));
+        ctx.fillStyle = pecOil;
+        ctx.beginPath();
+        ctx.ellipse(rig.cx + side * f.bustHalf * 0.42, j.bustY - hr * 0.05, f.bustHalf * 0.30, hr * 0.14, side * -0.15, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      const sternOil = ctx.createLinearGradient(0, j.clavicleY + hr * 0.16, 0, j.bustY + hr * 0.22);
+      sternOil.addColorStop(0, rgba('#ffffff', 0.24 * oilSheen));
+      sternOil.addColorStop(1, rgba('#ffffff', 0));
+      ctx.fillStyle = sternOil;
+      ctx.beginPath();
+      ctx.ellipse(rig.cx, (j.clavicleY + j.bustY) * 0.52, hr * 0.16, hr * 0.34, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    if (vitMode !== 'none') {
+      if (vitMode === 'gentle-patches' || vitMode === 'editorial-bi-tone') {
+        drawVitPatch2D(rig.cx - hr * 0.24, j.clavicleY + hr * 0.16, f.shoulderHalf * 0.28, hr * 0.22, -0.2);
+        drawVitPatch2D(rig.cx + f.bustHalf * 0.38, j.bustY - hr * 0.16, f.bustHalf * 0.32, hr * 0.24, 0.22);
+        drawVitPatch2D(rig.cx + f.waistHalf * 0.28, j.waistL.y + hr * 0.14, f.waistHalf * 0.30, hr * 0.22, -0.15);
+      }
+      if (vitMode === 'editorial-bi-tone') {
+        drawVitPatch2D(rig.cx - neckHalf * 0.55, (j.chin.y + j.neckBase.y) * 0.56, neckHalf * 0.62, hr * 0.24, 0.18);
+        drawVitPatch2D(rig.cx - f.bustHalf * 0.44, j.bustY + hr * 0.22, f.bustHalf * 0.28, hr * 0.26, -0.1);
+      }
+    }
+
+    if (bFreckleMode !== 'none') {
+      const fColA = mixHex(skin.shadow, '#7c4423', 0.48);
+      const fColB = mixHex(skin.shadow, '#9c6239', 0.36);
+      const tfCount = bFreckleMode === 'shoulders-chest' ? 24 : bFreckleMode === 'sun-dusted' ? 36 : 44;
+      for (let tfi = 0; tfi < tfCount; tfi++) {
+        const s1 = Math.sin(tfi * 21.7 + 0.4);
+        const s2 = Math.cos(tfi * 13.3 + 0.9);
+        const fx = rig.cx + s1 * f.shoulderHalf * 0.72;
+        const spanBot = bFreckleMode === 'shoulders-chest' ? j.bustY + hr * 0.08 : j.waistL.y + hr * 0.16;
+        const fy = j.neckBase.y + hr * 0.18 + ((s2 + 1) * 0.5) * Math.max(hr * 0.35, spanBot - j.neckBase.y);
+        ctx.fillStyle = rgba(tfi % 2 === 0 ? fColA : fColB, 0.34 + (tfi % 3) * 0.07);
+        ctx.beginPath();
+        ctx.arc(fx, fy, Math.max(0.5, hr * 0.011 + (tfi % 2) * hr * 0.003), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    if (bScarMode === 'collar-mark') {
+      drawBodyScar2D(rig.cx + hr * 0.24, j.clavicleY + hr * 0.08, rig.cx + f.shoulderHalf * 0.46, j.clavicleY + hr * 0.16, rig.cx + f.shoulderHalf * 0.68, j.clavicleY + hr * 0.04, hr * 0.024);
+    } else if (bScarMode === 'rib-crescent') {
+      drawBodyScar2D(rig.cx - f.waistHalf * 0.62, j.bustY + hr * 0.36, rig.cx - f.waistHalf * 0.36, j.bustY + hr * 0.54, rig.cx - f.waistHalf * 0.12, j.waistL.y - hr * 0.04, hr * 0.024);
+    } else if (bScarMode === 'shoulder-blade') {
+      drawBodyScar2D(rig.cx - f.shoulderHalf * 0.58, j.neckBase.y + hr * 0.18, rig.cx - f.shoulderHalf * 0.68, j.clavicleY + hr * 0.18, rig.cx - f.shoulderHalf * 0.48, j.bustY - hr * 0.18, hr * 0.024);
+    }
+
+    // 5. Symmetrical Undergarments (child modest tank/shorts vs masculine boxers vs satin lingerie)
+
+    if (isChildBody) {
+      const tankGrad = ctx.createLinearGradient(rig.cx - f.bustHalf, j.bustY, rig.cx + f.bustHalf, j.hipL.y);
+      tankGrad.addColorStop(0, '#f7eef4');
+      tankGrad.addColorStop(1, '#e8dae6');
+
+      // Modest camisole tank top
+      ctx.strokeStyle = 'rgba(210, 185, 200, 0.9)';
+      ctx.lineWidth = Math.max(1.2, hr * 0.042);
+      [-1, 1].forEach(function (side) {
+        ctx.beginPath();
+        ctx.moveTo(rig.cx + side * f.bustHalf * 0.56, j.bustY - hr * 0.22);
+        ctx.lineTo(rig.cx + side * f.shoulderHalf * 0.52, j.neckBase.y + hr * 0.14);
         ctx.stroke();
       });
 
-      // Navel mark
-      ctx.fillStyle = rgba(skin.shadow, 0.36);
+      ctx.fillStyle = tankGrad;
       ctx.beginPath();
-      ctx.ellipse(rig.cx, j.waistL.y + hr * 0.18, hr * 0.032, hr * 0.048, 0, 0, Math.PI * 2);
+      ctx.moveTo(rig.cx - f.bustHalf * 0.95, j.bustY - hr * 0.2);
+      ctx.quadraticCurveTo(rig.cx, j.bustY + hr * 0.02, rig.cx + f.bustHalf * 0.95, j.bustY - hr * 0.2);
+      ctx.lineTo(rig.cx + f.waistHalf * 0.98, j.waistR.y + hr * 0.18);
+      ctx.quadraticCurveTo(rig.cx, j.waistL.y + hr * 0.28, rig.cx - f.waistHalf * 0.98, j.waistL.y + hr * 0.18);
+      ctx.closePath();
       ctx.fill();
+      ctx.strokeStyle = 'rgba(188, 160, 178, 0.7)';
+      ctx.lineWidth = Math.max(0.85, hr * 0.025);
+      ctx.stroke();
 
+      // Modest lounge shorts
+      const sTopY = j.highHipL.y - hr * 0.06;
+      const sBotY = j.hipL.y + f.thighHalf * 0.95;
+      ctx.fillStyle = '#d9e7f4';
+      ctx.beginPath();
+      ctx.moveTo(rig.cx - f.highHipHalf * 0.99, sTopY);
+      ctx.lineTo(rig.cx + f.highHipHalf * 0.99, sTopY);
+      ctx.lineTo(rig.cx + f.hipHalf * 1.01, sBotY);
+      ctx.lineTo(rig.cx + hr * 0.12, sBotY);
+      ctx.lineTo(rig.cx, j.hipL.y + f.thighHalf * 0.42);
+      ctx.lineTo(rig.cx - hr * 0.12, sBotY);
+      ctx.lineTo(rig.cx - f.hipHalf * 1.01, sBotY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(130, 162, 196, 0.72)';
+      ctx.stroke();
+    } else if (isMasc) {
       // Tailored charcoal-slate boxer-briefs
       const boxTopY = j.highHipL.y - hr * 0.06;
       const boxBotY = j.hipL.y + f.thighHalf * 0.88;
@@ -805,12 +1566,6 @@
       ctx.strokeStyle = 'rgba(184, 137, 56, 0.62)';
       ctx.lineWidth = Math.max(0.9, hr * 0.028);
       ctx.stroke();
-
-      // Navel mark
-      ctx.fillStyle = rgba(skin.shadow, 0.36);
-      ctx.beginPath();
-      ctx.ellipse(rig.cx, j.waistL.y + hr * 0.18, hr * 0.032, hr * 0.048, 0, 0, Math.PI * 2);
-      ctx.fill();
 
       // High-Cut Satin Panties tracking high-hip & lower-hip width
       const pantTopY = j.highHipL.y - hr * 0.04;

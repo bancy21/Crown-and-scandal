@@ -899,14 +899,23 @@
         },
         {
           id: 'montieri_order_tasting',
-          label: 'Order Chef Henri’s Lobster & Champagne Menu (₡48)',
-          hint: '+65 Food, +22 Fun & +14 Poise',
+          label: 'Order Chef Henri’s Lobster & Champagne Plate (₡48)',
+          hint: 'Receive real 3D gourmet plate · Sit at Le Montieri or dine with guests (+65 Food)',
           instant: true,
           onInstant: function (actCtx) {
-            if ((actCtx.game.money || 0) < 48) return actCtx.toast('Need ₡48 Crowns.');
-            actCtx.game.money -= 48;
-            if (window.CrownNeeds) window.CrownNeeds.applyBoost({ hunger: 65, fun: 22, composure: 14 });
-            actCtx.toast('Chef Henri serves lobster thermidor & vintage champagne! (+65 Food, +22 Fun)');
+            if (actCtx.orderFood) {
+              actCtx.orderFood({
+                id: 'montieri_lobster_tasting',
+                name: 'Chef Henri Lobster Thermidor & Champagne',
+                cost: 48,
+                nutrition: 65,
+                fun: 24,
+                plateHex: 0xfb7185,
+                soupHex: 0xfde68a,
+                drinkHex: 0xfef08a,
+                mode: 'meal',
+              }, actCtx);
+            }
           },
         },
       ],
@@ -1158,6 +1167,12 @@
       desk201.position.set(139.2, y2, 15.1);
       hotel2Grp.add(desk201);
       addBox(hotel2Colliders, 139.2, 15.1, 1.5, 0.75);
+      // Crimson folio & champagne glass tray on Suite 201 desk
+      const f201 = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(0.32, 0.04, 0.24)), crimsonVelvetMat);
+      f201.position.set(139.65, y2 + 0.87, 15.1);
+      const g201 = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.05, 0.04, 0.18, 8)), brassMat);
+      g201.position.set(139.62, y2 + 0.94, 14.92);
+      hotel2Grp.add(f201, g201);
     }
     placeToilet(hotel2Grp, hotel2Colliders, {
       id: 'hotel_201_toilet',
@@ -1192,6 +1207,18 @@
       w: 2.0,
       d: 2.6,
     });
+    const rug202 = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(2.4, 0.02, 2.0)), persianMat);
+    rug202.position.set(150.2, y2 + 0.01, 8.2);
+    const tbl202 = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.46, 0.36, 0.48, 12)), onyxMat);
+    tbl202.position.set(150.2, y2 + 0.24, 8.2);
+    const tray202 = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.28, 0.28, 0.03, 12)), brassMat);
+    tray202.position.set(150.2, y2 + 0.49, 8.2);
+    const pot202 = new THREE.Mesh(keepGeo(new THREE.SphereGeometry(0.09, 10, 8)), creamVelvetMat);
+    pot202.position.set(150.14, y2 + 0.58, 8.2);
+    const cup202 = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.045, 0.035, 0.08, 8)), rosePetalMat);
+    cup202.position.set(150.30, y2 + 0.54, 8.26);
+    hotel2Grp.add(rug202, tbl202, tray202, pot202, cup202);
+    addCircle(hotel2Colliders, 150.2, 8.2, 0.52);
     placeToilet(hotel2Grp, hotel2Colliders, {
       id: 'hotel_202_toilet',
       title: 'Suite 202 Marble Toilet',
@@ -1398,9 +1425,25 @@
     pentTbl.position.set(136.4, y3 + 0.22, 10.6);
     const pentSofa = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(2.1, 0.78, 0.86)), creamVelvetMat);
     pentSofa.position.set(136.4, y3 + 0.39, 9.2);
-    hotel3Grp.add(pentRug, pentTbl, pentSofa);
+    // Brass Champagne Bucket, Flutes, Art Book & Rose Arrangement on Penthouse Table
+    const pentBucket = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.11, 0.08, 0.20, 10)), brassMat);
+    pentBucket.position.set(136.32, y3 + 0.54, 10.55);
+    const pentBottle = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.035, 0.04, 0.24, 8)), copperMat);
+    pentBottle.position.set(136.32, y3 + 0.62, 10.55);
+    const pentRoses = new THREE.Mesh(keepGeo(new THREE.SphereGeometry(0.12, 10, 8)), rosePetalMat);
+    pentRoses.position.set(136.58, y3 + 0.52, 10.66);
+    const pentBook = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(0.28, 0.05, 0.22)), crimsonVelvetMat);
+    pentBook.position.set(136.12, y3 + 0.465, 10.72);
+    hotel3Grp.add(pentRug, pentTbl, pentSofa, pentBucket, pentBottle, pentRoses, pentBook);
     addCircle(hotel3Colliders, 136.4, 10.6, 0.65);
     addBox(hotel3Colliders, 136.4, 9.2, 2.2, 0.95);
+    if (kit && typeof kit.buildBookshelf === 'function') {
+      const pentShelf = kit.buildBookshelf('hotel_bed_301', false);
+      pentShelf.position.set(144.8, y3, 14.3);
+      pentShelf.rotation.y = -Math.PI * 0.5;
+      hotel3Grp.add(pentShelf);
+      addBox(hotel3Colliders, 144.8, 14.3, 0.55, 1.75);
+    }
 
     if (placeTub) {
       placeTub(hotel3Grp, hotel3Colliders, {
@@ -1440,7 +1483,37 @@
     barCounter.position.y = 1.08;
     const barBackShelf = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(0.45, 2.1, 2.8)), onyxMat);
     barBackShelf.position.set(1.45, 1.05, 0);
-    skyBarGrp.add(barBody, barCounter, barBackShelf);
+    // Cocktail shaker & brass ice bucket on Sky Bar counter
+    const shaker = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.055, 0.04, 0.24, 10)), stainlessMat);
+    shaker.position.set(0.18, 1.24, -0.45);
+    const iceBucket = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.12, 0.10, 0.22, 12)), brassMat);
+    iceBucket.position.set(0.15, 1.23, 0.55);
+    skyBarGrp.add(barBody, barCounter, barBackShelf, shaker, iceBucket);
+
+    // 3 tiers of colorful backlit spirits & champagne bottles on barBackShelf (batched InstancedMesh)
+    const botDummy = new THREE.Object3D();
+    const botGeo = keepGeo(new THREE.CylinderGeometry(0.045, 0.05, 0.26, 8));
+    const botMat = keepMat(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2, metalness: 0.15 }));
+    const botInst = new THREE.InstancedMesh(botGeo, botMat, 21);
+    const botCol = new THREE.Color();
+    let bi = 0;
+    [0.58, 1.12, 1.66].forEach(function (by, row) {
+      for (let col = 0; col < 7; col++) {
+        botDummy.position.set(1.36, by, -1.05 + col * 0.35);
+        botDummy.rotation.set(0, 0, 0);
+        botDummy.scale.set(1, row === 2 ? 1.15 : 1, 1);
+        botDummy.updateMatrix();
+        botInst.setMatrixAt(bi, botDummy.matrix);
+        botCol.setHex([0x3ca862, 0xd48d2a, 0xa82038, 0x56c5e6, 0xe8b954, 0x9b5de5, 0xf2f0e6][(col + row) % 7]);
+        botInst.setColorAt(bi, botCol);
+        bi++;
+      }
+    });
+    if (botInst.instanceColor) botInst.instanceColor.needsUpdate = true;
+    botInst.computeBoundingBox();
+    botInst.computeBoundingSphere();
+    skyBarGrp.add(botInst);
+
     [-1.1, 0, 1.1].forEach(function (bz) {
       const stool = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.24, 0.18, 0.72, 12)), crimsonVelvetMat);
       stool.position.set(-0.92, 0.36, bz);
@@ -1455,7 +1528,13 @@
 
     const skyLoungeTbl = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.65, 0.55, 0.68, 14)), onyxMat);
     skyLoungeTbl.position.set(149.0, y3 + 0.34, 14.6);
-    hotel3Grp.add(skyLoungeTbl);
+    const skyPlatter = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.26, 0.24, 0.04, 12)), brassMat);
+    skyPlatter.position.set(149.0, y3 + 0.70, 14.6);
+    const skyDrink1 = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.05, 0.03, 0.18, 8)), warmGlowMat);
+    skyDrink1.position.set(148.72, y3 + 0.77, 14.48);
+    const skyDrink2 = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.05, 0.03, 0.18, 8)), rosePetalMat);
+    skyDrink2.position.set(149.26, y3 + 0.77, 14.72);
+    hotel3Grp.add(skyLoungeTbl, skyPlatter, skyDrink1, skyDrink2);
     tagInteractable(skyLoungeTbl, 'hotel_skybar');
     addCircle(hotel3Colliders, 149.0, 14.6, 0.72);
 
@@ -1471,14 +1550,21 @@
       actions: [
         {
           id: 'skybar_sip',
-          label: 'Order Sunset Champagne & Macarons (₡28)',
-          hint: '+28 Fun, +16 Poise & +14 Food',
+          label: 'Order Sunset Champagne Flute & Macarons (₡28)',
+          hint: 'Carry champagne drink in hand · Sip overlooking the skyline (+28 Fun)',
           instant: true,
           onInstant: function (actCtx) {
-            if ((actCtx.game.money || 0) < 28) return actCtx.toast('Need ₡28 Crowns.');
-            actCtx.game.money -= 28;
-            if (window.CrownNeeds) window.CrownNeeds.applyBoost({ fun: 28, composure: 16, hunger: 14 });
-            actCtx.toast('Barman Hugo pours chilled Grand Cru overlooking Riviera Boulevard!');
+            if (actCtx.orderFood) {
+              actCtx.orderFood({
+                id: 'skybar_champagne_drink',
+                name: 'Grand Cru Sunset Champagne Flute',
+                cost: 28,
+                nutrition: 20,
+                fun: 28,
+                drinkHex: 0xfef08a,
+                mode: 'drink',
+              }, actCtx);
+            }
           },
         },
         {

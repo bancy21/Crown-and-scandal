@@ -902,6 +902,47 @@
       }
     }
 
+    const bedCoverRigs = Object.create(null);
+    const bedCoverList = [];
+
+    function setBedCoverState(bedId, nextState, instant) {
+      if (!bedId || !bedCoverRigs[bedId]) return false;
+      const rig = bedCoverRigs[bedId];
+      const st = nextState || 'closed';
+      rig.state = st;
+      if (st === 'opening') {
+        rig.targetRotX = 0.56;
+        rig.targetScaleY = 0.94;
+        rig.targetScaleZ = 0.88;
+        rig.targetY = 0.59;
+      } else if (st === 'unmade') {
+        rig.targetRotX = 0.28;
+        rig.targetScaleY = 0.96;
+        rig.targetScaleZ = 0.90;
+        rig.targetY = 0.57;
+      } else if (st === 'tucked') {
+        rig.targetRotX = 0.015;
+        rig.targetScaleY = 1.07;
+        rig.targetScaleZ = 1.0;
+        rig.targetY = 0.56;
+      } else {
+        rig.targetRotX = 0;
+        rig.targetScaleY = 1.0;
+        rig.targetScaleZ = 1.0;
+        rig.targetY = 0.56;
+      }
+      if (instant && rig.pivot) {
+        rig.curRotX = rig.targetRotX;
+        rig.curScaleY = rig.targetScaleY;
+        rig.curScaleZ = rig.targetScaleZ;
+        rig.curY = rig.targetY;
+        rig.pivot.rotation.x = rig.curRotX;
+        rig.pivot.scale.set(1, rig.curScaleY, rig.curScaleZ);
+        rig.pivot.position.y = rig.curY;
+      }
+      return true;
+    }
+
     // Helper: Place & Register Interactive Furniture cleanly across all 3 Palace Floors & 10 Cottages
     function placeBed(parent, colList, opts) {
       if (!kit) return;
@@ -921,6 +962,23 @@
       mesh.position.set(opts.x, opts.y, opts.z);
       mesh.rotation.y = opts.yaw || 0;
       parent.add(mesh);
+      if (mesh.userData && mesh.userData.coverPivot && opts.id) {
+        const rigObj = {
+          bedId: opts.id,
+          pivot: mesh.userData.coverPivot,
+          state: 'closed',
+          curRotX: 0,
+          targetRotX: 0,
+          curScaleY: 1,
+          targetScaleY: 1,
+          curScaleZ: 1,
+          targetScaleZ: 1,
+          curY: 0.56,
+          targetY: 0.56,
+        };
+        bedCoverRigs[opts.id] = rigObj;
+        bedCoverList.push(rigObj);
+      }
       tagInteractable(mesh, opts.id);
       if (colList) {
         const rotated = opts.yaw && Math.abs(Math.sin(opts.yaw)) > 0.5;
@@ -932,6 +990,8 @@
       // Align head precisely centered on the sculpted pillow (-0.36 * dBed) while lying smoothly inside hollow duvet
       const sleepLz = Math.min(dBed * 0.45, -dBed * 0.36 + 1.71);
       const sleepPos = localToWorld(opts.x, opts.z, opts.yaw || 0, 0, sleepLz);
+      const reclinePos = localToWorld(opts.x, opts.z, opts.yaw || 0, 0, -dBed * 0.16);
+      const jumpPos = localToWorld(opts.x, opts.z, opts.yaw || 0, 0, dBed * 0.18);
       const exitLx = typeof opts.exitSide === 'number' ? opts.exitSide : -(wBed * 0.5 + 0.62);
       const exitPos = localToWorld(opts.x, opts.z, opts.yaw || 0, exitLx, 0.25);
       const mattY = opts.y + 0.58;
@@ -949,8 +1009,9 @@
         actions: [
           {
             id: opts.id + '_sleep',
+            bedId: opts.id,
             label: 'Get In Bed & Sleep (' + opts.title + ')',
-            hint: '+14 Energy/s & +4 Poise/s',
+            hint: 'Pulls covers open, changes into pajamas & tucks in (+14 Energy/s)',
             pose: 'sleep',
             anchor: {
               x: sleepPos.x, y: mattY, z: sleepPos.z, yaw: opts.yaw || 0, rigOffsetY: 0.09,
@@ -961,8 +1022,9 @@
           },
           {
             id: opts.id + '_nap',
+            bedId: opts.id,
             label: 'Take Quick Nap',
-            hint: '+11 Energy/s',
+            hint: 'Pulls covers open & tucks in (+11 Energy/s)',
             pose: 'nap',
             anchor: {
               x: sleepPos.x, y: mattY, z: sleepPos.z, yaw: opts.yaw || 0, rigOffsetY: 0.09,
@@ -972,19 +1034,73 @@
             statusText: 'Napping comfortably in ' + opts.title + '...',
           },
           {
+            id: opts.id + '_make_bed',
+            bedId: opts.id,
+            label: 'Make Bed (Smooth & Tuck Covers)',
+            hint: 'Straighten pillows & neatly smooth duvet covers (+5 Poise)',
+            instant: true,
+            onInstant: function (ctx) {
+              setBedCoverState(opts.id, 'closed', false);
+              if (window.CrownNeeds) window.CrownNeeds.applyBoost({ composure: 5, fun: 2 });
+              if (window.CrownAudio) window.CrownAudio.playSelect();
+              if (ctx && ctx.toast) ctx.toast('Smoothed & made ' + opts.title + ' neatly! (+5 Poise)');
+            },
+          },
+          {
             id: opts.id + '_daydream',
+            bedId: opts.id,
             label: 'Lounge & Daydream Atop Covers',
             hint: '+8 Fun/s & +5 Energy/s',
             pose: 'daydream',
             anchor: {
-              x: sleepPos.x, y: mattY, z: sleepPos.z, yaw: opts.yaw || 0, rigOffsetY: 0.35,
+              x: reclinePos.x, y: mattY, z: reclinePos.z, yaw: opts.yaw || 0, rigOffsetY: 0.08,
               floorY: opts.y, exitX: exitPos.x, exitZ: exitPos.z, exitYaw: (opts.yaw || 0) - Math.PI * 0.5,
             },
             rates: { fun: 8, energy: 5, composure: 3 },
             statusText: 'Lounging atop ' + opts.title + '...',
           },
           {
+            id: opts.id + '_phone_bed',
+            bedId: opts.id,
+            label: 'Scroll Phone & Check Messages in Bed',
+            hint: '+11 Fun/s & +4 Poise/s',
+            pose: 'phone_bed',
+            anchor: {
+              x: sleepPos.x, y: mattY, z: sleepPos.z, yaw: opts.yaw || 0, rigOffsetY: 0.08,
+              floorY: opts.y, exitX: exitPos.x, exitZ: exitPos.z, exitYaw: (opts.yaw || 0) - Math.PI * 0.5,
+            },
+            rates: { fun: 11, composure: 4, energy: -1 },
+            statusText: 'Scrolling Crown Dispatch & messages cozily in bed...',
+          },
+          {
+            id: opts.id + '_wake_stretch',
+            bedId: opts.id,
+            label: 'Morning Wake-Up Stretch at Bed Edge',
+            hint: '+10 Energy/s & +8 Poise/s',
+            pose: 'wake_stretch',
+            anchor: {
+              x: exitPos.x, y: opts.y, z: exitPos.z, yaw: (opts.yaw || 0) - Math.PI * 0.5,
+              floorY: opts.y, exitX: exitPos.x, exitZ: exitPos.z, exitYaw: (opts.yaw || 0) - Math.PI * 0.5,
+            },
+            rates: { energy: 10, composure: 8, fun: 4 },
+            statusText: 'Stretching wide awake beside ' + opts.title + '...',
+          },
+          {
+            id: opts.id + '_jump_bed',
+            bedId: opts.id,
+            label: 'Bounce & Play on Bed',
+            hint: '+12 Fun/s & +2 Poise/s',
+            pose: 'jump_bed',
+            anchor: {
+              x: jumpPos.x, y: mattY, z: jumpPos.z, yaw: opts.yaw || 0, rigOffsetY: 0.42,
+              floorY: opts.y, exitX: exitPos.x, exitZ: exitPos.z, exitYaw: (opts.yaw || 0) - Math.PI * 0.5,
+            },
+            rates: { fun: 12, composure: 2, energy: -3 },
+            statusText: 'Bouncing happily on ' + opts.title + '!',
+          },
+          {
             id: opts.id + '_full',
+            bedId: opts.id,
             label: 'Sleep Until Morning (Rest 100%)',
             hint: 'Advance +6 hrs & fill Energy',
             instant: true,
@@ -993,6 +1109,7 @@
               if (ctx.game && ctx.game.world) ctx.game.world.hour = ((ctx.game.world.hour || 10) + 6) % 24;
               ctx.startPose({
                 pose: 'sleep',
+                bedId: opts.id,
                 label: 'Beauty Sleep',
                 statusText: 'Waking refreshed in ' + opts.title,
                 anchor: {
@@ -1082,6 +1199,18 @@
             },
             rates: { hygiene: 15, composure: 8 },
             statusText: 'Washing hands with rosewater soap...',
+          },
+          {
+            id: opts.id + '_brush_teeth',
+            label: 'Brush Teeth with Mint Paste',
+            hint: '+18 Hygiene/s & +10 Poise/s',
+            pose: 'brush_teeth',
+            anchor: {
+              x: standPos.x, y: opts.y, z: standPos.z, yaw: (opts.yaw || 0) + Math.PI,
+              floorY: opts.y, exitX: standPos.x, exitZ: standPos.z, exitYaw: (opts.yaw || 0) + Math.PI,
+            },
+            rates: { hygiene: 18, composure: 10 },
+            statusText: 'Brushing teeth cleanly at the mirror vanity...',
           },
         ],
       });
@@ -1801,6 +1930,45 @@
               rates: { hunger: 16, fun: 5 },
               statusText: 'Cooking rustic stew at ' + c.title + '...',
             },
+            {
+              id: 'cot_plate_' + (idx + 1),
+              label: 'Plate Homemade Stew & Carry to Table',
+              hint: 'Carry real 3D home meal plate to the cottage dining table (+50 Food)',
+              instant: true,
+              onInstant: function (actCtx) {
+                if (actCtx.orderFood) {
+                  actCtx.orderFood({
+                    id: 'cot_home_stew_' + (idx + 1),
+                    name: 'Homemade Cottage Stew & Honey Bread',
+                    cost: 0,
+                    nutrition: 50,
+                    fun: 14,
+                    plateHex: 0xd97706,
+                    drinkHex: 0x92400e,
+                    mode: 'home',
+                  }, actCtx);
+                }
+              },
+            },
+            {
+              id: 'cot_tea_' + (idx + 1),
+              label: 'Pour Warm Village Chamomile Tea',
+              hint: 'Carry warm mug in hand & sip at the table (+18 Food)',
+              instant: true,
+              onInstant: function (actCtx) {
+                if (actCtx.orderFood) {
+                  actCtx.orderFood({
+                    id: 'cot_tea_mug_' + (idx + 1),
+                    name: 'Warm Chamomile Honey Tea',
+                    cost: 0,
+                    nutrition: 18,
+                    fun: 14,
+                    drinkHex: 0xfacc15,
+                    mode: 'drink',
+                  }, actCtx);
+                }
+              },
+            },
           ],
         });
 
@@ -2421,6 +2589,92 @@
         ],
       });
 
+      // North-East Alcove: Royal Palace Laundry Room (Washer, Dryer, Wicker Hamper & Folding Drying Rack)
+      const laundGrp = new THREE.Group();
+      laundGrp.position.set(sx + 2.15, 0.08, sz - 2.65);
+      const apWhiteMat = kit.keepMat(new THREE.MeshStandardMaterial({ color: 0xf7f5f0, roughness: 0.28, metalness: 0.1 }));
+      const drumGlassMat = kit.keepMat(new THREE.MeshStandardMaterial({ color: 0x1e2c3a, roughness: 0.14, metalness: 0.45 }));
+      const wickerMat = kit.keepMat(new THREE.MeshStandardMaterial({ color: 0xb78b56, roughness: 0.85 }));
+      [-0.52, 0.52].forEach(function (ax) {
+        const cab = new THREE.Mesh(kit.g.box1, apWhiteMat);
+        cab.scale.set(0.86, 1.02, 0.72);
+        cab.position.set(ax, 0.51, 0);
+        laundGrp.add(cab);
+        const rim = new THREE.Mesh(kit.g.cyl1, kit.palette.gold || apWhiteMat);
+        rim.rotation.x = Math.PI * 0.5;
+        rim.scale.set(0.28, 0.05, 0.28);
+        rim.position.set(ax, 0.46, 0.36);
+        rim.castShadow = false;
+        laundGrp.add(rim);
+        const glass = new THREE.Mesh(kit.g.cyl1, drumGlassMat);
+        glass.rotation.x = Math.PI * 0.5;
+        glass.scale.set(0.22, 0.06, 0.22);
+        glass.position.set(ax, 0.46, 0.37);
+        glass.castShadow = false;
+        laundGrp.add(glass);
+        const dial = new THREE.Mesh(kit.g.cyl1, kit.palette.gold || apWhiteMat);
+        dial.rotation.x = Math.PI * 0.5;
+        dial.scale.set(0.055, 0.04, 0.055);
+        dial.position.set(ax - 0.24, 0.88, 0.37);
+        dial.castShadow = false;
+        laundGrp.add(dial);
+      });
+      // Wicker laundry hamper filled with cream linens
+      const hamper = new THREE.Mesh(kit.g.cyl1, wickerMat);
+      hamper.scale.set(0.28, 0.62, 0.28);
+      hamper.position.set(-1.26, 0.31, 0.08);
+      laundGrp.add(hamper);
+      const hamperLinen = new THREE.Mesh(kit.g.sphere1, kit.palette.fabricColors.champagne || apWhiteMat);
+      hamperLinen.scale.set(0.24, 0.14, 0.24);
+      hamperLinen.position.set(-1.26, 0.63, 0.08);
+      hamperLinen.castShadow = false;
+      laundGrp.add(hamperLinen);
+      // Wood A-frame drying rack with pressed linen drape
+      const rackStand = new THREE.Mesh(kit.g.box1, kit.palette.woodDark || wickerMat);
+      rackStand.scale.set(0.68, 1.05, 0.06);
+      rackStand.position.set(1.38, 0.52, 0.1);
+      laundGrp.add(rackStand);
+      const rackSheet = new THREE.Mesh(kit.g.box1, kit.palette.fabricColors.rose || apWhiteMat);
+      rackSheet.scale.set(0.54, 0.72, 0.09);
+      rackSheet.position.set(1.38, 0.64, 0.1);
+      rackSheet.castShadow = false;
+      laundGrp.add(rackSheet);
+      wingGrp.add(laundGrp);
+      tagInteractable(laundGrp, 'palace_laundry');
+      addBox(sharedColliders, sx + 2.15, sz - 2.65, 3.2, 0.78);
+
+      registerSpot({
+        id: 'palace_laundry',
+        title: 'Palace Laundry & Linen Care Alcove',
+        floor: 0,
+        category: 'living',
+        shortcut: true,
+        x: sx + 2.15, y: 0.08, z: sz - 1.65,
+        radius: 3.4,
+        actions: [
+          {
+            id: 'laundry_wash_cycle',
+            label: 'Carry Hamper & Run Silk Wash Cycle',
+            hint: '+10 Hygiene/s & +10 Poise/s',
+            pose: 'operate_washer',
+            anchor: { x: sx + 2.15, y: 0.08, z: sz - 1.85, yaw: Math.PI, floorY: 0.08, exitX: sx + 1.8, exitZ: sz - 1.15, exitYaw: 0 },
+            rates: { hygiene: 10, composure: 10, fun: 4 },
+            statusText: 'Sorting hamper linens and loading the royal washer...',
+          },
+          {
+            id: 'laundry_finish_fold',
+            label: 'Fold Fresh Linens & Earn Staff Stipend (+₡45)',
+            hint: '+16 Hygiene, +14 Poise & +₡45',
+            instant: true,
+            onInstant: function (ctx) {
+              if (ctx.game) ctx.game.money = (ctx.game.money || 0) + 45;
+              if (window.CrownNeeds) window.CrownNeeds.applyBoost({ hygiene: 16, composure: 14, fun: 6 });
+              ctx.toast('Freshly pressed castle linens folded! (+₡45 & +16 Hygiene)');
+            },
+          },
+        ],
+      });
+
       registerSpot({
         id: 'palace_security_office',
         title: 'Palace Staff Office & Security Command',
@@ -2877,6 +3131,45 @@
             id: 'cook_royal', label: 'Simmer Royal Soup & Pastries', hint: '+18 Food/s & +8 Fun/s', pose: 'cook',
             anchor: { x: -16.2, y: 0.67, z: -36.25, yaw: Math.PI, floorY: 0.65, exitX: -16.2, exitZ: -35.8, exitYaw: Math.PI },
             rates: { hunger: 18, fun: 8, composure: 4 }, statusText: 'Cooking delicate French cuisine in the Royal Kitchen...',
+          },
+          {
+            id: 'plate_royal_home_meal',
+            label: 'Plate Gourmet Brioche & Roast to Banquet Table',
+            hint: 'Carry real 3D gourmet plate to the Royal Banquet Table (+58 Food)',
+            instant: true,
+            onInstant: function (actCtx) {
+              if (actCtx.orderFood) {
+                actCtx.orderFood({
+                  id: 'palace_home_feast',
+                  name: 'Truffle Roast & Fresh Palace Brioche',
+                  cost: 0,
+                  nutrition: 58,
+                  fun: 18,
+                  plateHex: 0xc2410c,
+                  drinkHex: 0xbe123c,
+                  mode: 'home',
+                }, actCtx);
+              }
+            },
+          },
+          {
+            id: 'pour_royal_tea',
+            label: 'Pour Darjeeling Rose Tea Service',
+            hint: 'Carry warm tea mug anywhere inside the Palace (+18 Food)',
+            instant: true,
+            onInstant: function (actCtx) {
+              if (actCtx.orderFood) {
+                actCtx.orderFood({
+                  id: 'palace_darjeeling_tea',
+                  name: 'Darjeeling Rose Tea',
+                  cost: 0,
+                  nutrition: 18,
+                  fun: 16,
+                  drinkHex: 0xfb7185,
+                  mode: 'drink',
+                }, actCtx);
+              }
+            },
           },
         ],
       });
@@ -3602,6 +3895,26 @@
       if (showerSpray.visible) {
         showerSpray.rotation.y = elapsedSec * 6.0;
       }
+      for (let bi = 0; bi < bedCoverList.length; bi++) {
+        const cr = bedCoverList[bi];
+        if (!cr || !cr.pivot) continue;
+        const breathLift = cr.state === 'tucked' ? Math.sin(elapsedSec * 1.45 + bi) * 0.015 : 0;
+        const tRot = cr.targetRotX + breathLift;
+        if (
+          Math.abs(cr.curRotX - tRot) > 0.001 ||
+          Math.abs(cr.curScaleY - cr.targetScaleY) > 0.001 ||
+          Math.abs(cr.curScaleZ - cr.targetScaleZ) > 0.001 ||
+          Math.abs(cr.curY - cr.targetY) > 0.001
+        ) {
+          cr.curRotX += (tRot - cr.curRotX) * 0.14;
+          cr.curScaleY += (cr.targetScaleY - cr.curScaleY) * 0.14;
+          cr.curScaleZ += (cr.targetScaleZ - cr.curScaleZ) * 0.14;
+          cr.curY += (cr.targetY - cr.curY) * 0.14;
+          cr.pivot.rotation.x = cr.curRotX;
+          cr.pivot.scale.set(1, cr.curScaleY, cr.curScaleZ);
+          cr.pivot.position.y = cr.curY;
+        }
+      }
       const waveAmp = oceanMod && oceanMod.weatherState ? oceanMod.weatherState.waveAmp : 1.0;
       const activeBoat = activeTransport && activeTransport.kind === 'boat' ? activeTransport.entity : null;
       for (let bi = 0; bi < boatsList.length; bi++) {
@@ -3749,6 +4062,8 @@
       hospital: townMod && townMod.hospital ? townMod.hospital : null,
       toggleDoor: townMod && townMod.toggleDoor,
       setShowerActive: setShowerActive,
+      setBedCoverState: setBedCoverState,
+      getBedCoverState: function (id) { return bedCoverRigs[id] ? bedCoverRigs[id].state : 'closed'; },
       update: update,
       dispose: dispose,
     };

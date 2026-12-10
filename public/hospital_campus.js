@@ -211,7 +211,7 @@
       }
 
       // Instanced ceiling lighting strips for corridor + rooms (1 draw call!)
-      addInstBoxes(intStatic, M.warmGlowMat, [
+      addInstBoxes(cfg.ceilingGrp || intStatic, M.warmGlowMat, [
         { x: cx - 7.5, y: y + 3.05, z: cz, sx: 5.0, sy: 0.05, sz: 0.36 },
         { x: cx + 7.5, y: y + 3.05, z: cz, sx: 5.0, sy: 0.05, sz: 0.36 },
         { x: cx, y: y + 3.05, z: cz + 4.5, sx: 0.36, sy: 0.05, sz: 6.0 },
@@ -235,7 +235,9 @@
       const roofGrp = new THREE.Group();
       const intGrp = new THREE.Group();
       const intStatic = new THREE.Group();
-      intGrp.add(intStatic);
+      const ceilingGrp = new THREE.Group();
+      ceilingGrp.userData.noMerge = true;
+      intGrp.add(intStatic, ceilingGrp);
       intGrp.userData.noMerge = true;
       intGrp.userData.noFreeze = true;
       shellGrp.userData.noMerge = true;
@@ -289,6 +291,7 @@
       // -----------------------------------------------------------
       if (b.id === 'b2_cancer') {
         buildStandardCampusPartitions(b, intStatic, cols, y, roomWallH, {
+          ceilingGrp: ceilingGrp,
           northWallMat: M.mriShieldMat,
           signs: [
             { en: 'RADIATION LINAC BUNKER', kr: '방사선치료실', x: b.cx - 8.0, z: b.cz - 1.84 },
@@ -343,20 +346,37 @@
         const spot = {
           id: 'sr_b2_cancer_spot', title: 'Building 2 · Seoul Royal Cancer Centre', floor: 0, category: 'town',
           x: b.cx, y: y, z: b.cz + 1.5, radius: 4.5,
-          actions: [{
-            id: 'b2_cancer_rounds', label: 'Visit Cancer Centre, LINAC & Infusion Lounge (+₡160)', hint: '+₡160 Crowns, +18 Poise & +3 Clout', instant: true,
-            onInstant: function (actCtx) {
-              actCtx.game.money = (actCtx.game.money || 0) + 160;
-              if (window.CrownNeeds) window.CrownNeeds.applyBoost({ composure: 18, energy: 25 });
-              recordDispatchGossip(actCtx, 'Patron of Hope: Princess visits patients at Seoul Royal Cancer Centre!', 3, 0);
-              actCtx.toast('Cancer Centre Infusion & Oncology Pharmacy supported! (+₡160)');
+          actions: [
+            {
+              id: 'b2_linac_sim', label: 'Operate Radiation LINAC & Tumour Board Console', hint: '+14 Poise/s & +8 Fun/s · Advances Oncology Pharmacist / Physician career', pose: 'work_operate',
+              anchor: { x: b.cx - 5.2, y: y, z: b.cz - 3.6, yaw: Math.PI, floorY: y, exitX: b.cx - 4.0, exitZ: b.cz - 2.6, exitYaw: 0 },
+              rates: { composure: 14, fun: 8 },
+              statusText: 'Calibrating LINAC Radiation Beam & Oncology Treatment Plan...',
+              careerTask: 'onco_mix',
             },
-          }],
+            {
+              id: 'b2_counsel_sit', label: 'Rest in Cancer Centre Family Counselling Lounge', hint: '+16 Poise/s & +10 Energy/s', pose: 'sofa',
+              anchor: { x: b.cx + 6.8, y: y + 0.42, z: b.cz + 6.4, yaw: 0, rigOffsetY: -0.46, floorY: y + 0.42, exitX: b.cx + 4.8, exitZ: b.cz + 5.2, exitYaw: 0 },
+              rates: { composure: 16, energy: 10 },
+              statusText: 'Supporting families in the Seoul Royal Cancer Centre lounge...',
+            },
+            {
+              id: 'b2_cancer_rounds', label: 'Visit Cancer Centre, LINAC & Infusion Lounge (+₡160)', hint: '+₡160 Crowns, +18 Poise & +3 Clout', instant: true,
+              careerTask: 'onco_mix',
+              onInstant: function (actCtx) {
+                actCtx.game.money = (actCtx.game.money || 0) + 160;
+                if (window.CrownNeeds) window.CrownNeeds.applyBoost({ composure: 18, energy: 25 });
+                recordDispatchGossip(actCtx, 'Patron of Hope: Princess visits patients at Seoul Royal Cancer Centre!', 3, 0);
+                actCtx.toast('Cancer Centre Infusion & Oncology Pharmacy supported! (+₡160)');
+              },
+            },
+          ],
         };
         registerSpot(spot);
         townDirectory.push(spot);
       } else if (b.id === 'b3_children') {
         buildStandardCampusPartitions(b, intStatic, cols, y, roomWallH, {
+          ceilingGrp: ceilingGrp,
           hasDoorN: true,
           northWallMat: M.pastelSkyMat,
           southWallMat: M.pastelMintMat,
@@ -409,20 +429,38 @@
         const spot = {
           id: 'sr_b3_children_spot', title: 'Building 3 · Seoul Royal Children’s Hospital', floor: 0, category: 'town',
           x: b.cx, y: y, z: b.cz + 1.5, radius: 4.5,
-          actions: [{
-            id: 'b3_children_play', label: 'Lead Paediatric Healing & Toy Gift Event (+₡150)', hint: '+30 Fun, +20 Poise & +3 Clout', instant: true,
-            onInstant: function (actCtx) {
-              actCtx.game.money = (actCtx.game.money || 0) + 150;
-              if (window.CrownNeeds) window.CrownNeeds.applyBoost({ fun: 30, composure: 20 });
-              recordDispatchGossip(actCtx, 'Beloved Princess delights families inside Seoul Royal Children’s Hospital!', 3, 0);
-              actCtx.toast('Children’s Hospital playroom & paediatric NICU supported! (+₡150)');
+          actions: [
+            {
+              id: 'b3_read_kids', label: 'Sit at Playroom Table & Read Storybooks', hint: '+20 Fun/s & +12 Poise/s · Advances Paediatric Charity career', pose: 'sit_read',
+              anchor: { x: b.cx - 5.4, y: y + 0.34, z: b.cz + 6.0, yaw: -Math.PI * 0.5, rigOffsetY: -0.45, floorY: y + 0.34, exitX: b.cx - 4.8, exitZ: b.cz + 4.4, exitYaw: 0 },
+              rates: { fun: 20, composure: 12 },
+              statusText: 'Reading illustrated storybooks in the Children’s Playroom...',
+              careerTask: 'paed_charity',
             },
-          }],
+            {
+              id: 'b3_nicu_watch', label: 'Check Paediatric NICU Incubators & Vitals', hint: '+14 Poise/s & +8 Fun/s', pose: 'work_examine',
+              anchor: { x: b.cx + 7.5, y: y, z: b.cz - 4.9, yaw: Math.PI, floorY: y, exitX: b.cx + 6.2, exitZ: b.cz - 3.6, exitYaw: 0 },
+              rates: { composure: 14, fun: 8 },
+              statusText: 'Checking neonatal incubator warmth and telemetry...',
+              careerTask: 'maternity_tour',
+            },
+            {
+              id: 'b3_children_play', label: 'Lead Paediatric Healing & Toy Gift Event (+₡150)', hint: '+30 Fun, +20 Poise & +3 Clout', instant: true,
+              careerTask: 'paed_charity',
+              onInstant: function (actCtx) {
+                actCtx.game.money = (actCtx.game.money || 0) + 150;
+                if (window.CrownNeeds) window.CrownNeeds.applyBoost({ fun: 30, composure: 20 });
+                recordDispatchGossip(actCtx, 'Beloved Princess delights families inside Seoul Royal Children’s Hospital!', 3, 0);
+                actCtx.toast('Children’s Hospital playroom & paediatric NICU supported! (+₡150)');
+              },
+            },
+          ],
         };
         registerSpot(spot);
         townDirectory.push(spot);
       } else if (b.id === 'b4_women') {
         buildStandardCampusPartitions(b, intStatic, cols, y, roomWallH, {
+          ceilingGrp: ceilingGrp,
           southWallMat: M.pastelPinkMat,
           signs: [
             { en: 'IVF & EMBRYOLOGY LAB', kr: '난임시술 · 배아연구실', x: b.cx - 8.0, z: b.cz - 1.84 },
@@ -470,14 +508,30 @@
         const spot = {
           id: 'sr_b4_women_spot', title: 'Building 4 · Women’s, Maternity & Fertility Hospital', floor: 0, category: 'town',
           x: b.cx, y: y, z: b.cz + 1.2, radius: 4.5,
-          actions: [{
-            id: 'b4_women_visit', label: 'Tour Maternity Suites, IVF Lab & Breast Health (+₡150)', hint: '+₡150 Crowns, +20 Poise & +25 Energy', instant: true,
-            onInstant: function (actCtx) {
-              actCtx.game.money = (actCtx.game.money || 0) + 150;
-              if (window.CrownNeeds) window.CrownNeeds.applyBoost({ composure: 20, energy: 25 });
-              actCtx.toast('Women’s & Maternity Hospital wellness & IVF centres inspected! (+₡150)');
+          actions: [
+            {
+              id: 'b4_ultrasound_exam', label: 'Perform Prenatal Ultrasound & OB Exam', hint: '+16 Poise/s & +8 Fun/s · Advances Maternity & NICU career', pose: 'work_examine',
+              anchor: { x: b.cx + 0.8, y: y, z: b.cz - 5.2, yaw: Math.PI, floorY: y, exitX: b.cx, exitZ: b.cz - 3.2, exitYaw: 0 },
+              rates: { composure: 16, fun: 8 },
+              statusText: 'Reviewing 4D prenatal ultrasound imaging...',
+              careerTask: 'maternity_tour',
             },
-          }],
+            {
+              id: 'b4_ivf_bench', label: 'Inspect IVF Embryology Clean Bench', hint: '+14 Poise/s & +10 Fun/s', pose: 'work_operate',
+              anchor: { x: b.cx - 8.0, y: y, z: b.cz - 5.4, yaw: Math.PI, floorY: y, exitX: b.cx - 7.8, exitZ: b.cz - 3.4, exitYaw: 0 },
+              rates: { composure: 14, fun: 10 },
+              statusText: 'Inspecting embryology cleanroom microscope station...',
+            },
+            {
+              id: 'b4_women_visit', label: 'Tour Maternity Suites, IVF Lab & Breast Health (+₡150)', hint: '+₡150 Crowns, +20 Poise & +25 Energy', instant: true,
+              careerTask: 'maternity_tour',
+              onInstant: function (actCtx) {
+                actCtx.game.money = (actCtx.game.money || 0) + 150;
+                if (window.CrownNeeds) window.CrownNeeds.applyBoost({ composure: 20, energy: 25 });
+                actCtx.toast('Women’s & Maternity Hospital wellness & IVF centres inspected! (+₡150)');
+              },
+            },
+          ],
         };
         registerSpot(spot);
         townDirectory.push(spot);
@@ -494,7 +548,7 @@
         floorsApi.placeSign(intStatic, 'CLINICAL SIMULATION WARD', '임상술기 시뮬레이션실', b.cx - 8.0, y + 2.55, b.cz + 1.84, Math.PI, b.accent, '#f5d896', 2.6, 0.44);
         floorsApi.placeSign(intStatic, 'ANATOMY & PATHOLOGY LAB', '해부 · 병리실습실', b.cx + 8.0, y + 2.55, b.cz + 1.84, Math.PI, b.accent, '#f5d896', 2.6, 0.44);
 
-        addInstBoxes(intStatic, M.warmGlowMat, [
+        addInstBoxes(ceilingGrp, M.warmGlowMat, [
           { x: b.cx - 7.5, y: y + 3.05, z: b.cz, sx: 5.0, sy: 0.05, sz: 0.36 },
           { x: b.cx + 7.5, y: y + 3.05, z: b.cz, sx: 5.0, sy: 0.05, sz: 0.36 },
           { x: b.cx - 6.0, y: y + 3.05, z: b.cz - 6.0, sx: 5.5, sy: 0.05, sz: 0.36 },
@@ -506,49 +560,130 @@
         // Tiered Lecture Podium & Stepped Desk Rows (NW Hall)
         addM(intStatic, unitBox, M.walnutMat, 5.4, 0.95, 1.0, b.cx - 6.0, y + 0.475, b.cz - 8.2);
         addBoxCol(cols, b.cx - 6.0, b.cz - 8.2, 5.5, 1.1);
+        // Illuminated Lecture Projection Screen on North Wall
+        addM(intStatic, unitBox, M.darkSlateMat, 4.4, 1.65, 0.10, b.cx - 6.0, y + 1.85, b.cz - 9.65);
+        addM(intStatic, unitBox, M.icuScreenMat, 4.1, 1.42, 0.12, b.cx - 6.0, y + 1.85, b.cz - 9.62);
         [-6.2, -4.4].forEach(function (rz) {
           addM(intStatic, unitBox, M.oakMat, 7.6, 0.74, 0.78, b.cx - 6.0, y + 0.37, b.cz + rz);
           addBoxCol(cols, b.cx - 6.0, b.cz + rz, 7.7, 0.88);
         });
 
-        // Medical Library Bookstacks & Reading Table (NE Hall)
+        // Medical Library Bookstacks & Study Reading Table (NE Hall)
         [-8.0, -5.2].forEach(function (bz2) {
           addM(intStatic, unitBox, M.walnutMat, 5.2, 2.25, 0.55, b.cx + 6.2, y + 1.125, b.cz + bz2);
           addBoxCol(cols, b.cx + 6.2, b.cz + bz2, 5.3, 0.65);
         });
+        addM(intStatic, unitBox, M.oakMat, 2.8, 0.74, 1.05, b.cx + 6.2, y + 0.37, b.cz - 6.6);
+        addBoxCol(cols, b.cx + 6.2, b.cz - 6.6, 2.9, 1.15);
 
         // Student Commons Podium & Lounge
         addSofaSet(intStatic, cols, b.cx, y, b.cz + 6.4, M.creamFabricMat);
 
-        // SW: Clinical Simulation Ward
+        // SW: Clinical Simulation Ward (Bed + Crash Cart + IV Pole + Supply Cabinet)
         const simBed = floorsApi.buildKoreanBed({ noGuardian: true });
         simBed.position.set(b.cx - 8.0, y, b.cz + 6.4);
         intGrp.add(simBed);
         addBoxCol(cols, b.cx - 8.0, b.cz + 6.4, 1.4, 2.2);
+        addM(intStatic, unitBox, M.erRedMat, 0.85, 0.92, 0.55, b.cx - 10.2, y + 0.46, b.cz + 6.4);
+        addM(intStatic, unitBox, M.ivoryMat, 1.6, 1.95, 0.52, b.cx - 8.0, y + 0.975, b.cz + 9.2);
+        addBoxCol(cols, b.cx - 10.2, b.cz + 6.4, 0.95, 0.65);
+        addBoxCol(cols, b.cx - 8.0, b.cz + 9.2, 1.7, 0.62);
 
-        // SE: Anatomy & Pathology Lab
+        // SE: Anatomy & Pathology Lab (Lab Bench + Specimen Supply Cabinet)
         const anatLab = floorsApi.buildLabBench();
         anatLab.position.set(b.cx + 8.0, y, b.cz + 6.4);
         intGrp.add(anatLab);
         addBoxCol(cols, b.cx + 8.0, b.cz + 6.4, 2.3, 0.9);
+        addM(intStatic, unitBox, M.ivoryMat, 2.0, 1.95, 0.52, b.cx + 8.0, y + 0.975, b.cz + 9.2);
+        addBoxCol(cols, b.cx + 8.0, b.cz + 9.2, 2.1, 0.62);
+
+        // Batched InstancedMesh Props across Lecture Theatre, Library, Clinical Sim & Anatomy Lab
+        const b5Props = [];
+        // Lecture laptops, glowing screens & textbooks along rows (-6.2, -4.4)
+        [-6.2, -4.4].forEach(function (rz) {
+          for (let lx = -8.6; lx <= -3.4; lx += 1.3) {
+            b5Props.push({ m: M.chromeMat, x: b.cx + lx, y: y + 0.76, z: b.cz + rz, sx: 0.30, sy: 0.02, sz: 0.22 });
+            b5Props.push({ m: M.icuScreenMat, x: b.cx + lx, y: y + 0.86, z: b.cz + rz - 0.10, sx: 0.28, sy: 0.20, sz: 0.02 });
+            b5Props.push({ m: M.medicalBlueMat, x: b.cx + lx + 0.28, y: y + 0.76, z: b.cz + rz + 0.04, sx: 0.20, sy: 0.04, sz: 0.24 });
+          }
+        });
+        // Medical Library books on stacks (-8.0, -5.2) + study lamps & books on reading table (-6.6)
+        [-8.0, -5.2].forEach(function (bz2) {
+          for (let bx = 4.0; bx <= 8.4; bx += 0.26) {
+            b5Props.push({ m: bx % 0.52 < 0.26 ? M.erRedMat : M.medicalBlueMat, x: b.cx + bx, y: y + 2.38, z: b.cz + bz2, sx: 0.14, sy: 0.26, sz: 0.28 });
+          }
+        });
+        [5.4, 6.2, 7.0].forEach(function (tx, ti) {
+          b5Props.push({ m: ti === 1 ? M.erRedMat : M.medicalBlueMat, x: b.cx + tx, y: y + 0.77, z: b.cz - 6.55, sx: 0.26, sy: 0.05, sz: 0.20 });
+          b5Props.push({ m: M.champagneMat, x: b.cx + tx, y: y + 0.90, z: b.cz - 6.80, sx: 0.10, sy: 0.24, sz: 0.10 });
+        });
+        // Clinical Sim & Anatomy specimens
+        b5Props.push(
+          { m: M.porcelainMat, x: b.cx - 10.2, y: y + 0.96, z: b.cz + 6.4, sx: 0.36, sy: 0.10, sz: 0.26 },
+          { m: M.medicalBlueMat, x: b.cx - 8.2, y: y + 2.02, z: b.cz + 9.2, sx: 0.42, sy: 0.16, sz: 0.32 },
+          { m: M.icuScreenMat, x: b.cx + 7.4, y: y + 1.04, z: b.cz + 6.4, sx: 0.22, sy: 0.20, sz: 0.18 },
+          { m: M.pastelMintMat, x: b.cx + 8.3, y: y + 1.02, z: b.cz + 6.4, sx: 0.16, sy: 0.22, sz: 0.16 },
+          { m: M.pastelSkyMat, x: b.cx + 8.7, y: y + 1.02, z: b.cz + 6.4, sx: 0.14, sy: 0.20, sz: 0.14 }
+        );
+        // Group props by material into InstancedMeshes
+        const b5ByMat = new Map();
+        b5Props.forEach(function (p) {
+          let arr = b5ByMat.get(p.m);
+          if (!arr) { arr = []; b5ByMat.set(p.m, arr); }
+          arr.push(p);
+        });
+        b5ByMat.forEach(function (list, mat) {
+          addInstBoxes(intGrp, mat, list);
+        });
+
+        tagInteractable(simBed, 'sr_b5_sim_ward');
+        registerSpot({
+          id: 'sr_b5_sim_ward', title: 'Building 5 · Clinical Simulation Ward & Anatomy Lab', floor: 0, category: 'schools',
+          x: b.cx - 8.0, y: y, z: b.cz + 4.2, radius: 3.8,
+          actions: [{
+            id: 'b5_clinical_sim', label: 'Practice Bedside Triage & OSCE Exam on Sim Bed', hint: '+16 Poise/s & +10 Fun/s · Advances Academic career', pose: 'work_examine',
+            anchor: { x: b.cx - 6.9, y: y, z: b.cz + 6.4, yaw: -Math.PI * 0.5, floorY: y, exitX: b.cx - 5.6, exitZ: b.cz + 4.2, exitYaw: 0 },
+            rates: { composure: 16, fun: 10 },
+            statusText: 'Demonstrating bedside OSCE diagnostic exam in the Sim Ward...',
+            careerTask: 'med_lecture',
+          }],
+        });
 
         const spot = {
           id: 'sr_b5_college_spot', title: 'Building 5 · Seoul Royal College of Medicine', floor: 0, category: 'schools',
           x: b.cx, y: y, z: b.cz + 1.5, radius: 4.5,
-          actions: [{
-            id: 'b5_med_lecture', label: 'Deliver Keynote Lecture & Clinical Sim Demo (+₡170)', hint: '+₡170 Crowns, +25 Poise & +4 Clout', instant: true,
-            onInstant: function (actCtx) {
-              actCtx.game.money = (actCtx.game.money || 0) + 170;
-              if (window.CrownNeeds) window.CrownNeeds.applyBoost({ composure: 25, fun: 12 });
-              recordDispatchGossip(actCtx, 'Medical Scholars applaud Royal Heiress lecture at Seoul Royal College of Medicine!', 4, 0);
-              actCtx.toast('Medical lecture & clinical skills simulation acclaimed! (+₡170)');
+          actions: [
+            {
+              id: 'b5_deliver_lecture_anim', label: 'Step Up to Podium & Teach Medical Lecture', hint: '+18 Poise/s & +10 Fun/s · Advances Professor career', pose: 'converse',
+              anchor: { x: b.cx - 6.0, y: y, z: b.cz - 7.1, yaw: 0, floorY: y, exitX: b.cx - 6.0, exitZ: b.cz - 3.0, exitYaw: 0 },
+              rates: { composure: 18, fun: 10 },
+              statusText: 'Addressing medical scholars in the Lecture Theatre...',
+              careerTask: 'med_lecture',
             },
-          }],
+            {
+              id: 'b5_library_study', label: 'Sit at Medical Library Desk & Research Journals', hint: '+16 Poise/s & +8 Fun/s', pose: 'sit_read',
+              anchor: { x: b.cx + 6.2, y: y + 0.42, z: b.cz - 5.9, yaw: Math.PI, rigOffsetY: -0.45, floorY: y + 0.42, exitX: b.cx + 5.8, exitZ: b.cz - 3.2, exitYaw: 0 },
+              rates: { composure: 16, fun: 8 },
+              statusText: 'Studying clinical journals inside the Medical Library...',
+              careerTask: 'med_lecture',
+            },
+            {
+              id: 'b5_med_lecture', label: 'Deliver Keynote Lecture & Clinical Sim Demo (+₡170)', hint: '+₡170 Crowns, +25 Poise & +4 Clout', instant: true,
+              careerTask: 'med_lecture',
+              onInstant: function (actCtx) {
+                actCtx.game.money = (actCtx.game.money || 0) + 170;
+                if (window.CrownNeeds) window.CrownNeeds.applyBoost({ composure: 25, fun: 12 });
+                recordDispatchGossip(actCtx, 'Medical Scholars applaud Royal Heiress lecture at Seoul Royal College of Medicine!', 4, 0);
+                actCtx.toast('Medical lecture & clinical skills simulation acclaimed! (+₡170)');
+              },
+            },
+          ],
         };
         registerSpot(spot);
         townDirectory.push(spot);
       } else if (b.id === 'b6_research') {
         buildStandardCampusPartitions(b, intStatic, cols, y, roomWallH, {
+          ceilingGrp: ceilingGrp,
           hasDoorN: true,
           northWallMat: M.tileWallMat,
           southWallMat: M.mriShieldMat,
@@ -595,19 +730,37 @@
         const spot = {
           id: 'sr_b6_research_spot', title: 'Building 6 · Research & Innovation Centre', floor: 0, category: 'town',
           x: b.cx, y: y, z: b.cz + 0.5, radius: 4.5,
-          actions: [{
-            id: 'b6_ai_robotics', label: 'Test Surgical AI & Genetics Innovation (+₡180)', hint: '+₡180 Crowns, +18 Poise & +16 Fun', instant: true,
-            onInstant: function (actCtx) {
-              actCtx.game.money = (actCtx.game.money || 0) + 180;
-              if (window.CrownNeeds) window.CrownNeeds.applyBoost({ composure: 18, fun: 16 });
-              actCtx.toast('Medical Robotics & Genomics innovation breakthrough funded! (+₡180)');
+          actions: [
+            {
+              id: 'b6_genomics_pipette', label: 'Run Genomics Wet-Lab & PCR Assay', hint: '+16 Poise/s & +12 Fun/s · Advances Scientist career', pose: 'work_operate',
+              anchor: { x: b.cx - 7.8, y: y, z: b.cz - 5.1, yaw: Math.PI, floorY: y, exitX: b.cx - 7.6, exitZ: b.cz - 3.2, exitYaw: 0 },
+              rates: { composure: 16, fun: 12 },
+              statusText: 'Analysing sequencing data in the Genomics Wet Lab...',
+              careerTask: 'genomics_lab',
             },
-          }],
+            {
+              id: 'b6_robotics_test', label: 'Operate AI Surgical Robotics Testbed', hint: '+16 Poise/s & +14 Fun/s · Advances Scientist career', pose: 'work_operate',
+              anchor: { x: b.cx + 9.2, y: y, z: b.cz - 6.0, yaw: Math.PI * 0.5, floorY: y, exitX: b.cx + 7.2, exitZ: b.cz - 3.2, exitYaw: 0 },
+              rates: { composure: 16, fun: 14 },
+              statusText: 'Testing micro-precision surgical AI robotics...',
+              careerTask: 'genomics_lab',
+            },
+            {
+              id: 'b6_ai_robotics', label: 'Test Surgical AI & Genetics Innovation (+₡180)', hint: '+₡180 Crowns, +18 Poise & +16 Fun', instant: true,
+              careerTask: 'genomics_lab',
+              onInstant: function (actCtx) {
+                actCtx.game.money = (actCtx.game.money || 0) + 180;
+                if (window.CrownNeeds) window.CrownNeeds.applyBoost({ composure: 18, fun: 16 });
+                actCtx.toast('Medical Robotics & Genomics innovation breakthrough funded! (+₡180)');
+              },
+            },
+          ],
         };
         registerSpot(spot);
         townDirectory.push(spot);
       } else if (b.id === 'b7_outpatient') {
         buildStandardCampusPartitions(b, intStatic, cols, y, roomWallH, {
+          ceilingGrp: ceilingGrp,
           signs: [
             { en: 'CARDIOLOGY & NEUROLOGY', kr: '심장내과 · 신경과 외래', x: b.cx - 8.0, z: b.cz - 1.84 },
             { en: 'EXPRESS CT SCREENING', kr: '외래 신속 CT검사실', x: b.cx, z: b.cz - 1.84 },
@@ -657,14 +810,64 @@
         const spot = {
           id: 'sr_b7_outpatient_spot', title: 'Building 7 · Specialist Outpatient Centre', floor: 0, category: 'town',
           x: b.cx, y: y, z: b.cz + 0.8, radius: 4.5,
-          actions: [{
-            id: 'b7_outpatient_care', label: 'Receive Multi-Specialty Outpatient Screening (+₡110)', hint: '+45 Energy, +22 Poise & +₡110', instant: true,
-            onInstant: function (actCtx) {
-              actCtx.game.money = (actCtx.game.money || 0) + 110;
-              if (window.CrownNeeds) window.CrownNeeds.applyBoost({ energy: 45, composure: 22 });
-              actCtx.toast('Specialist Outpatient Consultation & Pharmacy complete! (+₡110)');
+          actions: [
+            {
+              id: 'b7_cardio_consult', label: 'Conduct Specialist Heart & Neuro Exam', hint: '+16 Poise/s & +10 Energy/s · Advances Physician career', pose: 'work_examine',
+              anchor: { x: b.cx - 8.0, y: y, z: b.cz - 7.1, yaw: Math.PI, floorY: y, exitX: b.cx - 7.8, exitZ: b.cz - 3.4, exitYaw: 0 },
+              rates: { composure: 16, energy: 10 },
+              statusText: 'Performing outpatient cardiac & neurology examination...',
+              careerTask: 'consult_2f',
             },
-          }],
+            {
+              id: 'b7_phlebotomy_draw', label: 'Sit in Phlebotomy & ECG Check-Up Chair', hint: '+18 Energy/s & +12 Poise/s', pose: 'sit',
+              anchor: { x: b.cx - 6.8, y: y + 0.42, z: b.cz + 6.4, yaw: 0, rigOffsetY: -0.44, floorY: y + 0.42, exitX: b.cx - 5.4, exitZ: b.cz + 4.4, exitYaw: 0 },
+              rates: { energy: 18, composure: 12 },
+              statusText: 'Resting for express outpatient blood draw & ECG check...',
+            },
+            {
+              id: 'b7_rx_dispense', label: 'Dispense Outpatient Prescriptions', hint: '+14 Poise/s & +8 Fun/s · Advances Pharmacist career', pose: 'work_station',
+              anchor: { x: b.cx + 7.4, y: y, z: b.cz + 5.9, yaw: 0, floorY: y, exitX: b.cx + 5.8, exitZ: b.cz + 4.4, exitYaw: 0 },
+              rates: { composure: 14, fun: 8 },
+              statusText: 'Preparing verified prescriptions at Outpatient Pharmacy...',
+              careerTask: 'pharmacy_dispense',
+            },
+            {
+              id: 'b7_rx_bag_carry',
+              label: 'Collect Outpatient Drugs in Paper Pharmacy Bag',
+              hint: 'Carry a bagged prescription order visibly in hand',
+              instant: true,
+              careerTask: 'pharmacy_dispense',
+              onInstant: function (actCtx) {
+                if (actCtx.playerCtrl && typeof actCtx.playerCtrl.setCarriedItem === 'function') {
+                  actCtx.playerCtrl.setCarriedItem({ prop: 'pharmacyBag', label: 'Outpatient Prescription Bag' });
+                  if (window.CrownCommands && typeof window.CrownCommands.carryMedicalItem === 'function') {
+                    window.CrownCommands.carryMedicalItem('pharmacyBag', 'Outpatient Prescription Bag');
+                  }
+                  actCtx.toast('Collected Outpatient Prescription Pharmacy Bag!');
+                }
+              },
+            },
+            {
+              id: 'b7_send_nurse_rx',
+              label: 'Send Nurse to Collect Outpatient Drugs Bag (+₡95)',
+              hint: 'Nurse walks to Outpatient Pharmacy & carries back bagged drugs',
+              instant: true,
+              onInstant: function () {
+                if (window.CrownCommands && typeof window.CrownCommands.sendNurseForOutpatientBag === 'function') {
+                  window.CrownCommands.sendNurseForOutpatientBag();
+                }
+              },
+            },
+            {
+              id: 'b7_outpatient_care', label: 'Receive Multi-Specialty Outpatient Screening (+₡110)', hint: '+45 Energy, +22 Poise & +₡110', instant: true,
+              careerTask: 'consult_2f',
+              onInstant: function (actCtx) {
+                actCtx.game.money = (actCtx.game.money || 0) + 110;
+                if (window.CrownNeeds) window.CrownNeeds.applyBoost({ energy: 45, composure: 22 });
+                actCtx.toast('Specialist Outpatient Consultation & Pharmacy complete! (+₡110)');
+              },
+            },
+          ],
         };
         registerSpot(spot);
         townDirectory.push(spot);
@@ -684,7 +887,7 @@
         floorsApi.placeSign(intStatic, 'PHYSIOTHERAPY & GAIT GYM', '물리치료 · 보행훈련실', 91.5, y + 2.55, -121.35, 0, b.accent, '#b8f4d4', 2.8, 0.44);
         floorsApi.placeSign(intStatic, 'OCCUPATIONAL & SPEECH', '작업치료 · 언어치료실', 89.05, y + 2.55, -117.5, -Math.PI * 0.5, b.accent, '#f5d896', 2.4, 0.44);
 
-        addInstBoxes(intStatic, M.warmGlowMat, [
+        addInstBoxes(ceilingGrp, M.warmGlowMat, [
           { x: 75.2, y: y + 3.05, z: -126.0, sx: 6.5, sy: 0.05, sz: 0.42 },
           { x: 75.2, y: y + 3.05, z: -117.5, sx: 6.0, sy: 0.05, sz: 0.36 },
           { x: 92.5, y: y + 3.05, z: -127.0, sx: 6.5, sy: 0.05, sz: 0.36 },
@@ -715,6 +918,7 @@
             anchor: { x: 75.2, y: y + 0.22, z: -126.0, yaw: 0, floorY: y + 0.22, exitX: 81.2, exitZ: -126.0, exitYaw: 0 },
             rates: { energy: 18, hygiene: 16, composure: 14, fun: 12 },
             statusText: 'Swimming in Seoul Royal’s heated indoor Hydrotherapy Pool...',
+            careerTask: 'hydro_rehab',
           }],
         });
 
@@ -743,17 +947,273 @@
         const physSpot = {
           id: 'sr_b8_rehab_spot', title: 'Building 8 · Physio Gym, Gait Lab & Hydrotherapy', floor: 0, category: 'town',
           x: 91.5, y: y, z: -124.0, radius: 4.5,
-          actions: [{
-            id: 'b8_physio_session', label: 'Complete Royal Physiotherapy & Gait Recovery (+₡130)', hint: '+55 Energy, +25 Poise & +₡130 Grant', instant: true,
-            onInstant: function (actCtx) {
-              actCtx.game.money = (actCtx.game.money || 0) + 130;
-              if (window.CrownNeeds) window.CrownNeeds.applyBoost({ energy: 55, composure: 25, fun: 12 });
-              actCtx.toast('Physio Gym, Speech/OT & Hydrotherapy session complete! (+₡130)');
+          actions: [
+            {
+              id: 'b8_gym_workout', label: 'Perform Physio Gym, Gait & Strength Workout', hint: '+14 Energy/s, +16 Fun/s & +14 Poise/s', pose: 'workout',
+              anchor: { x: 93.0, y: y + 0.22, z: -129.8, yaw: Math.PI, floorY: y + 0.22, exitX: 91.5, exitZ: -125.5, exitYaw: 0 },
+              rates: { energy: 14, fun: 16, composure: 14 },
+              statusText: 'Running gait recovery & strength exercises in Building 8 Physio Gym...',
+              careerTask: 'hydro_rehab',
             },
-          }],
+            {
+              id: 'b8_ot_consult', label: 'Sit at Occupational & Speech Therapy Clinic', hint: '+16 Poise/s & +10 Fun/s', pose: 'sit',
+              anchor: { x: 94.5, y: y + 0.42, z: -116.5, yaw: Math.PI, rigOffsetY: -0.44, floorY: y + 0.42, exitX: 91.6, exitZ: -117.5, exitYaw: -Math.PI * 0.5 },
+              rates: { composure: 16, fun: 10 },
+              statusText: 'Completing occupational & speech rehab therapy...',
+              careerTask: 'hydro_rehab',
+            },
+            {
+              id: 'b8_physio_session', label: 'Complete Royal Physiotherapy & Gait Recovery (+₡130)', hint: '+55 Energy, +25 Poise & +₡130 Grant', instant: true,
+              careerTask: 'hydro_rehab',
+              onInstant: function (actCtx) {
+                actCtx.game.money = (actCtx.game.money || 0) + 130;
+                if (window.CrownNeeds) window.CrownNeeds.applyBoost({ energy: 55, composure: 25, fun: 12 });
+                actCtx.toast('Physio Gym, Speech/OT & Hydrotherapy session complete! (+₡130)');
+              },
+            },
+          ],
         };
         registerSpot(physSpot);
         townDirectory.push(physSpot);
+      }
+
+      if (floorsApi.createStockBatcher) {
+        const sb = floorsApi.createStockBatcher(intGrp);
+        const SM = floorsApi.SM || {};
+        if (b.id === 'b2_cancer') {
+          // Oncology pharmacy shelves & mixing bench + reception & family lounge tea
+          [0.52, 0.96, 1.40].forEach(function (sy, ti) {
+            for (let ox = -0.8; ox <= 0.8; ox += 0.26) {
+              sb.box(ti % 2 === 0 ? M.porcelainMat : (SM.teaGreen || M.emeraldMat), b.cx - 8.2 + ox, y + sy + 0.12, b.cz + 7.22, 0.18, 0.20, 0.18);
+            }
+          });
+          [-0.4, 0.0, 0.4].forEach(function (ox) {
+            sb.cyl(SM.amberGlass || M.champagneMat, b.cx - 8.2 + ox, y + 1.02, b.cz + 4.4, 0.09, 0.20, 0.09);
+            sb.box(M.pastelSkyMat, b.cx - 8.2 + ox, y + 0.98, b.cz + 4.64, 0.18, 0.10, 0.20);
+          });
+          sb.box(M.medicalBlueMat, b.cx + 0.35, y + 0.83, b.cz + 3.6, 0.28, 0.06, 0.22);
+          sb.cyl(M.porcelainMat, b.cx - 1.6, y + 0.41, b.cz + 7.75, 0.14, 0.12, 0.14);
+          // B2 Enriched: Shielded LINAC operator console + dual chairs, Chemo IV poles, Waiting beam, Counselling bookcase & chairs, Receptionist chair
+          sb.box(M.darkSlateMat, b.cx - 5.2, y + 0.44, b.cz - 4.4, 1.4, 0.88, 0.68);
+          sb.box(M.icuScreenMat, b.cx - 5.5, y + 1.08, b.cz - 4.5, 0.42, 0.28, 0.03);
+          sb.box(M.ecgScreenMat, b.cx - 4.9, y + 1.08, b.cz - 4.5, 0.42, 0.28, 0.03);
+          addBoxCol(cols, b.cx - 5.2, b.cz - 4.4, 1.5, 0.78);
+          floorsApi.emitChairAndStool(sb, b.cx - 5.5, y, b.cz - 3.5, Math.PI, M.darkSlateMat, false);
+          floorsApi.emitChairAndStool(sb, b.cx - 4.9, y, b.cz - 3.5, Math.PI, M.darkSlateMat, false);
+          [5.8, 8.2, 10.4].forEach(function (ox) {
+            sb.cyl(M.chromeMat, b.cx + ox + 0.56, y + 1.05, b.cz - 7.3, 0.04, 1.85, 0.04);
+            sb.cyl(M.pastelSkyMat, b.cx + ox + 0.56, y + 1.85, b.cz - 7.15, 0.14, 0.24, 0.08);
+          });
+          floorsApi.emitWaitingBeam(sb, cols, b.cx + 2.2, y, b.cz + 6.8, 3, -Math.PI * 0.5, M.medicalBlueMat);
+          floorsApi.emitChairAndStool(sb, b.cx, y, b.cz + 4.4, Math.PI, M.sageWallMat, false);
+          floorsApi.emitChairAndStool(sb, b.cx + 6.8, y, b.cz + 4.4, 0, M.creamFabricMat, false);
+          sb.box(M.walnutMat, b.cx + 10.6, y + 1.0, b.cz + 4.8, 0.52, 2.0, 1.8);
+          addBoxCol(cols, b.cx + 10.6, b.cz + 4.8, 0.62, 1.9);
+          floorsApi.emitBiosafetyCabinet(sb, cols, b.cx - 10.6, y, b.cz + 4.4, false);
+          floorsApi.emitChairAndStool(sb, b.cx - 8.2, y, b.cz + 3.4, Math.PI, M.medicalBlueMat, true);
+          sb.box(M.pastelSkyMat, b.cx - 0.6, y + 0.052, b.cz + 6.8, 4.4, 0.016, 2.8);
+          sb.box(M.creamFabricMat, b.cx + 6.8, y + 0.052, b.cz + 6.4, 3.6, 0.016, 2.6);
+          if (floorsApi.emitWheelchairProp) floorsApi.emitWheelchairProp(sb, cols, b.cx + 10.6, y, b.cz + 0.2, -Math.PI * 0.5);
+          if (floorsApi.emitComputerOnWheels) floorsApi.emitComputerOnWheels(sb, cols, b.cx + 2.4, y, b.cz - 6.2, 0);
+        } else if (b.id === 'b3_children') {
+          // Toy shelf packed with colourful blocks, plush spheres, storybooks + NICU tins/bottles
+          [0.45, 0.90, 1.36].forEach(function (sy, ti) {
+            for (let ox = -0.9; ox <= 0.9; ox += 0.24) {
+              if (ti === 0) sb.box([SM.coral || M.erRedMat, SM.banana || M.roadYellowMat, M.pastelSkyMat, SM.teaGreen || M.emeraldMat][Math.round(ox * 5 + 10) % 4], b.cx - 6.4 + ox, y + sy + 0.14, b.cz + 8.58, 0.16, 0.24, 0.28);
+              else if (ti === 1) sb.box(ox < 0 ? (SM.banana || M.roadYellowMat) : (SM.lavender || M.pastelPinkMat), b.cx - 6.4 + ox, y + sy + 0.12, b.cz + 8.58, 0.18, 0.18, 0.18);
+              else sb.sph(ox < 0 ? (SM.amber || M.champagneMat) : M.pastelPinkMat, b.cx - 6.4 + ox, y + sy + 0.14, b.cz + 8.58, 0.20, 0.20, 0.20);
+            }
+          });
+          [5.8, 9.2].forEach(function (ox) {
+            sb.cyl(M.porcelainMat, b.cx + ox - 0.25, y + 1.00, b.cz - 6.4, 0.12, 0.16, 0.12);
+            sb.cyl(M.pastelSkyMat, b.cx + ox + 0.25, y + 1.00, b.cz - 6.4, 0.07, 0.16, 0.07);
+          });
+          sb.box(SM.coral || M.erRedMat, b.cx + 7.5, y + 0.85, b.cz + 5.6, 0.22, 0.14, 0.20);
+          // B3 Enriched: Paed ER crash cart + weight scale, NICU radiant warmer canopies & nursing chairs, Playroom low reading table & stools, Speech chairs
+          floorsApi.emitCrashCart(sb, cols, b.cx - 7.8, y, b.cz - 3.6);
+          [-9.2, -6.2].forEach(function (ox) {
+            floorsApi.emitBedHeadUnit(sb, b.cx + ox, y, b.cz - 8.6, 1.8, 0);
+          });
+          [5.8, 9.2].forEach(function (ox) {
+            sb.box(M.chromeMat, b.cx + ox, y + 1.65, b.cz - 6.4, 0.95, 0.08, 0.42);
+            sb.box(M.coolGlowMat, b.cx + ox, y + 1.60, b.cz - 6.4, 0.82, 0.03, 0.32);
+            floorsApi.emitChairAndStool(sb, b.cx + ox, y, b.cz - 4.8, Math.PI, M.pastelSkyMat, false);
+          });
+          sb.box(M.oakMat, b.cx - 6.4, y + 0.26, b.cz + 6.0, 1.6, 0.52, 0.95);
+          addBoxCol(cols, b.cx - 6.4, b.cz + 6.0, 1.7, 1.05);
+          floorsApi.emitChairAndStool(sb, b.cx - 7.4, y, b.cz + 6.0, Math.PI * 0.5, M.pastelMintMat, true);
+          floorsApi.emitChairAndStool(sb, b.cx - 5.4, y, b.cz + 6.0, -Math.PI * 0.5, M.pastelSkyMat, true);
+          floorsApi.emitChairAndStool(sb, b.cx - 2.2, y, b.cz + 6.1, Math.PI, M.pastelSkyMat, false);
+          floorsApi.emitChairAndStool(sb, b.cx + 7.2, y, b.cz + 4.6, 0, M.pastelMintMat, false);
+          floorsApi.emitChairAndStool(sb, b.cx + 7.2, y, b.cz + 6.6, Math.PI, M.creamFabricMat, false);
+          sb.box(M.pastelMintMat, b.cx - 6.8, y + 0.052, b.cz + 6.2, 4.4, 0.016, 3.2);
+          if (floorsApi.emitComputerOnWheels) floorsApi.emitComputerOnWheels(sb, cols, b.cx + 4.8, y, b.cz - 6.0, Math.PI * 0.5);
+          if (floorsApi.emitWheelchairProp) floorsApi.emitWheelchairProp(sb, cols, b.cx - 10.6, y, b.cz + 0.2, Math.PI * 0.5);
+        } else if (b.id === 'b4_women') {
+          [-0.35, 0.0, 0.35].forEach(function (ox) {
+            sb.cyl(M.pastelSkyMat, b.cx - 8.0 + ox, y + 0.96, b.cz - 6.42, 0.12, 0.05, 0.12);
+            sb.cyl(SM.foil || M.chromeMat, b.cx - 8.0 + ox, y + 1.06, b.cz - 6.82, 0.10, 0.22, 0.10);
+          });
+          sb.cyl(M.pastelSkyMat, b.cx + 0.3, y + 0.86, b.cz - 6.2, 0.08, 0.18, 0.08);
+          sb.box(M.pastelPinkMat, b.cx - 7.1, y + 0.62, b.cz + 6.4, 0.28, 0.12, 0.32);
+          sb.box(SM.cardboard || M.oakMat, b.cx + 6.8, y + 0.42, b.cz + 7.15, 0.28, 0.12, 0.22);
+          // B4 Enriched: Prenatal Ultrasound cart + OB-GYN exam couch, IVF biosafety hood + lab stools, Postpartum bassinet + wardrobe + nursing chair, Lactation bottle counter
+          floorsApi.emitUltrasoundCart(sb, cols, b.cx + 1.8, y, b.cz - 6.2);
+          sb.box(M.ivoryMat, b.cx, y + 0.28, b.cz - 8.2, 1.85, 0.44, 0.78);
+          sb.box(M.pastelPinkMat, b.cx, y + 0.56, b.cz - 8.2, 1.80, 0.14, 0.74);
+          addBoxCol(cols, b.cx, b.cz - 8.2, 1.95, 0.88);
+          floorsApi.emitChairAndStool(sb, b.cx, y, b.cz - 5.2, Math.PI, M.pastelPinkMat, false);
+          floorsApi.emitBiosafetyCabinet(sb, cols, b.cx - 10.6, y, b.cz - 6.6, false);
+          floorsApi.emitChairAndStool(sb, b.cx - 8.6, y, b.cz - 5.6, Math.PI, M.sageWallMat, true);
+          floorsApi.emitChairAndStool(sb, b.cx - 7.4, y, b.cz - 5.6, Math.PI, M.sageWallMat, true);
+          floorsApi.emitBedHeadUnit(sb, b.cx - 8.0, y, b.cz + 8.6, 2.0, Math.PI);
+          floorsApi.emitBabyWarmer(sb, cols, b.cx - 5.5, y, b.cz + 6.4);
+          sb.box(M.walnutMat, b.cx - 10.8, y + 1.05, b.cz + 6.4, 0.72, 2.1, 1.15);
+          addBoxCol(cols, b.cx - 10.8, b.cz + 6.4, 0.82, 1.25);
+          floorsApi.emitChairAndStool(sb, b.cx - 5.5, y, b.cz + 4.8, 0, M.pastelPinkMat, false);
+          sb.box(M.oakMat, b.cx + 6.8, y + 0.45, b.cz + 8.8, 2.4, 0.90, 0.65);
+          sb.cyl(M.porcelainMat, b.cx + 6.3, y + 1.02, b.cz + 8.8, 0.18, 0.22, 0.18);
+          addBoxCol(cols, b.cx + 6.8, b.cz + 8.8, 2.5, 0.75);
+          floorsApi.emitChairAndStool(sb, b.cx, y, b.cz + 4.4, Math.PI, M.pastelPinkMat, false);
+          sb.box(M.pastelPinkMat, b.cx - 7.8, y + 0.052, b.cz + 6.4, 4.2, 0.016, 3.4);
+          sb.box(M.creamFabricMat, b.cx - 0.8, y + 0.052, b.cz + 6.8, 4.0, 0.016, 2.8);
+          if (floorsApi.emitScrubSink) floorsApi.emitScrubSink(sb, cols, b.cx + 5.0, y, b.cz - 8.4, 0);
+        } else if (b.id === 'b5_college') {
+          // Medical library stacks filled with rows of encyclopedias + lecture desk notebooks + anatomy jars
+          [-8.0, -5.2].forEach(function (bz2) {
+            [0.65, 1.25, 1.85].forEach(function (ry) {
+              for (let bx = b.cx + 4.0; bx <= b.cx + 8.4; bx += 0.24) {
+                sb.box([M.erRedMat, M.emeraldMat, M.medicalBlueMat, SM.amber || M.champagneMat][Math.round(bx * 5) % 4], bx, y + ry + 0.14, b.cz + bz2 + 0.18, 0.14, 0.28, 0.24);
+              }
+            });
+          });
+          [-6.2, -4.4].forEach(function (rz) {
+            for (let lx = b.cx - 9.0; lx <= b.cx - 3.0; lx += 1.5) {
+              sb.box(M.ivoryMat, lx, y + 0.77, b.cz + rz, 0.34, 0.04, 0.24);
+            }
+          });
+          sb.cyl(M.darkMetalMat, b.cx - 6.0, y + 1.08, b.cz - 8.2, 0.04, 0.24, 0.04);
+          sb.cyl(SM.amberGlass || M.champagneMat, b.cx + 7.6, y + 1.04, b.cz + 6.4, 0.12, 0.22, 0.12);
+          sb.box(M.porcelainMat, b.cx + 8.4, y + 1.00, b.cz + 6.4, 0.30, 0.12, 0.22);
+          // B5 Enriched: Student lecture chairs behind desk rows, professor armchair, library chairs & kiosks, clinical sim COW/headwall, anatomy stools/biosafety/skeleton
+          [-6.2, -4.4].forEach(function (rz) {
+            for (let lx = -8.6; lx <= -3.4; lx += 1.3) {
+              floorsApi.emitChairAndStool(sb, b.cx + lx, y, b.cz + rz + 0.72, Math.PI, M.medicalBlueMat, false);
+            }
+          });
+          floorsApi.emitChairAndStool(sb, b.cx - 6.0, y, b.cz - 9.1, 0, M.walnutMat, false);
+          [5.4, 6.2, 7.0].forEach(function (tx) {
+            floorsApi.emitChairAndStool(sb, b.cx + tx, y, b.cz - 5.9, Math.PI, M.sageWallMat, false);
+            floorsApi.emitChairAndStool(sb, b.cx + tx, y, b.cz - 7.3, 0, M.sageWallMat, false);
+          });
+          floorsApi.emitBedHeadUnit(sb, b.cx - 8.0, y, b.cz + 8.4, 1.6, Math.PI);
+          floorsApi.emitComputerOnWheels(sb, cols, b.cx - 6.2, y, b.cz + 6.4, -Math.PI * 0.5);
+          floorsApi.emitBiosafetyCabinet(sb, cols, b.cx + 10.6, y, b.cz + 6.4, false);
+          [7.3, 8.7].forEach(function (ax) {
+            floorsApi.emitChairAndStool(sb, b.cx + ax, y, b.cz + 5.4, Math.PI, M.medicalBlueMat, true);
+            floorsApi.emitChairAndStool(sb, b.cx + ax, y, b.cz + 7.4, 0, M.medicalBlueMat, true);
+          });
+          sb.box(M.medicalBlueMat, b.cx - 6.0, y + 0.052, b.cz - 5.5, 8.8, 0.016, 5.2);
+          sb.box(M.creamFabricMat, b.cx + 6.2, y + 0.052, b.cz - 6.4, 6.6, 0.016, 4.4);
+          sb.cyl(M.porcelainMat, b.cx + 10.6, y + 0.90, b.cz + 8.4, 0.24, 1.65, 0.24);
+          sb.sph(M.porcelainMat, b.cx + 10.6, y + 1.85, b.cz + 8.4, 0.26, 0.28, 0.26);
+        } else if (b.id === 'b6_research') {
+          [-9.4, -6.2].forEach(function (lx) {
+            [-0.35, 0.0, 0.35].forEach(function (ox, oi) {
+              sb.cone([M.medicalBlueMat, SM.amberGlass || M.champagneMat, SM.teaGreen || M.emeraldMat][oi], b.cx + lx + ox, y + 1.03, b.cz - 5.95, 0.14, 0.22, 0.14);
+            });
+          });
+          sb.box(M.surgicalBlueMat, b.cx + 6.9, y + 0.90, b.cz - 5.8, 0.32, 0.08, 0.26);
+          [6.4, 9.4].forEach(function (dx) {
+            for (let ry = 0.65; ry <= 1.95; ry += 0.32) {
+              sb.box(ry > 1.3 ? M.coolGlowMat : (SM.teaGreen || M.emeraldMat), b.cx + dx, y + ry, b.cz + 5.99, 0.85, 0.04, 0.03);
+            }
+          });
+          // B6 Enriched: Genomics biosafety hood + -80C cryo freezer + lab stools, Robotics dual console + chairs, Research seminar table + chairs
+          floorsApi.emitBiosafetyCabinet(sb, cols, b.cx - 10.6, y, b.cz - 8.6, false);
+          floorsApi.emitBiosafetyCabinet(sb, cols, b.cx - 5.0, y, b.cz - 8.6, true);
+          [-9.9, -8.9, -6.7, -5.7].forEach(function (lx) {
+            floorsApi.emitChairAndStool(sb, b.cx + lx, y, b.cz - 5.2, Math.PI, M.medicalBlueMat, true);
+          });
+          sb.box(M.darkSlateMat, b.cx + 10.4, y + 0.44, b.cz - 6.0, 1.1, 0.88, 1.5);
+          sb.box(M.icuScreenMat, b.cx + 10.4, y + 1.12, b.cz - 6.3, 0.05, 0.32, 0.44);
+          sb.box(M.ecgScreenMat, b.cx + 10.4, y + 1.12, b.cz - 5.7, 0.05, 0.32, 0.44);
+          addBoxCol(cols, b.cx + 10.4, b.cz - 6.0, 1.2, 1.6);
+          floorsApi.emitChairAndStool(sb, b.cx + 9.4, y, b.cz - 6.0, Math.PI * 0.5, M.darkSlateMat, false);
+          floorsApi.emitChairAndStool(sb, b.cx - 2.1, y, b.cz + 5.9, Math.PI, M.darkSlateMat, false);
+          sb.box(M.oakMat, b.cx + 7.9, y + 0.37, b.cz + 4.1, 2.2, 0.74, 1.0);
+          addBoxCol(cols, b.cx + 7.9, b.cz + 4.1, 2.3, 1.1);
+          [7.3, 8.5].forEach(function (sx) {
+            floorsApi.emitChairAndStool(sb, b.cx + sx, y, b.cz + 3.3, 0, M.sageWallMat, false);
+            floorsApi.emitChairAndStool(sb, b.cx + sx, y, b.cz + 4.9, Math.PI, M.sageWallMat, false);
+          });
+          sb.box(M.creamFabricMat, b.cx + 7.9, y + 0.052, b.cz + 4.1, 3.6, 0.016, 2.4);
+          sb.box(M.ivoryMat, b.cx + 7.5, y + 0.77, b.cz + 4.1, 0.32, 0.04, 0.24);
+          sb.cyl(M.porcelainMat, b.cx + 8.3, y + 0.80, b.cz + 4.1, 0.14, 0.14, 0.14);
+        } else if (b.id === 'b7_outpatient') {
+          [0.52, 0.96, 1.40].forEach(function (sy, ti) {
+            for (let ox = -0.8; ox <= 0.8; ox += 0.24) {
+              sb.box(ti % 2 === 0 ? M.porcelainMat : M.medicalBlueMat, b.cx + 7.4 + ox, y + sy + 0.12, b.cz + 7.02, 0.18, 0.20, 0.16);
+              if (ti === 1) sb.cyl(SM.amberGlass || M.champagneMat, b.cx + 7.4 + ox, y + sy + 0.12, b.cz + 7.22, 0.08, 0.18, 0.08);
+            }
+          });
+          [-8.0, 8.0].forEach(function (ox) {
+            sb.box(M.medicalBlueMat, b.cx + ox + 0.35, y + 0.83, b.cz - 6.0, 0.28, 0.06, 0.22);
+          });
+          [-9.2, -6.8].forEach(function (ox) {
+            sb.cyl(SM.berry || M.erRedMat, b.cx + ox + 0.74, y + 1.36, b.cz + 6.1, 0.06, 0.14, 0.06);
+          });
+          // B7 Enriched: Specialist exam couches, doctor stools, guest chairs & eye charts + Express Waiting beams & COW
+          [-8.0, 8.0].forEach(function (ox) {
+            sb.box(M.ivoryMat, b.cx + ox, y + 0.28, b.cz - 8.4, 1.85, 0.44, 0.78);
+            sb.box(M.medicalBlueMat, b.cx + ox, y + 0.56, b.cz - 8.4, 1.80, 0.14, 0.74);
+            addBoxCol(cols, b.cx + ox, b.cz - 8.4, 1.95, 0.88);
+            floorsApi.emitChairAndStool(sb, b.cx + ox, y, b.cz - 6.8, 0, M.sageWallMat, false);
+            floorsApi.emitChairAndStool(sb, b.cx + ox, y, b.cz - 5.0, Math.PI, M.creamFabricMat, false);
+            floorsApi.emitExamEyePanel(sb, b.cx + ox + (ox < 0 ? -3.7 : 3.7), y, b.cz - 6.0, ox < 0 ? Math.PI * 0.5 : -Math.PI * 0.5);
+          });
+          floorsApi.emitWaitingBeam(sb, cols, b.cx - 2.2, y, b.cz + 4.8, 3, -Math.PI * 0.5, M.medicalBlueMat);
+          floorsApi.emitChairAndStool(sb, b.cx, y, b.cz + 4.4, Math.PI, M.sageWallMat, false);
+          floorsApi.emitComputerOnWheels(sb, cols, b.cx + 2.2, y, b.cz + 4.8, Math.PI * 0.5);
+          sb.box(M.creamFabricMat, b.cx, y + 0.052, b.cz + 6.8, 4.2, 0.016, 2.8);
+          if (floorsApi.emitWheelchairProp) floorsApi.emitWheelchairProp(sb, cols, b.cx - 10.6, y, b.cz + 0.2, Math.PI * 0.5);
+        } else if (b.id === 'b8_rehab') {
+          // Poolside rolled towels, physio gym kettlebells/dumbbells/therapy balls & OT/speech table props
+          [74.4, 75.2, 76.0].forEach(function (tx) {
+            sb.cyl(M.porcelainMat, tx, y + 0.49, -117.5, 0.14, 0.42, 0.14, Math.PI * 0.5, 0, 0);
+          });
+          for (let wx = 90.2; wx <= 93.4; wx += 0.55) {
+            sb.box(M.darkMetalMat, wx, y + 0.18, -133.5, 0.34, 0.14, 0.14);
+            sb.sph(wx < 91.8 ? M.medicalBlueMat : (SM.coral || M.erRedMat), wx, y + 0.22, -132.4, 0.22, 0.22, 0.22);
+          }
+          sb.sph(M.pastelSkyMat, 97.6, y + 0.42, -125.0, 0.72, 0.72, 0.72);
+          sb.sph(M.pastelPinkMat, 97.6, y + 0.42, -127.0, 0.68, 0.68, 0.68);
+          sb.box(M.medicalBlueMat, 94.8, y + 0.83, -117.5, 0.28, 0.06, 0.22);
+          sb.box(SM.banana || M.roadYellowMat, 94.1, y + 0.86, -117.5, 0.16, 0.14, 0.16);
+          // B8 Enriched: Poolside towel caddy & lifebuoy ring, 2 physio plinth beds, stationary exercise bike, posture mirror & OT/Speech chairs
+          sb.box(M.oakMat, 71.2, y + 0.55, -116.5, 0.68, 1.10, 0.58);
+          sb.box(M.porcelainMat, 71.2, y + 1.16, -116.5, 0.56, 0.14, 0.46);
+          addBoxCol(cols, 71.2, -116.5, 0.78, 0.68);
+          sb.cyl(M.erRedMat, 79.4, y + 1.25, -116.5, 0.52, 0.10, 0.52, Math.PI * 0.5, 0, 0);
+          [92.8, 96.4].forEach(function (px) {
+            sb.box(M.ivoryMat, px, y + 0.28, -124.2, 1.85, 0.44, 0.78);
+            sb.box(M.emeraldMat, px, y + 0.56, -124.2, 1.80, 0.14, 0.74);
+            addBoxCol(cols, px, -124.2, 1.95, 0.88);
+          });
+          sb.box(M.darkSlateMat, 98.0, y + 0.28, -130.5, 0.54, 0.52, 1.05);
+          sb.cyl(M.chromeMat, 98.0, y + 0.78, -130.1, 0.08, 0.72, 0.08);
+          sb.box(M.darkMetalMat, 98.0, y + 0.88, -130.9, 0.26, 0.10, 0.26);
+          addBoxCol(cols, 98.0, -130.5, 0.68, 1.15);
+          floorsApi.emitChairAndStool(sb, 94.5, y, -118.4, 0, M.sageWallMat, false);
+          floorsApi.emitChairAndStool(sb, 94.5, y, -116.5, Math.PI, M.creamFabricMat, false);
+          sb.box(M.darkSlateMat, 91.8, y + 0.06, -132.8, 4.4, 0.04, 2.6);
+          sb.box(M.champagneMat, 93.0, y + 1.45, -134.65, 3.6, 1.75, 0.05);
+          sb.box(M.glassMat, 93.0, y + 1.45, -134.60, 3.4, 1.55, 0.06);
+          sb.box(M.walnutMat, 98.6, y + 0.90, -117.5, 0.62, 1.80, 1.6);
+          addBoxCol(cols, 98.6, -117.5, 0.72, 1.7);
+          if (floorsApi.emitWheelchairProp) floorsApi.emitWheelchairProp(sb, cols, 82.0, y, -119.5, 0);
+        }
+        sb.flush();
       }
 
       kit.mergeStaticGroup(intStatic);
@@ -764,6 +1224,7 @@
         shellGrp: shellGrp,
         roofGrp: roofGrp,
         intGrp: intGrp,
+        ceilingGrp: ceilingGrp,
         walls: { wallN: wallN, wallS: wallS, wallE: wallE, wallW: wallW },
         colliders: cols,
       });
@@ -808,6 +1269,27 @@
       addM(campusGroup, unitCyl, M.trunkMat, 0.24, 2.4, 0.24, hgX + hp[0], 1.2, hgZ + hp[1]);
       addM(campusGroup, keepGeo(new THREE.DodecahedronGeometry(1.3, 1)), M.foliageMat, 1, 1.1, 1, hgX + hp[0], 2.9, hgZ + hp[1]);
       addBoxCol(sharedColliders, hgX + hp[0], hgZ + hp[1], 0.8, 0.8);
+    });
+    // Campus Covered Walkway & Healing Courtyard Teak Benches, Wheelchairs & Illuminated Wayfinding Totems
+    [
+      { x: 56.0, z: -74.3, w: 2.0, d: 0.56 },
+      { x: 112.0, z: -74.3, w: 2.0, d: 0.56 },
+      { x: 39.6, z: -93.0, w: 0.56, d: 2.0 },
+      { x: 128.4, z: -93.0, w: 0.56, d: 2.0 },
+      { x: hgX - 6.8, z: hgZ, w: 0.64, d: 2.2 },
+      { x: hgX + 6.8, z: hgZ, w: 0.64, d: 2.2 },
+    ].forEach(function (bn) {
+      addM(campusGroup, unitBox, M.oakMat, bn.w, 0.44, bn.d, bn.x, 0.22, bn.z);
+      addBoxCol(sharedColliders, bn.x, bn.z, bn.w + 0.12, bn.d + 0.12);
+    });
+    [
+      { x: 54.0, z: -77.6 },
+      { x: 114.0, z: -77.6 },
+      { x: 86.2, z: -96.5 },
+    ].forEach(function (tot) {
+      addM(campusGroup, unitBox, M.darkSlateMat, 0.52, 2.15, 0.22, tot.x, 1.075, tot.z);
+      addM(campusGroup, unitBox, M.dirTexMat, 0.44, 1.35, 0.25, tot.x, 1.25, tot.z);
+      addBoxCol(sharedColliders, tot.x, tot.z, 0.62, 0.34);
     });
     registerSpot({
       id: 'hospital_garden',
@@ -911,6 +1393,42 @@
       campGrid.appendChild(gardenBtn);
       card.appendChild(campGrid);
 
+      const hlTitle = document.createElement('div');
+      hlTitle.textContent = '7 Live Hospital Highlights & Clinical Routines (Tap to Visit or Trigger)';
+      hlTitle.style.cssText = 'font-size:13px;font-weight:700;margin:14px 0 8px;color:#7a1f2b;';
+      card.appendChild(hlTitle);
+
+      const hlGrid = document.createElement('div');
+      hlGrid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:8px;';
+      const highlights = [
+        { title: '1. Code Blue CPR & Defib', sub: 'GF ER Bay 01 · Live Resuscitation', floorKey: 'GF', cmd: 'triggerCodeBlue' },
+        { title: '2. Live 3.0T MRI Scan Table', sub: '3F Diagnostics · Sliding Bore Patient', floorKey: '3F', cmd: null },
+        { title: '3. Blood Bank & Sterile Core', sub: '3F Blood Fridge & 4F CSSD Cassettes', floorKey: '3F', cmd: 'dispatchBlood' },
+        { title: '4. Plaster Cast & Eye/ENT', sub: 'GF Minor Ortho & 2F Specialist Wing', floorKey: 'GF', cmd: null },
+        { title: '5. Housekeeping & Meal Tray', sub: 'B1 Kitchen Courier & Corridor Mop', floorKey: 'B1', cmd: 'dispatchMeal' },
+        { title: '6. Newborn Nursery Cradling', sub: '9F Maternity NICU & Swaddled Babies', floorKey: '9F', cmd: null },
+        { title: '7. Doctor-Heli Rooftop Rescue', sub: '15F Helipad Spinning Rotor & Medevac', floorKey: '15F', cmd: 'triggerHeliRescue' },
+      ];
+      highlights.forEach(function (hl) {
+        const hBtn = document.createElement('button');
+        hBtn.type = 'button';
+        hBtn.style.cssText = 'text-align:left;padding:9px 11px;border-radius:11px;border:1px solid rgba(176,42,60,0.32);background:#fff7f8;cursor:pointer;display:flex;flex-direction:column;gap:2px;';
+        hBtn.innerHTML = '<strong style="font-size:13px;color:#6e1824;">' + hl.title + '</strong><span style="font-size:11px;color:#6b4a4e;">' + hl.sub + '</span>';
+        hBtn.onclick = function () {
+          overlay.style.display = 'none';
+          if (hl.floorKey) onSelectFloor(hl.floorKey);
+          const cmds = window.CrownCommands;
+          if (cmds) {
+            if (hl.cmd === 'triggerCodeBlue' && cmds.triggerCodeBlue) cmds.triggerCodeBlue(true);
+            else if (hl.cmd === 'triggerHeliRescue' && cmds.triggerHeliRescue) cmds.triggerHeliRescue(true);
+            else if (hl.cmd === 'dispatchBlood' && cmds.dispatchHospitalCourier) cmds.dispatchHospitalCourier('blood');
+            else if (hl.cmd === 'dispatchMeal' && cmds.dispatchHospitalCourier) cmds.dispatchHospitalCourier('meal');
+          }
+        };
+        hlGrid.appendChild(hBtn);
+      });
+      card.appendChild(hlGrid);
+
       overlay.appendChild(card);
       overlay.addEventListener('click', function (ev) {
         if (ev.target === overlay) overlay.style.display = 'none';
@@ -945,7 +1463,7 @@
       let hideS = false;
       let hideE = false;
       let hideW = false;
-      if (!camPos || (camPos.y - py > 9.0)) {
+      if (!camPos || (camPos.y - py > 14.0)) {
         hideN = true; hideS = true; hideE = true; hideW = true;
       } else {
         hideN = camPos.z < b.minZ + 1.0 || (camPos.z < pz - 0.8 && camPos.z < b.def.cz);
@@ -973,6 +1491,7 @@
         const inside = !forceExterior && py < 4.5 && px >= b.minX && px <= b.maxX && pz >= b.minZ && pz <= b.maxZ;
         b.intGrp.visible = near;
         b.roofGrp.visible = !inside;
+        if (b.ceilingGrp) b.ceilingGrp.visible = !inside || Boolean(camPos && camPos.y < 3.05);
         applyCampusWallCutaway(b, inside, px, pz, py, camPos);
       }
     }

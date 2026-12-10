@@ -903,6 +903,8 @@
         mergedGeo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
         mergedGeo.setAttribute('normal', new THREE.BufferAttribute(normArr, 3));
         mergedGeo.setAttribute('uv', new THREE.BufferAttribute(uvArr, 2));
+        mergedGeo.computeBoundingBox();
+        mergedGeo.computeBoundingSphere();
         if (!cfg.skipKeepGeo) keepGeo(mergedGeo);
 
         const mergedMesh = new THREE.Mesh(mergedGeo, b.material);
@@ -973,24 +975,31 @@
       // Plump rounded Cream Damask Mattress (top surface strictly at y = 0.58!)
       addMesh(grp, g.cushion, palette.creamSilk, w, 0.24, d, 0, 0.46, 0);
 
-      // Sculpted Deep Hollow Arched Coverlet Dome (inner vault up to y = 0.96 over legs & chest)
-      // Open front chest tunnel (`z < -0.05*d`) with NO blocking solid cushion box across opening!
+      // Articulated Bed Cover Pivot at Foot End (peels open on bed entry, tucks neatly over sleeper, rests folded when unmade)
       const duvetLen = d * 0.54;
+      const duvetPivot = new THREE.Group();
+      duvetPivot.name = 'bed-cover-pivot';
+      duvetPivot.position.set(0, 0.56, d * 0.44);
+      duvetPivot.userData.noMerge = true;
+      duvetPivot.userData.noFreeze = true;
+
       const duvetDome = new THREE.Mesh(getHollowDuvet(w + 0.08, 0.44, duvetLen), tone);
-      duvetDome.position.set(0, 0.56, d * 0.22);
-      grp.add(duvetDome);
+      duvetDome.position.set(0, 0, d * 0.22 - d * 0.44);
+      duvetPivot.add(duvetDome);
 
       // Hanging Tailored Side Bedskirts & Hollow Turned-Back Silk Cuff Collar
       addMesh(grp, g.cushion, tone, 0.07, 0.26, duvetLen + 0.04, -w * 0.505, 0.44, d * 0.22);
       addMesh(grp, g.cushion, tone, 0.07, 0.26, duvetLen + 0.04, w * 0.505, 0.44, d * 0.22);
       addMesh(grp, g.cushion, tone, w + 0.08, 0.26, 0.07, 0, 0.44, d * 0.49);
       const collarCuff = new THREE.Mesh(getHollowDuvet(w + 0.09, 0.45, 0.16), palette.creamSilk);
-      collarCuff.position.set(0, 0.56, -d * 0.05);
-      grp.add(collarCuff);
+      collarCuff.position.set(0, 0, -d * 0.05 - d * 0.44);
+      duvetPivot.add(collarCuff);
       // Thin gold runner throw curving neatly on crest near foot of bed
       const footThrow = new THREE.Mesh(getHollowDuvet(w + 0.10, 0.455, 0.26), palette.gold);
-      footThrow.position.set(0, 0.56, d * 0.34);
-      grp.add(footThrow);
+      footThrow.position.set(0, 0, d * 0.34 - d * 0.44);
+      duvetPivot.add(footThrow);
+      grp.add(duvetPivot);
+      grp.userData.coverPivot = duvetPivot;
 
       // Twin Sculpted Plump Pillows + Layered Silk Accent Shams (y = 0.59..0.78, z = -d * 0.36)
       addMesh(grp, g.pillow, palette.creamSilk, w * 0.4, 0.13, 0.48, -w * 0.22, 0.64, -d * 0.36, 0.1, 0, 0);
@@ -1455,7 +1464,14 @@
       addMesh(grp, g.cushion, palette.gold, 0.34, 0.86, 0.05, 0.52, 1.28, -0.17, 0, -0.32, 0);
       addMesh(grp, g.vaseUrn, palette.crystal, 0.45, 0.45, 0.45, -0.42, 0.84, 0.08);
       addMesh(grp, g.vaseUrn, palette.fabricColors.rose, 0.4, 0.4, 0.4, -0.28, 0.84, 0.14);
+      addMesh(grp, g.vaseUrn, palette.gold, 0.34, 0.34, 0.34, -0.16, 0.84, 0.05);
       addMesh(grp, g.cushion, palette.gold, 0.24, 0.1, 0.18, 0.38, 0.89, 0.1);
+      // Versailles Powder Bowl & Sculpted Powdered Wig Bust on Gilded Pedestal
+      addMesh(grp, g.cyl1, palette.porcelain, 0.16, 0.06, 0.16, 0.2, 0.87, 0.14);
+      addMesh(grp, g.sphere1, palette.fabricColors.rose, 0.11, 0.05, 0.11, 0.2, 0.91, 0.14);
+      addMesh(grp, g.cyl1, palette.gold, 0.13, 0.16, 0.13, 0.48, 0.92, -0.06);
+      addMesh(grp, g.sphere1, palette.ivory, 0.18, 0.22, 0.18, 0.48, 1.12, -0.06);
+      addMesh(grp, g.sphere1, palette.porcelain, 0.23, 0.18, 0.2, 0.48, 1.2, -0.08);
       addMesh(grp, g.cyl1, palette.gold, 0.4, 0.36, 0.4, 0, 0.18, 0.64);
       addMesh(grp, g.cushion, seatMat, 0.48, 0.15, 0.48, 0, 0.42, 0.64);
       mergeStaticGroup(grp);
@@ -1470,6 +1486,10 @@
       addMesh(grp, g.cushion, palette.mahogany, 0.42, 0.72, 0.72, -0.56, 0.36, 0);
       addMesh(grp, g.cushion, palette.mahogany, 0.42, 0.72, 0.72, 0.56, 0.36, 0);
       addMesh(grp, g.cushion, palette.porcelain, 0.42, 0.03, 0.32, 0, 0.87, 0.06);
+      // Crystal Inkwell, Tall White Feather Quill & Royal Wax Seal
+      addMesh(grp, g.cyl1, palette.crystal, 0.08, 0.09, 0.08, 0.28, 0.89, 0.04);
+      addMesh(grp, g.cone1, palette.porcelain, 0.045, 0.28, 0.02, 0.32, 1.04, 0.04, 0.08, 0, -0.35);
+      addMesh(grp, g.cyl1, palette.fabricColors.crimson, 0.07, 0.025, 0.07, 0.16, 0.88, 0.14);
       addMesh(grp, g.lampBase, palette.gold, 0.75, 0.75, 0.75, -0.45, 0.85, -0.18);
       addMesh(grp, g.sphere1, palette.warmBulb, 0.09, 0.12, 0.09, -0.45, 1.18, -0.18);
       const deskChair = buildDiningChair(toneName || 'crimson', false);
@@ -1561,6 +1581,20 @@
       addMesh(grp, g.sphere1, palette.foliage, 0.46, 0.34, 0.46, 0, 0.34, 0);
       addMesh(grp, g.sphere1, palette.fabricColors.rose, 0.24, 0.2, 0.24, -0.1, 0.42, 0.08);
       addMesh(grp, g.sphere1, palette.creamSilk, 0.22, 0.18, 0.22, 0.12, 0.44, -0.06);
+      // 3-Tier Versailles Gala Cake, Pastel Macaron Tower & Golden Chocolate Fountain
+      addMesh(grp, g.cyl1, palette.gold, 0.56, 0.04, 0.56, 0, 0.02, -0.82);
+      addMesh(grp, g.cyl1, palette.ivory, 0.46, 0.18, 0.46, 0, 0.13, -0.82);
+      addMesh(grp, g.cyl1, palette.gold, 0.48, 0.025, 0.48, 0, 0.22, -0.82);
+      addMesh(grp, g.cyl1, palette.porcelain, 0.33, 0.16, 0.33, 0, 0.31, -0.82);
+      addMesh(grp, g.cyl1, palette.ivory, 0.21, 0.14, 0.21, 0, 0.46, -0.82);
+      addMesh(grp, g.sphere1, palette.fabricColors.rose, 0.09, 0.08, 0.09, 0, 0.56, -0.82);
+      addMesh(grp, g.cyl1, palette.gold, 0.26, 0.03, 0.26, 0.42, 0.02, -0.55);
+      addMesh(grp, g.cone1, palette.fabricColors.rose, 0.22, 0.34, 0.22, 0.42, 0.21, -0.55);
+      addMesh(grp, g.cyl1, palette.gold, 0.48, 0.05, 0.48, 0, 0.03, 0.82);
+      addMesh(grp, g.cyl1, palette.mahogany, 0.4, 0.07, 0.4, 0, 0.07, 0.82);
+      addMesh(grp, g.cyl1, palette.gold, 0.32, 0.04, 0.32, 0, 0.24, 0.82);
+      addMesh(grp, g.cyl1, palette.mahogany, 0.12, 0.44, 0.12, 0, 0.28, 0.82);
+      addMesh(grp, g.cyl1, palette.gold, 0.2, 0.04, 0.2, 0, 0.44, 0.82);
       [-1.7, 1.7].forEach(function (pz) {
         [-0.78, 0.78].forEach(function (px) {
           addMesh(grp, g.cyl1, palette.gold, 0.38, 0.03, 0.38, px, 0.02, pz);

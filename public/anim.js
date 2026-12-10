@@ -12,8 +12,19 @@
     return cur + diff * (1 - Math.exp(-speed * dt));
   }
 
+  function applyFingerCurl(fingers, side, baseCurl, dt) {
+    if (!fingers || !fingers.length) return;
+    for (let i = 0; i < fingers.length; i++) {
+      const fp = fingers[i];
+      if (!fp) continue;
+      const targetZ = -side * (baseCurl + i * 0.03);
+      fp.rotation.z = damp(fp.rotation.z, targetZ, 14, dt);
+    }
+  }
+
   function setHeldProp(actor, activeKey) {
     if (!actor || !actor.heldProps) return;
+    const isDrinkMeal = actor.mealMode === 'drink';
     const keys = Object.keys(actor.heldProps);
     for (let i = 0; i < keys.length; i++) {
       const k = keys[i];
@@ -22,6 +33,20 @@
           actor.heldProps[k].visible = true;
         } else if (activeKey === 'work_examine' && (k === 'chart' || k === 'instrument')) {
           actor.heldProps[k].visible = true;
+        } else if (activeKey === 'give_meds' && (k === 'medicineCup' || k === 'chart')) {
+          actor.heldProps[k].visible = true;
+        } else if (activeKey === 'eat_meal' && (k === 'mealTray' || (k === 'utensil' && !isDrinkMeal))) {
+          actor.heldProps[k].visible = true;
+        } else if (activeKey === 'mop_sanitize' && k === 'mop') {
+          actor.heldProps[k].visible = true;
+        } else if (activeKey === 'tend_baby' && k === 'babyBundle') {
+          actor.heldProps[k].visible = true;
+        } else if (activeKey === 'write_quill' && (k === 'quill' || k === 'scroll')) {
+          actor.heldProps[k].visible = true;
+        } else if (activeKey === 'box_bag' && (k === 'boxGloveL' || k === 'boxGloveR')) {
+          actor.heldProps[k].visible = true;
+        } else if ((activeKey === 'sew_hand' || activeKey === 'sew_machine') && k === 'needleThread') {
+          actor.heldProps[k].visible = true;
         } else {
           actor.heldProps[k].visible = (k === activeKey);
         }
@@ -29,12 +54,105 @@
     }
   }
 
+  function applyHairAndFaceFX(actor, dt, elapsedSec, moveWeight, poseName) {
+    if (!actor) return;
+    const t = elapsedSec || 0;
+    const mv = Math.min(1, Math.max(0, moveWeight || 0));
+    if (actor.hairSwayMeshes && actor.hairSwayMeshes.length) {
+      const targetPitch = -0.025 - mv * 0.14 - (poseName === 'pool_edge_dive' ? 0.25 : 0);
+      const swayZ = Math.sin(t * (2.6 + mv * 3.8)) * (0.014 + mv * 0.036);
+      for (let i = 0; i < actor.hairSwayMeshes.length; i++) {
+        const hm = actor.hairSwayMeshes[i];
+        if (!hm) continue;
+        hm.rotation.x = damp(hm.rotation.x, targetPitch, 10, dt);
+        hm.rotation.z = damp(hm.rotation.z, swayZ * (i % 2 === 0 ? 1 : -0.7), 10, dt);
+      }
+    }
+    if (actor.mouthMesh && actor.browL && actor.browR) {
+      const baseMouthW = typeof actor.mouthBaseScaleX === 'number' ? actor.mouthBaseScaleX : 1.0;
+      const baseSmileOpen = typeof actor.mouthBaseOpen === 'number' ? actor.mouthBaseOpen : 0;
+      let mScaleY = baseSmileOpen > 0.34 ? baseSmileOpen : 0.28;
+      let mScaleX = baseMouthW * (baseSmileOpen > 0.34 ? 1.04 : 1.0);
+      let browTilt = 0;
+      let browLift = 0.0265;
+      if (poseName === 'converse' || poseName === 'admire_mirror' || poseName === 'sing' || poseName === 'pray_chapel') {
+        mScaleY = Math.max(baseSmileOpen, 0.40) + Math.abs(Math.sin(t * 7.2)) * 0.48;
+        mScaleX = baseMouthW * (0.96 + Math.sin(t * 3.4) * 0.09);
+        browLift = 0.0285 + Math.max(0, Math.sin(t * 2.5)) * 0.003;
+      } else if (poseName === 'eat' || poseName === 'eat_meal' || poseName === 'eat_in_bed') {
+        mScaleY = 0.36 + Math.max(0, Math.sin(t * 10.5)) * 0.34;
+        mScaleX = baseMouthW * 0.94;
+      } else if (poseName === 'drink_sip') {
+        mScaleY = 0.32 + Math.max(0, Math.sin(t * 2.0)) * 0.14;
+        mScaleX = baseMouthW * 0.90;
+      } else if (poseName === 'pain' || poseName === 'bed_pain') {
+        mScaleY = 0.58;
+        mScaleX = baseMouthW * 0.84;
+        browTilt = 0.12;
+        browLift = 0.0240;
+      } else if (poseName === 'dance' || poseName === 'club_dance' || poseName === 'lift_baby' || poseName === 'curtsy' || poseName === 'jump_bed' || poseName === 'balance_beam' || poseName === 'drink_toast' || poseName === 'cake_cut' || poseName === 'open_gift' || poseName === 'pillow_fight' || poseName === 'cheer_clap') {
+        mScaleX = baseMouthW * 1.14;
+        mScaleY = Math.max(baseSmileOpen, (poseName === 'jump_bed' || poseName === 'cheer_clap' || poseName === 'pillow_fight') ? 0.66 : 0.56);
+        browLift = 0.029;
+      } else if (poseName === 'box_bag' || poseName === 'barbell_squat') {
+        browTilt = 0.09;
+        browLift = 0.0245;
+        mScaleY = 0.46;
+        mScaleX = baseMouthW * 0.96;
+      }
+      actor.mouthMesh.visible = mScaleY > 0.34;
+      actor.mouthMesh.scale.x = damp(actor.mouthMesh.scale.x, mScaleX, 14, dt);
+      actor.mouthMesh.scale.y = damp(actor.mouthMesh.scale.y, mScaleY, 14, dt);
+      if (actor.mouthTeeth) {
+        const isIdleSmileTeeth = baseSmileOpen > 0.37 && poseName !== 'pain' && poseName !== 'bed_pain' && poseName !== 'box_bag' && poseName !== 'barbell_squat';
+        const showTeeth =
+          isIdleSmileTeeth ||
+          poseName === 'converse' ||
+          poseName === 'admire_mirror' ||
+          poseName === 'sing' ||
+          poseName === 'pray_chapel' ||
+          poseName === 'dance' ||
+          poseName === 'club_dance' ||
+          poseName === 'drink_toast' ||
+          poseName === 'cake_cut' ||
+          poseName === 'open_gift' ||
+          poseName === 'pillow_fight' ||
+          poseName === 'cheer_clap' ||
+          poseName === 'lift_baby' ||
+          poseName === 'curtsy' ||
+          poseName === 'jump_bed' ||
+          poseName === 'balance_beam';
+        actor.mouthTeeth.visible = showTeeth && mScaleY > 0.37;
+        if (actor.mouthTeeth.visible) {
+          actor.mouthTeeth.scale.x = damp(actor.mouthTeeth.scale.x, mScaleX * 0.96, 14, dt);
+          actor.mouthTeeth.scale.y = damp(actor.mouthTeeth.scale.y, Math.min(1.05, Math.max(0.58, mScaleY * 1.25)), 14, dt);
+        }
+      }
+      const baseBrowY = typeof actor.browBaseY === 'number' ? actor.browBaseY : 0.0265;
+      const baseBrowRotZ = typeof actor.browBaseRotZ === 'number' ? actor.browBaseRotZ : Math.PI * 0.5;
+      const browLiftDelta = browLift - 0.0265;
+      actor.browL.position.y = damp(actor.browL.position.y, baseBrowY + browLiftDelta, 12, dt);
+      actor.browR.position.y = damp(actor.browR.position.y, baseBrowY + browLiftDelta, 12, dt);
+      actor.browL.rotation.z = damp(actor.browL.rotation.z, baseBrowRotZ + browTilt, 12, dt);
+      actor.browR.rotation.z = damp(actor.browR.rotation.z, -baseBrowRotZ - browTilt, 12, dt);
+    }
+  }
+
   function applyLocomotion(actor, dt, elapsedSec, walkPhase, moveWeight, baseLeg) {
     if (!actor) return;
     const t = elapsedSec || 0;
     const s = 12;
+    const hasMeal = Boolean(actor.carryingFood && actor.heldProps && actor.heldProps.mealTray);
+    const extraProp = actor.carriedItem || actor.carriedProp || null;
+    const activeCarry = hasMeal
+      ? 'mealTray'
+      : (extraProp && actor.heldProps && actor.heldProps[extraProp] ? extraProp : null);
 
-    setHeldProp(actor, null);
+    setHeldProp(actor, activeCarry);
+    if (hasMeal) {
+      actor.heldProps.mealTray.position.set(0, 0.14 + Math.abs(Math.sin(walkPhase * 2)) * 0.008 * moveWeight, actor.mealMode === 'drink' ? 0.30 : 0.34);
+      actor.heldProps.mealTray.rotation.set(0, 0, 0);
+    }
 
     if (actor.contactShadow) {
       actor.contactShadow.visible = true;
@@ -48,9 +166,67 @@
     actor.rig.rotation.y = dampAngle(actor.rig.rotation.y, 0, s, dt);
     actor.rig.rotation.z = dampAngle(actor.rig.rotation.z, 0, s, dt);
 
-    const swing = Math.sin(walkPhase) * 0.5 * moveWeight;
-    const kneeBendL = Math.max(0, Math.sin(walkPhase + 0.45)) * 0.48 * moveWeight;
-    const kneeBendR = Math.max(0, Math.sin(-walkPhase + 0.45)) * 0.48 * moveWeight;
+    const ws = actor.walkStyle || 'classic';
+    const ageScaleWalk = actor.ageLook === 'elder' ? 0.78 : actor.ageLook === 'child' ? 1.08 : 1.0;
+    let strideScale = 1.0;
+    let armSwingScale = 1.0;
+    let hipSwayScale = 1.0;
+    let bounceScale = 1.0;
+    let armSpreadOffset = 0.0;
+    let shoulderLead = 0.0;
+    let hipShiftX = 0.0;
+    let headPitchOffset = 0.0;
+    let torsoPitchOffset = 0.0;
+
+    if (ws === 'feminine') {
+      strideScale = 0.94;
+      armSwingScale = 0.86;
+      hipSwayScale = 2.05;
+      hipShiftX = Math.sin(walkPhase) * 0.015 * moveWeight;
+      armSpreadOffset = 0.032;
+      headPitchOffset = -0.02;
+    } else if (ws === 'masculine') {
+      strideScale = 1.10;
+      armSwingScale = 1.15;
+      hipSwayScale = 0.65;
+      armSpreadOffset = 0.055;
+      shoulderLead = Math.cos(walkPhase) * 0.045 * moveWeight;
+      torsoPitchOffset = 0.035 * moveWeight;
+    } else if (ws === 'swagger') {
+      strideScale = 1.05;
+      armSwingScale = 1.24;
+      hipSwayScale = 1.35;
+      bounceScale = 1.32;
+      armSpreadOffset = 0.045;
+      shoulderLead = Math.sin(walkPhase) * 0.075 * moveWeight;
+      headPitchOffset = -0.05;
+    } else if (ws === 'energetic') {
+      strideScale = 1.16;
+      armSwingScale = 1.34;
+      bounceScale = 1.85;
+      hipSwayScale = 1.1;
+      armSpreadOffset = 0.045;
+      headPitchOffset = -0.03 + Math.sin(walkPhase * 2) * 0.028 * moveWeight;
+    } else if (ws === 'snob') {
+      strideScale = 0.88;
+      armSwingScale = 0.54;
+      hipSwayScale = 1.25;
+      armSpreadOffset = 0.02;
+      headPitchOffset = -0.10;
+      torsoPitchOffset = -0.05;
+    } else if (ws === 'goofy') {
+      strideScale = 1.14;
+      armSwingScale = 1.44;
+      bounceScale = 2.1;
+      hipSwayScale = 1.85;
+      armSpreadOffset = 0.06;
+      shoulderLead = Math.sin(walkPhase) * 0.08 * moveWeight;
+      headPitchOffset = Math.sin(walkPhase) * 0.06 * moveWeight;
+    }
+
+    const swing = Math.sin(walkPhase) * 0.5 * strideScale * ageScaleWalk * moveWeight;
+    const kneeBendL = Math.max(0, Math.sin(walkPhase + 0.45)) * 0.48 * strideScale * moveWeight;
+    const kneeBendR = Math.max(0, Math.sin(-walkPhase + 0.45)) * 0.48 * strideScale * moveWeight;
 
     actor.leftLeg.rotation.x = dampAngle(actor.leftLeg.rotation.x, swing, 16, dt);
     actor.leftLeg.rotation.z = damp(actor.leftLeg.rotation.z, 0, s, dt);
@@ -60,30 +236,105 @@
     if (actor.leftKnee) actor.leftKnee.rotation.x = damp(actor.leftKnee.rotation.x, kneeBendL, 16, dt);
     if (actor.rightKnee) actor.rightKnee.rotation.x = damp(actor.rightKnee.rotation.x, kneeBendR, 16, dt);
 
-    actor.leftArm.rotation.x = dampAngle(actor.leftArm.rotation.x, -swing * 0.6, 16, dt);
+    let targetArmLX = -swing * 0.6 * armSwingScale;
+    let targetArmRX = swing * 0.6 * armSwingScale;
+    let targetArmLZ = -0.05 * (1 - moveWeight) - armSpreadOffset * moveWeight;
+    let targetArmRZ = 0.05 * (1 - moveWeight) + armSpreadOffset * moveWeight;
+    let curlL = 0.16;
+    let curlR = 0.16;
+
+    if (hasMeal) {
+      targetArmLX = -0.86 + Math.sin(walkPhase) * 0.03 * moveWeight;
+      targetArmRX = -0.86 - Math.sin(walkPhase) * 0.03 * moveWeight;
+      targetArmLZ = 0.14;
+      targetArmRZ = -0.14;
+      curlL = 0.72;
+      curlR = 0.72;
+    } else if (activeCarry === 'pharmacyBag') {
+      targetArmRX = -0.20 + swing * 0.28;
+      targetArmRZ = 0.11;
+      curlR = 0.85;
+    } else if (activeCarry === 'gloveBox') {
+      targetArmLX = -0.74 + Math.sin(walkPhase) * 0.03 * moveWeight;
+      targetArmRX = -0.94 - Math.sin(walkPhase) * 0.03 * moveWeight;
+      targetArmLZ = 0.14;
+      targetArmRZ = -0.12;
+      curlL = 0.76;
+      curlR = 0.76;
+    } else if (activeCarry === 'chart') {
+      targetArmLX = -0.78 + Math.sin(walkPhase) * 0.04 * moveWeight;
+      targetArmLZ = 0.16;
+      curlL = 0.78;
+    } else if (activeCarry === 'platter') {
+      targetArmRX = -1.28 + Math.sin(walkPhase) * 0.03 * moveWeight;
+      targetArmRZ = -0.04;
+      curlR = 0.35;
+    } else if (activeCarry === 'bloodPack') {
+      targetArmRX = -0.78 + Math.sin(walkPhase) * 0.05 * moveWeight;
+      targetArmRZ = 0.08;
+      curlR = 0.82;
+    } else if (activeCarry === 'sterileTray' || activeCarry === 'babyBundle') {
+      targetArmLX = -0.96 + Math.sin(walkPhase) * 0.03 * moveWeight;
+      targetArmRX = -0.96 - Math.sin(walkPhase) * 0.03 * moveWeight;
+      targetArmLZ = 0.24;
+      targetArmRZ = -0.24;
+      curlL = 0.68;
+      curlR = 0.68;
+    } else if (activeCarry === 'mop') {
+      targetArmRX = -0.74 + swing * 0.24;
+      targetArmRZ = -0.10;
+      curlR = 0.88;
+    } else if (activeCarry === 'champagneFlute' || activeCarry === 'cocktailGlass' || activeCarry === 'cocoaMug') {
+      targetArmRX = -0.94 + Math.sin(walkPhase) * 0.05 * moveWeight;
+      targetArmRZ = -0.06;
+      curlR = 0.78;
+    } else if (activeCarry === 'giftBox') {
+      targetArmLX = -0.94 + Math.sin(walkPhase) * 0.03 * moveWeight;
+      targetArmRX = -0.94 - Math.sin(walkPhase) * 0.03 * moveWeight;
+      targetArmLZ = 0.22;
+      targetArmRZ = -0.22;
+      curlL = 0.72;
+      curlR = 0.72;
+    } else if (activeCarry === 'cakePlate') {
+      targetArmLX = -0.88 + Math.sin(walkPhase) * 0.04 * moveWeight;
+      targetArmLZ = 0.14;
+      curlL = 0.65;
+    } else if (activeCarry === 'pillow') {
+      targetArmRX = -0.72 + swing * 0.18;
+      targetArmRZ = 0.12;
+      curlR = 0.86;
+    }
+
+    actor.leftArm.rotation.x = dampAngle(actor.leftArm.rotation.x, targetArmLX, 16, dt);
     actor.leftArm.rotation.y = damp(actor.leftArm.rotation.y, 0, 14, dt);
-    actor.leftArm.rotation.z = damp(actor.leftArm.rotation.z, -0.05 * (1 - moveWeight), s, dt);
-    actor.rightArm.rotation.x = dampAngle(actor.rightArm.rotation.x, swing * 0.6, 16, dt);
+    actor.leftArm.rotation.z = damp(actor.leftArm.rotation.z, targetArmLZ, s, dt);
+    actor.rightArm.rotation.x = dampAngle(actor.rightArm.rotation.x, targetArmRX, 16, dt);
     actor.rightArm.rotation.y = damp(actor.rightArm.rotation.y, 0, 14, dt);
-    actor.rightArm.rotation.z = damp(actor.rightArm.rotation.z, 0.05 * (1 - moveWeight), s, dt);
+    actor.rightArm.rotation.z = damp(actor.rightArm.rotation.z, targetArmRZ, s, dt);
+
+    applyFingerCurl(actor.leftFingers, -1, curlL, dt);
+    applyFingerCurl(actor.rightFingers, 1, curlR, dt);
 
     const targetBodyY =
       baseLeg +
-      Math.abs(Math.sin(walkPhase * 2)) * 0.02 * moveWeight +
+      Math.abs(Math.sin(walkPhase * 2)) * 0.02 * bounceScale * moveWeight +
       Math.sin(t * 2.1) * 0.008 * (1 - moveWeight);
+    actor.bodyGroup.position.x = damp(actor.bodyGroup.position.x, hipShiftX, 14, dt);
     actor.bodyGroup.position.y = damp(actor.bodyGroup.position.y, targetBodyY, 16, dt);
-    actor.bodyGroup.rotation.x = damp(actor.bodyGroup.rotation.x, Math.sin(t * 1.9) * 0.015 * (1 - moveWeight), s, dt);
-    actor.bodyGroup.rotation.z = damp(actor.bodyGroup.rotation.z, Math.sin(walkPhase) * 0.028 * moveWeight, 14, dt);
+    actor.bodyGroup.rotation.x = damp(actor.bodyGroup.rotation.x, (actor.postureTilt || 0) + torsoPitchOffset + Math.sin(t * 1.9) * 0.015 * (1 - moveWeight), s, dt);
+    actor.bodyGroup.rotation.y = damp(actor.bodyGroup.rotation.y, shoulderLead, 14, dt);
+    actor.bodyGroup.rotation.z = damp(actor.bodyGroup.rotation.z, Math.sin(walkPhase) * 0.028 * hipSwayScale * moveWeight, 14, dt);
 
-    actor.headGroup.rotation.x = damp(actor.headGroup.rotation.x, Math.sin(t * 1.1) * 0.025 * (1 - moveWeight), s, dt);
+    actor.headGroup.rotation.x = damp(actor.headGroup.rotation.x, headPitchOffset + Math.sin(t * 1.1) * 0.025 * (1 - moveWeight), s, dt);
     actor.headGroup.rotation.y = damp(actor.headGroup.rotation.y, Math.sin(t * 0.85) * 0.08 * (1 - moveWeight), 10, dt);
 
     if (actor.skirtMesh) {
       actor.skirtMesh.rotation.x = damp(actor.skirtMesh.rotation.x, 0, 12, dt);
-      actor.skirtMesh.rotation.z = damp(actor.skirtMesh.rotation.z, Math.sin(walkPhase) * 0.032 * moveWeight, 14, dt);
+      actor.skirtMesh.rotation.z = damp(actor.skirtMesh.rotation.z, Math.sin(walkPhase) * 0.032 * hipSwayScale * moveWeight, 14, dt);
       actor.skirtMesh.scale.x = damp(actor.skirtMesh.scale.x, 1, 12, dt);
       actor.skirtMesh.scale.z = damp(actor.skirtMesh.scale.z, 1, 12, dt);
     }
+    applyHairAndFaceFX(actor, dt, t, moveWeight, null);
   }
 
   function applySwimLocomotion(actor, dt, elapsedSec, swimPhase, moveWeight, baseLeg, swimStyle) {
@@ -222,8 +473,13 @@
     actor.rightArm.rotation.y = damp(actor.rightArm.rotation.y, armRY, 12, dt);
     actor.rightArm.rotation.z = damp(actor.rightArm.rotation.z, armSpreadR, 12, dt);
 
+    applyFingerCurl(actor.leftFingers, -1, 0.08, dt);
+    applyFingerCurl(actor.rightFingers, 1, 0.08, dt);
+
+    actor.bodyGroup.position.x = damp(actor.bodyGroup.position.x, 0, 12, dt);
     actor.bodyGroup.position.y = damp(actor.bodyGroup.position.y, legC, 12, dt);
     actor.bodyGroup.rotation.x = damp(actor.bodyGroup.rotation.x, bodyPitch, s, dt);
+    actor.bodyGroup.rotation.y = damp(actor.bodyGroup.rotation.y, 0, 12, dt);
     actor.bodyGroup.rotation.z = damp(actor.bodyGroup.rotation.z, bodyRoll, s, dt);
 
     actor.headGroup.rotation.x = damp(actor.headGroup.rotation.x, headPitch, s, dt);
@@ -235,6 +491,7 @@
       actor.skirtMesh.scale.x = damp(actor.skirtMesh.scale.x, 0.86, s, dt);
       actor.skirtMesh.scale.z = damp(actor.skirtMesh.scale.z, 0.52, s, dt);
     }
+    applyHairAndFaceFX(actor, dt, t, Math.max(0.4, mv), 'swim');
   }
 
   function applyPose(actor, poseName, dt, elapsedSec, spec) {
@@ -246,12 +503,29 @@
     let activeProp = null;
     if (poseName === 'read' || poseName === 'sit_read') activeProp = 'book';
     else if (poseName === 'eat' || poseName === 'eat_in_bed') activeProp = 'teacup';
+    else if (poseName === 'eat_meal') activeProp = 'eat_meal';
     else if (poseName === 'paint') activeProp = 'paint';
     else if (poseName === 'cook') activeProp = 'ladle';
     else if (poseName === 'serve') activeProp = 'platter';
-    else if (poseName === 'work_operate') activeProp = 'instrument';
+    else if (poseName === 'work_operate' || poseName === 'operate_surgery') activeProp = 'instrument';
     else if (poseName === 'work_examine') activeProp = 'work_examine';
-    else if (poseName === 'work_station') activeProp = 'chart';
+    else if (poseName === 'work_station' || poseName === 'intern_observe') activeProp = 'chart';
+    else if (poseName === 'give_shot') activeProp = 'syringe';
+    else if (poseName === 'give_meds') activeProp = 'give_meds';
+    else if (poseName === 'write_quill') activeProp = 'write_quill';
+    else if (poseName === 'brush_teeth') activeProp = 'toothbrush';
+    else if (poseName === 'phone_bed') activeProp = 'smartphone';
+    else if (poseName === 'operate_washer') activeProp = 'laundryBag';
+    else if (poseName === 'barbell_squat') activeProp = 'barbell';
+    else if (poseName === 'box_bag') activeProp = 'box_bag';
+    else if (poseName === 'sew_hand' || poseName === 'sew_machine') activeProp = 'needleThread';
+    else if (poseName === 'lift_baby') activeProp = 'babyBundle';
+    else if (poseName === 'pillow_fight') activeProp = 'pillow';
+    else if (poseName === 'open_gift') activeProp = 'giftBox';
+    else if (poseName === 'drink_toast') activeProp = (actor.carriedItem === 'cocktailGlass' || actor.carriedItem === 'cocoaMug') ? actor.carriedItem : 'champagneFlute';
+    else if (poseName === 'drink_sip') activeProp = (actor.carriedItem && actor.heldProps && actor.heldProps[actor.carriedItem]) ? actor.carriedItem : 'cocoaMug';
+    else if (poseName === 'cake_cut') activeProp = 'cakePlate';
+    else if ((poseName === 'converse' || poseName === 'dance' || poseName === 'club_dance') && actor.carriedItem && actor.heldProps && actor.heldProps[actor.carriedItem]) activeProp = actor.carriedItem;
     setHeldProp(actor, activeProp);
 
     let rigX = 0;
@@ -285,44 +559,29 @@
     let skirtScaleX = 1.0;
     let skirtScaleZ = 1.0;
 
-    if (poseName === 'sleep' || poseName === 'nap' || poseName === 'daydream' || poseName === 'eat_in_bed') {
+    if (poseName === 'sleep' || poseName === 'nap' || poseName === 'bed_pain') {
       if (actor.contactShadow) actor.contactShadow.visible = false;
+      const aScale = actor.ageScale || 1;
       rigRotX = -Math.PI * 0.5;
       rigY = typeof cfg.rigOffsetY === 'number' ? cfg.rigOffsetY : 0.09;
-      const breath = Math.sin(t * (poseName === 'daydream' ? 2.2 : 1.35));
+      if (aScale < 0.95) rigZ = -0.34;
+      const breath = Math.sin(t * (poseName === 'bed_pain' ? 3.2 : 1.35));
       hipLX = -0.04 + breath * 0.01;
       hipRX = -0.08 - breath * 0.01;
-      kneeLX = 0.06;
-      kneeRX = 0.1;
-      if (poseName === 'daydream') {
-        rigRotX = -Math.PI * 0.36;
-        rigY = typeof cfg.rigOffsetY === 'number' ? cfg.rigOffsetY : 0.34;
+      kneeLX = poseName === 'bed_pain' ? 0.34 : 0.06;
+      kneeRX = poseName === 'bed_pain' ? 0.28 : 0.1;
+      if (poseName === 'bed_pain') {
+        // Patient lying in pain clutching stomach/forehead with restless breathing
+        armLX = -0.62 + breath * 0.05;
+        armLZ = 0.28;
+        armRX = -1.12 - Math.abs(breath) * 0.12;
+        armRZ = -0.32;
         headRotX = 0.22;
-        armLX = -0.44 + breath * 0.03;
-        armRX = -0.52 - breath * 0.03;
-        armLZ = -0.10;
-        armRZ = 0.10;
-        skirtScaleX = 0.88;
-        skirtScaleZ = 0.52;
-        skirtRotX = 0.04;
-      } else if (poseName === 'eat_in_bed') {
-        // Propped up comfortably against the headboard pillows tucked inside the blankets enjoying teacup & breakfast
-        const sip = Math.max(0, Math.sin(t * 2.1));
-        rigRotX = -Math.PI * 0.29;
-        rigY = typeof cfg.rigOffsetY === 'number' ? cfg.rigOffsetY + 0.06 : 0.15;
-        hipLX = -0.52;
-        hipRX = -0.50;
-        kneeLX = 0.18;
-        kneeRX = 0.18;
-        armLX = -0.55;
-        armLZ = 0.12;
-        armRX = -0.95 - sip * 0.58;
-        armRZ = -0.08;
-        headRotX = 0.24 - sip * 0.06;
-        headRotY = Math.sin(t * 0.75) * 0.1;
-        skirtScaleX = 0.72;
-        skirtScaleZ = 0.28;
-        skirtRotX = -0.35;
+        headRotY = Math.sin(t * 2.1) * 0.24;
+        bodyRotZ = breath * 0.065;
+        skirtScaleX = 0.68;
+        skirtScaleZ = 0.22;
+        skirtRotX = 0.02;
       } else {
         // Arms relaxed gently along waist/collar cuff inside hollow blanket dome; head propped on pillow
         armLX = -0.26 + breath * 0.018;
@@ -334,8 +593,71 @@
         skirtScaleX = 0.68;
         skirtScaleZ = 0.22;
         skirtRotX = 0.02;
+        bodyRotZ = breath * 0.015;
       }
-      bodyRotZ = breath * 0.015;
+    } else if (poseName === 'daydream' || poseName === 'eat_in_bed' || poseName === 'phone_bed') {
+      // Grounded propped-up reclining sit directly atop mattress/lounger cushion (legs & feet resting cleanly on bed!)
+      if (actor.contactShadow) actor.contactShadow.visible = false;
+      const rScaleY = (actor.rig && actor.rig.scale ? actor.rig.scale.y : 1) || 1;
+      const aScale = actor.ageScale || 1;
+      const seatOff = (typeof cfg.rigOffsetY === 'number' && cfg.rigOffsetY < 0.06) ? cfg.rigOffsetY : 0.044;
+      rigY = (seatOff / rScaleY) - baseLeg;
+      if (poseName === 'daydream') {
+        rigZ = typeof cfg.rigOffsetZ === 'number' ? cfg.rigOffsetZ : 0;
+      } else {
+        rigZ = typeof cfg.rigOffsetZ === 'number' ? cfg.rigOffsetZ : (-1.20 / aScale);
+      }
+      const breath = Math.sin(t * (poseName === 'daydream' ? 2.0 : 1.4));
+      hipLX = -1.565 + breath * 0.006;
+      hipRX = -1.555 - breath * 0.006;
+      kneeLX = 0.045;
+      kneeRX = 0.055;
+      skirtRotX = -0.96;
+      skirtScaleX = 0.86;
+      skirtScaleZ = 0.56;
+      if (poseName === 'daydream') {
+        bodyRotX = -0.48 + breath * 0.015;
+        headRotX = 0.22;
+        headRotY = Math.sin(t * 0.65) * 0.14;
+        armLX = -0.44 + breath * 0.03;
+        armRX = -0.52 - breath * 0.03;
+        armLZ = -0.14;
+        armRZ = 0.14;
+      } else if (poseName === 'eat_in_bed') {
+        const sip = Math.max(0, Math.sin(t * 2.1));
+        bodyRotX = -0.38;
+        armLX = -0.68;
+        armLZ = 0.12;
+        armRX = -1.04 - sip * 0.56;
+        armRZ = -0.10;
+        headRotX = 0.30 - sip * 0.06;
+        headRotY = Math.sin(t * 0.75) * 0.1;
+      } else {
+        const scroll = Math.sin(t * 3.8);
+        bodyRotX = -0.46;
+        armLX = -0.64;
+        armLZ = 0.14;
+        armRX = -1.14 + scroll * 0.04;
+        armRZ = -0.16;
+        headRotX = 0.42;
+        headRotY = Math.sin(t * 1.1) * 0.06;
+      }
+      bodyRotZ = breath * 0.012;
+    } else if (poseName === 'pain') {
+      if (actor.contactShadow) actor.contactShadow.visible = true;
+      const wince = Math.sin(t * 3.4);
+      bodyRotX = 0.24 + Math.abs(wince) * 0.04;
+      bodyRotZ = Math.sin(t * 7.2) * 0.025;
+      hipLX = -0.14;
+      hipRX = -0.10;
+      kneeLX = 0.24;
+      kneeRX = 0.20;
+      armLX = -1.04 + wince * 0.06;
+      armLZ = 0.34;
+      armRX = -1.02 - wince * 0.06;
+      armRZ = -0.34;
+      headRotX = 0.28 + Math.sin(t * 2.4) * 0.05;
+      headRotY = Math.sin(t * 1.9) * 0.16;
     } else if (poseName === 'serve') {
       if (actor.contactShadow) actor.contactShadow.visible = true;
       const sway = Math.sin(t * 1.4) * 0.025;
@@ -346,17 +668,48 @@
       armRZ = -0.05;
       headRotX = 0.04;
       headRotY = Math.sin(t * 0.9) * 0.08;
-    } else if (poseName === 'work_operate') {
+    } else if (poseName === 'work_operate' || poseName === 'operate_surgery') {
       if (actor.contactShadow) actor.contactShadow.visible = true;
-      const fine = Math.sin(t * 4.6) * 0.07;
-      const micro = Math.cos(t * 3.8) * 0.05;
-      bodyRotX = 0.14;
-      armLX = -1.06 + micro;
-      armLZ = 0.14;
-      armRX = -1.16 + fine;
-      armRZ = -0.14;
-      headRotX = 0.28;
-      headRotY = Math.sin(t * 1.1) * 0.08;
+      const isSurg = poseName === 'operate_surgery';
+      const fine = Math.sin(t * (isSurg ? 4.9 : 4.6)) * (isSurg ? 0.085 : 0.07);
+      const micro = Math.cos(t * 3.8) * 0.055;
+      bodyRotX = isSurg ? 0.17 : 0.14;
+      armLX = -1.08 + micro;
+      armLZ = isSurg ? 0.16 : 0.14;
+      armRX = -1.18 + fine;
+      armRZ = isSurg ? -0.16 : -0.14;
+      headRotX = isSurg ? 0.31 : 0.28;
+      headRotY = Math.sin(t * 1.1) * 0.07;
+    } else if (poseName === 'give_shot') {
+      if (actor.contactShadow) actor.contactShadow.visible = true;
+      const press = Math.max(0, Math.sin(t * 2.5));
+      bodyRotX = 0.15;
+      armLX = -0.82;
+      armLZ = 0.10;
+      armRX = -1.12 - press * 0.22;
+      armRZ = -0.11;
+      headRotX = 0.22;
+      headRotY = Math.sin(t * 0.9) * 0.06;
+    } else if (poseName === 'give_meds') {
+      if (actor.contactShadow) actor.contactShadow.visible = true;
+      const offer = Math.sin(t * 2.1);
+      bodyRotX = 0.08;
+      armLX = -0.80;
+      armLZ = 0.16;
+      armRX = -1.02 - offer * 0.10;
+      armRZ = -0.06;
+      headRotX = 0.14 + offer * 0.05;
+      headRotY = Math.sin(t * 1.0) * 0.08;
+    } else if (poseName === 'intern_observe') {
+      if (actor.contactShadow) actor.contactShadow.visible = true;
+      const jot = Math.sin(t * 5.4);
+      bodyRotX = 0.05;
+      armLX = -0.84;
+      armLZ = 0.16;
+      armRX = -0.96 + jot * 0.09;
+      armRZ = 0.14;
+      headRotX = 0.16 + Math.sin(t * 1.35) * 0.09;
+      headRotY = Math.sin(t * 0.85) * 0.18;
     } else if (poseName === 'work_examine') {
       if (actor.contactShadow) actor.contactShadow.visible = true;
       const check = Math.sin(t * 2.8) * 0.14;
@@ -378,6 +731,43 @@
       armRZ = -0.12;
       headRotX = 0.08;
       headRotY = Math.sin(t * 1.1) * 0.20;
+    } else if (poseName === 'cpr_resus') {
+      if (actor.contactShadow) actor.contactShadow.visible = true;
+      const compress = Math.sin(t * 9.8);
+      bodyRotX = 0.24 + Math.max(0, compress) * 0.14;
+      rigY = -0.06 - Math.max(0, compress) * 0.04;
+      hipLX = -0.16;
+      hipRX = -0.12;
+      kneeLX = 0.22;
+      kneeRX = 0.18;
+      armLX = -1.32 - compress * 0.18;
+      armRX = -1.32 - compress * 0.18;
+      armLZ = 0.18;
+      armRZ = -0.18;
+      headRotX = 0.34;
+      headRotY = Math.sin(t * 1.4) * 0.06;
+    } else if (poseName === 'mop_sanitize') {
+      if (actor.contactShadow) actor.contactShadow.visible = true;
+      const sweep = Math.sin(t * 3.6);
+      bodyRotX = 0.14;
+      bodyRotZ = sweep * 0.04;
+      armLX = -0.82 + sweep * 0.16;
+      armLZ = 0.10 - sweep * 0.08;
+      armRX = -0.98 - sweep * 0.22;
+      armRZ = -0.12 - sweep * 0.16;
+      headRotX = 0.22;
+      headRotY = sweep * 0.14;
+    } else if (poseName === 'tend_baby') {
+      if (actor.contactShadow) actor.contactShadow.visible = true;
+      const rock = Math.sin(t * 2.1);
+      bodyRotX = 0.06;
+      bodyRotZ = rock * 0.045;
+      armLX = -1.06 + rock * 0.04;
+      armRX = -1.06 - rock * 0.04;
+      armLZ = 0.28;
+      armRZ = -0.28;
+      headRotX = 0.24 + Math.sin(t * 1.3) * 0.03;
+      headRotY = rock * 0.12;
     } else if (poseName === 'bath') {
       if (actor.contactShadow) actor.contactShadow.visible = false;
       const rScaleY = (actor.rig && actor.rig.scale ? actor.rig.scale.y : 1) || 1;
@@ -410,15 +800,16 @@
       hipRX = 0.05;
       kneeLX = 0.08;
       kneeRX = 0.08;
-      armLX = -1.85 + scrub * 0.22;
-      armRX = -1.85 - scrub * 0.22;
-      armLZ = -0.32;
-      armRZ = 0.32;
+      armLX = -1.16 + scrub * 0.18;
+      armRX = -1.16 - scrub * 0.18;
+      armLZ = -0.08;
+      armRZ = 0.08;
       headRotX = -0.18 + Math.sin(t * 2.5) * 0.06;
       bodyRotZ = Math.sin(t * 2.4) * 0.03;
     } else if (
       poseName === 'sit' ||
       poseName === 'eat' ||
+      poseName === 'eat_meal' ||
       poseName === 'toilet' ||
       poseName === 'sofa' ||
       poseName === 'piano' ||
@@ -451,6 +842,55 @@
         bodyRotX = 0.04;
         headRotX = 0.24;
         headRotY = Math.sin(t * 0.75) * 0.08;
+      } else if (poseName === 'eat_meal') {
+        const isDrinkMode = actor.mealMode === 'drink' || cfg.mealMode === 'drink';
+        if (actor.heldProps && actor.heldProps.mealTray) {
+          actor.heldProps.mealTray.position.set(0, 0.285, isDrinkMode ? 0.39 : 0.44);
+          actor.heldProps.mealTray.rotation.set(0, 0, 0);
+        }
+        if (isDrinkMode) {
+          const sipWave = Math.max(0, Math.sin(t * 1.85));
+          bodyRotX = 0.02;
+          armLX = -0.68;
+          armLZ = 0.12;
+          armRX = -0.84 - sipWave * 0.72;
+          armRZ = -0.16;
+          headRotX = 0.08 - sipWave * 0.14;
+          headRotY = Math.sin(t * 0.75) * 0.09;
+        } else {
+          const cycleDur = 3.8;
+          const cycleIdx = Math.floor(t / cycleDur);
+          const phase = (t % cycleDur) / cycleDur;
+          const sipTurn = (cycleIdx % 4 === 3) && phase >= 0.62 && phase <= 0.94;
+          if (phase < 0.28) {
+            // Reach down & scoop bite from plate
+            bodyRotX = 0.12;
+            armRX = -0.92;
+            armRZ = -0.14;
+            armLX = -0.66;
+            armLZ = 0.14;
+            headRotX = 0.24;
+            headRotY = -0.04;
+          } else if (phase < 0.54) {
+            // Lift spoon/fork up to mouth
+            bodyRotX = 0.05;
+            armRX = -1.64;
+            armRZ = -0.26;
+            armLX = -0.66;
+            armLZ = 0.14;
+            headRotX = 0.08;
+            headRotY = 0;
+          } else {
+            // Lower hand to tray rim & chew naturally (or take a drink sip every 4th bite)
+            bodyRotX = 0.03;
+            armRX = -0.78;
+            armRZ = -0.10;
+            armLX = sipTurn ? -1.52 : -0.66;
+            armLZ = sipTurn ? 0.24 : 0.14;
+            headRotX = sipTurn ? -0.06 : (0.04 + Math.sin(t * 11.5) * 0.048);
+            headRotY = sipTurn ? 0.05 : (Math.sin(t * 1.1) * 0.08);
+          }
+        }
       } else if (poseName === 'eat') {
         const sip = Math.max(0, Math.sin(t * 2.4));
         armLX = -0.68;
@@ -480,20 +920,21 @@
         headRotX = 0.24;
         headRotY = Math.sin(t * 0.85) * 0.14;
       } else if (poseName === 'powder') {
-        const dab = Math.sin(t * 4.2) * 0.14;
-        armLX = -1.25;
-        armLZ = -0.18;
-        armRX = -1.78 + dab;
-        armRZ = 0.22;
-        headRotX = -0.05;
-        headRotY = Math.sin(t * 1.3) * 0.18;
+        const dab = Math.sin(t * 3.8) * 0.10;
+        armLX = -0.78;
+        armLZ = 0.06;
+        armRX = -1.14 + dab;
+        armRZ = -0.08;
+        headRotX = -0.04;
+        headRotY = Math.sin(t * 1.2) * 0.14;
       } else if (poseName === 'toilet') {
-        armLX = -0.45;
-        armRX = -0.45;
-        armLZ = -0.1;
-        armRZ = 0.1;
-        bodyRotX = 0.05;
-        headRotY = Math.sin(t * 0.6) * 0.1;
+        armLX = -0.68;
+        armRX = -0.68;
+        armLZ = 0.08;
+        armRZ = -0.08;
+        bodyRotX = 0.12;
+        headRotX = 0.14;
+        headRotY = Math.sin(t * 0.65) * 0.14;
       } else if (poseName === 'sofa') {
         armLX = -0.52;
         armRX = -0.52;
@@ -521,22 +962,25 @@
       headRotY = stroke * 0.08;
     } else if (poseName === 'wash') {
       if (actor.contactShadow) actor.contactShadow.visible = true;
-      const rub = Math.sin(t * 6.0);
-      bodyRotX = 0.14;
-      armLX = -1.05 + rub * 0.12;
-      armRX = -1.05 - rub * 0.12;
-      armLZ = -0.04;
-      armRZ = 0.04;
-      headRotX = 0.22;
+      const rub = Math.sin(t * 7.2);
+      const splash = Math.max(0, Math.sin(t * 1.65 - 1.1));
+      bodyRotX = 0.16 + splash * 0.06;
+      armLX = -1.04 + rub * 0.12 - splash * 0.44;
+      armRX = -1.04 - rub * 0.12 - splash * 0.44;
+      armLZ = 0.04 + splash * 0.10;
+      armRZ = -0.04 - splash * 0.10;
+      headRotX = 0.20 - splash * 0.08;
+      headRotY = Math.sin(t * 1.4) * 0.06;
     } else if (poseName === 'cook') {
       if (actor.contactShadow) actor.contactShadow.visible = true;
       const stir = Math.sin(t * 4.4);
-      bodyRotX = 0.08;
-      armLX = -0.62;
-      armLZ = -0.16;
-      armRX = -1.08 + stir * 0.18;
-      armRZ = 0.08 + Math.cos(t * 4.4) * 0.08;
-      headRotX = 0.18;
+      const taste = Math.max(0, Math.sin(t * 0.9 - 1.25));
+      bodyRotX = 0.08 - taste * 0.04;
+      armLX = -0.78 + Math.sin(t * 2.2) * 0.04;
+      armLZ = 0.06;
+      armRX = -1.12 + stir * 0.20 - taste * 0.52;
+      armRZ = 0.08 + Math.cos(t * 4.4) * 0.11;
+      headRotX = 0.18 - taste * 0.10;
       headRotY = Math.sin(t * 1.2) * 0.08;
     } else if (poseName === 'read') {
       if (actor.contactShadow) actor.contactShadow.visible = true;
@@ -559,19 +1003,94 @@
     } else if (poseName === 'dance') {
       if (actor.contactShadow) actor.contactShadow.visible = true;
       const waltz = t * 2.8;
+      const holdingDrinkR = actor.carriedItem === 'champagneFlute' || actor.carriedItem === 'cocktailGlass' || actor.carriedItem === 'cocoaMug';
+      const holdingCakeL = actor.carriedItem === 'cakePlate';
       rigRotY = Math.sin(t * 0.9) * 0.32;
       rigY = Math.abs(Math.sin(waltz)) * 0.045;
       hipLX = Math.sin(waltz) * 0.28;
       hipRX = -Math.sin(waltz) * 0.28;
       kneeLX = Math.max(0, Math.cos(waltz)) * 0.28;
       kneeRX = Math.max(0, -Math.cos(waltz)) * 0.28;
-      armLX = -0.56 + Math.sin(waltz) * 0.22;
-      armRX = -0.68 - Math.sin(waltz) * 0.22;
-      armLZ = -0.16 - Math.abs(Math.cos(waltz)) * 0.08;
-      armRZ = 0.16 + Math.abs(Math.cos(waltz)) * 0.08;
+      armLX = holdingCakeL ? -0.92 : (-0.56 + Math.sin(waltz) * 0.22);
+      armRX = holdingDrinkR ? (-0.98 + Math.sin(waltz * 0.5) * 0.08) : (-0.68 - Math.sin(waltz) * 0.22);
+      armLZ = holdingCakeL ? 0.14 : (-0.16 - Math.abs(Math.cos(waltz)) * 0.08);
+      armRZ = holdingDrinkR ? -0.06 : (0.16 + Math.abs(Math.cos(waltz)) * 0.08);
       bodyRotZ = Math.sin(waltz * 0.5) * 0.05;
       headRotY = Math.sin(waltz * 0.5) * 0.12;
       skirtRotZ = Math.sin(waltz) * 0.10;
+    } else if (poseName === 'drink_toast') {
+      if (actor.contactShadow) actor.contactShadow.visible = true;
+      const cyc = (t % 3.6) / 3.6;
+      const raiseToast = cyc < 0.45 ? Math.sin((cyc / 0.45) * Math.PI) : 0;
+      const sipGlass = cyc >= 0.45 ? Math.sin(((cyc - 0.45) / 0.55) * Math.PI) : 0;
+      bodyRotX = -0.02 * raiseToast;
+      armLX = -0.26 + Math.sin(t * 1.8) * 0.06;
+      armLZ = -0.08;
+      armRX = -0.95 - raiseToast * 0.92 - sipGlass * 0.56;
+      armRZ = -0.08 - raiseToast * 0.08;
+      headRotX = -0.08 * raiseToast + 0.04 * sipGlass;
+      headRotY = Math.sin(t * 1.1) * 0.10;
+    } else if (poseName === 'drink_sip') {
+      if (actor.contactShadow) actor.contactShadow.visible = true;
+      const sipCyc = (t % 3.4) / 3.4;
+      const sipLift = sipCyc >= 0.35 && sipCyc <= 0.85 ? Math.sin(((sipCyc - 0.35) / 0.50) * Math.PI) : 0;
+      bodyRotX = -0.02 * sipLift;
+      bodyRotZ = Math.sin(t * 0.9) * 0.02;
+      armLX = -0.18;
+      armLZ = -0.06;
+      armRX = -0.92 - sipLift * 0.68;
+      armRZ = -0.12 - sipLift * 0.08;
+      headRotX = -0.05 * sipLift;
+      headRotY = Math.sin(t * 0.85) * 0.12;
+    } else if (poseName === 'cake_cut') {
+      if (actor.contactShadow) actor.contactShadow.visible = true;
+      const slice = Math.sin(t * 3.4);
+      bodyRotX = 0.14;
+      armLX = -0.88 + slice * 0.06;
+      armLZ = 0.14;
+      armRX = -1.16 + slice * 0.22;
+      armRZ = -0.08;
+      headRotX = 0.18;
+      headRotY = Math.sin(t * 1.6) * 0.14;
+    } else if (poseName === 'open_gift') {
+      if (actor.contactShadow) actor.contactShadow.visible = true;
+      const joy = Math.sin(t * 5.2);
+      rigY = Math.abs(Math.sin(t * 3.2)) * 0.045;
+      bodyRotZ = Math.sin(t * 2.4) * 0.04;
+      armLX = -0.96 + joy * 0.08;
+      armRX = -0.96 - joy * 0.08;
+      armLZ = 0.22;
+      armRZ = -0.22;
+      headRotX = 0.14 + Math.sin(t * 2.8) * 0.06;
+      headRotY = Math.sin(t * 1.9) * 0.14;
+    } else if (poseName === 'pillow_fight') {
+      if (actor.contactShadow) actor.contactShadow.visible = true;
+      const swingP = Math.sin(t * 6.8);
+      rigY = Math.abs(Math.sin(t * 4.4)) * 0.075;
+      rigRotY = swingP * 0.36;
+      bodyRotX = 0.12;
+      bodyRotZ = swingP * 0.11;
+      hipLX = -0.18 + Math.max(0, swingP) * 0.24;
+      hipRX = 0.16 - Math.min(0, swingP) * 0.24;
+      kneeLX = 0.26;
+      kneeRX = 0.22;
+      armLX = -0.78 - swingP * 0.28;
+      armLZ = -0.24;
+      armRX = -1.68 + swingP * 0.82;
+      armRZ = -0.18 + swingP * 0.24;
+      headRotX = -0.08;
+      headRotY = -swingP * 0.22;
+    } else if (poseName === 'cheer_clap') {
+      if (actor.contactShadow) actor.contactShadow.visible = true;
+      const clap = Math.sin(t * 7.8);
+      rigY = Math.abs(Math.sin(t * 3.9)) * 0.055;
+      armLX = -1.24 + clap * 0.14;
+      armRX = -1.24 - clap * 0.14;
+      armLZ = 0.24 + clap * 0.18;
+      armRZ = -0.24 - clap * 0.18;
+      bodyRotZ = Math.sin(t * 2.6) * 0.045;
+      headRotX = -0.08 + Math.sin(t * 3.1) * 0.05;
+      headRotY = Math.sin(t * 1.6) * 0.16;
     } else if (poseName === 'curtsy') {
       if (actor.contactShadow) actor.contactShadow.visible = true;
       const dip = 0.5 + 0.5 * Math.sin(t * 2.1);
@@ -589,12 +1108,13 @@
       skirtRotX = -0.18 * dip;
     } else if (poseName === 'wish') {
       if (actor.contactShadow) actor.contactShadow.visible = true;
-      const toss = Math.sin(t * 3.0);
-      armRX = -1.35 + toss * 0.55;
-      armRZ = 0.25;
-      armLX = -0.35;
-      headRotX = -0.1;
-      headRotY = Math.sin(t * 1.1) * 0.1;
+      const toss = Math.sin(t * 2.2);
+      armRX = -0.64 + toss * 0.14;
+      armRZ = -0.04;
+      armLX = -0.34;
+      armLZ = 0.05;
+      headRotX = -0.06;
+      headRotY = Math.sin(t * 1.0) * 0.08;
     } else if (poseName === 'swim') {
       applySwimLocomotion(actor, dt, t, t * 3.0, 0.86, baseLeg, cfg.swimStyle || 'freestyle');
       return;
@@ -715,16 +1235,17 @@
     } else if (poseName === 'club_dance') {
       if (actor.contactShadow) actor.contactShadow.visible = true;
       const beat = t * 5.6;
+      const holdingDrinkC = actor.carriedItem === 'champagneFlute' || actor.carriedItem === 'cocktailGlass' || actor.carriedItem === 'cocoaMug';
       rigY = Math.abs(Math.sin(beat)) * 0.08;
       rigRotY = Math.sin(t * 1.1) * 0.35;
       hipLX = Math.sin(beat) * 0.26;
       hipRX = -Math.sin(beat) * 0.26;
       kneeLX = Math.max(0, Math.cos(beat)) * 0.34;
       kneeRX = Math.max(0, -Math.cos(beat)) * 0.34;
-      armLX = -2.1 + Math.sin(beat * 0.5) * 0.35;
-      armRX = -1.9 - Math.sin(beat * 0.5) * 0.35;
-      armLZ = -0.38;
-      armRZ = 0.38;
+      armLX = -1.22 + Math.sin(beat * 0.5) * 0.22;
+      armRX = holdingDrinkC ? (-0.98 + Math.sin(beat * 0.5) * 0.08) : (-1.18 - Math.sin(beat * 0.5) * 0.22);
+      armLZ = -0.16;
+      armRZ = holdingDrinkC ? -0.08 : 0.16;
       bodyRotZ = Math.sin(beat * 0.5) * 0.09;
       headRotY = Math.sin(beat * 0.5) * 0.16;
       skirtRotZ = Math.sin(beat * 0.5) * 0.14;
@@ -784,10 +1305,10 @@
       hipRX = -Math.sin(t * 4.6) * 0.45;
       kneeLX = bounce * 0.42;
       kneeRX = (1 - bounce) * 0.42;
-      armLX = -1.85 + Math.sin(t * 5.2) * 0.55;
-      armRX = -1.85 - Math.sin(t * 5.2) * 0.55;
-      armLZ = -0.45;
-      armRZ = 0.45;
+      armLX = -0.68 + Math.sin(t * 4.4) * 0.26;
+      armRX = -0.68 - Math.sin(t * 4.4) * 0.26;
+      armLZ = -0.12;
+      armRZ = 0.12;
       headRotY = Math.sin(t * 2.1) * 0.22;
       headRotX = -0.08;
     } else if (poseName === 'toddler_play') {
@@ -859,9 +1380,41 @@
       bodyRotX = 0.02;
       bodyRotZ = Math.sin(t * 1.1) * 0.02;
       armLX = -0.24 + Math.max(0, -gWave) * 0.22;
-      armRX = -0.34 + Math.max(0, gWave) * 0.26;
       armLZ = -0.08 - Math.abs(Math.sin(t * 1.6)) * 0.04;
-      armRZ = 0.08 + Math.abs(Math.cos(t * 1.8)) * 0.04;
+      if (actor.carriedItem === 'pharmacyBag' || actor.carriedItem === 'bloodPack') {
+        armRX = actor.carriedItem === 'bloodPack' ? -0.78 : -0.22;
+        armRZ = 0.09;
+      } else if (actor.carriedItem === 'gloveBox') {
+        armRX = -0.82;
+        armRZ = -0.14;
+      } else if (actor.carriedItem === 'sterileTray' || actor.carriedItem === 'babyBundle') {
+        armLX = -0.96;
+        armRX = -0.96;
+        armLZ = 0.24;
+        armRZ = -0.24;
+      } else if (actor.carriedItem === 'mop') {
+        armRX = -0.74;
+        armRZ = -0.10;
+      } else if (actor.carriedItem === 'champagneFlute' || actor.carriedItem === 'cocktailGlass' || actor.carriedItem === 'cocoaMug') {
+        armRX = -1.04 + Math.sin(t * 2.1) * 0.14;
+        armRZ = -0.06;
+      } else if (actor.carriedItem === 'giftBox') {
+        armLX = -0.94;
+        armRX = -0.94;
+        armLZ = 0.22;
+        armRZ = -0.22;
+      } else if (actor.carriedItem === 'cakePlate') {
+        armLX = -0.90;
+        armLZ = 0.14;
+        armRX = -0.34 + Math.max(0, gWave) * 0.26;
+        armRZ = 0.08;
+      } else if (actor.carriedItem === 'pillow') {
+        armRX = -0.78 + Math.sin(t * 2.6) * 0.12;
+        armRZ = 0.12;
+      } else {
+        armRX = -0.34 + Math.max(0, gWave) * 0.26;
+        armRZ = 0.08 + Math.abs(Math.cos(t * 1.8)) * 0.04;
+      }
       headRotX = nod;
       headRotY = Math.sin(t * 1.25) * 0.10;
     } else if (poseName === 'workout') {
@@ -872,12 +1425,290 @@
       hipRX = -Math.sin(run) * 0.62;
       kneeLX = Math.max(0, Math.cos(run)) * 0.65;
       kneeRX = Math.max(0, -Math.cos(run)) * 0.65;
-      armLX = -1.25 - Math.sin(run) * 0.48;
-      armRX = -1.25 + Math.sin(run) * 0.48;
-      armLZ = -0.14;
-      armRZ = 0.14;
+      armLX = -0.84 - Math.sin(run) * 0.30;
+      armRX = -0.84 + Math.sin(run) * 0.30;
+      armLZ = -0.10;
+      armRZ = 0.10;
       bodyRotX = 0.1;
       headRotX = 0.06;
+    } else if (poseName === 'write_quill') {
+      if (actor.contactShadow) actor.contactShadow.visible = false;
+      const rScaleY = (actor.rig && actor.rig.scale ? actor.rig.scale.y : 1) || 1;
+      rigY = typeof cfg.rigOffsetY === 'number' ? cfg.rigOffsetY : ((0.94 - 0.46) / rScaleY) - baseLeg;
+      hipLX = -1.46;
+      hipRX = -1.46;
+      kneeLX = 1.42;
+      kneeRX = 1.42;
+      const scratch = Math.sin(t * 7.4) * 0.09;
+      bodyRotX = 0.12;
+      armLX = -0.78;
+      armLZ = 0.14;
+      armRX = -1.04 + scratch;
+      armRZ = -0.06 + Math.cos(t * 4.2) * 0.06;
+      headRotX = 0.28;
+      headRotY = Math.sin(t * 1.4) * 0.08;
+      skirtRotX = -1.16;
+      skirtScaleX = 0.9;
+      skirtScaleZ = 0.7;
+    } else if (poseName === 'sew_machine' || poseName === 'sew_hand') {
+      if (actor.contactShadow) actor.contactShadow.visible = false;
+      const rScaleY = (actor.rig && actor.rig.scale ? actor.rig.scale.y : 1) || 1;
+      rigY = typeof cfg.rigOffsetY === 'number' ? cfg.rigOffsetY : ((0.94 - 0.46) / rScaleY) - baseLeg;
+      hipLX = -1.46;
+      hipRX = -1.46;
+      kneeLX = 1.42;
+      kneeRX = 1.42;
+      const stitch = Math.sin(t * (poseName === 'sew_machine' ? 8.2 : 4.2));
+      bodyRotX = 0.14;
+      armLX = -0.92 + stitch * 0.05;
+      armLZ = 0.12;
+      armRX = poseName === 'sew_machine' ? -0.94 - stitch * 0.05 : -1.08 + stitch * 0.18;
+      armRZ = -0.10;
+      headRotX = 0.28;
+      headRotY = Math.sin(t * 1.1) * 0.06;
+      skirtRotX = -1.16;
+      skirtScaleX = 0.9;
+      skirtScaleZ = 0.7;
+    } else if (poseName === 'admire_mirror') {
+      if (actor.contactShadow) actor.contactShadow.visible = true;
+      const turn = Math.sin(t * 1.8);
+      bodyRotX = -0.03;
+      bodyRotZ = turn * 0.04;
+      rigRotY = turn * 0.18;
+      armLX = -0.34;
+      armLZ = -0.22;
+      armRX = -1.18 + Math.sin(t * 2.6) * 0.12;
+      armRZ = -0.14;
+      headRotX = -0.05;
+      headRotY = Math.sin(t * 2.1) * 0.22;
+    } else if (poseName === 'pray_chapel') {
+      if (actor.contactShadow) actor.contactShadow.visible = false;
+      const rScaleY = (actor.rig && actor.rig.scale ? actor.rig.scale.y : 1) || 1;
+      rigY = typeof cfg.rigOffsetY === 'number' ? cfg.rigOffsetY : ((0.94 - 0.46) / rScaleY) - baseLeg;
+      hipLX = -1.48;
+      hipRX = -1.48;
+      kneeLX = 1.44;
+      kneeRX = 1.44;
+      bodyRotX = 0.10;
+      armLX = -1.12;
+      armRX = -1.12;
+      armLZ = 0.26;
+      armRZ = -0.26;
+      headRotX = 0.22 + Math.sin(t * 1.2) * 0.04;
+      skirtRotX = -1.16;
+      skirtScaleX = 0.92;
+      skirtScaleZ = 0.72;
+    } else if (poseName === 'bow_court') {
+      if (actor.contactShadow) actor.contactShadow.visible = true;
+      const bow = 0.65 + 0.35 * Math.sin(t * 2.0);
+      bodyRotX = 0.48 * bow;
+      armLX = -0.22;
+      armRX = -0.78 * bow;
+      armLZ = 0.18 * bow;
+      armRZ = -0.28 * bow;
+      headRotX = 0.32 * bow;
+    } else if (poseName === 'brush_teeth') {
+      if (actor.contactShadow) actor.contactShadow.visible = true;
+      const scrub = Math.sin(t * 12.0);
+      bodyRotX = 0.08;
+      armLX = -0.28;
+      armLZ = 0.08;
+      armRX = -1.62 + scrub * 0.08;
+      armRZ = -0.22 + scrub * 0.05;
+      headRotX = 0.06;
+      headRotY = Math.sin(t * 2.4) * 0.12;
+    } else if (poseName === 'wake_stretch') {
+      if (actor.contactShadow) actor.contactShadow.visible = false;
+      const rScaleY = (actor.rig && actor.rig.scale ? actor.rig.scale.y : 1) || 1;
+      rigY = typeof cfg.rigOffsetY === 'number' ? cfg.rigOffsetY : ((0.94 - 0.46) / rScaleY) - baseLeg;
+      hipLX = -1.42;
+      hipRX = -1.42;
+      kneeLX = 1.38;
+      kneeRX = 1.38;
+      const stretch = 0.5 + 0.5 * Math.sin(t * 2.0);
+      bodyRotX = -0.14 * stretch;
+      armLX = -2.55 * stretch - 0.3;
+      armRX = -2.55 * stretch - 0.3;
+      armLZ = -0.24;
+      armRZ = 0.24;
+      headRotX = -0.18 * stretch;
+      skirtRotX = -1.12;
+    } else if (poseName === 'operate_washer') {
+      if (actor.contactShadow) actor.contactShadow.visible = true;
+      const load = Math.sin(t * 3.2);
+      bodyRotX = 0.32 + load * 0.08;
+      hipLX = -0.24;
+      hipRX = -0.24;
+      kneeLX = 0.48;
+      kneeRX = 0.48;
+      rigY = -0.16;
+      armLX = -1.08 + load * 0.12;
+      armRX = -1.08 - load * 0.12;
+      armLZ = 0.18;
+      armRZ = -0.18;
+      headRotX = 0.26;
+    } else if (poseName === 'pilates_reformer') {
+      if (actor.contactShadow) actor.contactShadow.visible = false;
+      const slide = 0.5 + 0.5 * Math.sin(t * 2.4);
+      rigRotX = -Math.PI * 0.48;
+      rigY = typeof cfg.rigOffsetY === 'number' ? cfg.rigOffsetY : 0.18;
+      rigZ = slide * 0.22;
+      hipLX = -0.18 - slide * 0.65;
+      hipRX = -0.18 - slide * 0.65;
+      kneeLX = 0.22 + slide * 0.95;
+      kneeRX = 0.22 + slide * 0.95;
+      armLX = -0.45 - slide * 0.3;
+      armRX = -0.45 - slide * 0.3;
+      armLZ = -0.22;
+      armRZ = 0.22;
+      headRotX = 0.16;
+    } else if (poseName === 'barbell_squat') {
+      if (actor.contactShadow) actor.contactShadow.visible = true;
+      const sq = 0.5 + 0.5 * Math.sin(t * 2.6);
+      rigY = -0.34 * sq;
+      bodyRotX = 0.22 * sq;
+      hipLX = -1.05 * sq;
+      hipRX = -1.05 * sq;
+      hipLZ = -0.14;
+      hipRZ = 0.14;
+      kneeLX = 1.68 * sq;
+      kneeRX = 1.68 * sq;
+      armLX = -2.25;
+      armRX = -2.25;
+      armLZ = -0.38;
+      armRZ = 0.38;
+      headRotX = -0.10 * sq;
+    } else if (poseName === 'box_bag') {
+      if (actor.contactShadow) actor.contactShadow.visible = true;
+      const jab = Math.sin(t * 7.8);
+      const cross = Math.cos(t * 7.8);
+      hipLX = -0.24;
+      hipRX = 0.22;
+      kneeLX = 0.28;
+      kneeRX = 0.22;
+      bodyRotX = 0.14;
+      bodyRotZ = jab * 0.08;
+      rigRotY = jab * 0.16;
+      armLX = -1.38 - Math.max(0, jab) * 0.42;
+      armRX = -1.32 - Math.max(0, cross) * 0.46;
+      armLZ = 0.14;
+      armRZ = -0.14;
+      headRotX = 0.08;
+    } else if (poseName === 'yoga_stretch') {
+      if (actor.contactShadow) actor.contactShadow.visible = true;
+      const flow = 0.5 + 0.5 * Math.sin(t * 1.4);
+      bodyRotX = 0.12 + flow * 0.42;
+      hipLX = -0.42;
+      hipRX = 0.38;
+      kneeLX = 0.56;
+      kneeRX = 0.14;
+      rigY = -0.16;
+      armLX = -2.42 + flow * 0.65;
+      armRX = -2.42 + flow * 0.65;
+      armLZ = -0.16;
+      armRZ = 0.16;
+      headRotX = -0.15;
+    } else if (poseName === 'climb_ladder') {
+      if (actor.contactShadow) actor.contactShadow.visible = false;
+      const step = t * 4.4;
+      hipLX = Math.sin(step) * 0.45 - 0.25;
+      hipRX = -Math.sin(step) * 0.45 - 0.25;
+      kneeLX = 0.45 + Math.max(0, Math.sin(step)) * 0.45;
+      kneeRX = 0.45 + Math.max(0, -Math.sin(step)) * 0.45;
+      armLX = -1.95 + Math.cos(step) * 0.42;
+      armRX = -1.95 - Math.cos(step) * 0.42;
+      bodyRotX = -0.06;
+    } else if (poseName === 'pool_edge_dive') {
+      if (actor.contactShadow) actor.contactShadow.visible = false;
+      const arc = Math.min(1, (t % 2.4) / 2.4);
+      rigRotX = 0.35 + arc * Math.PI * 0.48;
+      rigY = Math.sin(arc * Math.PI) * 0.72 - arc * 0.35;
+      armLX = -2.95;
+      armRX = -2.95;
+      armLZ = 0.08;
+      armRZ = -0.08;
+      hipLX = 0.14;
+      hipRX = 0.14;
+      headRotX = -0.25;
+    } else if (poseName === 'lift_baby') {
+      if (actor.contactShadow) actor.contactShadow.visible = true;
+      const bounce = Math.sin(t * 3.4);
+      armLX = -2.25 - bounce * 0.18;
+      armRX = -2.25 - bounce * 0.18;
+      armLZ = 0.16;
+      armRZ = -0.16;
+      bodyRotX = -0.08;
+      headRotX = -0.34;
+      headRotY = Math.sin(t * 1.8) * 0.12;
+      if (actor.heldProps && actor.heldProps.babyBundle) {
+        actor.heldProps.babyBundle.position.set(0, 0.94 + bounce * 0.05, 0.32);
+        actor.heldProps.babyBundle.rotation.set(0.08, 0, Math.sin(t * 2.2) * 0.08);
+      }
+    } else if (poseName === 'push_stroller') {
+      if (actor.contactShadow) actor.contactShadow.visible = true;
+      const stride = t * 4.2;
+      hipLX = Math.sin(stride) * 0.38;
+      hipRX = -Math.sin(stride) * 0.38;
+      kneeLX = Math.max(0, Math.sin(stride + 0.4)) * 0.38;
+      kneeRX = Math.max(0, Math.sin(-stride + 0.4)) * 0.38;
+      armLX = -0.88;
+      armRX = -0.88;
+      armLZ = -0.08;
+      armRZ = 0.08;
+      bodyRotX = 0.08;
+      headRotX = 0.06;
+    } else if (poseName === 'jump_bed') {
+      if (actor.contactShadow) actor.contactShadow.visible = false;
+      const baseOff = typeof cfg.rigOffsetY === 'number' ? cfg.rigOffsetY : 0.42;
+      const air = Math.abs(Math.sin(t * 5.2));
+      const tuck = Math.pow(air, 1.3);
+      rigY = baseOff + air * 0.32;
+      bodyRotX = -0.06 + Math.sin(t * 5.2) * 0.05;
+      hipLX = -0.35 * tuck;
+      hipRX = -0.28 * tuck;
+      kneeLX = 0.65 * tuck;
+      kneeRX = 0.52 * tuck;
+      armLX = -2.25 - air * 0.48;
+      armRX = -2.25 - air * 0.48;
+      armLZ = -0.38 - air * 0.16;
+      armRZ = 0.38 + air * 0.16;
+      headRotX = -0.12;
+      headRotY = Math.sin(t * 2.6) * 0.14;
+    } else if (poseName === 'balance_beam') {
+      if (actor.contactShadow) actor.contactShadow.visible = true;
+      const sway = Math.sin(t * 2.8);
+      bodyRotZ = sway * 0.09;
+      hipLX = -0.16 + Math.max(0, sway) * 0.24;
+      hipRX = 0.14 - Math.min(0, sway) * 0.24;
+      kneeLX = 0.24;
+      kneeRX = 0.24;
+      armLX = -0.15;
+      armRX = -0.15;
+      armLZ = -1.38 - sway * 0.28;
+      armRZ = 1.38 - sway * 0.28;
+      headRotY = sway * 0.12;
+      headRotX = 0.06;
+    } else if (poseName === 'draw_chalk') {
+      if (actor.contactShadow) actor.contactShadow.visible = true;
+      const doodle = Math.sin(t * 6.4);
+      rigY = -0.36;
+      hipLX = -1.28;
+      hipRX = -1.24;
+      kneeLX = 1.82;
+      kneeRX = 1.76;
+      bodyRotX = 0.48;
+      armLX = -0.58;
+      armLZ = 0.16;
+      armRX = -1.22 + doodle * 0.14;
+      armRY = Math.cos(t * 4.2) * 0.18;
+      armRZ = -0.14;
+      headRotX = 0.34;
+      headRotY = doodle * 0.06;
+    }
+
+    if (poseName !== 'lift_baby' && actor.heldProps && actor.heldProps.babyBundle) {
+      actor.heldProps.babyBundle.position.set(0, 0.25, 0.21);
+      actor.heldProps.babyBundle.rotation.set(0.18, 0, -0.22);
     }
 
     const s = 10;
@@ -904,8 +1735,52 @@
     actor.rightArm.rotation.y = damp(actor.rightArm.rotation.y, armRY, s, dt);
     actor.rightArm.rotation.z = damp(actor.rightArm.rotation.z, armRZ, s, dt);
 
+    let fingerCurlL = 0.18;
+    let fingerCurlR = 0.18;
+    if (
+      poseName === 'read' || poseName === 'sit_read' ||
+      poseName === 'eat_meal' || poseName === 'tend_baby' ||
+      poseName === 'lift_baby' || poseName === 'row_boat' ||
+      poseName === 'drive' || poseName === 'ride_horse' ||
+      poseName === 'barbell_squat' || poseName === 'box_bag' ||
+      poseName === 'climb_ladder' || poseName === 'operate_washer' ||
+      poseName === 'mop_sanitize'
+    ) {
+      fingerCurlL = poseName === 'box_bag' ? 1.05 : 0.78;
+      fingerCurlR = poseName === 'box_bag' ? 1.05 : 0.78;
+    } else if (
+      poseName === 'eat' || poseName === 'eat_in_bed' ||
+      poseName === 'paint' || poseName === 'cook' ||
+      poseName === 'work_operate' || poseName === 'operate_surgery' ||
+      poseName === 'give_shot' || poseName === 'give_meds' ||
+      poseName === 'write_quill' || poseName === 'brush_teeth' ||
+      poseName === 'phone_bed' || poseName === 'sew_hand' ||
+      poseName === 'sew_machine' || poseName === 'fish' ||
+      poseName === 'intern_observe' || poseName === 'work_examine' ||
+      poseName === 'drink_toast' || poseName === 'drink_sip' || poseName === 'cake_cut' || poseName === 'pillow_fight'
+    ) {
+      fingerCurlR = 0.84;
+      if (poseName === 'paint' || poseName === 'work_operate' || poseName === 'operate_surgery' || poseName === 'give_meds' || poseName === 'work_examine' || poseName === 'cake_cut') {
+        fingerCurlL = 0.74;
+      }
+    } else if (poseName === 'open_gift') {
+      fingerCurlL = 0.74;
+      fingerCurlR = 0.74;
+    } else if (poseName === 'piano' || poseName === 'work_station') {
+      fingerCurlL = 0.42 + Math.sin(t * 7.5) * 0.14;
+      fingerCurlR = 0.42 + Math.cos(t * 8.1) * 0.14;
+    } else if (poseName === 'sleep' || poseName === 'nap' || poseName === 'swim_float') {
+      fingerCurlL = 0.14;
+      fingerCurlR = 0.14;
+    }
+
+    applyFingerCurl(actor.leftFingers, -1, fingerCurlL, dt);
+    applyFingerCurl(actor.rightFingers, 1, fingerCurlR, dt);
+
+    actor.bodyGroup.position.x = damp(actor.bodyGroup.position.x, 0, s, dt);
     actor.bodyGroup.position.y = damp(actor.bodyGroup.position.y, bodyY, s, dt);
     actor.bodyGroup.rotation.x = damp(actor.bodyGroup.rotation.x, bodyRotX, s, dt);
+    actor.bodyGroup.rotation.y = damp(actor.bodyGroup.rotation.y, 0, s, dt);
     actor.bodyGroup.rotation.z = damp(actor.bodyGroup.rotation.z, bodyRotZ, s, dt);
 
     actor.headGroup.rotation.x = damp(actor.headGroup.rotation.x, headRotX, s, dt);
@@ -917,6 +1792,7 @@
       actor.skirtMesh.scale.x = damp(actor.skirtMesh.scale.x, skirtScaleX, s, dt);
       actor.skirtMesh.scale.z = damp(actor.skirtMesh.scale.z, skirtScaleZ, s, dt);
     }
+    applyHairAndFaceFX(actor, dt, t, poseName === 'push_stroller' ? 0.65 : 0.1, poseName);
   }
 
   window.CrownAnim = {

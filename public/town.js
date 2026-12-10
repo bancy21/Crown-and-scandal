@@ -54,6 +54,10 @@
     const dynamicNodes = [];
     let lastTownElapsed = 0;
     let villaPoolState = null;
+    let diveSplashUntil = 0;
+    let villaSplashRing = null;
+    let villaSplashRing2 = null;
+    let villaStrollerGroup = null;
 
     const asphaltMat = kit.keepMat(new THREE.MeshStandardMaterial({ color: 0x3b404b, roughness: 0.86 }));
     const sidewalkMat = kit.keepMat(new THREE.MeshStandardMaterial({ color: 0xded6c8, roughness: 0.68 }));
@@ -935,6 +939,45 @@
             rates: { hunger: 16, fun: 7 },
             statusText: 'Cooking inside ' + mh.title + '...',
           },
+          {
+            id: mh.id + '_plate_home_meal',
+            label: 'Plate Homemade Pasta & Bread to Carry to Table',
+            hint: 'Carry real homemade food plate to the breakfast bar & sit to eat (+52 Food)',
+            instant: true,
+            onInstant: function (actCtx) {
+              if (actCtx.orderFood) {
+                actCtx.orderFood({
+                  id: mh.id + '_home_meal',
+                  name: 'Homemade Brunch & Fresh Toast',
+                  cost: 0,
+                  nutrition: 52,
+                  fun: 16,
+                  plateHex: 0xd97706,
+                  drinkHex: 0xf59e0b,
+                  mode: 'home',
+                }, actCtx);
+              }
+            },
+          },
+          {
+            id: mh.id + '_pour_home_drink',
+            label: 'Pour Warm Cocoa / Herbal Tea Mug',
+            hint: 'Carry mug in hand & sip at the breakfast island or sofa (+18 Food)',
+            instant: true,
+            onInstant: function (actCtx) {
+              if (actCtx.orderFood) {
+                actCtx.orderFood({
+                  id: mh.id + '_home_cocoa',
+                  name: 'Warm Homestyle Herbal Tea & Cocoa',
+                  cost: 0,
+                  nutrition: 18,
+                  fun: 14,
+                  drinkHex: 0x78350f,
+                  mode: 'drink',
+                }, actCtx);
+              }
+            },
+          },
         ],
       });
 
@@ -1158,11 +1201,33 @@
         category: 'cottages',
         x: cx + 0.1, y: y, z: cz - 4.0,
         radius: 3.0,
-        actions: [{
-          id: ms.id + '_cook', label: 'Cook Dinner at Stone Kitchen', hint: '+15 Food/s & +6 Fun/s', pose: 'cook',
-          anchor: { x: cx + 0.1, y: y, z: cz - 2.9, yaw: Math.PI, floorY: y, exitX: cx + 0.1, exitZ: cz - 2.9, exitYaw: Math.PI },
-          rates: { hunger: 15, fun: 6 }, statusText: 'Cooking inside ' + ms.title + '...',
-        }],
+        actions: [
+          {
+            id: ms.id + '_cook', label: 'Cook Dinner at Stone Kitchen', hint: '+15 Food/s & +6 Fun/s', pose: 'cook',
+            anchor: { x: cx + 0.1, y: y, z: cz - 2.9, yaw: Math.PI, floorY: y, exitX: cx + 0.1, exitZ: cz - 2.9, exitYaw: Math.PI },
+            rates: { hunger: 15, fun: 6 }, statusText: 'Cooking inside ' + ms.title + '...',
+          },
+          {
+            id: ms.id + '_plate_home_meal',
+            label: 'Serve Homemade Dinner Plate & Sit to Eat',
+            hint: 'Carry real 3D home plate & dine in ' + ms.title + ' (+50 Food)',
+            instant: true,
+            onInstant: function (actCtx) {
+              if (actCtx.orderFood) {
+                actCtx.orderFood({
+                  id: ms.id + '_dinner_plate',
+                  name: 'Warm Stone-Kitchen Herb Roast Plate',
+                  cost: 0,
+                  nutrition: 50,
+                  fun: 15,
+                  plateHex: 0xb45309,
+                  drinkHex: 0xf43f5e,
+                  mode: 'home',
+                }, actCtx);
+              }
+            },
+          },
+        ],
       });
 
       const mFridge = kit.buildFridge(true);
@@ -1354,12 +1419,34 @@
       category: 'town',
       x: farmHouse.cx - 0.6, y: farmHouse.y, z: farmHouse.cz - 3.4,
       radius: 2.9,
-      actions: [{
-        id: 'farm_cook', label: 'Cook Farm-Fresh Supper', hint: '+16 Food/s & +6 Fun/s', pose: 'cook',
-        anchor: { x: farmHouse.cx - 0.6, y: farmHouse.y, z: farmHouse.cz - 2.3, yaw: Math.PI, floorY: farmHouse.y, exitX: farmHouse.cx - 0.6, exitZ: farmHouse.cz - 2.3, exitYaw: Math.PI },
-        statusText: 'Cooking farm-fresh stew in the country kitchen...',
-        rates: { hunger: 16.0, fun: 6.0, energy: -1.2 },
-      }],
+      actions: [
+        {
+          id: 'farm_cook', label: 'Cook Farm-Fresh Supper', hint: '+16 Food/s & +6 Fun/s', pose: 'cook',
+          anchor: { x: farmHouse.cx - 0.6, y: farmHouse.y, z: farmHouse.cz - 2.3, yaw: Math.PI, floorY: farmHouse.y, exitX: farmHouse.cx - 0.6, exitZ: farmHouse.cz - 2.3, exitYaw: Math.PI },
+          statusText: 'Cooking farm-fresh stew in the country kitchen...',
+          rates: { hunger: 16.0, fun: 6.0, energy: -1.2 },
+        },
+        {
+          id: 'farm_plate_supper',
+          label: 'Plate Warm Farmhouse Stew & Fresh Bread',
+          hint: 'Carry real 3D home meal plate to eat (+54 Food)',
+          instant: true,
+          onInstant: function (actCtx) {
+            if (actCtx.orderFood) {
+              actCtx.orderFood({
+                id: 'farm_country_stew',
+                name: 'Farm-Fresh Country Stew & Sourdough',
+                cost: 0,
+                nutrition: 54,
+                fun: 16,
+                plateHex: 0xc2410c,
+                drinkHex: 0xfde047,
+                mode: 'home',
+              }, actCtx);
+            }
+          },
+        },
+      ],
     });
     const farmFridge = kit.buildFridge(true);
     farmFridge.position.set(farmHouse.cx - 4.4, farmHouse.y, farmHouse.cz + 1.4);
@@ -1611,6 +1698,8 @@
         boxwoodMat: boxwoodMat,
         poolDeckMat: poolDeckMat,
         sidewalkMat: sidewalkMat,
+        asphaltMat: asphaltMat,
+        roadLineMat: roadLineMat,
         driveMat: driveMat,
         clinicalFloorMat: clinicalFloorMat,
         hospitalWallMat: hospitalWallMat,
@@ -1731,6 +1820,117 @@
     townGroup.add(hsEasel);
     tagInteractable(hsEasel, 'hs_art_easel');
     addCircle(sharedColliders, hs.cx + 6.4, hs.cz - 2.0, 0.7);
+
+    // 6A High School Dense Classroom, Locker, Library & Art Studio Stocking (InstancedMesh batched)
+    if (typeof kit.buildBookshelf === 'function') {
+      const hsShelf = kit.buildBookshelf('hs_classroom', false);
+      hsShelf.position.set(hs.cx + 8.35, hs.y, hs.cz + 1.6);
+      hsShelf.rotation.y = -Math.PI * 0.5;
+      townGroup.add(hsShelf);
+      tagInteractable(hsShelf, 'hs_classroom');
+      addBox(sharedColliders, hs.cx + 8.35, hs.cz + 1.6, 0.55, 1.75);
+    }
+    const hsArtTbl = new THREE.Group();
+    hsArtTbl.position.set(hs.cx + 6.8, hs.y, hs.cz - 4.5);
+    hsArtTbl.add(new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.08, 0.78), ivoryMat));
+    hsArtTbl.children[0].position.y = 0.76;
+    [[-0.62, -0.30], [0.62, -0.30], [-0.62, 0.30], [0.62, 0.30]].forEach(function (lp) {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.74, 8), goldMat);
+      leg.position.set(lp[0], 0.37, lp[1]);
+      hsArtTbl.add(leg);
+    });
+    townGroup.add(hsArtTbl);
+    addBox(sharedColliders, hs.cx + 6.8, hs.cz - 4.5, 1.5, 0.85);
+
+    (function stockHighSchool() {
+      const hDum = new THREE.Object3D();
+      const boxG = kit.g.box1;
+      const cylG = kit.g.cyl1;
+      const deskPts = [[-0.6, -1.6], [2.4, -1.6], [-0.6, 0.8], [2.4, 0.8]];
+      const hsLaptopMat = kit.keepMat(new THREE.MeshStandardMaterial({ color: 0x333b48, roughness: 0.36, metalness: 0.65 }));
+      const hsScreenMat = kit.keepMat(new THREE.MeshBasicMaterial({ color: 0x99e8ff }));
+      const hsPropMat = kit.keepMat(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.48 }));
+      const laps = new THREE.InstancedMesh(boxG, hsLaptopMat, 4);
+      const scrs = new THREE.InstancedMesh(boxG, hsScreenMat, 4);
+      const colProps = new THREE.InstancedMesh(boxG, hsPropMat, 14);
+      const paintCans = new THREE.InstancedMesh(cylG, hsPropMat, 8);
+      const hCol = new THREE.Color();
+      deskPts.forEach(function (dp, idx) {
+        const dx = hs.cx + dp[0];
+        const dz = hs.cz + dp[1];
+        hDum.position.set(dx + 0.18, hs.y + 0.805, dz - 0.02);
+        hDum.rotation.set(0, 0, 0);
+        hDum.scale.set(0.32, 0.025, 0.22);
+        hDum.updateMatrix();
+        laps.setMatrixAt(idx, hDum.matrix);
+        hDum.position.set(dx + 0.18, hs.y + 0.90, dz - 0.12);
+        hDum.rotation.set(-0.26, 0, 0);
+        hDum.scale.set(0.31, 0.20, 0.018);
+        hDum.updateMatrix();
+        scrs.setMatrixAt(idx, hDum.matrix);
+        // Textbooks & pencil pouches beside laptops
+        hDum.position.set(dx - 0.32, hs.y + 0.815, dz - 0.18);
+        hDum.rotation.set(0, 0.12, 0);
+        hDum.scale.set(0.24, 0.05, 0.18);
+        hDum.updateMatrix();
+        colProps.setMatrixAt(idx * 2, hDum.matrix);
+        hCol.setHex([0x2d5da8, 0xa82e46, 0x2b7a58, 0xd49635][idx % 4]);
+        colProps.setColorAt(idx * 2, hCol);
+        hDum.position.set(dx - 0.32, hs.y + 0.86, dz - 0.18);
+        hDum.rotation.set(0, -0.08, 0);
+        hDum.scale.set(0.22, 0.04, 0.16);
+        hDum.updateMatrix();
+        colProps.setMatrixAt(idx * 2 + 1, hDum.matrix);
+        hCol.setHex([0xf2c94c, 0x56ccf2, 0xeb5757, 0x9b51e0][idx % 4]);
+        colProps.setColorAt(idx * 2 + 1, hCol);
+        // Tumbler on corner
+        hDum.position.set(dx + 0.38, hs.y + 0.87, dz - 0.20);
+        hDum.rotation.set(0, 0, 0);
+        hDum.scale.set(0.08, 0.14, 0.08);
+        hDum.updateMatrix();
+        paintCans.setMatrixAt(idx, hDum.matrix);
+        hCol.setHex([0xef476f, 0x118ab2, 0x06d6a0, 0xffd166][idx % 4]);
+        paintCans.setColorAt(idx, hCol);
+      });
+      // Backpacks beside lockers + stacked canvases on art table
+      for (let bi = 0; bi < 4; bi++) {
+        hDum.position.set(hs.cx - 7.1 + bi * 0.62, hs.y + 0.22, hs.cz - 4.28);
+        hDum.rotation.set(0.14, 0, 0);
+        hDum.scale.set(0.32, 0.42, 0.22);
+        hDum.updateMatrix();
+        colProps.setMatrixAt(8 + bi, hDum.matrix);
+        hCol.setHex([0xd64560, 0x2f6fa8, 0x3b8f68, 0xe0a138][bi]);
+        colProps.setColorAt(8 + bi, hCol);
+      }
+      // Art canvases on art studio table
+      for (let ci = 0; ci < 2; ci++) {
+        hDum.position.set(hs.cx + 6.35 + ci * 0.18, hs.y + 0.96, hs.cz - 4.62);
+        hDum.rotation.set(-0.22, 0.15 * ci, 0);
+        hDum.scale.set(0.42, 0.34, 0.04);
+        hDum.updateMatrix();
+        colProps.setMatrixAt(12 + ci, hDum.matrix);
+        hCol.setHex(ci === 0 ? 0xf7e3af : 0xd4eefc);
+        colProps.setColorAt(12 + ci, hCol);
+      }
+      // Art paint jars on art studio table
+      for (let pi = 0; pi < 4; pi++) {
+        hDum.position.set(hs.cx + 6.95 + (pi % 2) * 0.22, hs.y + 0.87, hs.cz - 4.65 + Math.floor(pi / 2) * 0.24);
+        hDum.rotation.set(0, 0, 0);
+        hDum.scale.set(0.10, 0.14, 0.10);
+        hDum.updateMatrix();
+        paintCans.setMatrixAt(4 + pi, hDum.matrix);
+        hCol.setHex([0xe63946, 0x457b9d, 0xf4a261, 0x2a9d8f][pi]);
+        paintCans.setColorAt(4 + pi, hCol);
+      }
+      if (colProps.instanceColor) colProps.instanceColor.needsUpdate = true;
+      if (paintCans.instanceColor) paintCans.instanceColor.needsUpdate = true;
+      [laps, scrs, colProps, paintCans].forEach(function (im) {
+        im.computeBoundingBox();
+        im.computeBoundingSphere();
+        townGroup.add(im);
+      });
+    })();
+
     registerSpot({
       id: 'hs_art_easel',
       title: 'High School Art Studio Easel',
@@ -1820,12 +2020,15 @@
     uniNPorch.position.set(uniN.cx, 0, uniN.cz + uniN.d * 0.5 + 1.1);
     townGroup.add(uniNPorch);
 
-    // 2 Partitioned Dorm Bedrooms (West Wing) & 2 Campus Washrooms (East Wing)
+    // 2 Partitioned Dorm Bedrooms (West Wing) & 2 Campus Washrooms (East Wing: NE Bathroom #1 + SE Bathroom #2)
     addWallZ(townGroup, sharedColliders, 0, 3.6, uniN.cx - 3.6, uniN.cz - 6.4, uniN.cz, uniN.cz - 3.2, 1.5, 0.22, ivoryMat);
     addWallZ(townGroup, sharedColliders, 0, 3.6, uniN.cx - 3.6, uniN.cz, uniN.cz + 6.4, uniN.cz + 3.2, 1.5, 0.22, ivoryMat);
     addWallX(townGroup, sharedColliders, 0, 3.6, uniN.cz, uniN.cx - 8.9, uniN.cx - 3.6, null, 0, 0.22, ivoryMat);
     addWallZ(townGroup, sharedColliders, 0, 3.6, uniN.cx + 3.8, uniN.cz - 6.4, uniN.cz - 2.6, uniN.cz - 4.4, 1.5, 0.22, ivoryMat);
     addWallX(townGroup, sharedColliders, 0, 3.6, uniN.cz - 2.6, uniN.cx + 3.8, uniN.cx + 8.9, null, 0, 0.22, ivoryMat);
+    // Bathroom #2 (SE Wing: cx+4.4..cx+8.9, cz+2.6..cz+6.4, doorway West into Commons at cz+4.5)
+    addWallZ(townGroup, sharedColliders, 0, 3.6, uniN.cx + 4.4, uniN.cz + 2.6, uniN.cz + 6.4, uniN.cz + 4.5, 1.5, 0.22, ivoryMat);
+    addWallX(townGroup, sharedColliders, 0, 3.6, uniN.cz + 2.6, uniN.cx + 4.4, uniN.cx + 8.9, null, 0, 0.22, ivoryMat);
 
     placeBed(townGroup, sharedColliders, {
       id: 'uni_dorm_bed_1', title: 'Honors Dorm Room #1', floor: 0, cottage: true,
@@ -1835,11 +2038,27 @@
       id: 'uni_dorm_bed_2', title: 'Honors Dorm Room #2', floor: 0, cottage: true,
       x: uniN.cx - 6.8, y: uniN.y, z: uniN.cz + 3.4, yaw: Math.PI * 0.5, tone: 'sapphire', w: 1.6, d: 2.1, noSideTable: true,
     });
-    placeToilet(townGroup, sharedColliders, { id: 'uni_dorm_toilet', title: 'Dorm Bathroom Toilet', floor: 0, rustic: false, x: uniN.cx + 7.8, y: uniN.y, z: uniN.cz - 5.5, yaw: -Math.PI * 0.5 });
-    placeVanitySink(townGroup, sharedColliders, { id: 'uni_dorm_sink', title: 'Dorm Bathroom Vanity', floor: 0, rustic: false, x: uniN.cx + 6.0, y: uniN.y, z: uniN.cz - 5.6, yaw: 0 });
+    // Dorm Wardrobes inside Bedrooms #1 & #2
+    if (typeof kit.buildWardrobe === 'function') {
+      const w1 = kit.buildWardrobe('uni_dorm_wardrobe_1', false);
+      w1.position.set(uniN.cx - 8.2, uniN.y, uniN.cz - 1.1);
+      w1.rotation.y = Math.PI * 0.5;
+      townGroup.add(w1);
+      addBox(sharedColliders, uniN.cx - 8.2, uniN.cz - 1.1, 0.72, 1.25);
+      const w2 = kit.buildWardrobe('uni_dorm_wardrobe_2', false);
+      w2.position.set(uniN.cx - 8.2, uniN.y, uniN.cz + 1.1);
+      w2.rotation.y = Math.PI * 0.5;
+      townGroup.add(w2);
+      addBox(sharedColliders, uniN.cx - 8.2, uniN.cz + 1.1, 0.72, 1.25);
+    }
+    placeToilet(townGroup, sharedColliders, { id: 'uni_dorm_toilet', title: 'Dorm Bathroom #1 Toilet', floor: 0, rustic: false, x: uniN.cx + 7.8, y: uniN.y, z: uniN.cz - 5.5, yaw: -Math.PI * 0.5 });
+    placeVanitySink(townGroup, sharedColliders, { id: 'uni_dorm_sink', title: 'Dorm Bathroom #1 Vanity', floor: 0, rustic: false, x: uniN.cx + 6.0, y: uniN.y, z: uniN.cz - 5.6, yaw: 0 });
     if (placeShower) {
       placeShower(townGroup, sharedColliders, { id: 'uni_dorm_shower', title: 'Dorm Shower Cubicle', floor: 0, rustic: false, x: uniN.cx + 5.2, y: uniN.y, z: uniN.cz - 4.1, yaw: Math.PI * 0.5, exitZOffset: 1.0 });
     }
+    // Bathroom #2 Fixtures
+    placeToilet(townGroup, sharedColliders, { id: 'uni_dorm_toilet_2', title: 'Dorm Bathroom #2 Toilet', floor: 0, rustic: false, x: uniN.cx + 7.8, y: uniN.y, z: uniN.cz + 5.4, yaw: -Math.PI * 0.5 });
+    placeVanitySink(townGroup, sharedColliders, { id: 'uni_dorm_sink_2', title: 'Dorm Bathroom #2 Vanity', floor: 0, rustic: false, x: uniN.cx + 6.0, y: uniN.y, z: uniN.cz + 5.5, yaw: Math.PI });
 
     const uniRug = kit.buildRug(4.2, 3.2, 'crimson');
     uniRug.position.set(uniN.cx, uniN.y, uniN.cz);
@@ -1852,17 +2071,136 @@
       id: 'uni_commons_sofa', title: 'Honors Commons Velvet Sofa', floor: 0,
       x: uniN.cx, y: uniN.y, z: uniN.cz - 2.1, yaw: 0, tone: 'crimson', w: 2.5,
     });
+    if (typeof placeArmchair === 'function') {
+      placeArmchair(townGroup, sharedColliders, {
+        id: 'uni_commons_armchair', title: 'Honors Reading Armchair', floor: 0,
+        x: uniN.cx + 2.3, y: uniN.y, z: uniN.cz - 0.1, yaw: -Math.PI * 0.5, tone: 'sapphire',
+      });
+    }
     const uniNorthDesk = kit.buildWritingDesk('uni_north_study', 'sapphire');
-    uniNorthDesk.position.set(uniN.cx + 6.4, uniN.y, uniN.cz + 2.2);
+    uniNorthDesk.position.set(uniN.cx + 6.4, uniN.y, uniN.cz - 0.2);
     uniNorthDesk.rotation.y = -Math.PI * 0.5;
     townGroup.add(uniNorthDesk);
     tagInteractable(uniNorthDesk, 'uni_north_study');
+    addBox(sharedColliders, uniN.cx + 6.4, uniN.cz - 0.2, 1.0, 1.5);
+
+    // 6C University Dorms Dense Study, Commons Library & Mini-Fridge Stocking
+    if (typeof kit.buildBookshelf === 'function') {
+      const dormShelf = kit.buildBookshelf('uni_north_study', false);
+      dormShelf.position.set(uniN.cx - 0.6, uniN.y, uniN.cz - 5.85);
+      townGroup.add(dormShelf);
+      tagInteractable(dormShelf, 'uni_north_study');
+      addBox(sharedColliders, uniN.cx - 0.6, uniN.cz - 5.85, 1.75, 0.55);
+      const dormShelf2 = kit.buildBookshelf('uni_north_study', false);
+      dormShelf2.position.set(uniN.cx - 2.4, uniN.y, uniN.cz - 5.85);
+      townGroup.add(dormShelf2);
+      tagInteractable(dormShelf2, 'uni_north_study');
+      addBox(sharedColliders, uniN.cx - 2.4, uniN.cz - 5.85, 1.75, 0.55);
+    }
+    if (typeof kit.buildBeverageCooler === 'function') {
+      const dormCooler = kit.buildBeverageCooler();
+      dormCooler.position.set(uniN.cx + 1.5, uniN.y, uniN.cz - 5.75);
+      townGroup.add(dormCooler);
+      addBox(sharedColliders, uniN.cx + 1.5, uniN.cz - 5.75, 1.2, 0.75);
+    }
+    [uniN.cz - 5.6, uniN.cz + 5.6].forEach(function (dz, di) {
+      if (typeof kit.buildWritingDesk === 'function') {
+        const dDesk = kit.buildWritingDesk('uni_north_study', di === 0 ? 'crimson' : 'sapphire');
+        dDesk.position.set(uniN.cx - 6.8, uniN.y, dz);
+        dDesk.scale.set(0.84, 1, 0.84);
+        townGroup.add(dDesk);
+        tagInteractable(dDesk, 'uni_north_study');
+        addBox(sharedColliders, uniN.cx - 6.8, dz, 1.35, 0.75);
+      }
+    });
+    (function stockUniDorms() {
+      const uDum = new THREE.Object3D();
+      const boxG = kit.g.box1;
+      const cylG = kit.g.cyl1;
+      const uLapMat = kit.keepMat(new THREE.MeshStandardMaterial({ color: 0x2f3542, roughness: 0.35, metalness: 0.68 }));
+      const uScrMat = kit.keepMat(new THREE.MeshBasicMaterial({ color: 0xa4ecff }));
+      const uBookMat = kit.keepMat(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 }));
+      const uChairMat = kit.keepMat(new THREE.MeshStandardMaterial({ color: 0x3b4963, roughness: 0.62 }));
+      const uLaps = new THREE.InstancedMesh(boxG, uLapMat, 4);
+      const uScrs = new THREE.InstancedMesh(boxG, uScrMat, 4);
+      const uBooks = new THREE.InstancedMesh(boxG, uBookMat, 8);
+      const uMugs = new THREE.InstancedMesh(cylG, uBookMat, 4);
+      const uChairSeats = new THREE.InstancedMesh(boxG, uChairMat, 3);
+      const uChairBacks = new THREE.InstancedMesh(boxG, uChairMat, 3);
+      const uCol = new THREE.Color();
+      // Commons study desk (uniN.cx+6.4, uniN.cz-0.2 rotated -PI/2) + coffee table + 2 dorm desks
+      const lapPts = [
+        { x: uniN.cx + 6.45, y: uniN.y + 0.87, z: uniN.cz - 0.15, ry: -Math.PI * 0.5 },
+        { x: uniN.cx - 6.8, y: uniN.y + 0.87, z: uniN.cz - 5.6, ry: 0 },
+        { x: uniN.cx - 6.8, y: uniN.y + 0.87, z: uniN.cz + 5.6, ry: 0 },
+        { x: uniN.cx + 0.32, y: uniN.y + 0.53, z: uniN.cz - 0.14, ry: 0.25 },
+      ];
+      lapPts.forEach(function (lp, i) {
+        uDum.position.set(lp.x, lp.y, lp.z);
+        uDum.rotation.set(0, lp.ry, 0);
+        uDum.scale.set(0.32, 0.025, 0.22);
+        uDum.updateMatrix();
+        uLaps.setMatrixAt(i, uDum.matrix);
+        uDum.position.set(lp.x - Math.sin(lp.ry) * 0.1, lp.y + 0.095, lp.z - Math.cos(lp.ry) * 0.1);
+        uDum.rotation.set(-0.24, lp.ry, 0);
+        uDum.scale.set(0.30, 0.18, 0.018);
+        uDum.updateMatrix();
+        uScrs.setMatrixAt(i, uDum.matrix);
+        // Stacked textbooks + ceramic mugs
+        uDum.position.set(lp.x + Math.cos(lp.ry) * 0.36, lp.y + 0.02, lp.z - Math.sin(lp.ry) * 0.36);
+        uDum.rotation.set(0, lp.ry + 0.12, 0);
+        uDum.scale.set(0.24, 0.05, 0.18);
+        uDum.updateMatrix();
+        uBooks.setMatrixAt(i * 2, uDum.matrix);
+        uCol.setHex([0x7b1e34, 0x1f4e78, 0x2b6e4d, 0xc7922c][i % 4]);
+        uBooks.setColorAt(i * 2, uCol);
+        uDum.position.set(lp.x + Math.cos(lp.ry) * 0.36, lp.y + 0.065, lp.z - Math.sin(lp.ry) * 0.36);
+        uDum.rotation.set(0, lp.ry - 0.1, 0);
+        uDum.scale.set(0.22, 0.04, 0.16);
+        uDum.updateMatrix();
+        uBooks.setMatrixAt(i * 2 + 1, uDum.matrix);
+        uCol.setHex([0xd4a238, 0x3f88c5, 0xc94a63, 0x5d9c73][i % 4]);
+        uBooks.setColorAt(i * 2 + 1, uCol);
+        uDum.position.set(lp.x - Math.cos(lp.ry) * 0.28, lp.y + 0.055, lp.z + Math.sin(lp.ry) * 0.28);
+        uDum.rotation.set(0, 0, 0);
+        uDum.scale.set(0.08, 0.11, 0.08);
+        uDum.updateMatrix();
+        uMugs.setMatrixAt(i, uDum.matrix);
+        uCol.setHex([0xfbf7f0, 0xd88396, 0x89c2d9, 0xe8c574][i % 4]);
+        uMugs.setColorAt(i, uCol);
+      });
+      // Study chairs at Commons desk + Dorm desks
+      [
+        { x: uniN.cx + 5.5, z: uniN.cz - 0.2, ry: Math.PI * 0.5 },
+        { x: uniN.cx - 6.8, z: uniN.cz - 4.8, ry: 0 },
+        { x: uniN.cx - 6.8, z: uniN.cz + 4.8, ry: Math.PI },
+      ].forEach(function (ch, ci) {
+        uDum.position.set(ch.x, uniN.y + 0.44, ch.z);
+        uDum.rotation.set(0, ch.ry, 0);
+        uDum.scale.set(0.46, 0.08, 0.46);
+        uDum.updateMatrix();
+        uChairSeats.setMatrixAt(ci, uDum.matrix);
+        uDum.position.set(ch.x - Math.sin(ch.ry) * 0.20, uniN.y + 0.72, ch.z - Math.cos(ch.ry) * 0.20);
+        uDum.rotation.set(0, ch.ry, 0);
+        uDum.scale.set(0.46, 0.50, 0.08);
+        uDum.updateMatrix();
+        uChairBacks.setMatrixAt(ci, uDum.matrix);
+      });
+      if (uBooks.instanceColor) uBooks.instanceColor.needsUpdate = true;
+      if (uMugs.instanceColor) uMugs.instanceColor.needsUpdate = true;
+      [uLaps, uScrs, uBooks, uMugs, uChairSeats, uChairBacks].forEach(function (im) {
+        im.computeBoundingBox();
+        im.computeBoundingSphere();
+        townGroup.add(im);
+      });
+    })();
+
     registerSpot({
       id: 'uni_north_study',
       title: 'University Dorm Honours Study Desk',
       floor: 0,
       category: 'schools',
-      x: uniN.cx + 6.4, y: uniN.y, z: uniN.cz + 2.2,
+      x: uniN.cx + 6.4, y: uniN.y, z: uniN.cz - 0.2,
       radius: 3.4,
       actions: [{
         id: 'uni_thesis_write', label: 'Draft Royal Doctorate Thesis (+₡140)', hint: '+₡140 Crowns & +22 Poise', instant: true,
@@ -2068,11 +2406,39 @@
     });
 
     function onOrderPizza(actCtx) {
-      if ((actCtx.game.money || 0) < 24) return actCtx.toast('Need ₡24 Crowns.');
-      actCtx.game.money -= 24;
-      if (window.CrownNeeds) window.CrownNeeds.applyBoost({ hunger: 48, fun: 14 });
-      actCtx.toast('Piping hot brick-oven Margherita served at Palazzo Napoli! (+48 Food)');
+      if (actCtx.orderFood) {
+        actCtx.orderFood({
+          id: 'napoli_pizza_tray',
+          name: 'Brick-Oven Margherita Pizza & Italian Soda',
+          cost: 24,
+          nutrition: 50,
+          fun: 16,
+          plateHex: 0xef4444,
+          soupHex: 0xfacc15,
+          drinkHex: 0xf97316,
+          mode: 'meal',
+        }, actCtx);
+      }
     }
+    const pizzaDrinkAction = {
+      id: 'order_pizza_drink',
+      label: 'Order Sparkling Blood Orange Italian Soda (₡7)',
+      hint: 'Carry cold drink in hand & sip at Pizzeria Booth (+18 Food)',
+      instant: true,
+      onInstant: function (actCtx) {
+        if (actCtx.orderFood) {
+          actCtx.orderFood({
+            id: 'napoli_orange_soda',
+            name: 'Sparkling Blood Orange Soda',
+            cost: 7,
+            nutrition: 18,
+            fun: 14,
+            drinkHex: 0xf97316,
+            mode: 'drink',
+          }, actCtx);
+        }
+      },
+    };
     const pizzaEatAction = {
       id: 'eat_pizza_sit', label: 'Sit in Pizzeria Booth & Eat Slice', hint: '+20 Food/s & +10 Fun/s', pose: 'eat',
       anchor: {
@@ -2089,7 +2455,8 @@
       x: pizza.cx + 0.9, y: pizza.y, z: pizza.cz - 2.2,
       radius: 3.6,
       actions: [
-        { id: 'order_pizza_cashier', label: 'Pay Cashier for Truffle Pizza & Soda (₡24)', hint: '+48 Food & +14 Fun', instant: true, onInstant: onOrderPizza },
+        { id: 'order_pizza_cashier', label: 'Pay Cashier for Truffle Pizza & Soda Tray (₡24)', hint: 'Carry real 3D pizza tray to any booth (+50 Food)', instant: true, onInstant: onOrderPizza },
+        pizzaDrinkAction,
         pizzaEatAction,
       ],
     });
@@ -2102,7 +2469,8 @@
       radius: 4.0,
       actions: [
         pizzaEatAction,
-        { id: 'order_pizza_booth', label: 'Order Truffle Pizza & Soda to Table (₡24)', hint: '+48 Food & +14 Fun', instant: true, onInstant: onOrderPizza },
+        { id: 'order_pizza_booth', label: 'Order Truffle Pizza & Soda Tray to Table (₡24)', hint: 'Carry real 3D pizza tray (+50 Food)', instant: true, onInstant: onOrderPizza },
+        pizzaDrinkAction,
       ],
     });
     registerSpot({
@@ -2113,7 +2481,8 @@
       x: pizza.cx - 3.6, y: pizza.y, z: pizza.cz - 3.4,
       radius: 3.4,
       actions: [
-        { id: 'order_pizza', label: 'Order Brick-Oven Margherita (₡24)', hint: '+48 Food & +14 Fun', instant: true, onInstant: onOrderPizza },
+        { id: 'order_pizza', label: 'Order Brick-Oven Margherita Tray (₡24)', hint: 'Carry real 3D pizza tray (+50 Food)', instant: true, onInstant: onOrderPizza },
+        pizzaDrinkAction,
         pizzaEatAction,
       ],
     });
@@ -2157,17 +2526,107 @@
     townGroup.add(seamDesk);
     tagInteractable(seamDesk, 'seamstress_fitting');
     addBox(sharedColliders, seam.cx + 3.2, seam.cz + 1.0, 0.9, 2.4);
+
+    // Couture Sewing Machine Table + Gold Wheel & Silk Drape (seam.cx - 4.3, seam.cz - 0.1)
+    (function buildSeamSewingTable() {
+      const swGrp = new THREE.Group();
+      swGrp.position.set(seam.cx - 4.3, seam.y, seam.cz - 0.1);
+      const oakMat = kit.palette.woodDark || kit.palette.gold;
+      const ironMat = kit.keepMat(new THREE.MeshStandardMaterial({ color: 0x1e2028, roughness: 0.35, metalness: 0.65 }));
+      kit.addMesh(swGrp, kit.g.box1, oakMat, 1.38, 0.08, 0.74, 0, 0.74, 0);
+      [[-0.58, -0.28], [0.58, -0.28], [-0.58, 0.28], [0.58, 0.28]].forEach(function (leg) {
+        kit.addMesh(swGrp, kit.g.cyl1, oakMat, 0.04, 0.74, 0.04, leg[0], 0.37, leg[1]);
+      });
+      // Sewing machine arm + flywheel + silk fabric swatch
+      kit.addMesh(swGrp, kit.g.box1, ironMat, 0.44, 0.06, 0.24, 0, 0.80, -0.05);
+      kit.addMesh(swGrp, kit.g.box1, ironMat, 0.10, 0.24, 0.12, 0.16, 0.92, -0.05);
+      kit.addMesh(swGrp, kit.g.box1, ironMat, 0.34, 0.09, 0.11, 0.02, 1.02, -0.05);
+      kit.addMesh(swGrp, kit.g.cyl1, kit.palette.gold, 0.09, 0.03, 0.09, 0.23, 0.98, -0.05, 0, 0, Math.PI * 0.5);
+      kit.addMesh(swGrp, kit.g.box1, kit.palette.fabricColors.champagne, 0.36, 0.02, 0.28, -0.08, 0.835, 0.08);
+      townGroup.add(swGrp);
+      tagInteractable(swGrp, 'seamstress_fitting');
+      addBox(sharedColliders, seam.cx - 4.3, seam.cz - 0.1, 1.45, 0.85);
+    })();
+
+    // Hand-Sewing Velvet Armchair & Garment Rack
+    placeArmchair(townGroup, sharedColliders, {
+      id: 'seam_hand_chair', title: 'Embroiderer’s Velvet Armchair', floor: 0,
+      x: seam.cx - 1.2, y: seam.y, z: seam.cz + 1.8, yaw: Math.PI * 0.2, tone: 'rose',
+    });
+    (function buildGarmentRackAndBridalArch() {
+      // Brass Garment Display Rack (seam.cx + 1.5, seam.cz - 2.9)
+      const rack = new THREE.Group();
+      rack.position.set(seam.cx + 1.5, seam.y, seam.cz - 2.9);
+      kit.addMesh(rack, kit.g.cyl1, kit.palette.gold, 0.03, 1.55, 0.03, -0.75, 0.78, 0);
+      kit.addMesh(rack, kit.g.cyl1, kit.palette.gold, 0.03, 1.55, 0.03, 0.75, 0.78, 0);
+      kit.addMesh(rack, kit.g.cyl1, kit.palette.gold, 0.025, 1.56, 0.025, 0, 1.54, 0, 0, 0, Math.PI * 0.5);
+      [-0.45, -0.15, 0.15, 0.45].forEach(function (hx, hi) {
+        const dressCol = [kit.palette.fabricColors.rose, kit.palette.fabricColors.sapphire, kit.palette.fabricColors.champagne, kit.palette.fabricColors.emerald][hi];
+        kit.addMesh(rack, kit.g.box1, dressCol, 0.18, 0.95, 0.06, hx, 1.02, 0);
+      });
+      townGroup.add(rack);
+      tagInteractable(rack, 'seamstress_fitting');
+
+      // Bridal Floral Arch + White Bridal Gown & Groom Tuxedo Mannequins (seam.cx + 3.5, seam.cz + 2.85)
+      const arch = new THREE.Group();
+      arch.position.set(seam.cx + 3.5, seam.y, seam.cz + 2.85);
+      arch.rotation.y = -Math.PI * 0.25;
+      const ivoryWood = kit.palette.ivory || whiteMarbleMat;
+      kit.addMesh(arch, kit.g.box1, ivoryWood, 0.14, 2.35, 0.14, -1.05, 1.175, 0);
+      kit.addMesh(arch, kit.g.box1, ivoryWood, 0.14, 2.35, 0.14, 1.05, 1.175, 0);
+      kit.addMesh(arch, kit.g.box1, ivoryWood, 2.3, 0.18, 0.2, 0, 2.38, 0);
+      [-0.85, -0.35, 0.15, 0.75].forEach(function (fx) {
+        const flw = new THREE.Mesh(kit.g.sphere1, kit.palette.fabricColors.rose);
+        flw.scale.set(0.24, 0.16, 0.22);
+        flw.position.set(fx, 2.48, 0.06);
+        flw.castShadow = false;
+        arch.add(flw);
+      });
+      // Bridal Gown Form (left) & Navy Tuxedo Form (right)
+      kit.addMesh(arch, kit.g.cyl1, kit.palette.gold, 0.08, 0.85, 0.08, -0.46, 0.42, 0);
+      kit.addMesh(arch, kit.g.cone1, ivoryWood, 0.62, 1.12, 0.62, -0.46, 0.96, 0);
+      kit.addMesh(arch, kit.g.cyl1, kit.palette.gold, 0.08, 0.85, 0.08, 0.46, 0.42, 0);
+      kit.addMesh(arch, kit.g.box1, kit.palette.fabricColors.sapphire, 0.34, 0.68, 0.22, 0.46, 1.18, 0);
+      townGroup.add(arch);
+      tagInteractable(arch, 'seamstress_fitting');
+      addBox(sharedColliders, seam.cx + 3.5, seam.cz + 2.85, 2.1, 0.9);
+    })();
+
     registerSpot({
       id: 'seamstress_fitting',
-      title: 'Seamstress Fitting Mirror & Atelier',
+      title: 'Seamstress Fitting Mirror & Bridal Atelier',
       floor: 0,
       category: 'town',
-      x: seam.cx, y: seam.y, z: seam.cz - 3.0,
-      radius: 3.6,
+      x: seam.cx, y: seam.y, z: seam.cz - 1.2,
+      radius: 5.5,
       actions: [
         {
           id: 'open_cas_seamstress', label: 'Commission Bespoke Gown (Open Wardrobe / CAS)', hint: 'Customize outfit, tiara & accessories', instant: true,
           onInstant: function () { if (window.CrownSave) window.CrownSave.save(true); window.CrownMenu.go('creator'); },
+        },
+        {
+          id: 'seam_machine_work', label: 'Operate Couture Sewing Machine', hint: '+14 Poise/s & +10 Fun/s', pose: 'sew_machine',
+          anchor: { x: seam.cx - 4.3, y: seam.y, z: seam.cz + 0.56, yaw: Math.PI, rigOffsetY: -0.45, floorY: seam.y, exitX: seam.cx - 3.3, exitZ: seam.cz + 0.56, exitYaw: Math.PI * 0.5 },
+          rates: { composure: 14, fun: 10 }, statusText: 'Stitching silk seams cleanly at the couture sewing machine...',
+        },
+        {
+          id: 'seam_hand_embroidery', label: 'Hand-Stitch Lace Embroidery in Armchair', hint: '+12 Poise/s & +8 Energy/s', pose: 'sew_hand',
+          anchor: { x: seam.cx - 1.2, y: seam.y, z: seam.cz + 1.8, yaw: Math.PI * 0.2, rigOffsetY: -0.48, floorY: seam.y, exitX: seam.cx - 0.3, exitZ: seam.cz + 1.3, exitYaw: 0 },
+          rates: { composure: 12, energy: 8, fun: 8 }, statusText: 'Embroidering pearl beadwork by hand...',
+        },
+        {
+          id: 'seam_deliver_commission', label: 'Finish & Deliver Royal Gown Order (+₡65)', hint: 'Earn +₡65 atelier commission & +4 Clout', instant: true,
+          onInstant: function (actCtx) {
+            if (actCtx.game) actCtx.game.money = (actCtx.game.money || 0) + 65;
+            if (window.CrownNeeds) window.CrownNeeds.applyBoost({ composure: 16, fun: 12 });
+            recordDispatchGossip(actCtx, 'Maison de Couture delivered a custom hand-beaded gown to court!', 4, 0);
+            actCtx.toast('Couture commission delivered! (+₡65 & +4 Clout)');
+          },
+        },
+        {
+          id: 'seam_bridal_arch_admire', label: 'Practice Bridal Walk & Admire Couture Mirror', hint: '+22 Poise & +16 Fun', pose: 'admire_mirror',
+          anchor: { x: seam.cx, y: seam.y, z: seam.cz - 2.15, yaw: Math.PI, floorY: seam.y, exitX: seam.cx, exitZ: seam.cz - 1.3, exitYaw: 0 },
+          rates: { composure: 22, fun: 16 }, statusText: 'Pivoting gracefully before the gilded bridal fitting mirror...',
         },
         {
           id: 'fit_couture', label: 'Fit Silk Dress & Adjust Hem (-₡110)', hint: '+28 Poise & +4 Crown Dispatch Clout', instant: true,
@@ -2275,13 +2734,19 @@
           rates: { fun: 22, energy: -3 }, statusText: 'Dancing at Club Couronne Privé...',
         },
         {
-          id: 'club_toast', label: 'Order Champagne Bottle Service (₡30)', hint: '+26 Fun & +5 Scandal on Crown Dispatch', instant: true,
+          id: 'club_toast', label: 'Order Sparkling Velvet Cocktail / Champagne (₡18)', hint: 'Carry VIP drink in hand +26 Fun & +5 Scandal on Crown Dispatch', instant: true,
           onInstant: function (actCtx) {
-            if ((actCtx.game.money || 0) < 30) return actCtx.toast('Need ₡30 Crowns.');
-            actCtx.game.money -= 30;
-            if (window.CrownNeeds) window.CrownNeeds.applyBoost({ fun: 26, energy: 6 });
-            recordDispatchGossip(actCtx, 'After-hours scandal: Heiress photographed dancing inside Club Couronne Privé!', 3, 5);
-            actCtx.toast('Sparkling elixir served! Crown Dispatch took note (+5 Scandal)');
+            if (actCtx.orderFood && actCtx.orderFood({
+              id: 'club_velvet_champagne',
+              name: 'VIP Velvet Rosé Champagne',
+              cost: 18,
+              nutrition: 18,
+              fun: 26,
+              drinkHex: 0xf43f5e,
+              mode: 'drink',
+            }, actCtx)) {
+              recordDispatchGossip(actCtx, 'After-hours scandal: Heiress photographed sipping rosé champagne inside Club Couronne Privé!', 3, 5);
+            }
           },
         },
       ],
@@ -2795,10 +3260,98 @@
         x: poolX + lx, y: 0.24, z: poolZ - 4.7, radius: 2.2,
         actions: [{
           id: 'tan_' + li, label: 'Sunbathe on Riviera Pool Lounger', hint: '+12 Energy/s & +10 Fun/s', pose: 'daydream',
-          anchor: { x: poolX + lx, y: 0.56, z: poolZ - 4.5, yaw: 0, rigOffsetY: 0.34, floorY: 0.24, exitX: poolX + lx + 1.1, exitZ: poolZ - 4.5, exitYaw: 0 },
+          anchor: { x: poolX + lx, y: 0.66, z: poolZ - 4.82, yaw: 0, rigOffsetY: 0.08, floorY: 0.24, exitX: poolX + lx + 1.1, exitZ: poolZ - 4.5, exitYaw: 0 },
           rates: { energy: 12, fun: 10, composure: 5 }, statusText: 'Basking beside the shimmering Villa Azure Resort Lagoon...',
         }],
       });
+    });
+
+    // Stainless Steel Curved Pool Ladder + Expanding Splash VFX Rings + Royal Baby Stroller
+    (function buildLagoonLadderAndStroller() {
+      const chromeMat = kit.keepMat(new THREE.MeshStandardMaterial({ color: 0xe6eef5, roughness: 0.18, metalness: 0.85 }));
+      const lad = new THREE.Group();
+      lad.position.set(poolX + 5.75, 0.24, poolZ + 0.15);
+      lad.rotation.y = -Math.PI * 0.5;
+      [-0.24, 0.24].forEach(function (rx) {
+        kit.addMesh(lad, kit.g.cyl1, chromeMat, 0.032, 0.72, 0.032, rx, 0.36, -0.18);
+        kit.addMesh(lad, kit.g.cyl1, chromeMat, 0.032, 0.42, 0.032, rx, 0.70, 0.02, Math.PI * 0.5, 0, 0);
+        kit.addMesh(lad, kit.g.cyl1, chromeMat, 0.032, 1.15, 0.032, rx, 0.14, 0.22);
+      });
+      [0.25, -0.05, -0.35].forEach(function (ry) {
+        kit.addMesh(lad, kit.g.box1, chromeMat, 0.48, 0.04, 0.08, 0, ry, 0.22);
+      });
+      townGroup.add(lad);
+      tagInteractable(lad, 'azure_pool_swim');
+
+      const splashMat = kit.keepMat(new THREE.MeshBasicMaterial({ color: 0xe0fbff, transparent: true, opacity: 0.78, side: THREE.DoubleSide }));
+      villaSplashRing = new THREE.Mesh(new THREE.RingGeometry(0.24, 0.44, 24), splashMat);
+      villaSplashRing.rotation.x = -Math.PI * 0.5;
+      villaSplashRing.position.set(poolX + 2.8, 0.23, poolZ + 0.15);
+      villaSplashRing.visible = false;
+      villaSplashRing.userData.noMerge = true;
+      townGroup.add(villaSplashRing);
+      villaSplashRing2 = new THREE.Mesh(new THREE.RingGeometry(0.14, 0.28, 24), splashMat);
+      villaSplashRing2.rotation.x = -Math.PI * 0.5;
+      villaSplashRing2.position.set(poolX + 2.8, 0.235, poolZ + 0.15);
+      villaSplashRing2.visible = false;
+      villaSplashRing2.userData.noMerge = true;
+      townGroup.add(villaSplashRing2);
+
+      // Pushable Royal Baby Stroller on South Poolside Promenade (poolX - 5.2, 0.24, poolZ + 5.1)
+      const st = new THREE.Group();
+      st.position.set(poolX - 5.2, 0.24, poolZ + 5.1);
+      st.rotation.y = Math.PI * 0.5;
+      const pramCloth = kit.palette.fabricColors.champagne;
+      const babySkin = kit.keepMat(new THREE.MeshStandardMaterial({ color: 0xf0c7ab, roughness: 0.55 }));
+      // 4 spoked wheels
+      [[-0.28, -0.34], [0.28, -0.34], [-0.28, 0.34], [0.28, 0.34]].forEach(function (wp) {
+        const wh = new THREE.Mesh(kit.g.cyl1, kit.palette.gold);
+        wh.rotation.z = Math.PI * 0.5;
+        wh.scale.set(0.16, 0.04, 0.16);
+        wh.position.set(wp[0], 0.16, wp[1]);
+        wh.castShadow = false;
+        st.add(wh);
+      });
+      // Bassinet body, cream hood & bundled royal infant
+      kit.addMesh(st, kit.g.box1, pramCloth, 0.52, 0.28, 0.84, 0, 0.44, 0);
+      kit.addMesh(st, kit.g.sphere1, kit.palette.fabricColors.rose, 0.27, 0.24, 0.28, 0, 0.64, -0.18);
+      const babyHead = new THREE.Mesh(kit.g.sphere1, babySkin);
+      babyHead.scale.set(0.11, 0.11, 0.11);
+      babyHead.position.set(0, 0.64, 0.06);
+      babyHead.castShadow = false;
+      st.add(babyHead);
+      kit.addMesh(st, kit.g.cyl1, kit.palette.gold, 0.025, 0.52, 0.025, -0.24, 0.72, -0.44, -0.5, 0, 0);
+      kit.addMesh(st, kit.g.cyl1, kit.palette.gold, 0.025, 0.52, 0.025, 0.24, 0.72, -0.44, -0.5, 0, 0);
+      kit.addMesh(st, kit.g.cyl1, kit.palette.gold, 0.025, 0.50, 0.025, 0, 0.94, -0.58, 0, 0, Math.PI * 0.5);
+      villaStrollerGroup = st;
+      st.userData.baseX = poolX - 5.2;
+      st.userData.baseZ = poolZ + 5.1;
+      townGroup.add(st);
+      tagInteractable(st, 'villa_baby_stroller');
+      addBox(sharedColliders, poolX - 5.2, poolZ + 5.1, 0.92, 0.68);
+    })();
+
+    registerSpot({
+      id: 'villa_baby_stroller',
+      title: 'Royal Baby Pram & Poolside Stroller',
+      floor: 0,
+      category: 'town',
+      x: poolX - 5.2, y: 0.24, z: poolZ + 5.1,
+      radius: 2.8,
+      actions: [
+        {
+          id: 'stroll_baby_promenade', label: 'Push Baby Stroller Along Pool Promenade', hint: '+18 Fun/s & +14 Poise/s', pose: 'push_stroller',
+          anchor: { x: poolX - 5.88, y: 0.24, z: poolZ + 5.1, yaw: -Math.PI * 0.5, floorY: 0.24, exitX: poolX - 6.4, exitZ: poolZ + 5.1, exitYaw: 0 },
+          rates: { fun: 18, composure: 14 },
+          statusText: 'Strolling the royal baby pram gently beside the azure lagoon...',
+        },
+        {
+          id: 'lift_royal_baby', label: 'Lift & Play with Royal Baby Overhead', hint: '+22 Fun/s & +16 Poise/s', pose: 'lift_baby',
+          anchor: { x: poolX - 5.88, y: 0.24, z: poolZ + 5.1, yaw: -Math.PI * 0.5, floorY: 0.24, exitX: poolX - 6.4, exitZ: poolZ + 5.1, exitYaw: 0 },
+          rates: { fun: 22, composure: 16 },
+          statusText: 'Lifting and bouncing the royal baby with warm laughter...',
+        },
+      ],
     });
 
     registerSpot({
@@ -2818,6 +3371,19 @@
             if (window.CrownNeeds) window.CrownNeeds.applyBoost({ fun: 12, hygiene: 10 });
             actCtx.toast('Changed into swimwear and waded into the Villa Azure Lagoon!');
           },
+        },
+        {
+          id: 'climb_pool_ladder', label: 'Climb Chrome Pool Ladder', hint: '+14 Fun/s & +12 Hygiene/s', pose: 'climb_ladder',
+          anchor: { x: poolX + 5.45, y: 0.14, z: poolZ + 0.15, yaw: Math.PI * 0.5, floorY: 0.24, exitX: poolX + 6.3, exitZ: poolZ + 0.15, exitYaw: Math.PI * 0.5 },
+          rates: { fun: 14, hygiene: 12 },
+          statusText: 'Climbing up the stainless pool ladder from the crystal water...',
+        },
+        {
+          id: 'dive_pool_edge', label: 'Dive Cleanly From Pool Edge (+Splash VFX)', hint: '+22 Fun & +14 Poise splash entry', pose: 'pool_edge_dive',
+          anchor: { x: poolX + 5.55, y: 0.24, z: poolZ + 0.15, yaw: Math.PI * 0.5, floorY: 0.24, exitX: poolX + 3.2, exitZ: poolZ + 0.15, exitYaw: Math.PI * 0.5 },
+          rates: { fun: 22, composure: 14, hygiene: 12 },
+          onStart: function () { diveSplashUntil = lastTownElapsed + 4.0; },
+          statusText: 'Executing a clean poolside dive with sparkling water splash...',
         },
         {
           id: 'float_azure', label: 'Float on Back & Relax', hint: '+12 Energy/s, +16 Fun/s & +10 Hygiene/s', pose: 'swim_float',
@@ -2913,8 +3479,8 @@
           isSuv: true,
           isConvertible: false,
           isAmbulance: true,
-          speed: 7.4,
-          emergencySpeed: 10.2,
+          speed: 8.6,
+          emergencySpeed: 12.2,
           loop: [[-153.5, -10.5], [120.5, -10.5], [120.5, 0.0], [-153.5, 0.0]],
           riders: [
             { seat: 'driver', hex: '#1d4b6e', trim: '#eef6fc', hair: 'slick-gala', male: true },
@@ -2927,18 +3493,93 @@
           isSuv: true,
           isConvertible: false,
           isAmbulance: true,
-          speed: 6.2,
-          emergencySpeed: 9.2,
-          loop: [[77.6, -13.0], [77.6, -52.2], [55.5, -52.2], [55.5, -160.0], [112.5, -160.0], [112.5, -52.2], [81.2, -52.2], [81.2, -13.0]],
+          speed: 8.2,
+          emergencySpeed: 11.8,
+          loop: [[77.6, -13.0], [77.6, -52.2], [55.5, -52.2], [55.5, -94.0], [112.5, -94.0], [112.5, -52.2], [81.2, -52.2], [81.2, -13.0]],
           riders: [
             { seat: 'driver', hex: '#1d4b6e', trim: '#eef6fc', hair: 'wavy-curtain-shag', male: true },
             { seat: 'frontPass', hex: '#225e6e', trim: '#ffd6de', hair: 'riviera-bob', male: false },
           ],
         },
+        {
+          id: 'hospital_riviera_ambulance',
+          paintHex: 'ambulance',
+          isSuv: true,
+          isConvertible: false,
+          isAmbulance: true,
+          speed: 8.8,
+          emergencySpeed: 12.4,
+          loop: [[120.5, -10.5], [120.5, 48.0], [79.6, 48.0], [79.6, -10.5], [79.6, -52.2], [112.5, -52.2], [112.5, -10.5]],
+          riders: [
+            { seat: 'driver', hex: '#1d4b6e', trim: '#eef6fc', hair: 'slick-gala', male: true },
+            { seat: 'frontPass', hex: '#1d4b6e', trim: '#a6e4ff', hair: 'royal-waves', male: false },
+          ],
+        },
+        {
+          id: 'west_district_sedan',
+          paintHex: '#4e6d5a',
+          isConvertible: false,
+          speed: 5.9,
+          loop: [[-218.0, 0.0], [-123.5, 0.0], [-123.5, 48.0], [-218.0, 48.0]],
+          riders: [
+            { seat: 'driver', hex: '#26342d', trim: '#f2dec0', hair: 'male-curl-fringe', male: true },
+            { seat: 'frontPass', hex: '#a65e70', trim: '#fff4e4', hair: 'sleek-tucked-bob', male: false },
+          ],
+        },
+        {
+          id: 'west_suburb_convertible',
+          paintHex: '#d49b3b',
+          isConvertible: true,
+          speed: 6.5,
+          loop: [[-123.5, 19.2], [-67.0, 19.2], [-67.0, 48.0], [-123.5, 48.0]],
+          riders: [
+            { seat: 'driver', hex: '#5c3c28', trim: '#f8e6c8', hair: 'riviera-bob', male: false },
+            { seat: 'frontPass', hex: '#23324b', trim: '#d4af55', hair: 'slick-gala', male: true },
+          ],
+        },
+        {
+          id: 'university_mall_suv',
+          paintHex: '#2c3e5a',
+          isSuv: true,
+          isConvertible: false,
+          speed: 6.2,
+          loop: [[67.0, 0.0], [156.5, 0.0], [156.5, 48.0], [67.0, 48.0]],
+          riders: [
+            { seat: 'driver', hex: '#2c2235', trim: '#d4af55', hair: 'wavy-curtain-shag', male: true },
+            { seat: 'rearRight', hex: '#4f7a9e', trim: '#faf2e6', hair: 'royal-waves', male: false },
+          ],
+        },
+        {
+          id: 'east_airfield_convertible',
+          paintHex: '#8b3a52',
+          isConvertible: true,
+          speed: 6.8,
+          loop: [[156.5, 0.0], [222.0, 0.0], [222.0, 48.0], [156.5, 48.0]],
+          riders: [
+            { seat: 'driver', hex: '#1e2738', trim: '#e8c87e', hair: 'marie-updo', male: false },
+            { seat: 'frontPass', hex: '#384654', trim: '#eef4f8', hair: 'male-curl-fringe', male: true },
+          ],
+        },
+        {
+          id: 'medical_campus_commuter',
+          paintHex: '#236b64',
+          isConvertible: false,
+          speed: 5.6,
+          loop: [[55.5, -54.0], [112.5, -54.0], [112.5, -160.0], [55.5, -160.0]],
+          riders: [
+            { seat: 'driver', hex: '#f4f8fc', trim: '#1f4f46', hair: 'slick-gala', male: true },
+            { seat: 'frontPass', hex: '#e3f1ea', trim: '#1f5446', hair: 'romantic-bun', male: false },
+          ],
+        },
       ];
       cruiserDefs.forEach(function (cd) {
         const car = kit.buildParkedCar(cd.paintHex, Boolean(cd.isSuv), null, cd.isConvertible);
+        car.traverse(function (m) { if (m.isMesh) m.castShadow = false; });
+        const initNx = (cd.loop[1] ? cd.loop[1][0] : cd.loop[0][0]) - cd.loop[0][0];
+        const initNz = (cd.loop[1] ? cd.loop[1][1] : cd.loop[0][1]) - cd.loop[0][1];
+        const initYaw = (Math.abs(initNx) + Math.abs(initNz)) > 0.01 ? Math.atan2(initNx, initNz) : Math.PI * 0.5;
         car.position.set(cd.loop[0][0], 0.03, cd.loop[0][1]);
+        car.rotation.y = initYaw;
         car.userData.noMerge = true;
         townGroup.add(car);
         dynamicNodes.push(car);
@@ -2983,7 +3624,7 @@
           segIdx: 0,
           x: cd.loop[0][0],
           z: cd.loop[0][1],
-          yaw: Math.PI * 0.5,
+          yaw: initYaw,
           maxSpeed: cd.speed,
           emergencySpeed: cd.emergencySpeed || cd.speed,
           isAmbulance: Boolean(cd.isAmbulance),
@@ -3030,7 +3671,7 @@
       dObj.updateMatrix();
       lampBulbMesh.setMatrixAt(i, dObj.matrix);
     });
-    lampPostMesh.castShadow = true;
+    lampPostMesh.castShadow = false;
     lampPostMesh.computeBoundingSphere();
     lampCapMesh.computeBoundingSphere();
     lampBulbMesh.computeBoundingSphere();
@@ -3065,7 +3706,7 @@
       groveCrowns.setColorAt(i, tCol);
     });
     if (groveCrowns.instanceColor) groveCrowns.instanceColor.needsUpdate = true;
-    groveCrowns.castShadow = true;
+    groveCrowns.castShadow = false;
     groveTrunks.computeBoundingSphere();
     groveCrowns.computeBoundingSphere();
     townGroup.add(groveTrunks, groveCrowns);
@@ -3406,7 +4047,7 @@
         let hideS = false;
         let hideE = false;
         let hideW = false;
-        if (!camPos || (camPos.y - playerPos.y > 10.5)) {
+        if (!camPos || (camPos.y - playerPos.y > 15.0)) {
           hideN = true;
           hideS = true;
           hideE = true;
@@ -3540,6 +4181,9 @@
     }
 
     function update(elapsedSec, activeTransport, playerPos, floorMode) {
+      if (hospitalMod && typeof hospitalMod.update === 'function') {
+        hospitalMod.update(elapsedSec);
+      }
       const dtDoor = Math.min(0.08, Math.max(0.008, elapsedSec - lastTownElapsed || 0.016));
       lastTownElapsed = elapsedSec;
       const hasP = Boolean(playerPos);
@@ -3570,12 +4214,39 @@
         const nx = dist > 0.01 ? toX / dist : 0;
         const nz = dist > 0.01 ? toZ / dist : 1;
         let yieldStop = false;
-        if (hasP) {
+        if (hasP && Math.abs(py - 0.03) < 2.5) {
           const pdx = px - cr.x;
           const pdz = pz - cr.z;
-          const pDistSq = pdx * pdx + pdz * pdz;
-          if (pDistSq < 38.4 && (pdx * nx + pdz * nz) > 0.25) {
+          const fwd = pdx * nx + pdz * nz;
+          const lat = Math.abs(pdx * nz - pdz * nx);
+          if (fwd > 0.3 && fwd < 5.0 && lat < 1.85) {
             yieldStop = true;
+          }
+        }
+        if (!yieldStop && activeCar && activeCar.group) {
+          const cdx = activeCar.group.position.x - cr.x;
+          const cdz = activeCar.group.position.z - cr.z;
+          const cfwd = cdx * nx + cdz * nz;
+          const clat = Math.abs(cdx * nz - cdz * nx);
+          if (cfwd > 0.4 && cfwd < 6.2 && clat < 2.2) {
+            yieldStop = true;
+          }
+        }
+        if (!yieldStop) {
+          for (let cj = 0; cj < cruisers.length; cj++) {
+            if (cj === ci) continue;
+            const other = cruisers[cj];
+            const odx = other.x - cr.x;
+            const odz = other.z - cr.z;
+            const ofwd = odx * nx + odz * nz;
+            const olat = Math.abs(odx * nz - odz * nx);
+            if (ofwd > 0.25 && ofwd < 6.4 && olat < 2.15) {
+              const sameDir = nx * Math.sin(other.yaw) + nz * Math.cos(other.yaw) > 0.35;
+              if (sameDir || ci > cj) {
+                yieldStop = true;
+                break;
+              }
+            }
           }
         }
         const targetMax = cr.isAmbulance && isLiveEmergency ? cr.emergencySpeed : cr.maxSpeed;
@@ -3800,6 +4471,21 @@
             if (fo.mesh) fo.mesh.position.y = fo.baseY + Math.sin(elapsedSec * 1.9 + fo.phase) * 0.015;
           }
         }
+      }
+      if (villaSplashRing && villaSplashRing2) {
+        const spActive = diveSplashUntil > elapsedSec;
+        villaSplashRing.visible = spActive;
+        villaSplashRing2.visible = spActive;
+        if (spActive) {
+          const spT = (elapsedSec * 1.6) % 1.0;
+          const spScale = 0.8 + spT * 3.2;
+          villaSplashRing.scale.set(spScale, spScale, 1);
+          const spScale2 = 0.6 + ((spT + 0.5) % 1.0) * 2.6;
+          villaSplashRing2.scale.set(spScale2, spScale2, 1);
+        }
+      }
+      if (villaStrollerGroup) {
+        villaStrollerGroup.rotation.z = Math.sin(elapsedSec * 1.8) * 0.02;
       }
       for (let r = 0; r < poolFloatRings.length; r++) {
         const pr = poolFloatRings[r];

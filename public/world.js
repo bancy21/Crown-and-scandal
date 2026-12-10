@@ -42,11 +42,22 @@
         left: 10px;
         right: 10px;
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         justify-content: space-between;
         gap: 8px;
+        flex-wrap: wrap;
         pointer-events: none;
         z-index: 5;
+      }
+
+      .world-hud-left {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+        flex: 1 1 220px;
+        min-width: 0;
+        pointer-events: none;
       }
 
       .world-pill {
@@ -54,20 +65,31 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        padding: 7px 12px;
-        border-radius: 14px;
-        background: rgba(28, 19, 24, 0.9);
-        border: 1px solid rgba(212, 175, 85, 0.45);
+        padding: 6px 11px;
+        border-radius: 13px;
+        background: rgba(28, 19, 24, 0.92);
+        border: 1px solid rgba(212, 175, 85, 0.48);
         color: #fff8ee;
         font-family: var(--font-sans);
         font-size: 12px;
         font-weight: 600;
         font-variant-numeric: tabular-nums;
         box-shadow: 0 4px 14px rgba(15, 10, 14, 0.25);
-        max-width: 66vw;
+        max-width: 100%;
+        min-width: 0;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+      }
+
+      .world-clock-pill {
+        flex-shrink: 0;
+        overflow: visible;
+      }
+
+      .world-zone-pill {
+        min-width: 0;
+        max-width: min(320px, 60vw);
       }
 
       .world-pill-gold {
@@ -78,6 +100,7 @@
         display: flex;
         align-items: center;
         gap: 6px;
+        flex-shrink: 0;
         pointer-events: auto;
       }
 
@@ -695,6 +718,149 @@
         color: #fffaf4;
         border-color: #94681c;
       }
+
+      .world-event-hud {
+        position: absolute;
+        top: 64px;
+        left: 12px;
+        z-index: 8;
+        width: min(295px, calc(100vw - 24px));
+        padding: 10px 12px;
+        border-radius: 14px;
+        background: rgba(28, 19, 24, 0.92);
+        border: 1.5px solid rgba(212, 175, 85, 0.65);
+        box-shadow: 0 10px 28px rgba(15, 10, 14, 0.34);
+        color: #fff8ee;
+        display: none;
+        flex-direction: column;
+        gap: 6px;
+        pointer-events: auto;
+        font-family: var(--font-sans);
+      }
+
+      .world-event-hud.visible {
+        display: flex;
+      }
+
+      .world-event-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #f3cd69;
+      }
+
+      .world-event-goals {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        font-size: 11px;
+        color: #f3eae4;
+      }
+
+      .world-event-goal.done {
+        color: #7ee3a2;
+        text-decoration: line-through;
+      }
+
+      .world-event-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        margin-top: 2px;
+        font-size: 11px;
+        font-weight: 700;
+        color: #f3cd69;
+      }
+
+      .world-event-actions-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-top: 2px;
+      }
+
+      .world-event-quick-btn {
+        border: 1px solid rgba(212, 175, 85, 0.55);
+        background: rgba(243, 205, 105, 0.14);
+        color: #fff6df;
+        border-radius: 8px;
+        padding: 4px 8px;
+        font-family: inherit;
+        font-size: 10.5px;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .world-event-quick-btn:hover {
+        background: rgba(243, 205, 105, 0.28);
+      }
+
+      .world-planner-sec {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 8px 10px;
+        border-radius: 12px;
+        background: rgba(255, 250, 244, 0.92);
+        border: 1px solid rgba(184, 137, 56, 0.35);
+      }
+
+      .world-planner-label {
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #7c5222;
+      }
+
+      .world-planner-select {
+        width: 100%;
+        min-height: 36px;
+        border-radius: 9px;
+        border: 1px solid rgba(184, 137, 56, 0.45);
+        background: #ffffff;
+        color: #241920;
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        padding: 6px 10px;
+      }
+
+      .world-guest-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+        gap: 6px;
+        max-height: 185px;
+        overflow-y: auto;
+        padding-right: 2px;
+      }
+
+      .world-guest-chip {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 8px;
+        border-radius: 9px;
+        border: 1px solid rgba(184, 137, 56, 0.36);
+        background: #fff9f2;
+        color: #241920;
+        font-family: inherit;
+        font-size: 11.5px;
+        font-weight: 600;
+        cursor: pointer;
+        text-align: left;
+      }
+
+      .world-guest-chip.selected {
+        background: linear-gradient(135deg, #c99a44 0%, #ad7b27 100%);
+        color: #fffaf4;
+        border-color: #94681c;
+      }
     `;
     document.head.appendChild(style);
   }
@@ -721,6 +887,14 @@
     const ampm = h24 >= 12 ? 'PM' : 'AM';
     const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
     return h12 + ':' + String(mins).padStart(2, '0') + ' ' + ampm;
+  }
+
+  const WEEKDAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  function formatWeekday(dayNum, short) {
+    const name = window.CrownSave && typeof window.CrownSave.getWeekday === 'function'
+      ? window.CrownSave.getWeekday(dayNum)
+      : WEEKDAY_NAMES[(Math.max(1, Math.floor(Number(dayNum || 1))) - 1) % 7];
+    return short ? name.slice(0, 3) : name;
   }
 
   window.CrownScreens.game = {
@@ -889,6 +1063,10 @@
       rimLight.position.set(-32, 24, -44);
       scene.add(rimLight);
 
+      const portraitFillLight = new THREE.PointLight(0xfff1e2, 0.32, 5.8, 1.5);
+      portraitFillLight.castShadow = false;
+      scene.add(portraitFillLight);
+
       // Build French Baroque Château + Parterre Fountains + Distant Royals' Castles + Commoners' Village
       const crestHex = (g.household && g.household.crestColor) || '#b8324f';
       const castle = window.CrownCastle.buildVersaillesEstate(scene, renderer, {
@@ -909,9 +1087,11 @@
         superyacht: castle.superyacht,
       };
 
-      // Reset unsafe old spawn or spawn cleanly along the Parterre Promenade
+      // Reset unsafe old spawn or spawn cleanly along the Parterre Promenade (preserve Hospital Campus x:20..150, z:-176..-60)
       if (!g.world) g.world = {};
-      if (!g.world.playerPos || g.world.playerPos.z < -60 || g.world.playerPos.z > 275 || Math.abs(g.world.playerPos.x) > 290) {
+      const _sp = g.world.playerPos;
+      const _inHospitalBounds = Boolean(_sp && _sp.x >= 20 && _sp.x <= 150 && _sp.z >= -176 && _sp.z <= -60);
+      if (!_sp || (!_inHospitalBounds && (_sp.z < -60 || _sp.z > 275 || Math.abs(_sp.x) > 290))) {
         g.world.playerPos = { x: 2.8, y: 0, z: 18 };
         g.world.playerYaw = Math.PI;
       }
@@ -919,6 +1099,22 @@
       // Active Customized Princess (sculpted mesh + planar face UV + flowing hair cards + blinking eyelids)
       const P = window.CrownPlayer;
       const playerCtrl = P.createController(scene, worldApi, g.princess, g.world);
+      if (window.CrownCareer && typeof window.CrownCareer.ensureCareer === 'function') {
+        window.CrownCareer.ensureCareer(g);
+        if (typeof window.CrownCareer.setUniformHandler === 'function') {
+          window.CrownCareer.setUniformHandler(function (trackId) {
+            if (playerCtrl && typeof playerCtrl.setWorkUniform === 'function') {
+              playerCtrl.setWorkUniform(trackId);
+            }
+          });
+          if (g.career && g.career.clockedIn && typeof window.CrownCareer.syncUniform === 'function') {
+            window.CrownCareer.syncUniform(g);
+          }
+        }
+      }
+      if (g.carriedFood && typeof playerCtrl.setCarryingFood === 'function') {
+        playerCtrl.setCarryingFood(g.carriedFood);
+      }
 
       function tagActorMesh(rootObj, npcId) {
         rootObj.userData.interactId = 'npc_' + npcId;
@@ -1556,7 +1752,7 @@
           duty: 'I direct surgical teams, ER trauma physicians, all 19 clinical floors (B3–15F), and citizen health check-ups.',
           gossip: 'Word came in that an heiress tested the ambulance siren outside Crown University — was that you, Princess?',
           flirt: 'My stethoscope catches a faster beat every time you visit my clinic, Your Highness.',
-          clout: 2, male: true, isMedicalStaff: true,
+          clout: 2, male: true, isMedicalStaff: true, hospitalFloor: 'GF',
         },
         {
           id: 'doctor-bellamy', role: 'doctor', name: 'Botanical Physician Dr. Bellamy', roleLabel: 'Healing Courtyard Physician',
@@ -1580,7 +1776,7 @@
           x: 68.4, z: -78.4, y: 0.12, patrolR: 0.9, dressHex: '#1e6e8c', trimHex: '#a9dfed', hairStyle: 'slick-gala',
           outfitId: 'equestrian-tailored', walkSpeed: 1.32,
           waypoints: [
-            { x: 68.4, z: -78.4, pause: 8.5, workPose: 'work_operate', faceYaw: -Math.PI * 0.5 },
+            { x: 68.4, z: -78.4, pause: 8.5, workPose: 'operate_surgery', faceYaw: -Math.PI * 0.5 },
             { x: 66.5, z: -76.2, pause: 3.2, workPose: 'work_examine', faceYaw: Math.PI },
             { x: 69.8, z: -78.2, pause: 0.6 },
             { x: 73.2, z: -77.6, pause: 2.6, workPose: 'work_station', faceYaw: 0 },
@@ -1591,7 +1787,7 @@
           duty: 'I lead cardiac and trauma operations in the Trauma OR alongside Dr. Laurent and Scrub Nurse Sophie.',
           gossip: 'Our 11F Executive VVIP Royal Suites are booked solidly by international dignitaries demanding discretion!',
           flirt: 'Even surgical precision cannot keep my hands calm when royalty walks into the OR.',
-          clout: 3, male: true, isMedicalStaff: true,
+          clout: 3, male: true, isMedicalStaff: true, hospitalFloor: 'GF',
         },
         {
           id: 'surgeon-celeste', role: 'surgeon', name: 'VIP Surgeon Dr. Celeste', roleLabel: 'VIP & Cardiothoracic Surgeon',
@@ -1608,7 +1804,7 @@
           duty: 'I oversee post-surgical VIP recovery rounds inside Suites 06 & 07 and consult with International Admissions.',
           gossip: 'Diplomats from five kingdoms have already requested tours of our 15F Rooftop Sky Garden and Helipad!',
           flirt: 'A clean surgical gown and royal poise — nobody wears confidence quite like you, Princess.',
-          clout: 3, isMedicalStaff: true,
+          clout: 3, isMedicalStaff: true, hospitalFloor: 'GF',
         },
         {
           id: 'anesth-laurent', role: 'anesthesiologist', name: 'Anesthesiologist Dr. Laurent', roleLabel: 'Senior Surgical Anesthesiologist',
@@ -1624,7 +1820,7 @@
           duty: 'I keep our surgical patient comfortably sedated and monitor airway telemetry beside Chief Surgeon Valmont.',
           gossip: 'Dr. Valmont insists on classical strings playing softly during morning prep — calming even for me!',
           flirt: 'Not a single sedative needed when one smile from Your Highness leaves the whole ward breathless.',
-          clout: 2, male: true, isMedicalStaff: true,
+          clout: 2, male: true, isMedicalStaff: true, hospitalFloor: 'GF',
         },
         {
           id: 'er-doctor-vance', role: 'er_doctor', name: 'ER Doctor Vance', roleLabel: 'Emergency Centre Attending',
@@ -1642,7 +1838,7 @@
           duty: 'I lead rapid stabilization at the ER Triage Desk and treat trauma patients inside the West Emergency Wing.',
           gossip: 'Someone sped up the Hospital Boulevard in an Obsidian Limousine waving at our ambulance crew!',
           flirt: 'Careful around high heels on marble tile, Princess — unless you are trying to land in my ER on purpose.',
-          clout: 2, male: true, isMedicalStaff: true,
+          clout: 2, male: true, isMedicalStaff: true, hospitalFloor: 'GF',
         },
         {
           id: 'er-doctor-marchetti', role: 'er_doctor', name: 'ER Physician Dr. Marchetti', roleLabel: 'ER Trauma & Triage Doctor',
@@ -1660,15 +1856,17 @@
           duty: 'I cover ER triage, walk-in acute evaluations, and urgent admissions from the West ER doors.',
           gossip: 'Baker Luc sprints in here once a week swearing he burned his thumb testing caramel — mostly just for Nurse Clara’s smile!',
           flirt: 'Pulse check says you are dangerously charming today, Your Highness.',
-          clout: 2, isMedicalStaff: true,
+          clout: 2, isMedicalStaff: true, hospitalFloor: 'GF',
         },
         {
           id: 'nurse-amelie', role: 'nurse', name: 'Head Nurse Amélie', roleLabel: 'Main Atrium Triage Nurse',
           x: 84.0, z: -69.5, y: 0.12, patrolR: 0.85, dressHex: '#e3eff6', trimHex: '#a62639', hairStyle: 'romantic-bun',
           outfitId: 'equestrian-tailored', walkSpeed: 1.32,
           waypoints: [
-            { x: 84.0, z: -69.5, pause: 5.0, workPose: 'work_station', faceYaw: 0 },
-            { x: 81.2, z: -64.5, pause: 3.4, workPose: 'work_station', faceYaw: -Math.PI * 0.5 },
+            { x: 84.0, z: -69.5, pause: 4.0, workPose: 'work_station', faceYaw: 0 },
+            { x: 81.2, z: -64.5, pause: 3.2, workPose: 'work_station', faceYaw: -Math.PI * 0.5 },
+            { x: 70.2, z: -68.4, pause: 4.0, workPose: 'give_meds', faceYaw: Math.PI },
+            { x: 67.2, z: -68.4, pause: 3.8, workPose: 'give_shot', faceYaw: Math.PI },
             { x: 86.8, z: -83.5, pause: 3.2, workPose: 'work_station', faceYaw: 0 },
             { x: 96.5, z: -86.6, pause: 3.4, workPose: 'work_station', faceYaw: Math.PI },
             { x: 86.8, z: -76.2, pause: 0.6 },
@@ -1678,35 +1876,35 @@
           duty: 'I coordinate our nursing teams across the Atrium, Express Clinic, and North Concourse Pharmacy.',
           gossip: 'A mysterious Duke checked in with "heart palpitations" right after watching you at the Villa Azure Pool!',
           flirt: 'You have the healthiest glow in the entire kingdom, Princess!',
-          clout: 1, isMedicalStaff: true,
+          clout: 1, isMedicalStaff: true, hospitalFloor: 'GF',
         },
         {
           id: 'nurse-clara', role: 'nurse', name: 'Ward Nurse Clara', roleLabel: 'ER & Observation Bays Nurse',
           x: 65.8, z: -67.8, y: 0.12, patrolR: 0.9, dressHex: '#eaf3fa', trimHex: '#a62639', hairStyle: 'regency-bun',
           outfitId: 'equestrian-tailored', walkSpeed: 1.30,
           waypoints: [
-            { x: 65.8, z: -67.8, pause: 5.5, workPose: 'work_examine', faceYaw: -Math.PI * 0.75 },
-            { x: 67.2, z: -68.4, pause: 3.5, workPose: 'work_examine', faceYaw: Math.PI },
-            { x: 70.2, z: -68.4, pause: 3.5, workPose: 'work_examine', faceYaw: Math.PI },
+            { x: 65.8, z: -67.8, pause: 5.5, workPose: 'give_shot', faceYaw: -Math.PI * 0.75 },
+            { x: 67.2, z: -68.4, pause: 4.2, workPose: 'give_meds', faceYaw: Math.PI },
+            { x: 70.2, z: -68.4, pause: 3.8, workPose: 'work_examine', faceYaw: Math.PI },
             { x: 69.8, z: -74.5, pause: 0.6 },
             { x: 74.8, z: -77.6, pause: 4.0, workPose: 'work_station', faceYaw: Math.PI },
             { x: 69.8, z: -74.5, pause: 0.6 },
           ],
           prompt: 'Talk to Ward Nurse Clara (Observation Bays)',
-          msg: 'Tending Patient Camille in Bay 01 right now — Observation Bays 02 & 03 are fresh and ready if you need rest!',
-          duty: 'I monitor bedside IV drips, record heart telemetry, and update charts across Observation Bays 01–03 and the Nurses’ Station.',
+          msg: 'Administering pain-relief injections and oral medications across Patient Camille’s Bay and ER Bay 01 right now!',
+          duty: 'I administer bedside shots, dispense oral medication cups, and record telemetry across ER and Observation Bays 01–03.',
           gossip: 'Even Baker Luc popped by for a check-up after carrying three wedding cakes to the Château!',
           flirt: 'Rest here as long as you need, Your Highness — nurse’s orders!',
-          clout: 1, isMedicalStaff: true,
+          clout: 1, isMedicalStaff: true, hospitalFloor: 'GF',
         },
         {
           id: 'nurse-nadia', role: 'nurse', name: 'VIP Wing Nurse Nadia', roleLabel: 'VIP Arrival Suites Nurse',
           x: 99.6, z: -66.8, y: 0.12, patrolR: 0.9, dressHex: '#dfeef7', trimHex: '#2f7a58', hairStyle: 'marie-updo',
           outfitId: 'equestrian-tailored', walkSpeed: 1.32,
           waypoints: [
-            { x: 99.6, z: -66.8, pause: 4.5, workPose: 'work_station', faceYaw: Math.PI * 0.5 },
-            { x: 99.6, z: -64.8, pause: 4.5, workPose: 'work_examine', faceYaw: Math.PI * 0.5 },
-            { x: 99.6, z: -69.2, pause: 3.8, workPose: 'work_examine', faceYaw: Math.PI * 0.5 },
+            { x: 99.6, z: -66.8, pause: 4.2, workPose: 'work_station', faceYaw: Math.PI * 0.5 },
+            { x: 99.6, z: -64.8, pause: 4.2, workPose: 'work_examine', faceYaw: Math.PI * 0.5 },
+            { x: 99.6, z: -69.2, pause: 4.5, workPose: 'give_meds', faceYaw: Math.PI * 0.5 },
             { x: 94.8, z: -75.0, pause: 3.0, workPose: 'work_station', faceYaw: -Math.PI * 0.5 },
           ],
           prompt: 'Talk to VIP Wing Nurse Nadia',
@@ -1714,14 +1912,14 @@
           duty: 'I care exclusively for our VIP Arrival Suites 06–07 and assist International Patient guests.',
           gossip: 'Concierge Butler Laurent keeps sending champagne truffles to VIP 07 for our recovering courtier!',
           flirt: 'Private VIP turn-down service is always open for Your Highness.',
-          clout: 2, isMedicalStaff: true,
+          clout: 2, isMedicalStaff: true, hospitalFloor: 'GF',
         },
         {
           id: 'nurse-sophie', role: 'nurse', name: 'Scrub Nurse Sophie', roleLabel: 'Surgical Operating Room Nurse',
           x: 68.4, z: -76.5, y: 0.12, patrolR: 0.9, dressHex: '#c8e4ef', trimHex: '#1e6e8c', hairStyle: 'romantic-bun',
           outfitId: 'equestrian-tailored', walkSpeed: 1.34,
           waypoints: [
-            { x: 68.4, z: -76.5, pause: 6.5, workPose: 'work_operate', faceYaw: -Math.PI * 0.75 },
+            { x: 68.4, z: -76.5, pause: 6.5, workPose: 'operate_surgery', faceYaw: -Math.PI * 0.75 },
             { x: 71.2, z: -78.2, pause: 0.6 },
             { x: 74.8, z: -77.6, pause: 3.0, workPose: 'work_station', faceYaw: Math.PI },
             { x: 81.2, z: -83.5, pause: 0.6 },
@@ -1734,7 +1932,7 @@
           duty: 'I assist live surgeries inside the Trauma Operating Room alongside Chief Surgeon Valmont and Dr. Laurent.',
           gossip: 'I saw Head Nurse Amélie secretly writing fan mail to a mysterious royal violinist!',
           flirt: 'Scrubbed up and still charmed — only royalty could brighten a surgical theater like this.',
-          clout: 1, isMedicalStaff: true,
+          clout: 1, isMedicalStaff: true, hospitalFloor: 'GF',
         },
         {
           id: 'nurse-elodie', role: 'nurse', name: 'Rehab Nurse Élodie', roleLabel: 'Healing Courtyard & Cafe Nurse',
@@ -1753,12 +1951,12 @@
           duty: 'I escort recovering patients between the Atrium Café, Healing Courtyard, and Rehabilitation Centre.',
           gossip: 'Medical students from Building 5 sneak over to the Royal Café & Bakery for yuja tea between lectures!',
           flirt: 'Step outside into the courtyard breeze with me anytime, Princess.',
-          clout: 1, isMedicalStaff: true,
+          clout: 1, isMedicalStaff: true, hospitalFloor: 'GF',
         },
         // INPATIENT & WAITING HOSPITAL PATIENTS (Real Hospital Occupancy)
         {
           id: 'patient-or-table', role: 'patient', name: 'Patient Henri (In Surgery)', roleLabel: 'Trauma OR Surgical Patient',
-          x: 66.5, z: -78.2, y: 0.98, patrolR: 0, dressHex: '#6ea8c9', trimHex: '#ffffff', hairStyle: 'slick-gala',
+          x: 66.5, z: -77.40, y: 1.02, patrolR: 0, dressHex: '#6ea8c9', trimHex: '#ffffff', hairStyle: 'slick-gala',
           outfitId: 'silk-robe-pajamas',
           stationaryPose: 'sleep', stationaryYaw: 0, rigOffsetY: 0.09, occupiesSpotId: 'hospital_exam',
           vacatePos: { x: 69.2, y: 0.12, z: -78.2, yaw: Math.PI * 0.5 },
@@ -1767,11 +1965,11 @@
           duty: 'Undergoing a smooth cardiac valve procedure under the Skytron boom lights.',
           gossip: 'Even while sedated, the telemetry screen reads a steady 62 BPM and 99% oxygen.',
           flirt: 'Mmm... everything feels warm and safe under these bright surgical lights.',
-          clout: 1, male: true, isCitizen: true,
+          clout: 1, male: true, isCitizen: true, hospitalFloor: 'GF',
         },
         {
           id: 'patient-ward-1', role: 'patient', name: 'Patient Camille (Observation 01)', roleLabel: 'Recovering Observation Patient',
-          x: 64.2, z: -65.32, y: 0.68, patrolR: 0, dressHex: '#dce8f2', trimHex: '#7da183', hairStyle: 'romantic-bun',
+          x: 64.2, z: -65.40, y: 0.74, patrolR: 0, dressHex: '#dce8f2', trimHex: '#7da183', hairStyle: 'romantic-bun',
           outfitId: 'lace-nightgown',
           stationaryPose: 'sleep', stationaryYaw: 0, rigOffsetY: 0.09,
           occupiesSpotId: 'hospital_bed_1', vacatePos: { x: 64.2, y: 0.12, z: -68.4, yaw: 0 },
@@ -1780,11 +1978,11 @@
           duty: 'Recovering after a minor sprain; feel free to use Bay 02 or Bay 03 right beside me.',
           gossip: 'Word around the ward is that the Crown Heiress is touring all 19 floors today!',
           flirt: 'A visit from the Princess already made my fever vanish!',
-          clout: 2, isCitizen: true,
+          clout: 2, isCitizen: true, hospitalFloor: 'GF',
         },
         {
           id: 'patient-er-2', role: 'patient', name: 'Patient Lucas (ER Bay 02)', roleLabel: 'Emergency Trauma Patient',
-          x: 68.0, z: -71.92, y: 0.68, patrolR: 0, dressHex: '#dce8f2', trimHex: '#a61f2e', hairStyle: 'wavy-curtain-shag',
+          x: 68.0, z: -72.00, y: 0.74, patrolR: 0, dressHex: '#dce8f2', trimHex: '#a61f2e', hairStyle: 'wavy-curtain-shag',
           outfitId: 'silk-robe-pajamas',
           stationaryPose: 'sleep', stationaryYaw: 0, rigOffsetY: 0.09,
           occupiesSpotId: 'hospital_bed_5', vacatePos: { x: 68.0, y: 0.12, z: -70.4, yaw: 0 },
@@ -1793,11 +1991,11 @@
           duty: 'Resting in ER Trauma Bay 02 after twisting an ankle racing scooters down Riviera Boulevard.',
           gossip: 'I saw someone driving a sleek Royal Convertible past the Pizza Place right before I tumbled!',
           flirt: 'Seeing Your Highness check on ER patients makes me feel lucky to be here!',
-          clout: 2, male: true, isCitizen: true,
+          clout: 2, male: true, isCitizen: true, hospitalFloor: 'GF',
         },
         {
           id: 'patient-vip-7', role: 'patient', name: 'Duke Armand (VIP Suite 07)', roleLabel: 'VIP Arrival Suite Inpatient',
-          x: 101.12, z: -69.2, y: 0.68, patrolR: 0, dressHex: '#f5efe2', trimHex: '#d4af55', hairStyle: 'slick-gala',
+          x: 101.20, z: -69.2, y: 0.74, patrolR: 0, dressHex: '#f5efe2', trimHex: '#d4af55', hairStyle: 'slick-gala',
           outfitId: 'silk-robe-pajamas',
           stationaryPose: 'sleep', stationaryYaw: -Math.PI * 0.5, rigOffsetY: 0.09,
           occupiesSpotId: 'hospital_bed_7', vacatePos: { x: 100.2, y: 0.12, z: -69.2, yaw: -Math.PI * 0.5 },
@@ -1806,7 +2004,7 @@
           duty: 'Recovering comfortably in private VIP Suite 07 under Dr. Celeste’s attentive care.',
           gossip: 'VIP Suite 06 next door and the 11F VVIP Royal Suites are spotless whenever Your Highness wants a private check-in.',
           flirt: 'Your Highness visiting my private suite is the finest remedy in the kingdom.',
-          clout: 3, male: true, isCitizen: true,
+          clout: 3, male: true, isCitizen: true, hospitalFloor: 'GF',
         },
         {
           id: 'patient-er-wait', role: 'patient', name: 'Citizen Claire (Atrium Waiting)', roleLabel: 'Atrium Lounge Patient',
@@ -1818,7 +2016,38 @@
           duty: 'Waiting comfortably by the indoor water feature before taking the glass elevator up to 2F Outpatients.',
           gossip: 'Have you tried the warm brioche and Korean yuja tea at the Atrium Café yet?',
           flirt: 'You look dazzling beneath the 5-storey skylight atrium, Princess!',
-          clout: 1, isCitizen: true,
+          clout: 1, isCitizen: true, hospitalFloor: 'GF',
+        },
+        {
+          id: 'patient-er-pain', role: 'patient', name: 'Patient So-hee (GF ER Pain)', roleLabel: 'Acute Triage Pain Patient',
+          x: 71.4, z: -62.5, y: 0.12, patrolR: 0, dressHex: '#b84a5b', trimHex: '#f8fafc', hairStyle: 'romantic-bun',
+          outfitId: 'riviera-resort-midi',
+          stationaryPose: 'pain', stationaryYaw: Math.PI,
+          prompt: 'Comfort Patient So-hee (ER Pain)',
+          msg: 'Ughh... sudden stomach cramps hit right on the way here — waiting for Nurse Clara’s pain-relief shot!',
+          duty: 'Waiting beside ER Triage Desk for urgent pain medication.',
+          gossip: 'You can send any nurse for extra sterile gloves or outpatient meds straight from Main Pharmacy!',
+          flirt: 'Even in pain, seeing the Crown Princess check on ER patients means so much...',
+          clout: 1, isCitizen: true, hospitalFloor: 'GF',
+        },
+        {
+          id: 'intern-minjun', role: 'doctor', name: 'Medical Intern Min-jun (GF)', roleLabel: 'GF Emergency & Ward Intern',
+          x: 71.8, z: -68.4, y: 0.12, patrolR: 0.9, dressHex: '#f8fafc', trimHex: '#0284c7', hairStyle: 'male-curl-fringe',
+          outfitId: 'equestrian-tailored', walkSpeed: 1.28,
+          waypoints: [
+            { x: 71.8, z: -68.4, pause: 4.2, workPose: 'intern_observe', faceYaw: 0 },
+            { x: 73.2, z: -65.2, pause: 4.0, workPose: 'intern_observe', faceYaw: Math.PI },
+            { x: 69.8, z: -74.5, pause: 0.6 },
+            { x: 69.8, z: -78.2, pause: 4.5, workPose: 'intern_observe', faceYaw: -Math.PI * 0.5 },
+            { x: 74.8, z: -77.2, pause: 3.6, workPose: 'give_meds', faceYaw: Math.PI },
+            { x: 69.8, z: -74.5, pause: 0.6 },
+          ],
+          prompt: 'Talk to Medical Intern Min-jun (GF)',
+          msg: 'Clipboard ready! I shadow Dr. Vance in ER Triage, log vitals beside Trauma OR, and deliver oral medicines on rounds.',
+          duty: 'First-year resident intern shadowing senior ER physicians and surgeons across Ground Floor.',
+          gossip: 'Up on 4F in OR-3, Dr. Seo and Nurse Yuna are scrubbing a live hybrid cardiovascular surgery!',
+          flirt: 'Still learning every chart by heart — hope I can impress Your Highness on rounds!',
+          clout: 1, male: true, isMedicalStaff: true, hospitalFloor: 'GF',
         },
         {
           id: 'patient-marc', role: 'citizen', name: 'Citizen Marc (Check-Up)', roleLabel: 'Hospital Outpatient Citizen',
@@ -1835,7 +2064,7 @@
           duty: 'Checking in at Main Reception before grabbing coffee at the Royal Café & Bakery.',
           gossip: 'Every citizen in town is amazed by the new 8-building Seoul Royal campus and rooftop helipad!',
           flirt: 'Seeing the Crown Heiress visit town patients in person lifted my spirits more than any medicine!',
-          clout: 2, male: true, isCitizen: true,
+          clout: 2, male: true, isCitizen: true, hospitalFloor: 'GF',
         },
         {
           id: 'patient-elise', role: 'citizen', name: 'Citizen Élise (Triage)', roleLabel: 'Hospital Citizen Visitor',
@@ -1852,7 +2081,7 @@
           duty: 'Collecting my annual citizen health clearance before visiting the Healing Courtyard.',
           gossip: 'Doctors in Building 8 even let recovering patients swim inside the warm Hydrotherapy Pool!',
           flirt: 'Only you could make a hospital visit look like a royal gala, Princess!',
-          clout: 1, isCitizen: true,
+          clout: 1, isCitizen: true, hospitalFloor: 'GF',
         },
         {
           id: 'patient-coming-henri', role: 'citizen', name: 'Citizen Olivier (Coming & Going)', roleLabel: 'Hospital Outpatient & Resident',
@@ -1867,7 +2096,7 @@
             { x: 84.0, z: -65.0, pause: 3.2, workPose: 'converse', faceYaw: Math.PI },
             { x: 75.4, z: -67.5, pause: 0.4 },
             { x: 70.2, z: -67.5, pause: 0.4 },
-            { x: 70.2, z: -65.32, pause: 6.5, workPose: 'sleep', yOverride: 0.68, rigOffsetY: 0.09, faceYaw: 0, lockSpotId: 'hospital_bed_3' },
+            { x: 70.2, z: -65.40, pause: 6.5, workPose: 'sleep', yOverride: 0.74, rigOffsetY: 0.09, faceYaw: 0, lockSpotId: 'hospital_bed_3' },
             { x: 70.2, z: -67.5, pause: 0.4 },
             { x: 75.4, z: -67.5, pause: 0.4 },
             { x: 84.0, z: -61.0, pause: 0.5 },
@@ -1881,7 +2110,7 @@
           duty: 'Coming and going between the suburban blocks and Seoul Royal Main Reception.',
           gossip: 'Emergency responders at the West ER Wing stabilized three neighborhood residents this morning!',
           flirt: 'Walking down the hospital boulevard feels twice as bright when the Princess waves!',
-          clout: 1, male: true, isCitizen: true,
+          clout: 1, male: true, isCitizen: true, hospitalFloor: 'GF',
         },
         {
           id: 'patient-coming-noemie', role: 'citizen', name: 'Resident Noémie (Outpatient)', roleLabel: 'Riviera Outpatient Visitor',
@@ -1907,7 +2136,7 @@
           duty: 'Checking in at the Atrium, relaxing in the Healing Courtyard, then walking back into town.',
           gossip: 'Everyone in town can watch patients walking in, using the lifts across 19 floors, and discharging cured!',
           flirt: 'It is comforting knowing the Crown Heiress keeps the hospital doors open to all residents!',
-          clout: 1, isCitizen: true,
+          clout: 1, isCitizen: true, hospitalFloor: 'GF',
         },
         {
           id: 'patient-emergency', role: 'patient', name: 'Emergency Resident Mateo', roleLabel: 'ER Ambulance Arrival Patient',
@@ -1919,7 +2148,7 @@
             { x: 67.5, z: -58.5, pause: 0.5 },
             { x: 67.5, z: -61.0, pause: 0.4 },
             { x: 65.5, z: -69.5, pause: 0.4 },
-            { x: 64.5, z: -71.92, pause: 8.0, workPose: 'sleep', yOverride: 0.68, rigOffsetY: 0.09, faceYaw: 0, lockSpotId: 'hospital_bed_4' },
+            { x: 64.5, z: -72.00, pause: 8.0, workPose: 'sleep', yOverride: 0.74, rigOffsetY: 0.09, faceYaw: 0, lockSpotId: 'hospital_bed_4' },
             { x: 65.5, z: -69.5, pause: 0.4 },
             { x: 67.5, z: -61.0, pause: 0.4 },
             { x: 67.5, z: -58.5, pause: 0.5 },
@@ -1931,7 +2160,1028 @@
           duty: 'Arriving for urgent ER Bay 01 care during ambulance calls and discharging once cleared.',
           gossip: 'Watch Dr. Vance and Nurse Clara rush right to Bay 01 whenever an emergency is called!',
           flirt: 'Seeing the Princess visit the ER wing gave me an instant recovery boost!',
-          clout: 2, male: true, isCitizen: true,
+          clout: 2, male: true, isCitizen: true, hospitalFloor: 'GF',
+        },
+        // EXPANDED GF ATRIUM, PHARMACY, CAFE & CONVENIENCE STAFF + B3-15F & CAMPUS B2-B8 / 6C POPULATIONS
+        {
+          id: 'pharmacist-jin', role: 'doctor', name: 'Chief Pharmacist Dr. Jin', roleLabel: 'Main Atrium Pharmacist',
+          x: 96.5, z: -88.2, y: 0.12, patrolR: 0.8, dressHex: '#f4f8fc', trimHex: '#2f7d58', hairStyle: 'slick-gala',
+          outfitId: 'equestrian-tailored', walkSpeed: 1.18,
+          waypoints: [
+            { x: 95.2, z: -88.2, pause: 4.0, workPose: 'work_station', faceYaw: 0 },
+            { x: 97.8, z: -88.2, pause: 4.0, workPose: 'work_station', faceYaw: 0 },
+          ],
+          prompt: 'Collect Prescriptions from Pharmacist Dr. Jin',
+          msg: 'All prescriptions verified! Step up to the Main Pharmacy counter for royal vitamins, antibiotics, or red ginseng tonics.',
+          duty: 'I dispense clinical prescriptions and coordinate cold-chain vaccines with our B1 Pharmacy Vault.',
+          gossip: 'Clinicians from Building 7 send express orders here all morning long!',
+          flirt: 'Healthy and radiant as ever, Your Highness.',
+          clout: 2, male: true, isMedicalStaff: true, hospitalFloor: 'GF',
+        },
+        {
+          id: 'hosp-security-park', role: 'guard', name: 'Atrium Officer Park', roleLabel: 'Hospital Gate Security',
+          x: 81.2, z: -63.6, y: 0.12, patrolR: 0.8, dressHex: '#232c38', trimHex: '#d4af55', hairStyle: 'wavy-curtain-shag',
+          outfitId: 'chore-jacket-widejeans', walkSpeed: 1.18,
+          waypoints: [
+            { x: 81.2, z: -63.6, pause: 4.5, faceYaw: 0 },
+            { x: 85.4, z: -63.6, pause: 4.5, faceYaw: 0 },
+          ],
+          prompt: 'Greet Hospital Officer Park',
+          msg: 'Main Atrium entrances clear, lifts operating smoothly across B3–15F, and ambulance lanes open.',
+          duty: 'I keep the Seoul Royal Grand Atrium, helipad access, and VIP check-in wings secure round the clock.',
+          gossip: 'Use the stairwell behind the East lift bank if you ever want to walk all 19 floors on foot!',
+          flirt: 'At your service anytime, Princess.',
+          clout: 1, male: true, hospitalFloor: 'GF',
+        },
+        {
+          id: 'ward-clerk-mina', role: 'staff', name: 'Ward Clerk Mina', roleLabel: 'Main Atrium Admissions Clerk',
+          x: 82.5, z: -68.6, y: 0.12, patrolR: 0.8, dressHex: '#2b4d63', trimHex: '#e6cf8e', hairStyle: 'sleek-tucked-bob',
+          outfitId: 'equestrian-tailored', walkSpeed: 1.15,
+          waypoints: [
+            { x: 82.4, z: -68.6, pause: 4.2, workPose: 'work_station', faceYaw: 0 },
+            { x: 85.6, z: -68.6, pause: 4.2, workPose: 'work_station', faceYaw: 0 },
+          ],
+          prompt: 'Check In with Ward Clerk Mina',
+          msg: 'Welcome to Reception! I can queue you for 2F Outpatients, 3F MRI, or any inpatient floor up to 14F VIP Suites.',
+          duty: 'I handle digital check-in, patient chart routing, and family visitor passes across Seoul Royal.',
+          gossip: 'Every floor from B3 Engineering to 15F Helipad now connects via both the lifts and our main stairwell!',
+          flirt: 'Your name is always top of the royal priority list, Your Highness.',
+          clout: 1, isMedicalStaff: true, hospitalFloor: 'GF',
+        },
+        {
+          id: 'cafe-barista-hana', role: 'staff', name: 'Barista Hana (Royal Café)', roleLabel: 'Atrium Café & Bakery Barista',
+          x: 76.5, z: -88.6, y: 0.12, patrolR: 0.8, dressHex: '#4f3628', trimHex: '#f5d292', hairStyle: 'romantic-bun',
+          outfitId: 'riviera-resort-midi', walkSpeed: 1.16,
+          waypoints: [
+            { x: 74.8, z: -88.6, pause: 3.8, workPose: 'serve', faceYaw: 0 },
+            { x: 78.2, z: -88.6, pause: 3.8, workPose: 'serve', faceYaw: 0 },
+          ],
+          prompt: 'Order at Royal Café with Hana',
+          msg: 'Freshly steamed Korean yuja tea, iced americanos, and warm butter brioche right beside the Atrium!',
+          duty: 'I keep doctors, nurses, students, and visiting families caffeinated between rounds.',
+          gossip: 'Chief Surgeon Valmont always grabs an espresso here before heading up to 4F OR-1!',
+          flirt: 'I saved the flakiest pastry just for Your Highness.',
+          clout: 1, hospitalFloor: 'GF',
+        },
+        {
+          id: 'conv-clerk-minho', role: 'staff', name: 'Clerk Minho (24H Mart)', roleLabel: '24H Atrium Convenience Clerk',
+          x: 90.6, z: -86.2, y: 0.12, patrolR: 0.8, dressHex: '#1f546e', trimHex: '#f5cb5c', hairStyle: 'male-curl-fringe',
+          outfitId: 'chore-jacket-widejeans', walkSpeed: 1.15,
+          waypoints: [
+            { x: 90.6, z: -86.2, pause: 3.8, workPose: 'work_station', faceYaw: Math.PI * 0.5 },
+            { x: 90.6, z: -84.2, pause: 3.5, workPose: 'work_station', faceYaw: Math.PI * 0.5 },
+          ],
+          prompt: 'Shop 24H Atrium Mart with Minho',
+          msg: 'Banana milk, warm hoppang buns, and bento boxes stocked 24 hours a day!',
+          duty: 'I run night-shift resupply for ER doctors, inpatient families, and university dorm residents.',
+          gossip: 'B1 Staff Cafeteria and our 24H Mart go through banana milk faster than anywhere in town!',
+          flirt: 'Open 24/7 whenever Your Highness craves a midnight snack.',
+          clout: 1, male: true, hospitalFloor: 'GF',
+        },
+        {
+          id: 'cssd-tech-yuna', role: 'nurse', name: 'CSSD Tech Yuna (B1)', roleLabel: 'B1 Sterilization & Cold-Vault Tech',
+          x: 67.5, z: -68.2, y: -3.8, patrolR: 1.0, dressHex: '#2367ad', trimHex: '#d8dfe6', hairStyle: 'sleek-ponytail',
+          outfitId: 'equestrian-tailored', walkSpeed: 1.24,
+          waypoints: [
+            { x: 67.5, z: -68.2, pause: 3.5, workPose: 'work_station', faceYaw: 0 },
+            { x: 67.5, z: -75.5, pause: 0.6 },
+            { x: 80.5, z: -75.5, pause: 0.6 },
+            { x: 80.5, z: -84.0, pause: 3.8, workPose: 'work_station', faceYaw: 0 },
+          ],
+          prompt: 'Talk to CSSD Tech Yuna (B1)',
+          msg: 'Autoclaves at 134°C and Central Pharmacy cold vaults locked at 4°C — every surgical pack on 4F starts sterile down here on B1!',
+          duty: 'I manage sterile surgical instrument processing, automated laundry sorting, and vaccine cold storage on B1.',
+          gossip: 'B1 Staff Cafeteria serves the best galbitang in the entire district!',
+          flirt: 'Even down in central logistics, seeing you makes the whole shift shine, Princess.',
+          clout: 1, isMedicalStaff: true, hospitalFloor: 'B1',
+        },
+        {
+          id: 'cafeteria-chef-jun', role: 'staff', name: 'Chef Jun (B1 Dining)', roleLabel: 'B1 Hospital Staff Chef',
+          x: 93.5, z: -88.0, y: -3.8, patrolR: 0.8, dressHex: '#f8f4ec', trimHex: '#2f7d58', hairStyle: 'slick-gala',
+          outfitId: 'chore-jacket-widejeans', walkSpeed: 1.15,
+          waypoints: [
+            { x: 92.0, z: -88.0, pause: 3.8, workPose: 'cook', faceYaw: 0 },
+            { x: 95.0, z: -88.0, pause: 3.8, workPose: 'serve', faceYaw: 0 },
+          ],
+          prompt: 'Visit B1 Staff Cafeteria Chef Jun',
+          msg: 'Hot rice bowls, braised tofu, and chilled barley tea served fresh for every nurse and surgeon on shift!',
+          duty: 'I run the B1 Hospital Staff Kitchen fueling doctors across all 19 levels.',
+          gossip: 'Even the 14F VIP chefs borrow our secret broth stock!',
+          flirt: 'Pull up a bench anytime, Your Highness — first plate is on the house.',
+          clout: 1, male: true, hospitalFloor: 'B1',
+        },
+        {
+          id: 'b2-parking-officer', role: 'guard', name: 'Security Officer Cho (B2)', roleLabel: 'B2 Parking & Server Vault Officer',
+          x: 101.2, z: -67.8, y: -7.6, patrolR: 0.9, dressHex: '#2b323b', trimHex: '#7fe6ff', hairStyle: 'slick-gala',
+          outfitId: 'chore-jacket-widejeans', walkSpeed: 1.22,
+          waypoints: [
+            { x: 101.2, z: -67.8, pause: 3.5, workPose: 'work_station', faceYaw: Math.PI },
+            { x: 95.0, z: -67.8, pause: 0.6 },
+            { x: 95.0, z: -75.5, pause: 0.6 },
+            { x: 86.0, z: -75.5, pause: 3.4, faceYaw: -Math.PI * 0.5 },
+          ],
+          prompt: 'Speak to B2 Officer Cho',
+          msg: 'Underground EV fast-chargers and the Data Server Vault are all green down here on B2!',
+          duty: 'I patrol the B2 underground parking garage, server racks, and basement stairwell.',
+          gossip: 'Notice the subterranean ramp brings ambulances and staff straight into B2 from the west road!',
+          flirt: 'Not every princess ventures down to inspect the server vaults — impressive, Your Highness.',
+          clout: 1, male: true, hospitalFloor: 'B2',
+        },
+        {
+          id: 'b3-chief-engineer', role: 'staff', name: 'Chief Engineer Kang (B3)', roleLabel: 'B3 Plant & Medical Gas Chief',
+          x: 84.5, z: -68.0, y: -11.4, patrolR: 0.9, dressHex: '#3c454f', trimHex: '#ffd26e', hairStyle: 'wavy-curtain-shag',
+          outfitId: 'chore-jacket-widejeans', walkSpeed: 1.22,
+          waypoints: [
+            { x: 84.5, z: -68.0, pause: 3.6, workPose: 'work_operate', faceYaw: 0 },
+            { x: 84.5, z: -75.5, pause: 0.6 },
+            { x: 75.5, z: -75.5, pause: 0.6 },
+            { x: 75.5, z: -68.0, pause: 3.4, workPose: 'work_station', faceYaw: Math.PI },
+          ],
+          prompt: 'Meet Chief Engineer Kang (B3)',
+          msg: 'Backup diesel generators, HVAC chillers, fire pumps, and medical oxygen manifolds running at 100% pressure!',
+          duty: 'I keep life-support power and pure medical oxygen flowing silently up all 18 floors above us.',
+          gossip: 'Three levels below ground and everything gleams — we take pride in our engineering core!',
+          flirt: 'You keep the kingdom running; I keep the hospital lights glowing, Princess.',
+          clout: 2, male: true, hospitalFloor: 'B3',
+        },
+        {
+          id: 'doc-2f-cardio', role: 'doctor', name: 'Cardiologist Dr. Han (2F)', roleLabel: '2F Cardiology Specialist',
+          x: 66.0, z: -83.8, y: 3.92, patrolR: 0.9, dressHex: '#f4f8fc', trimHex: '#1f4f46', hairStyle: 'slick-gala',
+          outfitId: 'equestrian-tailored', walkSpeed: 1.24,
+          waypoints: [
+            { x: 66.0, z: -83.8, pause: 4.0, workPose: 'work_examine', faceYaw: 0 },
+            { x: 66.0, z: -75.5, pause: 0.6 },
+            { x: 75.2, z: -75.5, pause: 0.6 },
+            { x: 75.2, z: -83.8, pause: 3.6, workPose: 'work_station', faceYaw: 0 },
+          ],
+          prompt: 'Consult Cardiologist Dr. Han (2F)',
+          msg: 'Welcome to 2F Specialist Outpatients! Every suite from Cardiology and Neurology to Dental is open for consultations.',
+          duty: 'I run echocardiograms and outpatient cardiology clinics on the 2F Outpatient Floor.',
+          gossip: 'Building 7 handles fast express check-ups while 2F manages our comprehensive multi-department clinics!',
+          flirt: 'Resting heart rate steady, though your arrival always raises spirits on 2F!',
+          clout: 2, male: true, isMedicalStaff: true, hospitalFloor: '2F',
+        },
+        {
+          id: 'doc-2f-ent', role: 'doctor', name: 'ENT & Eye Specialist Dr. Seo (2F)', roleLabel: '2F Ophthalmology & ENT Physician',
+          x: 100.8, z: -83.8, y: 3.92, patrolR: 0.8, dressHex: '#f4f8fc', trimHex: '#5a4332', hairStyle: 'marie-updo',
+          outfitId: 'equestrian-tailored', walkSpeed: 1.20,
+          waypoints: [
+            { x: 100.8, z: -83.8, pause: 4.2, workPose: 'work_examine', faceYaw: Math.PI },
+            { x: 102.6, z: -83.8, pause: 3.4, workPose: 'work_station', faceYaw: Math.PI },
+          ],
+          prompt: 'Visit Ophthalmologist Dr. Seo (2F)',
+          msg: 'Vision charts calibrated and slit-lamp optics gleaming — 20/20 clarity guaranteed!',
+          duty: 'I examine eye health, ENT diagnostics, and outpatient micro-procedures on 2F.',
+          gossip: 'The new clinical eye panels across every consultation suite look sharp!',
+          flirt: 'No lens on earth captures radiance quite like Your Highness.',
+          clout: 2, isMedicalStaff: true, hospitalFloor: '2F',
+        },
+        {
+          id: 'nurse-2f-phleb', role: 'nurse', name: 'Outpatient Nurse Bora (2F)', roleLabel: '2F Phlebotomy & Triage Nurse',
+          x: 75.2, z: -68.2, y: 3.92, patrolR: 0.9, dressHex: '#e3f1ea', trimHex: '#1f5446', hairStyle: 'romantic-bun',
+          outfitId: 'equestrian-tailored', walkSpeed: 1.24,
+          waypoints: [
+            { x: 75.2, z: -68.2, pause: 4.0, workPose: 'give_shot', faceYaw: 0 },
+            { x: 75.2, z: -75.5, pause: 0.6 },
+            { x: 85.5, z: -75.5, pause: 0.6 },
+            { x: 85.5, z: -66.8, pause: 3.8, workPose: 'give_meds', faceYaw: Math.PI },
+          ],
+          prompt: 'Talk to Nurse Bora (2F Phlebotomy)',
+          msg: 'Painless lab draws and digital vitals straight up the pneumatic chute to 3F Pathology!',
+          duty: 'I draw outpatient blood panels and coordinate clinic queues at the 2F Reception Desk.',
+          gossip: 'Our digital queue screen keeps waiting times under ten minutes!',
+          flirt: 'Sweetest smile on the outpatient floor belongs to you, Princess.',
+          clout: 1, isMedicalStaff: true, hospitalFloor: '2F',
+        },
+        {
+          id: 'patient-2f-wait', role: 'citizen', name: 'Citizen Ji-hoon (2F Waiting)', roleLabel: '2F Outpatient Visitor',
+          x: 85.5, z: -71.2, y: 3.92, patrolR: 0.8, dressHex: '#506478', trimHex: '#e6cf8e', hairStyle: 'male-curl-fringe',
+          outfitId: 'parisian-trench-chic', walkSpeed: 1.15,
+          waypoints: [
+            { x: 85.5, z: -71.2, pause: 4.5, faceYaw: 0 },
+            { x: 85.5, z: -66.8, pause: 3.2, workPose: 'converse', faceYaw: 0 },
+            { x: 81.2, z: -66.8, pause: 3.0 },
+          ],
+          prompt: 'Chat with Citizen Ji-hoon (2F)',
+          msg: 'Waiting for my Cardiology follow-up with Dr. Han — the terrazzo lounge on 2F is peaceful.',
+          duty: 'Completing my annual outpatient heart & eye check-up.',
+          gossip: 'Even walking up the stairs from GF only took half a minute!',
+          flirt: 'Did not expect to bump into royalty at my clinic appointment!',
+          clout: 1, male: true, isCitizen: true, hospitalFloor: '2F',
+        },
+        {
+          id: 'tech-3f-mri', role: 'doctor', name: 'MRI Tech Yoon (3F)', roleLabel: '3F 3.0T MRI Radiologic Technologist',
+          x: 71.5, z: -68.2, y: 7.72, patrolR: 0.9, dressHex: '#1e4259', trimHex: '#a8e8ff', hairStyle: 'wavy-curtain-shag',
+          outfitId: 'equestrian-tailored', walkSpeed: 1.24,
+          waypoints: [
+            { x: 71.5, z: -68.2, pause: 4.2, workPose: 'work_operate', faceYaw: 0 },
+            { x: 71.5, z: -75.5, pause: 0.6 },
+            { x: 67.5, z: -75.5, pause: 0.6 },
+            { x: 67.5, z: -69.5, pause: 3.5, workPose: 'work_station', faceYaw: 0 },
+          ],
+          prompt: 'Talk to MRI Tech Yoon (3F)',
+          msg: '3.0 Tesla MRI bore calibrated and high-resolution neuro scans streaming straight to PACS!',
+          duty: 'I operate our shielded 3.0T MRI, PET-CT, and Ultrasound diagnostics on 3F.',
+          gossip: 'Notice the copper-shielded contrast injector beside the scanner!',
+          flirt: 'Zero metallic pins allowed near the magnet — though your tiara gets an honorary pass.',
+          clout: 2, male: true, isMedicalStaff: true, hospitalFloor: '3F',
+        },
+        {
+          id: 'path-3f-lab', role: 'doctor', name: 'Pathologist Dr. Baek (3F)', roleLabel: '3F Clinical Lab & Pathology Chief',
+          x: 81.5, z: -83.6, y: 7.72, patrolR: 0.8, dressHex: '#f4f8fc', trimHex: '#224a3e', hairStyle: 'couture-lob',
+          outfitId: 'equestrian-tailored', walkSpeed: 1.20,
+          waypoints: [
+            { x: 81.5, z: -83.6, pause: 4.2, workPose: 'work_station', faceYaw: Math.PI },
+            { x: 77.5, z: -83.6, pause: 3.8, workPose: 'work_operate', faceYaw: Math.PI },
+          ],
+          prompt: 'Consult Pathologist Dr. Baek (3F)',
+          msg: 'Automated PCR centrifuges and biosafety hoods process clinical panels in under fifteen minutes.',
+          duty: 'I direct molecular haematology, pathology slides, and our 3F Blood Bank vault.',
+          gossip: 'Every vacutainer drawn on 2F arrives here in moments.',
+          flirt: 'Scientific precision meets royal elegance today.',
+          clout: 2, isMedicalStaff: true, hospitalFloor: '3F',
+        },
+        {
+          id: 'surgeon-4f-neuro', role: 'surgeon', name: 'Neurosurgeon Dr. Kwon (4F)', roleLabel: '4F OR-4 Neurosurgery Chief',
+          x: 86.8, z: -82.4, y: 11.52, patrolR: 0.9, dressHex: '#165b73', trimHex: '#a9dfed', hairStyle: 'slick-gala',
+          outfitId: 'equestrian-tailored', walkSpeed: 1.26,
+          waypoints: [
+            { x: 86.8, z: -82.4, pause: 5.0, workPose: 'work_operate', faceYaw: Math.PI },
+            { x: 86.8, z: -75.5, pause: 0.6 },
+            { x: 77.5, z: -75.5, pause: 0.6 },
+            { x: 77.5, z: -82.4, pause: 4.2, workPose: 'work_operate', faceYaw: Math.PI },
+          ],
+          prompt: 'Meet Neurosurgeon Dr. Kwon (4F)',
+          msg: 'Five enclosed operating theatres — from Orthopaedic Spine to Hybrid Cardiac and Robotic Surgery — all active on 4F!',
+          duty: 'I lead cranial microsurgery in OR-4 and consult in our OR-3 Hybrid Cardiovascular suite.',
+          gossip: 'Our sterile core lift brings sterilized cassettes straight from B1.',
+          flirt: 'Steady hands, calm pulse — until royalty steps onto the surgical floor.',
+          clout: 3, male: true, isMedicalStaff: true, hospitalFloor: '4F',
+        },
+        {
+          id: 'nurse-4f-pacu', role: 'nurse', name: 'PACU Nurse Ha-eun (4F)', roleLabel: '4F Post-Anesthesia Recovery Nurse',
+          x: 77.8, z: -68.4, y: 11.52, patrolR: 0.8, dressHex: '#c8e4ef', trimHex: '#165b73', hairStyle: 'romantic-bun',
+          outfitId: 'equestrian-tailored', walkSpeed: 1.22,
+          waypoints: [
+            { x: 77.8, z: -68.4, pause: 4.0, workPose: 'work_examine', faceYaw: 0 },
+            { x: 81.8, z: -68.4, pause: 4.0, workPose: 'work_examine', faceYaw: 0 },
+          ],
+          prompt: 'Talk to PACU Nurse Ha-eun (4F)',
+          msg: 'Monitoring post-op vitals in PACU Recovery — Patient Sung is waking up gently with 100% oxygen!',
+          duty: 'I care for surgical patients waking from anesthesia before transfer up to 5F ICU or 6F Wards.',
+          gossip: 'Every recovery bay now has full piped oxygen headwalls and overbed telemetry.',
+          flirt: 'Quiet recovery corridors look brighter with Your Highness checking in.',
+          clout: 2, isMedicalStaff: true, hospitalFloor: '4F',
+        },
+        {
+          id: 'patient-4f-pacu', role: 'patient', name: 'Patient Sung (4F PACU)', roleLabel: '4F Post-Op Recovery Patient',
+          x: 79.8, z: -65.40, y: 12.14, patrolR: 0, dressHex: '#dce8f2', trimHex: '#165b73', hairStyle: 'wavy-curtain-shag',
+          outfitId: 'silk-robe-pajamas',
+          stationaryPose: 'sleep', stationaryYaw: 0, rigOffsetY: 0.09,
+          prompt: 'Check Patient Sung (4F PACU)',
+          msg: 'Resting smoothly after robotic arthroscopy — Nurse Ha-eun and Dr. Kwon were wonderful.',
+          duty: 'Recovering comfortably in 4F PACU Recovery Bay 02.',
+          gossip: 'I barely felt a thing with Dr. Kwon’s robotic team!',
+          flirt: 'Even waking up in recovery feels regal when the Princess visits.',
+          clout: 1, male: true, isCitizen: true, hospitalFloor: '4F',
+        },
+        {
+          id: 'patient-4f-or3', role: 'patient', name: 'Patient Min-su (4F OR-3 Surgery)', roleLabel: '4F Cardiovascular OR-3 Patient',
+          x: 77.5, z: -84.38, y: 12.26, patrolR: 0, dressHex: '#6ea8c9', trimHex: '#ffffff', hairStyle: 'slick-gala',
+          outfitId: 'silk-robe-pajamas',
+          stationaryPose: 'sleep', stationaryYaw: 0, rigOffsetY: 0.09,
+          occupiesSpotId: 'sr_4f_surgery', vacatePos: { x: 75.0, y: 11.52, z: -82.8, yaw: 0 },
+          prompt: 'Check Patient Min-su (4F OR-3)',
+          msg: 'Zzz... sleeping serenely under general anaesthesia while Cardiac Chief Dr. Seo and Scrub Nurse Yuna operate in OR-3.',
+          duty: 'Undergoing live visualized minimally invasive valve surgery under OR-3 surgical lamps.',
+          gossip: 'Telemetry steady at 64 BPM and 100% SpO2 while Intern Seo-yeon observes every step.',
+          flirt: 'Safe under Seoul Royal’s 4F surgical team...',
+          clout: 2, male: true, isCitizen: true, hospitalFloor: '4F',
+        },
+        {
+          id: 'surgeon-4f-cardiac', role: 'surgeon', name: 'Cardiac Chief Dr. Seo (4F OR-3)', roleLabel: '4F OR-3 Lead Cardiovascular Surgeon',
+          x: 76.50, z: -84.45, y: 11.52, patrolR: 0, dressHex: '#165b73', trimHex: '#a9dfed', hairStyle: 'slick-gala',
+          outfitId: 'equestrian-tailored',
+          stationaryPose: 'operate_surgery', stationaryYaw: Math.PI * 0.5,
+          prompt: 'Observe Surgeon Dr. Seo (4F OR-3)',
+          msg: 'Steady surgical field in OR-3 Hybrid Suite — suture closure in progress with Scrub Nurse Yuna and Intern Seo-yeon.',
+          duty: 'Performing live cardiac micro-surgery in 4F Operating Theatre 3.',
+          gossip: 'Step up beside the surgical lights anytime if you want to scrub in or shadow as an intern!',
+          flirt: 'Micro-surgical precision meets royal poise here on 4F.',
+          clout: 3, male: true, isMedicalStaff: true, hospitalFloor: '4F',
+        },
+        {
+          id: 'nurse-4f-scrub', role: 'nurse', name: 'Scrub Nurse Yuna (4F OR-3)', roleLabel: '4F OR-3 Surgical Scrub Nurse',
+          x: 78.40, z: -84.45, y: 11.52, patrolR: 0, dressHex: '#c8e4ef', trimHex: '#165b73', hairStyle: 'sleek-ponytail',
+          outfitId: 'equestrian-tailored',
+          stationaryPose: 'operate_surgery', stationaryYaw: -Math.PI * 0.5,
+          prompt: 'Talk to Scrub Nurse Yuna (4F OR-3)',
+          msg: 'Passing micro-forceps and sponges cleanly to Dr. Seo right inside OR-3!',
+          duty: 'Assisting Chief Surgeon Dr. Seo throughout live operations in OR-3.',
+          gossip: 'All instrument trays arrived sterile straight up the B1 CSSD lift.',
+          flirt: 'Thank you for visiting our operating theatres, Your Highness!',
+          clout: 2, isMedicalStaff: true, hospitalFloor: '4F',
+        },
+        {
+          id: 'intern-seoyeon', role: 'doctor', name: 'Surgical Intern Seo-yeon (4F)', roleLabel: '4F OR & PACU Surgical Intern',
+          x: 77.5, z: -82.4, y: 11.52, patrolR: 0.8, dressHex: '#f8fafc', trimHex: '#0284c7', hairStyle: 'riviera-bob',
+          outfitId: 'equestrian-tailored', walkSpeed: 1.24,
+          waypoints: [
+            { x: 77.5, z: -82.4, pause: 5.5, workPose: 'intern_observe', faceYaw: Math.PI },
+            { x: 86.8, z: -82.2, pause: 4.0, workPose: 'intern_observe', faceYaw: Math.PI },
+            { x: 86.8, z: -75.5, pause: 0.6 },
+            { x: 79.8, z: -75.5, pause: 0.6 },
+            { x: 79.8, z: -68.4, pause: 4.0, workPose: 'give_meds', faceYaw: 0 },
+            { x: 77.5, z: -75.5, pause: 0.6 },
+          ],
+          prompt: 'Talk to Surgical Intern Seo-yeon (4F)',
+          msg: 'Observing every stitch of Dr. Seo’s OR-3 surgery on my tablet and checking post-op meds in PACU!',
+          duty: 'Surgical rotation intern taking operative notes in OR-3 & OR-4 and assisting Nurse Ha-eun in PACU.',
+          gossip: 'Dr. Kwon lets interns observe cranial navigation cases in OR-4 once our notes are spotless.',
+          flirt: 'So inspiring having the Crown Princess shadow our 4F surgical floor!',
+          clout: 2, isMedicalStaff: true, hospitalFloor: '4F',
+        },
+        {
+          id: 'doc-5f-icu', role: 'doctor', name: 'Intensivist Dr. Nam (5F)', roleLabel: '5F Critical Care Chief',
+          x: 71.8, z: -68.5, y: 15.32, patrolR: 0.9, dressHex: '#f4f8fc', trimHex: '#1c424c', hairStyle: 'slick-gala',
+          outfitId: 'equestrian-tailored', walkSpeed: 1.24,
+          waypoints: [
+            { x: 71.8, z: -68.5, pause: 4.2, workPose: 'work_examine', faceYaw: -Math.PI * 0.5 },
+            { x: 71.8, z: -75.5, pause: 0.6 },
+            { x: 88.0, z: -75.5, pause: 0.6 },
+            { x: 88.0, z: -68.5, pause: 3.8, workPose: 'work_station', faceYaw: 0 },
+          ],
+          prompt: 'Consult Intensivist Dr. Nam (5F)',
+          msg: 'Central ICU telemetry monitors all six critical-care bays and negative-pressure isolation suites live.',
+          duty: 'I direct critical-care ventilators, haemodynamics, and rapid ICU step-down protocols on 5F.',
+          gossip: 'Every bay now features a dedicated mechanical ventilator beside the telemetry tower.',
+          flirt: 'Calm under pressure — just like our Crown Heiress.',
+          clout: 2, male: true, isMedicalStaff: true, hospitalFloor: '5F',
+        },
+        {
+          id: 'nurse-5f-icu', role: 'nurse', name: 'ICU Nurse Chae-rin (5F)', roleLabel: '5F Critical Care Specialist Nurse',
+          x: 88.0, z: -68.8, y: 15.32, patrolR: 0.9, dressHex: '#dfeef7', trimHex: '#254a3f', hairStyle: 'sleek-ponytail',
+          outfitId: 'equestrian-tailored', walkSpeed: 1.24,
+          waypoints: [
+            { x: 88.0, z: -68.8, pause: 3.8, workPose: 'work_station', faceYaw: 0 },
+            { x: 77.5, z: -68.8, pause: 3.6, workPose: 'work_examine', faceYaw: 0 },
+            { x: 69.2, z: -68.8, pause: 3.8, workPose: 'work_examine', faceYaw: 0 },
+          ],
+          prompt: 'Talk to ICU Nurse Chae-rin (5F)',
+          msg: 'One-to-one bedside ICU nursing keeps every critical patient stable around the clock.',
+          duty: 'I manage IV infusions, ventilator settings, and family updates at the 5F Telemetry Hub.',
+          gossip: 'Families can rest comfortably in the quiet lounge on the Northeast corner of 5F.',
+          flirt: 'You bring so much warmth to our critical care ward, Princess.',
+          clout: 2, isMedicalStaff: true, hospitalFloor: '5F',
+        },
+        {
+          id: 'patient-5f-icu', role: 'patient', name: 'Patient Tae-oh (5F ICU)', roleLabel: '5F Medical ICU Inpatient',
+          x: 66.8, z: -65.40, y: 15.94, patrolR: 0, dressHex: '#dce8f2', trimHex: '#1c424c', hairStyle: 'slick-gala',
+          outfitId: 'silk-robe-pajamas',
+          stationaryPose: 'sleep', stationaryYaw: 0, rigOffsetY: 0.09,
+          prompt: 'Check Patient Tae-oh (5F ICU)',
+          msg: 'Steady vitals under Dr. Nam and Nurse Chae-rin’s watchful ICU monitoring...',
+          duty: 'Resting peacefully in Medical ICU Suite 01.',
+          gossip: 'Already clearing toward 6F Step-Down tomorrow morning!',
+          flirt: 'Thank you for visiting everyone even on the ICU floor, Your Highness.',
+          clout: 1, male: true, isCitizen: true, hospitalFloor: '5F',
+        },
+        {
+          id: 'nurse-6f-charge', role: 'nurse', name: 'Charge Nurse So-young (6F)', roleLabel: '6F General Ward Charge Nurse',
+          x: 78.5, z: -68.5, y: 19.12, patrolR: 0.9, dressHex: '#eaf3fa', trimHex: '#254438', hairStyle: 'riviera-bob',
+          outfitId: 'equestrian-tailored', walkSpeed: 1.22,
+          waypoints: [
+            { x: 78.5, z: -68.5, pause: 4.0, workPose: 'work_station', faceYaw: 0 },
+            { x: 69.5, z: -68.5, pause: 4.2, workPose: 'give_shot', faceYaw: 0 },
+            { x: 75.5, z: -75.5, pause: 0.6 },
+            { x: 66.0, z: -84.6, pause: 4.2, workPose: 'give_meds', faceYaw: Math.PI },
+          ],
+          prompt: 'Talk to Charge Nurse So-young (6F)',
+          msg: '6F General Inpatient Wards feature private suites, 2-bed, and 4-bed rooms — giving Room 602 oral pain meds right now!',
+          duty: 'I coordinate ward nursing rounds, bedside shots, and medication delivery on 6F.',
+          gossip: 'Every bed has piped oxygen headwalls and rolling overbed dining tables!',
+          flirt: 'Always lovely seeing the Princess check on our ward patients.',
+          clout: 2, isMedicalStaff: true, hospitalFloor: '6F',
+        },
+        {
+          id: 'patient-6f-ward', role: 'patient', name: 'Inpatient Dae-sung (6F)', roleLabel: '6F Room 601 Inpatient',
+          x: 66.5, z: -65.70, y: 19.74, patrolR: 0, dressHex: '#dce8f2', trimHex: '#2c3d35', hairStyle: 'male-curl-fringe',
+          outfitId: 'silk-robe-pajamas',
+          stationaryPose: 'sleep', stationaryYaw: 0, rigOffsetY: 0.09,
+          occupiesSpotId: 'sr_6F_bed', vacatePos: { x: 67.85, y: 19.12, z: -65.65, yaw: 0 },
+          prompt: 'Visit Inpatient Dae-sung (6F 601)',
+          msg: 'The oak woodwork and sunlit terrace views from 6F make recovering so peaceful!',
+          duty: 'Recovering comfortably in Private Room 601.',
+          gossip: 'Feel free to rest in this bed anytime — I can step beside it for a stretch.',
+          flirt: 'You visit every floor like a true people’s princess!',
+          clout: 1, male: true, isCitizen: true, hospitalFloor: '6F',
+        },
+        {
+          id: 'patient-6f-pain', role: 'patient', name: 'Patient Joon-ho (6F Bed 602 Pain)', roleLabel: '6F Post-Op Pain Patient',
+          x: 64.6, z: -85.40, y: 19.74, patrolR: 0, dressHex: '#dce8f2', trimHex: '#b8283c', hairStyle: 'wavy-curtain-shag',
+          outfitId: 'silk-robe-pajamas',
+          stationaryPose: 'bed_pain', stationaryYaw: 0, rigOffsetY: 0.09,
+          occupiesSpotId: 'sr_6F_bed_r2', vacatePos: { x: 66.8, y: 19.12, z: -84.6, yaw: 0 },
+          prompt: 'Check Patient Joon-ho (6F 602)',
+          msg: 'Oww... post-op ache kicking in, thank goodness Nurse So-young and Intern Ji-hoon are bringing my pain relief.',
+          duty: 'Resting in 6F Two-Bed Room 602 awaiting scheduled analgesia.',
+          gossip: 'Once the oral medicine and shot kick in, I can rest smoothly tonight.',
+          flirt: 'Visiting Room 602 made the pain easier to bear, Princess.',
+          clout: 1, male: true, isCitizen: true, hospitalFloor: '6F',
+        },
+        {
+          id: 'intern-jihoon', role: 'doctor', name: 'Ward Intern Ji-hoon (6F)', roleLabel: '6F Internal Medicine Intern',
+          x: 68.0, z: -68.2, y: 19.12, patrolR: 0.8, dressHex: '#f8fafc', trimHex: '#0284c7', hairStyle: 'slick-gala',
+          outfitId: 'equestrian-tailored', walkSpeed: 1.24,
+          waypoints: [
+            { x: 68.0, z: -68.2, pause: 4.0, workPose: 'intern_observe', faceYaw: 0 },
+            { x: 75.5, z: -75.5, pause: 0.6 },
+            { x: 66.0, z: -84.6, pause: 4.2, workPose: 'intern_observe', faceYaw: Math.PI },
+            { x: 86.2, z: -88.2, pause: 3.8, workPose: 'give_meds', faceYaw: Math.PI },
+            { x: 78.5, z: -75.5, pause: 0.6 },
+          ],
+          prompt: 'Talk to Ward Intern Ji-hoon (6F)',
+          msg: 'Rounding between Private Suite 601 and Room 602 with Nurse So-young to track pain scores and oral med schedules!',
+          duty: '6F inpatient ward intern shadowing charge nurses and pre-rounding patient charts.',
+          gossip: 'You can send any nurse to GF Supply for gloves or Pharmacy for outpatient drug bags anytime!',
+          flirt: 'Clinical rounds feel effortless when Your Highness checks in on 6F.',
+          clout: 1, male: true, isMedicalStaff: true, hospitalFloor: '6F',
+        },
+        {
+          id: 'resident-7f-med', role: 'doctor', name: 'Resident Dr. Song (7F)', roleLabel: '7F Specialist Ward Resident',
+          x: 88.2, z: -68.2, y: 22.92, patrolR: 0.9, dressHex: '#f4f8fc', trimHex: '#2e3d4a', hairStyle: 'male-curl-fringe',
+          outfitId: 'equestrian-tailored', walkSpeed: 1.25,
+          waypoints: [
+            { x: 88.2, z: -68.2, pause: 4.0, workPose: 'work_station', faceYaw: 0 },
+            { x: 88.2, z: -75.5, pause: 0.6 },
+            { x: 77.5, z: -75.5, pause: 0.6 },
+            { x: 77.5, z: -68.2, pause: 3.5, workPose: 'work_examine', faceYaw: 0 },
+          ],
+          prompt: 'Talk to Resident Dr. Song (7F)',
+          msg: 'Cardiology, Neurology, Resp & Ortho inpatient wards are all humming smoothly on 7F!',
+          duty: 'I run morning inpatient chart rounds and consult out of the 7F Doctors’ Workroom.',
+          gossip: 'Those new nursing COW carts cut chart turnaround time in half!',
+          flirt: 'An honor meeting Your Highness mid-rounds on the 7th floor.',
+          clout: 2, male: true, isMedicalStaff: true, hospitalFloor: '7F',
+        },
+        {
+          id: 'patient-8f-rehab', role: 'citizen', name: 'Resident Jeong-hee (8F)', roleLabel: '8F Long-Stay Rehab Patient',
+          x: 84.0, z: -75.5, y: 26.72, patrolR: 0.9, dressHex: '#7d6b8a', trimHex: '#f4eee3', hairStyle: 'regal-waves',
+          outfitId: 'parisian-trench-chic', walkSpeed: 1.12,
+          waypoints: [
+            { x: 84.0, z: -75.5, pause: 3.5, faceYaw: Math.PI },
+            { x: 74.0, z: -75.5, pause: 3.5, faceYaw: 0 },
+          ],
+          prompt: 'Chat with Resident Jeong-hee (8F)',
+          msg: 'Walking laps along our sunlit 8F corridor keeps my strength building every day!',
+          duty: 'Completing inpatient neuro-rehab mobility walks on 8F.',
+          gossip: 'Next week I graduate to the Building 8 heated Hydrotherapy Pool!',
+          flirt: 'Walking alongside royalty made today’s rehab milestone effortless!',
+          clout: 1, isCitizen: true, hospitalFloor: '8F',
+        },
+        {
+          id: 'midwife-9f-obgyn', role: 'nurse', name: 'Head Midwife Yeon-woo (9F)', roleLabel: '9F Maternity & Nursery Chief',
+          x: 81.5, z: -68.2, y: 30.52, patrolR: 0.9, dressHex: '#f7e4ec', trimHex: '#6d3e53', hairStyle: 'braided-crown',
+          outfitId: 'equestrian-tailored', walkSpeed: 1.22,
+          waypoints: [
+            { x: 81.5, z: -68.2, pause: 4.0, workPose: 'work_examine', faceYaw: 0 },
+            { x: 81.5, z: -75.5, pause: 0.6 },
+            { x: 95.5, z: -75.5, pause: 0.6 },
+            { x: 98.8, z: -67.5, pause: 3.8, workPose: 'work_examine', faceYaw: Math.PI * 0.5 },
+          ],
+          prompt: 'Talk to Head Midwife Yeon-woo (9F)',
+          msg: 'Quiet newborn nursery bassinets glowing softly under blue phototherapy — 9F Maternity is full of joy!',
+          duty: 'I oversee Prenatal Ultrasound, Labour & Delivery, Postpartum Suites, and our 9F Newborn Nursery.',
+          gossip: 'Every postpartum room has its own radiant baby warmer right beside mum’s bed!',
+          flirt: 'Every family lights up when Your Highness visits 9F Maternity.',
+          clout: 2, isMedicalStaff: true, hospitalFloor: '9F',
+        },
+        {
+          id: 'patient-9f-mother', role: 'patient', name: 'New Mum Eun-bi (9F)', roleLabel: '9F Postpartum Suite Guest',
+          x: 80.5, z: -84.20, y: 31.14, patrolR: 0, dressHex: '#f5dbe5', trimHex: '#ffffff', hairStyle: 'regal-waves',
+          outfitId: 'lace-nightgown',
+          stationaryPose: 'sleep', stationaryYaw: 0, rigOffsetY: 0.09,
+          prompt: 'Congratulate New Mum Eun-bi (9F)',
+          msg: 'Sleeping peacefully beside our baby’s radiant warmer in 9F Postpartum Suite — best maternity care in the kingdom!',
+          duty: 'Resting comfortably after welcoming a healthy royal-town newborn.',
+          gossip: 'Midwife Yeon-woo says the Lactation Lounge next door has herbal nursing tea on tap!',
+          flirt: 'Thank you for blessing our new family, Your Highness!',
+          clout: 2, isCitizen: true, hospitalFloor: '9F',
+        },
+        {
+          id: 'doc-10f-paed', role: 'doctor', name: 'Paediatrician Dr. Cha (10F)', roleLabel: '10F Children’s Hospital Chief',
+          x: 67.5, z: -82.2, y: 34.32, patrolR: 0.9, dressHex: '#f4f8fc', trimHex: '#2d5c4e', hairStyle: 'half-up-ribbon',
+          outfitId: 'equestrian-tailored', walkSpeed: 1.22,
+          waypoints: [
+            { x: 67.5, z: -82.2, pause: 3.8, workPose: 'work_examine', faceYaw: Math.PI },
+            { x: 67.5, z: -75.5, pause: 0.6 },
+            { x: 83.0, z: -75.5, pause: 0.6 },
+            { x: 83.0, z: -82.4, pause: 3.8, workPose: 'converse', faceYaw: Math.PI },
+          ],
+          prompt: 'Talk to Paediatrician Dr. Cha (10F)',
+          msg: 'From our pastel Playroom & Library to the Paediatric Wards, 10F is designed so kids never feel afraid!',
+          duty: 'I lead child development clinics, paediatric oncology, and play therapy rounds on 10F.',
+          gossip: 'Harin in the Playroom keeps asking if the Princess brought storybooks!',
+          flirt: 'You have the kindest heart in town, Your Highness.',
+          clout: 2, isMedicalStaff: true, hospitalFloor: '10F',
+        },
+        {
+          id: 'patient-10f-child', role: 'citizen', name: 'Young Harin (10F Playroom)', roleLabel: '10F Paediatric Playroom Patient',
+          x: 83.0, z: -82.4, y: 34.32, patrolR: 0.7, ageGroup: 'child', dressHex: '#89c2d9', trimHex: '#f5cb5c', hairStyle: 'twin-buns-curled',
+          outfitId: 'cobalt-floral-sundress', walkSpeed: 1.05,
+          waypoints: [
+            { x: 83.0, z: -82.4, pause: 3.6, workPose: 'play_kid', faceYaw: Math.PI },
+            { x: 80.5, z: -82.4, pause: 3.2, workPose: 'play_kid', faceYaw: 0 },
+          ],
+          prompt: 'Say Hi to Harin (10F Playroom)',
+          msg: 'Look, Princess! Building block towers and picture books on the big blue carpet!',
+          duty: 'Playing blocks and reading storybooks between gentle paediatric check-ups.',
+          gossip: 'Building 3 downstairs has a matching playroom too!',
+          flirt: 'Yay, the real Princess came to story hour!',
+          clout: 2, isCitizen: true, hospitalFloor: '10F',
+        },
+        {
+          id: 'doc-11f-onco', role: 'doctor', name: 'Oncologist Dr. Lim (11F)', roleLabel: '11F Radiation & Medical Oncology Chief',
+          x: 83.5, z: -68.2, y: 38.12, patrolR: 0.9, dressHex: '#f4f8fc', trimHex: '#2f3246', hairStyle: 'slick-gala',
+          outfitId: 'equestrian-tailored', walkSpeed: 1.22,
+          waypoints: [
+            { x: 83.5, z: -68.2, pause: 4.0, workPose: 'work_examine', faceYaw: 0 },
+            { x: 83.5, z: -75.5, pause: 0.6 },
+            { x: 72.8, z: -75.5, pause: 0.6 },
+            { x: 72.8, z: -68.2, pause: 3.8, workPose: 'work_operate', faceYaw: 0 },
+          ],
+          prompt: 'Consult Oncologist Dr. Lim (11F)',
+          msg: 'Precision LINAC radiation therapy, immunotherapy infusion lounge, and ultra-pure RO dialysis water all operate right here on 11F.',
+          duty: 'I direct precision oncology treatment plans and palliative care consultations on 11F.',
+          gossip: 'Dual PACS monitors at the LINAC console confirm sub-millimetre beam accuracy!',
+          flirt: 'Your support gives our patients extraordinary hope, Your Highness.',
+          clout: 2, male: true, isMedicalStaff: true, hospitalFloor: '11F',
+        },
+        {
+          id: 'nurse-11f-chemo', role: 'nurse', name: 'Infusion Nurse Ji-won (11F)', roleLabel: '11F Chemo & Haemodialysis Nurse',
+          x: 81.5, z: -82.2, y: 38.12, patrolR: 0.9, dressHex: '#dfeef7', trimHex: '#1d4c49', hairStyle: 'pixie-coiffure',
+          outfitId: 'equestrian-tailored', walkSpeed: 1.22,
+          waypoints: [
+            { x: 81.5, z: -82.2, pause: 3.8, workPose: 'work_station', faceYaw: Math.PI },
+            { x: 81.5, z: -75.5, pause: 0.6 },
+            { x: 95.5, z: -75.5, pause: 0.6 },
+            { x: 97.8, z: -68.5, pause: 3.8, workPose: 'work_examine', faceYaw: Math.PI * 0.5 },
+          ],
+          prompt: 'Talk to Infusion Nurse Ji-won (11F)',
+          msg: 'Warm blankets, calm recliners, and RO-purified dialysis stations keep our 11F guests comfortable.',
+          duty: 'I administer chemotherapy infusions and haemodialysis sessions on 11F.',
+          gossip: 'Freshly compounded vials arrive from our sterile compounding hood across the corridor!',
+          flirt: 'So grateful you care for every specialty floor equally, Princess.',
+          clout: 2, isMedicalStaff: true, hospitalFloor: '11F',
+        },
+        {
+          id: 'exec-12f-ceo', role: 'doctor', name: 'Hospital President Dr. Ahn (12F)', roleLabel: 'Seoul Royal CEO & President',
+          x: 67.5, z: -82.4, y: 41.92, patrolR: 0.9, dressHex: '#2f2924', trimHex: '#e8c87e', hairStyle: 'slick-gala',
+          outfitId: 'parisian-trench-chic', walkSpeed: 1.20,
+          waypoints: [
+            { x: 67.5, z: -82.4, pause: 4.2, workPose: 'work_station', faceYaw: Math.PI },
+            { x: 67.5, z: -75.5, pause: 0.6 },
+            { x: 69.0, z: -75.5, pause: 0.6 },
+            { x: 69.0, z: -69.5, pause: 4.2, workPose: 'converse', faceYaw: 0 },
+          ],
+          prompt: 'Meet Hospital President Dr. Ahn (12F)',
+          msg: 'Welcome to the 12F Executive Boardroom! Our 8-building Seoul Royal campus leads the nation in clinical excellence.',
+          duty: 'I preside over hospital strategy, international partnerships, and royal patronage grants.',
+          gossip: 'Step over to the long walnut conference table anytime to chair a board resolution!',
+          flirt: 'This Medical Centre shines because of your royal vision, Your Highness.',
+          clout: 3, male: true, isMedicalStaff: true, hospitalFloor: '12F',
+        },
+        {
+          id: 'exec-12f-admin', role: 'staff', name: 'Director Yoo-jin (12F)', roleLabel: '12F CFO & Quality Director',
+          x: 79.0, z: -82.4, y: 41.92, patrolR: 0.8, dressHex: '#382b22', trimHex: '#e8c87e', hairStyle: 'marie-updo',
+          outfitId: 'equestrian-tailored', walkSpeed: 1.18,
+          waypoints: [
+            { x: 79.0, z: -82.4, pause: 4.0, workPose: 'work_station', faceYaw: Math.PI },
+            { x: 88.0, z: -82.4, pause: 3.8, workPose: 'work_station', faceYaw: Math.PI },
+          ],
+          prompt: 'Speak to Director Yoo-jin (12F)',
+          msg: 'Quality assurance, HR staffing, and royal research budgets are all balanced to the Crown!',
+          duty: 'I coordinate Finance, Legal, HR, and Quality Improvement across all 19 levels.',
+          gossip: 'Tea service is already laid out on the Boardroom credenza!',
+          flirt: 'Every spreadsheet brightens when Your Highness visits 12F.',
+          clout: 2, isMedicalStaff: true, hospitalFloor: '12F',
+        },
+        {
+          id: 'res-13f-ai', role: 'doctor', name: 'MedTech Scientist Dr. Oh (13F)', roleLabel: '13F AI Robotics & Genetics Lead',
+          x: 81.5, z: -82.2, y: 45.72, patrolR: 0.9, dressHex: '#f4f8fc', trimHex: '#1d4456', hairStyle: 'wavy-curtain-shag',
+          outfitId: 'chore-jacket-widejeans', walkSpeed: 1.22,
+          waypoints: [
+            { x: 81.5, z: -82.2, pause: 4.0, workPose: 'work_operate', faceYaw: Math.PI },
+            { x: 67.5, z: -82.2, pause: 4.0, workPose: 'work_operate', faceYaw: Math.PI },
+          ],
+          prompt: 'Talk to AI Scientist Dr. Oh (13F)',
+          msg: 'Training surgical robotics algorithms and sequencing genomic markers right above the wards!',
+          duty: 'I direct AI MedTech robotics and molecular genetics laboratories on 13F.',
+          gossip: 'We collaborate daily with Building 6 across the East campus skybridge!',
+          flirt: 'Even an AI cannot model grace as effortlessly as Your Highness.',
+          clout: 2, male: true, isMedicalStaff: true, isUniversityFaculty: true, hospitalFloor: '13F',
+        },
+        {
+          id: 'prof-13f-med', role: 'teacher', name: 'Dean Prof. Kwon (13F)', roleLabel: '13F Academic Medicine Dean',
+          x: 68.5, z: -63.4, y: 45.72, patrolR: 0.9, dressHex: '#3a2d24', trimHex: '#f2d499', hairStyle: 'couture-lob',
+          outfitId: 'parisian-trench-chic', walkSpeed: 1.18,
+          waypoints: [
+            { x: 68.5, z: -63.4, pause: 4.2, workPose: 'read', faceYaw: 0 },
+            { x: 68.5, z: -75.5, pause: 0.6 },
+            { x: 82.0, z: -75.5, pause: 0.6 },
+            { x: 82.0, z: -68.2, pause: 3.8, workPose: 'work_station', faceYaw: Math.PI },
+          ],
+          prompt: 'Meet Academic Dean Kwon (13F)',
+          msg: 'Tiered medical lectures, clinical trials ethics, and our walnut Medical Library train tomorrow’s finest physicians!',
+          duty: 'I teach clinical medicine seminars and mentor resident researchers on 13F and in Building 5.',
+          gossip: 'Medical scholars adore your keynote lectures in Building 5!',
+          flirt: 'Intellectual poise suits a Crown Princess remarkably well.',
+          clout: 2, isUniversityFaculty: true, hospitalFloor: '13F',
+        },
+        {
+          id: 'nurse-14f-vip', role: 'nurse', name: 'VIP Concierge Nurse Hye-jin (14F)', roleLabel: '14F Royal Suites Nurse',
+          x: 84.5, z: -68.2, y: 49.52, patrolR: 0.9, dressHex: '#faf5eb', trimHex: '#c9a760', hairStyle: 'romantic-bun',
+          outfitId: 'equestrian-tailored', walkSpeed: 1.22,
+          waypoints: [
+            { x: 84.5, z: -68.2, pause: 4.0, workPose: 'work_station', faceYaw: 0 },
+            { x: 84.5, z: -75.5, pause: 0.6 },
+            { x: 72.0, z: -75.5, pause: 0.6 },
+            { x: 72.0, z: -82.5, pause: 3.8, workPose: 'work_examine', faceYaw: Math.PI },
+          ],
+          prompt: 'Speak to VIP Nurse Hye-jin (14F)',
+          msg: 'Private chef pantry, silk spa robes, and panoramic skyline suites — welcome to 14F VIP Suites!',
+          duty: 'I deliver discreet five-star clinical concierge care to VIP guests across Suites 1401–1404.',
+          gossip: 'Suite 1402 and Suite 1403 are freshly prepared if Your Highness wishes to rest!',
+          flirt: 'Royal hospitality tailored to every detail for you, Princess.',
+          clout: 2, isMedicalStaff: true, hospitalFloor: '14F',
+        },
+        {
+          id: 'patient-14f-vip', role: 'patient', name: 'Ambassador Bae (14F Suite 1401)', roleLabel: '14F Presidential VIP Guest',
+          x: 67.5, z: -65.70, y: 50.14, patrolR: 0, dressHex: '#3a2b1d', trimHex: '#eed289', hairStyle: 'slick-gala',
+          outfitId: 'velvet-morning-robe',
+          stationaryPose: 'sleep', stationaryYaw: 0, rigOffsetY: 0.09,
+          occupiesSpotId: 'sr_14f_presidential', vacatePos: { x: 69.0, y: 49.52, z: -65.7, yaw: 0 },
+          prompt: 'Visit Ambassador Bae (14F 1401)',
+          msg: 'Fresh orchard fruit, espresso service, and silent executive suites — recuperating here beats any palace hotel!',
+          duty: 'Enjoying private executive recovery in Presidential Suite 1401.',
+          gossip: 'Head up one more flight of stairs to see the Rooftop Helipad and Sky Healing Garden!',
+          flirt: 'What an honor receiving the Crown Princess in Suite 1401!',
+          clout: 3, male: true, isCitizen: true, hospitalFloor: '14F',
+        },
+        {
+          id: 'medic-15f-heli', role: 'er_doctor', name: 'Flight Paramedic Tae (15F)', roleLabel: '15F Doctor-Heli EMS Chief',
+          x: 72.8, z: -65.2, y: 53.32, patrolR: 0.9, dressHex: '#a6202e', trimHex: '#ffd452', hairStyle: 'male-curl-fringe',
+          outfitId: 'chore-jacket-widejeans', walkSpeed: 1.28,
+          waypoints: [
+            { x: 72.8, z: -65.2, pause: 4.0, workPose: 'work_operate', faceYaw: 0 },
+            { x: 74.5, z: -73.8, pause: 0.6 },
+            { x: 83.0, z: -73.8, pause: 0.6 },
+            { x: 83.0, z: -81.0, pause: 3.4, faceYaw: Math.PI },
+          ],
+          prompt: 'Talk to Flight Medic Tae (15F Helipad)',
+          msg: 'Doctor-Heli fueled, trauma stretcher staged, and rooftop windsock clear — rapid air rescue ready!',
+          duty: 'I crew our 15F Medical Air Helipad and hand off critical flights straight down to 4F Trauma OR.',
+          gossip: 'The view over the entire kingdom and Riviera Bay from 15F is unbeatable!',
+          flirt: 'Fancy a scenic helicopter tour with me sometime, Your Highness?',
+          clout: 2, male: true, isMedicalStaff: true, hospitalFloor: '15F',
+        },
+        {
+          id: 'wellness-15f-yoga', role: 'staff', name: 'Wellness Guide Sun-hi (15F)', roleLabel: '15F Sky Conservatory Instructor',
+          x: 100.2, z: -82.6, y: 53.32, patrolR: 0.8, dressHex: '#e3f1ea', trimHex: '#c9a760', hairStyle: 'sleek-ponytail',
+          outfitId: 'riviera-resort-midi', walkSpeed: 1.15,
+          waypoints: [
+            { x: 100.2, z: -82.6, pause: 4.2, workPose: 'workout', faceYaw: 0 },
+            { x: 98.2, z: -86.2, pause: 3.4, workPose: 'serve', faceYaw: Math.PI },
+            { x: 102.2, z: -86.2, pause: 3.4, workPose: 'converse', faceYaw: Math.PI },
+          ],
+          prompt: 'Unwind with Sun-hi (15F Sky Spa)',
+          msg: 'Warm matcha tea, yoga mats, and the rooftop lotus fountain — welcome to the summit of Seoul Royal!',
+          duty: 'I guide meditation, gentle yoga, and herbal tea rituals in our 15F Sky Wellness Conservatory.',
+          gossip: 'Try meditating under the North pergola of the Sky Healing Garden!',
+          flirt: 'Breathing in sky-high serenity with Your Highness.',
+          clout: 2, isMedicalStaff: true, hospitalFloor: '15F',
+        },
+        // 7 REAL-WORLD HOSPITAL HIGHLIGHTS STAFF & PATIENTS
+        {
+          id: 'plaster-doc-choi', role: 'doctor', name: 'Orthopaedist Dr. Choi (GF Cast)', roleLabel: 'GF Plaster Cast & Trauma Orthopaedist',
+          x: 65.1, z: -85.5, y: 0.12, patrolR: 0.8, dressHex: '#f4f8fc', trimHex: '#1f4f46', hairStyle: 'slick-gala',
+          outfitId: 'equestrian-tailored', walkSpeed: 1.22,
+          waypoints: [
+            { x: 65.1, z: -85.5, pause: 5.0, workPose: 'work_operate', faceYaw: -Math.PI * 0.5 },
+            { x: 66.2, z: -87.4, pause: 3.8, workPose: 'work_station', faceYaw: Math.PI },
+          ],
+          prompt: 'Watch Dr. Choi Apply GF Plaster Cast',
+          msg: 'Rolling smooth fiberglass casts and padded splints right inside the GF Plaster Room!',
+          duty: 'I set fractures, fit orthopaedic splints, and sign minor trauma clearances on GF.',
+          gossip: 'Step beside the couch anytime to wrap a cast yourself during your shift!',
+          flirt: 'Gentle hands and steady precision whenever Your Highness stops by.',
+          clout: 2, male: true, isMedicalStaff: true, hospitalFloor: 'GF',
+        },
+        {
+          id: 'patient-gf-cast', role: 'patient', name: 'Patient Min-ah (GF Plaster Cast)', roleLabel: 'GF Orthopaedic Cast Patient',
+          x: 64.0, z: -85.5, y: 0.68, patrolR: 0, dressHex: '#c8dce8', trimHex: '#ffffff', hairStyle: 'sleek-tucked-bob',
+          outfitId: 'riviera-resort-midi',
+          stationaryPose: 'sleep', stationaryYaw: 0, rigOffsetY: 0.09,
+          occupiesSpotId: 'sr_gf_plaster', vacatePos: { x: 65.8, y: 0.12, z: -84.2, yaw: 0 },
+          prompt: 'Check on Patient Min-ah (GF Cast)',
+          msg: 'Just a sprained ankle from cycling the promenade — Dr. Choi’s lightweight cast feels super comfy!',
+          duty: 'Resting on the GF Plaster Couch while my orthopaedic splint sets.',
+          gossip: 'Head upstairs to 2F Ophthalmology & Dental too — they opened a brand new diagnostic wing!',
+          flirt: 'Seeing the Crown Princess check on minor patients made my day!',
+          clout: 1, isCitizen: true, hospitalFloor: 'GF',
+        },
+        {
+          id: 'patient-3f-mri', role: 'patient', name: 'Patient Ji-woo (3F 3.0T MRI)', roleLabel: '3F Active MRI Bore Scan Patient',
+          x: 66.5, z: -66.15, y: 8.54, patrolR: 0, dressHex: '#d5e4f0', trimHex: '#0284c7', hairStyle: 'wavy-curtain-shag',
+          outfitId: 'silk-robe-pajamas',
+          stationaryPose: 'sleep', stationaryYaw: 0, rigOffsetY: 0.08,
+          prompt: 'Observe Live 3.0T MRI Scan (3F)',
+          msg: 'Zzz... lying completely still inside the quiet 3.0 Tesla MRI magnet while MRI Tech Yoon runs my neuro scan!',
+          duty: 'Undergoing live sliding-table 3.0T MRI imaging inside 3F Radiology.',
+          gossip: 'Watch the scanner cradle gently glide in and out of the copper-shielded ring!',
+          flirt: 'Even an MRI scan feels peaceful with royal care.',
+          clout: 1, male: true, isCitizen: true, hospitalFloor: '3F',
+        },
+        {
+          id: 'tech-3f-blood', role: 'nurse', name: 'Blood Bank Tech Min-ji (3F)', roleLabel: '3F Crossmatch & Cold Vault Tech',
+          x: 101.0, z: -82.6, y: 7.72, patrolR: 0.9, dressHex: '#f4f8fc', trimHex: '#b91c1c', hairStyle: 'sleek-ponytail',
+          outfitId: 'equestrian-tailored', walkSpeed: 1.26,
+          waypoints: [
+            { x: 101.0, z: -82.6, pause: 4.4, workPose: 'work_operate', faceYaw: Math.PI },
+            { x: 95.5, z: -75.5, pause: 0.6 },
+            { x: 84.5, z: -75.5, pause: 0.6 },
+            { x: 81.5, z: -83.4, pause: 3.6, workPose: 'work_station', faceYaw: Math.PI },
+            { x: 95.5, z: -75.5, pause: 0.6 },
+          ],
+          prompt: 'Visit 3F Blood Bank Vault with Min-ji',
+          msg: 'Crossmatching Type O-Negative red cell packs at 4°C and dispatching crimson packs straight to OR-3 and ER!',
+          duty: 'I safeguard the 3F Blood Bank crossmatch fridges and deliver emergency blood packs.',
+          gossip: 'Dispatch me anytime from the 3F Blood Vault or Showcase to watch me rush a blood bag live!',
+          flirt: 'Quickest crossmatch delivery in the kingdom for Your Highness.',
+          clout: 2, isMedicalStaff: true, hospitalFloor: '3F',
+        },
+        {
+          id: 'nurse-b1-housekeeping', role: 'staff', name: 'Sanitation Lead Ji-ho (EVS)', roleLabel: 'GF & B1 Hospital Hygiene Specialist',
+          x: 80.5, z: -79.2, y: 0.12, patrolR: 0.9, dressHex: '#2f6f8e', trimHex: '#e2f2fa', hairStyle: 'male-curl-fringe',
+          outfitId: 'chore-jacket-widejeans', walkSpeed: 1.20,
+          waypoints: [
+            { x: 80.5, z: -79.2, pause: 4.8, workPose: 'mop_sanitize', faceYaw: 0 },
+            { x: 75.5, z: -75.5, pause: 4.5, workPose: 'mop_sanitize', faceYaw: Math.PI * 0.5 },
+            { x: 85.0, z: -75.5, pause: 4.5, workPose: 'mop_sanitize', faceYaw: -Math.PI * 0.5 },
+          ],
+          prompt: 'Talk to Hygiene Lead Ji-ho (EVS)',
+          msg: 'Sanitizing terrazzo corridors with hospital-grade disinfectant while B1 Automated Laundry presses crisp linens!',
+          duty: 'I mop and disinfect clinical corridors and restock sterile linen carts across GF and B1.',
+          gossip: 'Try picking up the mop in the GF Infection Control Hub or B1 Laundry Depot anytime!',
+          flirt: 'Not a speck of dust left when the Princess inspects the corridors.',
+          clout: 1, male: true, isMedicalStaff: true, hospitalFloor: 'GF',
+        },
+        {
+          id: 'nurse-9f-nursery', role: 'nurse', name: 'Nursery Nurse Su-jin (9F NICU)', roleLabel: '9F Newborn Bassinet Specialist',
+          x: 99.0, z: -67.5, y: 30.52, patrolR: 0.8, dressHex: '#fce7f3', trimHex: '#be185d', hairStyle: 'romantic-bun',
+          outfitId: 'equestrian-tailored', walkSpeed: 1.15,
+          waypoints: [
+            { x: 99.0, z: -67.5, pause: 5.5, workPose: 'tend_baby', faceYaw: Math.PI * 0.5 },
+            { x: 99.0, z: -65.0, pause: 5.0, workPose: 'tend_baby', faceYaw: Math.PI * 0.5 },
+            { x: 99.0, z: -70.0, pause: 5.0, workPose: 'tend_baby', faceYaw: Math.PI * 0.5 },
+          ],
+          prompt: 'Watch Nurse Su-jin Cradle Newborns (9F)',
+          msg: 'Softly rocking and bottle-feeding our swaddled newborns beside the warm NICU bassinets on 9F!',
+          duty: 'I feed, rock, and monitor heart vitals for every newborn in our 9F Nursery.',
+          gossip: 'Step up to the 9F Nursery Viewing Gallery anytime to cradle and comfort a swaddled baby!',
+          flirt: 'Nothing sweeter on 9F than seeing Your Highness visit the babies.',
+          clout: 2, isMedicalStaff: true, hospitalFloor: '9F',
+        },
+        {
+          id: 'patient-15f-medevac', role: 'patient', name: 'Medevac Patient Seung-ho (15F)', roleLabel: '15F Doctor-Heli Air Rescue Patient',
+          x: 70.6, z: -65.2, y: 53.32, patrolR: 0.6, dressHex: '#c84b59', trimHex: '#ffd452', hairStyle: 'slick-gala',
+          outfitId: 'chore-jacket-widejeans', walkSpeed: 1.26,
+          waypoints: [
+            { x: 70.6, z: -65.2, pause: 6.0, workPose: 'sit', yOverride: 53.32, rigOffsetY: -0.46, faceYaw: 0 },
+            { x: 72.0, z: -67.4, pause: 3.5, faceYaw: 0 },
+          ],
+          prompt: 'Check on Medevac Patient Seung-ho (15F)',
+          msg: 'Flight Paramedic Tae airlifted me straight from the coast onto the 15F Doctor-Heli pad in minutes!',
+          duty: 'Awaiting rooftop medevac triage and elevator transfer down to 4F Trauma OR.',
+          gossip: 'Trigger the Live 15F Doctor-Heli Medevac anytime to watch the air-ambulance handoff!',
+          flirt: 'Rescued by the Doctor-Heli and greeted by the Princess — lucky day!',
+          clout: 2, male: true, isCitizen: true, hospitalFloor: '15F',
+        },
+        // MEDICAL CAMPUS BUILDINGS B2-B8 & CROWN UNIVERSITY NORTH DORMS (6C)
+        {
+          id: 'b2-oncologist', role: 'doctor', name: 'Dr. Moon (B2 Cancer Centre)', roleLabel: 'B2 Radiation Oncologist',
+          x: 38.0, z: -74.5, y: 0.12, patrolR: 0.9, dressHex: '#f4f8fc', trimHex: '#234a5c', hairStyle: 'slick-gala',
+          outfitId: 'equestrian-tailored', walkSpeed: 1.24,
+          waypoints: [
+            { x: 38.0, z: -74.5, pause: 3.8, workPose: 'work_station', faceYaw: 0 },
+            { x: 38.0, z: -76.0, pause: 0.6 },
+            { x: 30.0, z: -76.0, pause: 0.6 },
+            { x: 30.0, z: -80.2, pause: 4.0, workPose: 'work_operate', faceYaw: Math.PI },
+          ],
+          prompt: 'Talk to Dr. Moon (B2 Cancer Centre)',
+          msg: 'Our dedicated Building 2 Cancer Centre houses LINAC radiation, CT simulation, chemotherapy bays, and sterile oncology compounding!',
+          duty: 'I direct radiation therapy and multidisciplinary tumour boards inside Building 2.',
+          gossip: 'We connect directly to Main Hospital GF and 2F through the West glass skybridge!',
+          flirt: 'Your royal patronage brings strength to every family here.',
+          clout: 2, male: true, isMedicalStaff: true,
+        },
+        {
+          id: 'b2-patient', role: 'citizen', name: 'Visitor Grace (B2 Lounge)', roleLabel: 'B2 Cancer Centre Guest',
+          x: 39.8, z: -70.8, y: 0.12, patrolR: 0, dressHex: '#8d5b76', trimHex: '#faf2e6', hairStyle: 'couture-lob',
+          outfitId: 'boho-ivory-maxi', stationaryPose: 'sit', stationaryYaw: 0, rigOffsetY: -0.46,
+          prompt: 'Chat with Grace (B2 Cancer Centre)',
+          msg: 'The family counselling lounge and warm tea bar in Building 2 feel so welcoming and serene.',
+          duty: 'Waiting comfortably during a family outpatient oncology visit.',
+          gossip: 'The pharmacists across the hall mix bespoke supportive infusions all morning.',
+          flirt: 'So uplifting seeing the Princess walk through Building 2!',
+          clout: 1, isCitizen: true,
+        },
+        {
+          id: 'b3-nurse', role: 'nurse', name: 'Nurse Ye-rin (B3 Children’s)', roleLabel: 'B3 Paediatric ER & NICU Nurse',
+          x: 35.8, z: -105.8, y: 0.12, patrolR: 0.9, dressHex: '#e3f1fa', trimHex: '#2e6880', hairStyle: 'half-up-ribbon',
+          outfitId: 'equestrian-tailored', walkSpeed: 1.24,
+          waypoints: [
+            { x: 35.8, z: -105.8, pause: 3.6, workPose: 'work_station', faceYaw: 0 },
+            { x: 38.0, z: -110.0, pause: 0.6 },
+            { x: 30.2, z: -110.0, pause: 0.6 },
+            { x: 30.2, z: -114.2, pause: 3.8, workPose: 'work_examine', faceYaw: Math.PI },
+          ],
+          prompt: 'Talk to Nurse Ye-rin (B3 Children’s)',
+          msg: 'Dedicated Paediatric ER, NICU neonatal viewing gallery, speech therapy, and toy playroom right inside Building 3!',
+          duty: 'I care for young patients across Paediatric ER and our sunlit NICU gallery.',
+          gossip: 'Even the walls here are sky-blue and mint so little patients smile!',
+          flirt: 'You are practically a storybook hero to the kids here, Princess!',
+          clout: 2, isMedicalStaff: true,
+        },
+        {
+          id: 'b3-child', role: 'citizen', name: 'Little Min-jun (B3 Children’s)', roleLabel: 'B3 Paediatric Visitor',
+          x: 38.0, z: -108.5, y: 0.12, patrolR: 0.7, ageGroup: 'child', dressHex: '#2f7ea3', trimHex: '#f5cb5c', hairStyle: 'male-curl-fringe',
+          outfitId: 'chore-jacket-widejeans', walkSpeed: 1.08,
+          waypoints: [
+            { x: 38.0, z: -108.5, pause: 3.2, workPose: 'play_kid', faceYaw: 0 },
+            { x: 38.0, z: -111.5, pause: 3.2, workPose: 'play_kid', faceYaw: Math.PI },
+          ],
+          prompt: 'High-five Min-jun (B3 Play Atrium)',
+          msg: 'Look how huge the round blue play carpet is in Children’s Hospital Building 3!',
+          duty: 'Exploring toys and cheering up friends at the Paediatric Atrium.',
+          gossip: 'Next door in Building 8 there’s a huge warm swimming pool!',
+          flirt: 'Hi Princess! Want to see our toy shelf?',
+          clout: 1, male: true, isCitizen: true,
+        },
+        {
+          id: 'b4-midwife', role: 'nurse', name: 'Dr. Seo-yeon (B4 Maternity)', roleLabel: 'B4 Maternal & IVF Specialist',
+          x: 38.0, z: -142.2, y: 0.12, patrolR: 0.9, dressHex: '#f7e4ec', trimHex: '#6d3e53', hairStyle: 'braided-crown',
+          outfitId: 'equestrian-tailored', walkSpeed: 1.22,
+          waypoints: [
+            { x: 38.0, z: -142.2, pause: 3.8, workPose: 'work_station', faceYaw: 0 },
+            { x: 38.0, z: -144.0, pause: 0.6 },
+            { x: 30.0, z: -144.0, pause: 0.6 },
+            { x: 30.0, z: -148.5, pause: 4.0, workPose: 'work_examine', faceYaw: Math.PI },
+          ],
+          prompt: 'Meet Dr. Seo-yeon (B4 Maternity)',
+          msg: 'Prenatal ultrasound, clean IVF lab, C-Section suite, and postpartum recovery suites — Building 4 covers all maternal care!',
+          duty: 'I direct prenatal ultrasound screenings and clean-lab embryology inside Building 4.',
+          gossip: 'Our lactation suite features cozy pastel loungers and bottle warmers.',
+          flirt: 'Always heartwarming welcoming Your Highness to Women’s Hospital!',
+          clout: 2, isMedicalStaff: true,
+        },
+        {
+          id: 'b5-med-prof', role: 'teacher', name: 'Prof. Shin (B5 Med School)', roleLabel: 'B5 Anatomy & Clinical Faculty',
+          x: 124.0, z: -83.2, y: 0.12, patrolR: 1.0, dressHex: '#3c3128', trimHex: '#f5d896', hairStyle: 'slick-gala',
+          outfitId: 'parisian-trench-chic', walkSpeed: 1.22,
+          waypoints: [
+            { x: 124.0, z: -83.2, pause: 4.5, workPose: 'read', faceYaw: 0 },
+            { x: 124.0, z: -76.0, pause: 0.6 },
+            { x: 136.0, z: -76.0, pause: 0.6 },
+            { x: 136.0, z: -72.0, pause: 4.0, workPose: 'work_examine', faceYaw: 0 },
+          ],
+          prompt: 'Talk to Prof. Shin (B5 Med School)',
+          msg: 'Tiered lecture halls, medical encyclopedias, clinical sim wards, and anatomy labs — Building 5 trains our future doctors!',
+          duty: 'I lecture medical students and run hands-on clinical simulation exams in Building 5.',
+          gossip: 'Da-hye and Hyun-woo never miss an anatomy lab session!',
+          flirt: 'Our Medical College podium is always open for a royal guest lecture!',
+          clout: 2, male: true, isMedicalStaff: true, isUniversityFaculty: true,
+        },
+        {
+          id: 'b5-med-student-1', role: 'student', name: 'Med Student Da-hye (B5)', roleLabel: 'Seoul Royal Medical Scholar',
+          x: 123.5, z: -79.4, y: 0.12, patrolR: 0.9, dressHex: '#2f4b6e', trimHex: '#f5d896', hairStyle: 'sleek-ponytail',
+          outfitId: 'argyle-mini-bolero', walkSpeed: 1.24,
+          waypoints: [
+            { x: 123.5, z: -79.4, pause: 4.0, workPose: 'read', faceYaw: Math.PI },
+            { x: 124.0, z: -76.0, pause: 0.6 },
+            { x: 122.0, z: -71.5, pause: 3.8, workPose: 'work_examine', faceYaw: 0 },
+          ],
+          prompt: 'Chat with Med Student Da-hye (B5)',
+          msg: 'Reviewing anatomy flashcards in the Lecture Theatre before clinical simulation practice!',
+          duty: 'Studying clinical cardiology and practicing sim-ward intubation in Building 5.',
+          gossip: 'Sometimes we walk down to 6C University Dorms or grab yuja tea at GF Royal Café!',
+          flirt: 'You inspire all of us in the College of Medicine, Your Highness!',
+          clout: 1, isUniversityStudent: true,
+        },
+        {
+          id: 'b5-med-student-2', role: 'student', name: 'Med Student Hyun-woo (B5)', roleLabel: 'Seoul Royal Medical Scholar',
+          x: 133.4, z: -82.6, y: 0.12, patrolR: 0.9, dressHex: '#2f4b6e', trimHex: '#f5d896', hairStyle: 'male-curl-fringe',
+          outfitId: 'chore-jacket-widejeans', walkSpeed: 1.24,
+          waypoints: [
+            { x: 133.4, z: -82.6, pause: 4.2, workPose: 'read', faceYaw: Math.PI * 0.5 },
+            { x: 136.2, z: -76.0, pause: 0.6 },
+            { x: 137.0, z: -71.8, pause: 3.8, workPose: 'work_operate', faceYaw: 0 },
+          ],
+          prompt: 'Talk to Med Student Hyun-woo (B5)',
+          msg: 'The Medical Library archive stacks and pathology specimen hoods make studying late effortless!',
+          duty: 'Researching pathology slides and practicing clinical skills inside Building 5.',
+          gossip: 'Next door in Building 6 they already have surgical AI robotics!',
+          flirt: 'Hope my white coat looks half as sharp as your royal wardrobe, Princess.',
+          clout: 1, male: true, isUniversityStudent: true,
+        },
+        {
+          id: 'b6-researcher', role: 'doctor', name: 'Dr. Park (B6 Innovation)', roleLabel: 'B6 Robotics & Genomics Lead',
+          x: 127.9, z: -106.0, y: 0.12, patrolR: 0.9, dressHex: '#f4f8fc', trimHex: '#1d4456', hairStyle: 'couture-lob',
+          outfitId: 'equestrian-tailored', walkSpeed: 1.24,
+          waypoints: [
+            { x: 127.9, z: -106.0, pause: 3.8, workPose: 'work_station', faceYaw: 0 },
+            { x: 130.0, z: -110.0, pause: 0.6 },
+            { x: 137.8, z: -110.0, pause: 0.6 },
+            { x: 137.8, z: -114.0, pause: 4.2, workPose: 'work_operate', faceYaw: Math.PI },
+          ],
+          prompt: 'Meet Researcher Dr. Park (B6)',
+          msg: 'Genomics wet labs, cryogenic biobank tanks, supercomputer racks, and AI surgical robotics all live inside Building 6!',
+          duty: 'I run robotic surgical trials and genomic wet-lab assays inside Research Building 6.',
+          gossip: 'Our seminar table and dual-screen robotics bay stay busy day and night.',
+          flirt: 'Royal grants fund our best breakthroughs — thank you, Your Highness!',
+          clout: 2, isMedicalStaff: true,
+        },
+        {
+          id: 'b7-specialist', role: 'doctor', name: 'Dr. Ahn (B7 Outpatients)', roleLabel: 'B7 Multi-Specialty Physician',
+          x: 130.0, z: -142.2, y: 0.12, patrolR: 0.9, dressHex: '#f4f8fc', trimHex: '#2c4f44', hairStyle: 'slick-gala',
+          outfitId: 'equestrian-tailored', walkSpeed: 1.24,
+          waypoints: [
+            { x: 130.0, z: -142.2, pause: 3.8, workPose: 'work_station', faceYaw: 0 },
+            { x: 130.0, z: -144.0, pause: 0.6 },
+            { x: 122.0, z: -144.0, pause: 0.6 },
+            { x: 122.0, z: -148.0, pause: 4.0, workPose: 'work_examine', faceYaw: Math.PI },
+          ],
+          prompt: 'Consult Dr. Ahn (B7 Outpatients)',
+          msg: 'Express Cardiology, Eye/ENT clinics, CT screening, blood draws, and express pharmacy — all in one ground-floor stop at Building 7!',
+          duty: 'I lead rapid outpatient consultations and diagnostic screenings in Building 7.',
+          gossip: 'Patients love how fast Express Pharmacy fills their scripts right beside the exit!',
+          flirt: 'Check-up says your health is as dazzling as your poise, Princess.',
+          clout: 2, male: true, isMedicalStaff: true,
+        },
+        {
+          id: 'b7-patient', role: 'citizen', name: 'Visitor Su-jin (B7 Lounge)', roleLabel: 'B7 Outpatient Guest',
+          x: 127.8, z: -139.2, y: 0.12, patrolR: 0, dressHex: '#63806e', trimHex: '#faf2e6', hairStyle: 'riviera-bob',
+          outfitId: 'riviera-resort-midi', stationaryPose: 'sit', stationaryYaw: Math.PI * 0.5, rigOffsetY: -0.46,
+          prompt: 'Chat with Su-jin (B7 Outpatients)',
+          msg: 'No long queues here — Building 7 gets eye exams, blood draws, and prescriptions done smoothly!',
+          duty: 'Waiting briefly on the express waiting beam bench in Building 7.',
+          gossip: 'Right across the walkway is the Building 8 warm Hydrotherapy Pool!',
+          flirt: 'What a treat seeing the Princess visit Building 7!',
+          clout: 1, isCitizen: true,
+        },
+        {
+          id: 'b8-physio', role: 'doctor', name: 'Coach Woo (B8 Rehab)', roleLabel: 'B8 Physiotherapy & Gait Specialist',
+          x: 91.5, z: -124.0, y: 0.12, patrolR: 0.9, dressHex: '#2f7d58', trimHex: '#e6f5ed', hairStyle: 'wavy-curtain-shag',
+          outfitId: 'equestrian-tailored', walkSpeed: 1.24,
+          waypoints: [
+            { x: 91.5, z: -124.0, pause: 4.0, workPose: 'workout', faceYaw: Math.PI },
+            { x: 91.5, z: -119.5, pause: 0.6 },
+            { x: 84.0, z: -119.5, pause: 0.6 },
+            { x: 84.0, z: -117.5, pause: 3.6, workPose: 'work_examine', faceYaw: -Math.PI * 0.5 },
+          ],
+          prompt: 'Train with Coach Woo (B8 Rehab)',
+          msg: 'Parallel gait bars, treadmills, therapy plinths, speech OT, and a heated 34°C Hydrotherapy Pool — welcome to Building 8!',
+          duty: 'I guide physical rehabilitation, exercise cycling, and aquatic recovery inside Building 8.',
+          gossip: 'Hop in the heated Hydrotherapy Pool anytime — it melts fatigue instantly!',
+          flirt: 'You have an athlete’s balance and a queen’s grace, Your Highness.',
+          clout: 2, male: true, isMedicalStaff: true,
+        },
+        {
+          id: 'b8-swimmer', role: 'citizen', name: 'Patient Lina (B8 Pool)', roleLabel: 'B8 Hydrotherapy Swimmer',
+          x: 75.2, z: -126.0, y: 0.22, patrolR: 0, dressHex: '#45c2d4', trimHex: '#ffffff', hairStyle: 'sleek-ponytail',
+          stationaryPose: 'swim', stationaryYaw: 0, rigOffsetY: -0.18,
+          prompt: 'Greet Lina in the B8 Hydrotherapy Pool',
+          msg: 'This 34°C indoor mineral hydrotherapy pool inside Building 8 feels incredible on tired joints!',
+          duty: 'Completing aquatic physiotherapy laps in Building 8.',
+          gossip: 'Warm towels and accessible wet showers are right beside the pool deck!',
+          flirt: 'Jump in anytime, Princess — the water is heaven!',
+          clout: 1, isCitizen: true,
+        },
+        {
+          id: 'uni-dorm-student', role: 'student', name: 'Honors Scholar Seojun (6C)', roleLabel: 'Crown University Dorm Resident',
+          x: 106.5, z: -21.2, y: 0.12, patrolR: 0.8, dressHex: '#4c2638', trimHex: '#f5d896', hairStyle: 'male-curl-fringe',
+          outfitId: 'chore-jacket-widejeans', walkSpeed: 1.18,
+          waypoints: [
+            { x: 106.5, z: -21.2, pause: 4.0, workPose: 'read', faceYaw: Math.PI },
+            { x: 109.8, z: -23.0, pause: 3.8, workPose: 'work_station', faceYaw: Math.PI * 0.5 },
+            { x: 106.5, z: -24.8, pause: 3.6, workPose: 'read', faceYaw: 0 },
+          ],
+          prompt: 'Visit Scholar Seojun (University Dorms)',
+          msg: 'Two dorm bedrooms, two bathrooms, wardrobes, library stacks, and thesis desks — living at 6C Honors Dorms is ideal!',
+          duty: 'Drafting my medical ethics thesis right here in the Crown University Dorm Commons.',
+          gossip: 'Most of us stroll just across the south boulevard straight into Seoul Royal Hospital!',
+          flirt: 'Study breaks are ten times better when Your Highness drops by the dorms!',
+          clout: 2, male: true, isUniversityStudent: true,
         },
         {
           id: 'farmer-gerard', role: 'staff', name: 'Farmer Gérard', roleLabel: 'Greenfields Farm Owner',
@@ -1942,7 +3192,7 @@
             { x: -126.0, z: -28.0, pause: 3.0, workPose: 'work_station', faceYaw: 0 },
             { x: -141.5, z: -28.0, pause: 0.5 },
             { x: -141.5, z: -36.5, pause: 0.5 },
-            { x: -145.1, z: -37.8, pause: 5.8, workPose: 'sleep', yOverride: 0.70, rigOffsetY: 0.09, faceYaw: Math.PI * 0.5, lockSpotId: 'farm_bed' },
+            { x: -144.155, z: -37.8, pause: 5.8, workPose: 'sleep', yOverride: 0.70, rigOffsetY: 0.09, faceYaw: Math.PI * 0.5, lockSpotId: 'farm_bed' },
             { x: -141.5, z: -36.5, pause: 0.5 },
             { x: -141.5, z: -28.0, pause: 0.5 },
             { x: -126.0, z: -28.0, pause: 0.5 },
@@ -2413,7 +3663,7 @@
             { x: -81.15, z: 13.38, pause: 0.4 },
             { x: -81.15, z: 9.8, pause: 0.5 },
             { x: -85.0, z: 9.8, pause: 0.5 },
-            { x: -88.4, z: 9.8, pause: 6.0, workPose: 'sleep', yOverride: 0.70, rigOffsetY: 0.09, faceYaw: Math.PI * 0.5, lockSpotId: 'mid_house_1_bed_2' },
+            { x: -87.455, z: 9.8, pause: 6.0, workPose: 'sleep', yOverride: 0.70, rigOffsetY: 0.09, faceYaw: Math.PI * 0.5, lockSpotId: 'mid_house_1_bed_2' },
             { x: -85.0, z: 9.8, pause: 0.5 },
             { x: -81.15, z: 9.8, pause: 0.5 },
             { x: -81.15, z: 6.1, pause: 0.4 },
@@ -2482,7 +3732,7 @@
             { x: -81.15, z: 32.08, pause: 0.4 },
             { x: -81.15, z: 28.5, pause: 0.5 },
             { x: -85.0, z: 28.5, pause: 0.5 },
-            { x: -88.4, z: 28.5, pause: 5.8, workPose: 'sleep', yOverride: 0.70, rigOffsetY: 0.09, faceYaw: Math.PI * 0.5, lockSpotId: 'mid_house_2_bed_2' },
+            { x: -87.455, z: 28.5, pause: 5.8, workPose: 'sleep', yOverride: 0.70, rigOffsetY: 0.09, faceYaw: Math.PI * 0.5, lockSpotId: 'mid_house_2_bed_2' },
             { x: -85.0, z: 28.5, pause: 0.5 },
             { x: -81.15, z: 28.5, pause: 0.5 },
           ],
@@ -2548,7 +3798,7 @@
             { x: -109.15, z: 13.38, pause: 0.4 },
             { x: -109.15, z: 9.8, pause: 0.5 },
             { x: -113.0, z: 9.8, pause: 0.5 },
-            { x: -116.4, z: 9.8, pause: 5.8, workPose: 'sleep', yOverride: 0.70, rigOffsetY: 0.09, faceYaw: Math.PI * 0.5, lockSpotId: 'mid_house_3_bed_2' },
+            { x: -115.455, z: 9.8, pause: 5.8, workPose: 'sleep', yOverride: 0.70, rigOffsetY: 0.09, faceYaw: Math.PI * 0.5, lockSpotId: 'mid_house_3_bed_2' },
             { x: -113.0, z: 9.8, pause: 0.5 },
             { x: -109.15, z: 9.8, pause: 0.5 },
             { x: -109.15, z: 6.1, pause: 0.4 },
@@ -2592,7 +3842,7 @@
             { x: -79.4, z: -17.6, pause: 0.4 },
             { x: -79.4, z: -23.9, pause: 4.2, workPose: 'cook', faceYaw: Math.PI },
             { x: -79.4, z: -23.3, pause: 0.4 },
-            { x: -83.6, z: -23.4, pause: 5.8, workPose: 'sleep', yOverride: 0.70, rigOffsetY: 0.09, faceYaw: Math.PI * 0.5, lockSpotId: 'mansionette_1_bed_1' },
+            { x: -82.655, z: -23.4, pause: 5.8, workPose: 'sleep', yOverride: 0.70, rigOffsetY: 0.09, faceYaw: Math.PI * 0.5, lockSpotId: 'mansionette_1_bed_1' },
             { x: -79.4, z: -23.3, pause: 0.4 },
             { x: -79.4, z: -17.6, pause: 0.4 },
             { x: -74.7, z: -17.6, pause: 0.4 },
@@ -3501,6 +4751,7 @@
           clout: npc.clout || 1,
           hotelFloor: typeof npc.hotelFloor === 'number' ? npc.hotelFloor : null,
           mallFloor: typeof npc.mallFloor === 'number' ? npc.mallFloor : null,
+          hospitalFloor: npc.hospitalFloor || null,
           isMedicalStaff: isMed,
           isCitizen: isCit,
           isUniversityFaculty: Boolean(npc.isUniversityFaculty),
@@ -3556,20 +4807,47 @@
       const topBar = document.createElement('div');
       topBar.className = 'world-topbar';
 
-      const infoPill = document.createElement('div');
-      infoPill.className = 'world-pill';
-      const zoneSpan = document.createElement('span');
+      const hudLeft = document.createElement('div');
+      hudLeft.className = 'world-hud-left';
+
+      const clockPill = document.createElement('div');
+      clockPill.className = 'world-pill world-clock-pill';
+      clockPill.style.cursor = 'pointer';
+      clockPill.title = 'Tap for Weekly Calendar & Schedule';
       const timeSpan = document.createElement('span');
+      timeSpan.style.fontWeight = '700';
       const moneySpan = document.createElement('span');
       moneySpan.className = 'world-pill-gold';
-      infoPill.appendChild(zoneSpan);
-      infoPill.appendChild(document.createTextNode(' · '));
-      infoPill.appendChild(timeSpan);
-      infoPill.appendChild(document.createTextNode(' · '));
-      infoPill.appendChild(moneySpan);
+      clockPill.appendChild(timeSpan);
+      clockPill.appendChild(document.createTextNode(' · '));
+      clockPill.appendChild(moneySpan);
+      clockPill.addEventListener('click', function () {
+        const dNum = g.world.day || 1;
+        const wkNum = window.CrownSave && typeof window.CrownSave.getWeekNumber === 'function'
+          ? window.CrownSave.getWeekNumber(dNum)
+          : Math.floor((dNum - 1) / 7) + 1;
+        const wkDay = formatWeekday(dNum);
+        const isWknd = ((dNum - 1) % 7) >= 5;
+        g.toast('Week ' + wkNum + ' · ' + wkDay + ' · ' + formatClock(g.world.hour || 10.5) + (isWknd ? ' (Weekend · Leisure & 24/7 Hospital)' : ' (Weekday · Schools, Uni & Hospital Active)'));
+      });
+
+      const zonePill = document.createElement('div');
+      zonePill.className = 'world-pill world-zone-pill';
+      const zoneSpan = document.createElement('span');
+      zoneSpan.style.overflow = 'hidden';
+      zoneSpan.style.textOverflow = 'ellipsis';
+      zonePill.appendChild(zoneSpan);
+
+      hudLeft.appendChild(clockPill);
+      hudLeft.appendChild(zonePill);
 
       const topActions = document.createElement('div');
       topActions.className = 'world-top-actions';
+      const btnCareer = document.createElement('button');
+      btnCareer.type = 'button';
+      btnCareer.className = 'world-btn-sm';
+      btnCareer.textContent = 'Career';
+
       const btnSave = document.createElement('button');
       btnSave.type = 'button';
       btnSave.className = 'world-btn-sm';
@@ -3592,10 +4870,11 @@
         window.CrownMenu.go('menu');
       });
 
+      topActions.appendChild(btnCareer);
       topActions.appendChild(btnCommands);
       topActions.appendChild(btnSave);
       topActions.appendChild(btnMenu);
-      topBar.appendChild(infoPill);
+      topBar.appendChild(hudLeft);
       topBar.appendChild(topActions);
       shell.appendChild(topBar);
 
@@ -3673,6 +4952,34 @@
       inviteToastEl.appendChild(inviteMsgEl);
       inviteToastEl.appendChild(inviteActionsEl);
       shell.appendChild(inviteToastEl);
+
+      // Goal-Tracked Royal Social Event HUD
+      const eventHudEl = document.createElement('div');
+      eventHudEl.className = 'world-event-hud';
+      const eventHeadEl = document.createElement('div');
+      eventHeadEl.className = 'world-event-head';
+      const eventTitleEl = document.createElement('span');
+      const eventTimerEl = document.createElement('span');
+      eventHeadEl.appendChild(eventTitleEl);
+      eventHeadEl.appendChild(eventTimerEl);
+      const eventGoalsEl = document.createElement('div');
+      eventGoalsEl.className = 'world-event-goals';
+      const eventQuickRowEl = document.createElement('div');
+      eventQuickRowEl.className = 'world-event-actions-row';
+      const eventFootEl = document.createElement('div');
+      eventFootEl.className = 'world-event-foot';
+      const eventMedalEl = document.createElement('span');
+      const eventEndBtn = document.createElement('button');
+      eventEndBtn.type = 'button';
+      eventEndBtn.className = 'world-stop-btn';
+      eventEndBtn.textContent = 'Conclude';
+      eventFootEl.appendChild(eventMedalEl);
+      eventFootEl.appendChild(eventEndBtn);
+      eventHudEl.appendChild(eventHeadEl);
+      eventHudEl.appendChild(eventGoalsEl);
+      eventHudEl.appendChild(eventQuickRowEl);
+      eventHudEl.appendChild(eventFootEl);
+      shell.appendChild(eventHudEl);
 
       // Single Collapsible Bottom Dock
       const dockWrap = document.createElement('div');
@@ -4194,12 +5501,27 @@
           convChoices.appendChild(b);
         }
 
+        const ROYAL_TITLE_OPTIONS = [
+          { id: 'Crown Royal', msg: 'By royal decree, you are henceforth recognized as Crown Royal!', clout: 5, scandal: 0 },
+          { id: 'Noble Title', msg: 'Arise! You are hereby granted a hereditary Noble Title of the Realm.', clout: 4, scandal: 0 },
+          { id: 'Royal Partner', msg: 'I name you my official Royal Partner before the entire Court!', clout: 6, scandal: 1 },
+          { id: 'Illegitimate Royal', msg: 'The Court whispers... I officially acknowledge your Illegitimate Royal lineage.', clout: 2, scandal: 7 },
+          { id: 'Dungeon Guard', msg: 'You are commissioned as Captain of the Palace Dungeon Guard.', clout: 3, scandal: 0 },
+          { id: 'Palace Servant', msg: 'You are assigned to serve the Royal Household in livery.', clout: 1, scandal: 2 },
+        ];
+
+        const playerIsMonarch = Boolean(
+          (g.princess && Array.isArray(g.princess.traits) && g.princess.traits.indexOf('monarch') !== -1) ||
+          /crown|queen|king|monarch|heiress/i.test((g.reputation && g.reputation.rank) || '')
+        );
+
         // Sims 4 Friendly category choices (continuous topic loop)
         makeBtn(curTopic.label, 'friendly', function () {
           if (window.CrownNeeds) {
             window.CrownNeeds.applyBoost({ fun: curTopic.fun || 10, composure: curTopic.composure || 6 });
           }
           addRelScore(act, curTopic.rel || 6);
+          recordEventGoal('mingle', 1);
           activeConversation.turn += 1;
           appendConversationTurn('you', 'You', curTopic.you);
           appendConversationTurn('npc', act.name || 'Friend', curTopic.reply);
@@ -4211,6 +5533,7 @@
             window.CrownNeeds.applyBoost({ fun: nextTopic.fun || 10, composure: nextTopic.composure || 6 });
           }
           addRelScore(act, nextTopic.rel || 6);
+          recordEventGoal('mingle', 1);
           activeConversation.turn += 1;
           appendConversationTurn('you', 'You', nextTopic.you);
           appendConversationTurn('npc', act.name || 'Friend', nextTopic.reply);
@@ -4220,6 +5543,7 @@
         makeBtn(turn % 2 === 0 ? 'Deepen Friendship · Ask Routine' : 'Share Town Gossip', 'friendly', function () {
           if (window.CrownNeeds) window.CrownNeeds.applyBoost({ fun: 12, composure: 6 });
           addRelScore(act, 5);
+          recordEventGoal('mingle', 1);
           const askDuty = turn % 2 === 0;
           activeConversation.turn += 1;
           appendConversationTurn(
@@ -4237,10 +5561,59 @@
           renderConversationChoices();
         });
 
+        // Royalty Mod: Assign Royal Titles Submenu
+        if (playerIsMonarch && act.ageGroup !== 'toddler') {
+          makeBtn(activeConversation.titlesSubOpen ? 'Close Royal Titles Menu' : 'Assign Royal Titles...', 'activity', function () {
+            activeConversation.titlesSubOpen = !activeConversation.titlesSubOpen;
+            renderConversationChoices();
+          });
+          if (activeConversation.titlesSubOpen) {
+            ROYAL_TITLE_OPTIONS.forEach(function (tOpt) {
+              makeBtn('Title: ' + tOpt.id, 'activity', function () {
+                if (!g.npcTitles) g.npcTitles = {};
+                g.npcTitles[act.id] = tOpt.id;
+                if (g.reputation) {
+                  g.reputation.clout = Math.min(100, (g.reputation.clout || 50) + tOpt.clout);
+                  g.reputation.scandal = Math.min(100, (g.reputation.scandal || 0) + tOpt.scandal);
+                }
+                if (!Array.isArray(g.gossipLog)) g.gossipLog = [];
+                g.gossipLog.unshift({
+                  day: (g.world && g.world.day) || 1,
+                  text: 'Crown Decree: ' + (act.name || 'Courtier') + ' named "' + tOpt.id + '" by the Monarch!',
+                });
+                addRelScore(act, tOpt.id === 'Palace Servant' ? -3 : 8);
+                recordEventGoal('social', 1);
+                activeConversation.turn += 1;
+                activeConversation.titlesSubOpen = false;
+                const healthNow = g.citizenHealthLog && g.citizenHealthLog[act.name];
+                convRole.textContent = (act.roleLabel || 'Riviera Resident') + ' · [' + tOpt.id + ']' + (healthNow ? ' · Check-Up: ' + healthNow.status : '');
+                appendConversationTurn('you', 'You', tOpt.msg);
+                appendConversationTurn('npc', act.name || 'Courtier', '*bows deeply* Your Majesty, I accept the station of ' + tOpt.id + ' with eternal loyalty!');
+                if (window.CrownSave) window.CrownSave.save(true);
+                renderConversationChoices();
+              });
+            });
+            if (g.npcTitles && g.npcTitles[act.id]) {
+              makeBtn('Revoke Royal Title', 'activity', function () {
+                delete g.npcTitles[act.id];
+                activeConversation.titlesSubOpen = false;
+                activeConversation.turn += 1;
+                const healthNow = g.citizenHealthLog && g.citizenHealthLog[act.name];
+                convRole.textContent = (act.roleLabel || 'Riviera Resident') + (healthNow ? ' · Check-Up: ' + healthNow.status : '');
+                appendConversationTurn('you', 'You', 'Your court appointment is hereby rescinded.');
+                appendConversationTurn('npc', act.name || 'Courtier', 'As Your Majesty commands...');
+                if (window.CrownSave) window.CrownSave.save(true);
+                renderConversationChoices();
+              });
+            }
+          }
+        }
+
         // Sims 4 Funny interaction
         makeBtn('Tell Joke / Playful Tease', 'funny', function () {
           if (window.CrownNeeds) window.CrownNeeds.applyBoost({ fun: 18, composure: 4 });
           addRelScore(act, 7);
+          recordEventGoal('social', 1);
           activeConversation.turn += 1;
           const jokes = [
             'Wait — did you see someone try to parallel park a gilded carriage near the fountain earlier?',
@@ -4263,6 +5636,7 @@
             if (window.CrownNeeds) window.CrownNeeds.applyBoost({ fun: 16, composure: 6 });
             if (g.reputation) g.reputation.scandal = Math.min(100, (g.reputation.scandal || 0) + 1);
             addRelScore(act, 8);
+            recordEventGoal('social', 1);
             activeConversation.turn += 1;
             const flirts = [
               'You always know how to make my whole day — seriously, how do you look this good effortlessly?',
@@ -4299,7 +5673,8 @@
             if (townServices && typeof townServices.recordCitizenCheckup === 'function') {
               townServices.recordCitizenCheckup(act.name, 'Hospital Check-Up Logged · Healthy');
             }
-            convRole.textContent = (act.roleLabel || 'Riviera Resident') + ' · Check-Up: Cleared';
+            const assignedT = g.npcTitles && g.npcTitles[act.id] ? ' · [' + g.npcTitles[act.id] + ']' : '';
+            convRole.textContent = (act.roleLabel || 'Riviera Resident') + assignedT + ' · Check-Up: Cleared';
             activeConversation.turn += 1;
             appendConversationTurn('you', 'You', 'Feel free to put your annual Hôpital Royal check-up on my tab today!');
             appendConversationTurn('npc', act.name, 'Thank you so much! That really helps our household out (+₡25 Grant, +10 Affinity).');
@@ -4343,21 +5718,36 @@
         }
         if (act.isLunchLady) {
           makeBtn('Serve Fresh Bistro Lunch Plate (₡18)', 'meal', function () {
-            activeConversation.turn += 1;
-            if ((g.money || 0) < 18) {
-              appendConversationTurn('npc', act.name, 'Sweetheart, you need ₡18 Crowns for a full hot plate today!');
-              renderConversationChoices();
-              return;
-            }
-            g.money -= 18;
-            if (window.CrownNeeds) window.CrownNeeds.applyBoost({ hunger: 44, energy: 14, fun: 10 });
+            closeNpcConversation();
             addRelScore(act, 8);
-            appendConversationTurn('you', 'You', 'Could you plate up a warm panini & fresh garden salad bowl for me?');
-            appendConversationTurn('npc', act.name, 'Coming right up — piping hot and extra crispy! (+44 Food, +14 Energy)');
-            renderConversationChoices();
+            recordEventGoal('dine', 1);
+            if (interactMgr && typeof interactMgr.orderFood === 'function') {
+              interactMgr.orderFood({
+                id: 'bistro_panini_plate',
+                name: 'Hot Bistro Panini & Garden Salad',
+                cost: 18,
+                nutrition: 48,
+                fun: 14,
+                plateHex: 0xd97706,
+                soupHex: 0xc2410c,
+                drinkHex: 0x0ea5e9,
+                mode: 'meal',
+                autoSit: false,
+              }, { game: g, playerCtrl: playerCtrl, toast: g.toast });
+            }
           });
         }
 
+        if (act.role === 'nurse' || act.isMedicalStaff) {
+          makeBtn('Send Nurse for Sterile Gloves Box', 'activity', function () {
+            closeNpcConversation();
+            dispatchNurseSupplyErrand('gloves', act.role === 'nurse' ? act : null);
+          });
+          makeBtn('Send Nurse for Outpatient Prescription Bag', 'activity', function () {
+            closeNpcConversation();
+            dispatchNurseSupplyErrand('outpatient_bag', act.role === 'nurse' ? act : null);
+          });
+        }
         if (act.role === 'butler' || act.role === 'maid' || act.role === 'staff') {
           makeBtn('Serve Meal in Bed', 'meal', function () {
             closeNpcConversation();
@@ -4414,8 +5804,22 @@
           });
           makeBtn('Order In-Flight Champagne & Macarons', 'meal', function () {
             closeNpcConversation();
-            if (window.CrownNeeds) window.CrownNeeds.applyBoost({ fun: 24, hunger: 18, composure: 12 });
-            g.toast('Camille & Amélie served chilled Riviera champagne!');
+            recordEventGoal('dine', 1);
+            if (interactMgr && typeof interactMgr.orderFood === 'function') {
+              interactMgr.orderFood({
+                id: 'jet_champagne_macarons',
+                name: 'Chilled Riviera Champagne & Macarons',
+                cost: 0,
+                nutrition: 36,
+                fun: 24,
+                plateHex: 0xf472b6,
+                drinkHex: 0xfef08a,
+                mode: 'drink',
+                autoSit: false,
+              }, { game: g, playerCtrl: playerCtrl, toast: g.toast });
+            } else if (window.CrownNeeds) {
+              window.CrownNeeds.applyBoost({ fun: 24, hunger: 18, composure: 12 });
+            }
           });
           makeBtn('Invite 14 VIPs Aboard Jet', 'activity', function () {
             closeNpcConversation();
@@ -4457,6 +5861,7 @@
           g.money -= 25;
           if (window.CrownNeeds) window.CrownNeeds.applyBoost({ composure: 14, fun: 10 });
           addRelScore(act, 14);
+          recordEventGoal('mingle', 1);
           appendConversationTurn('you', 'You', 'Picked up a little ₡25 treat for you today!');
           appendConversationTurn('npc', act.name || 'Friend', 'Wait, for me?! That is so thoughtful of you — thank you! (+14 Affinity)');
           renderConversationChoices();
@@ -4485,7 +5890,7 @@
           act.chatPartner = null;
         }
         act.chatTimer = 0;
-        activeConversation = { actor: act, turn: 0, history: [], catFilter: 'all' };
+        activeConversation = { actor: act, turn: 0, history: [], catFilter: 'all', titlesSubOpen: false };
         act.isTalking = true;
         if (typeof act.onInteract === 'function') act.onInteract();
 
@@ -4509,8 +5914,10 @@
 
         convTitle.innerHTML = '<span class="s4-plumbob"></span>' + (act.name || act.prompt || 'Friend');
         const healthEntry = g.citizenHealthLog && g.citizenHealthLog[act.name];
-        convRole.textContent = (act.roleLabel || 'Riviera Resident') + (healthEntry ? ' · Check-Up: ' + healthEntry.status : '');
+        const assignedTitle = g.npcTitles && g.npcTitles[act.id] ? ' · [' + g.npcTitles[act.id] + ']' : '';
+        convRole.textContent = (act.roleLabel || 'Riviera Resident') + assignedTitle + (healthEntry ? ' · Check-Up: ' + healthEntry.status : '');
         addRelScore(act, 2);
+        recordEventGoal('mingle', 1);
         appendConversationTurn('npc', act.name || 'Friend', act.greetLine || 'Hey! Good to run into you — how is your day going?');
         const repNow = g.reputation || { clout: 50, scandal: 0 };
         const secMode = (g.world && g.world.securityMode) || 'royal';
@@ -4559,7 +5966,11 @@
         if (m.rightArm) m.rightArm.rotation.set(0, 0, 0);
         if (m.headGroup) m.headGroup.rotation.set(0, 0, 0);
         if (m.contactShadow) m.contactShadow.visible = true;
-        if (!keepProp) setActorPropVisible(actObj, null);
+        if (!keepProp) {
+          if (actObj) actObj.carriedItem = null;
+          if (m) m.carriedItem = null;
+          setActorPropVisible(actObj, null);
+        }
       }
 
       function getActorById(id) {
@@ -4758,6 +6169,20 @@
             toast: g.toast,
             onStateChange: function () {
               const curAct = interactMgr ? interactMgr.getActiveActivity() : null;
+              if (curAct) {
+                const pStr = String(curAct.pose || '') + ' ' + String(curAct.id || '');
+                if (/drink_toast|champagne|cocktail|cocoa/.test(pStr)) {
+                  recordEventGoal('drink', 1);
+                  recordEventGoal('dine', 1);
+                } else if (/eat|tea|espresso|meal|pastry/.test(pStr)) {
+                  recordEventGoal('dine', 1);
+                } else if (/dance|club_dance|waltz/.test(pStr)) {
+                  recordEventGoal('dance', 1);
+                  recordEventGoal('social', 1);
+                } else if (/admire_mirror|pray_chapel|bow_court|write_quill/.test(pStr)) {
+                  recordEventGoal('social', 1);
+                }
+              }
               if (curAct && curAct.pose === 'eat' && (curAct.seats || curAct.partnerAnchor)) {
                 const comps = getActiveCompanions();
                 if (comps.length) {
@@ -4774,6 +6199,21 @@
                 }
               }
               syncHud(playerCtrl.actor.root.position);
+            },
+          })
+        : null;
+
+      const eventMgr = window.CrownEvents
+        ? window.CrownEvents.createManager({
+            scene: scene,
+            castle: castle,
+            interactMgr: interactMgr,
+            playerCtrl: playerCtrl,
+            actors: actors,
+            toast: g.toast,
+            game: g,
+            onGoal: function (goalKey, inc) {
+              recordEventGoal(goalKey, inc);
             },
           })
         : null;
@@ -4813,7 +6253,12 @@
         if (!act || !act.mesh || !act.mesh.heldProps) return;
         const hp = act.mesh.heldProps;
         Object.keys(hp).forEach(function (k) {
-          if (hp[k]) hp[k].visible = k === propName;
+          if (!hp[k]) return;
+          if (propName === 'give_meds') {
+            hp[k].visible = k === 'medicineCup' || k === 'chart';
+          } else {
+            hp[k].visible = k === propName;
+          }
         });
       }
 
@@ -5104,6 +6549,8 @@
         for (let i = 0; i < actors.length; i++) {
           const a = actors[i];
           a.isCompanion = false;
+          a.carriedItem = null;
+          if (a.mesh) a.mesh.carriedItem = null;
           if (a.summon) {
             a.summon = null;
             setActorPropVisible(a, null);
@@ -5148,7 +6595,7 @@
             id: 'hospital_exam_patient',
             label: 'OR Telemetry Scan',
             pose: 'sleep',
-            anchor: { x: 66.5, y: 0.98, z: -78.2, yaw: 0, rigOffsetY: 0.09, floorY: 0.12, exitX: 69.2, exitZ: -78.2, exitYaw: Math.PI * 0.5 },
+            anchor: { x: 66.5, y: 1.02, z: -77.40, yaw: 0, rigOffsetY: 0.09, floorY: 0.12, exitX: 69.2, exitZ: -78.2, exitYaw: Math.PI * 0.5 },
             statusText: 'Surgeon Valmont & Nurse Sophie performing telemetry scan...',
           };
           docPos = { x: 68.4, y: 0.12, z: -78.6, yaw: -Math.PI * 0.5 };
@@ -5160,7 +6607,7 @@
             id: 'hospital_bed_4_er_checkup',
             label: 'ER Doctor Check-Up',
             pose: 'sleep',
-            anchor: { x: 64.5, y: 0.68, z: -71.92, yaw: 0, rigOffsetY: 0.09, floorY: 0.12, exitX: 65.7, exitZ: -71.4, exitYaw: 0 },
+            anchor: { x: 64.5, y: 0.74, z: -72.00, yaw: 0, rigOffsetY: 0.09, floorY: 0.12, exitX: 65.7, exitZ: -71.4, exitYaw: 0 },
             statusText: 'ER Dr. Vance & Nurse Clara checking trauma vitals in ER Bay 01...',
           };
           const erPatPrev = getActorById('patient-emergency');
@@ -5238,7 +6685,54 @@
       }
       window.CrownHospitalCheckup = { startCheckup: startMedicalCheckup };
 
-      // ---- LIVE ER EMERGENCY EVENT SYSTEM ----
+      // ---- LIVE ER STRETCHER GURNEY & EMERGENCY EVENT SYSTEM ----
+      let erGurneyMesh = null;
+      function getErGurneyMesh() {
+        if (erGurneyMesh) return erGurneyMesh;
+        const grp = new THREE.Group();
+        grp.name = 'live-er-stretcher-gurney';
+        grp.userData.noMerge = true;
+        grp.userData.noFreeze = true;
+        const chromeM = new THREE.MeshStandardMaterial({ color: 0xc8d4de, metalness: 0.72, roughness: 0.25 });
+        const padM = new THREE.MeshStandardMaterial({ color: 0xe6eff6, roughness: 0.6 });
+        const railM = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.4 });
+        const wheelM = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
+        const ivBagM = new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.86, roughness: 0.2 });
+
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.06, 1.88), chromeM);
+        frame.position.y = 0.48;
+        const mattress = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.12, 1.82), padM);
+        mattress.position.y = 0.56;
+        const pillow = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.08, 0.28), padM);
+        pillow.position.set(0, 0.65, -0.68);
+        const railL = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.14, 1.10), railM);
+        railL.position.set(-0.39, 0.64, 0);
+        const railR = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.14, 1.10), railM);
+        railR.position.set(0.39, 0.64, 0);
+        const pushBar = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.04, 0.04), chromeM);
+        pushBar.position.set(0, 0.86, 0.90);
+        const ivPole = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1.18, 8), chromeM);
+        ivPole.position.set(0.34, 1.08, -0.78);
+        const ivBag = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.16, 0.05), ivBagM);
+        ivBag.position.set(0.34, 1.54, -0.72);
+        grp.add(frame, mattress, pillow, railL, railR, pushBar, ivPole, ivBag);
+
+        const legGeo = new THREE.CylinderGeometry(0.02, 0.02, 0.44, 8);
+        const wheelGeo = new THREE.CylinderGeometry(0.055, 0.055, 0.035, 10);
+        wheelGeo.rotateZ(Math.PI * 0.5);
+        [[-0.32, -0.76], [0.32, -0.76], [-0.32, 0.76], [0.32, 0.76]].forEach(function (pt) {
+          const leg = new THREE.Mesh(legGeo, chromeM);
+          leg.position.set(pt[0], 0.26, pt[1]);
+          const wh = new THREE.Mesh(wheelGeo, wheelM);
+          wh.position.set(pt[0], 0.055, pt[1]);
+          grp.add(leg, wh);
+        });
+        grp.visible = false;
+        scene.add(grp);
+        erGurneyMesh = grp;
+        return grp;
+      }
+
       let emergencyCooldown = 48;
       let emergencyActiveTimer = 0;
       function triggerEmergencyEvent(manual) {
@@ -5248,34 +6742,42 @@
         const drMarch = getActorById('er-doctor-marchetti');
         const nurseCl = getActorById('nurse-clara');
         if (!erPat) return;
-        emergencyActiveTimer = 16;
+        emergencyActiveTimer = 18;
         emergencyCooldown = 78;
         window.CrownEmergencyActiveUntil = performance.now() + 18000;
+
+        // Place patient onto rolling ER stretcher gurney at West Ambulance Entrance (x=63.6, z=-61.0)
         const epPos = erPat.mesh.root.position;
-        if (Math.hypot(epPos.x - 67.5, epPos.z - -58.0) > 20) {
-          epPos.set(67.5, 0.0, -56.5);
-        }
-        const patWps = [];
-        if (epPos.z > -60.5) patWps.push({ x: 67.5, z: -61.0 });
-        if (epPos.x >= 75.0) patWps.push({ x: 75.4, z: -67.5 }, { x: 66.0, z: -69.5 });
-        else patWps.push({ x: 65.5, z: -69.5 });
-        patWps.push({ x: 64.5, z: -70.6 });
+        epPos.set(63.6, 0.58, -61.0);
+        erPat.homeY = 0.12;
+        const gurney = getErGurneyMesh();
+        gurney.position.set(63.6, 0.02, -61.0);
+        gurney.rotation.y = Math.PI;
+        gurney.visible = true;
+
+        const patWps = [
+          { x: 65.5, z: -69.5 },
+          { x: 64.5, z: -70.6 },
+        ];
         erPat.summon = {
           active: true,
+          isStretcherArrival: true,
+          painUntilOffset: 7.0,
           waypoints: patWps,
           wpIdx: 0,
           targetX: 64.5,
-          targetY: 0.68,
-          targetZ: -71.92,
-          pose: 'sleep',
+          targetY: 0.74,
+          targetZ: -72.00,
+          pose: 'bed_pain',
+          calmPose: 'sleep',
           holdProp: null,
           follow: false,
-          timer: 15.5,
+          timer: 17.5,
           arrived: false,
           firedArrive: false,
           rigOffsetY: 0.09,
           faceYaw: 0,
-          yOverride: 0.68,
+          yOverride: 0.74,
         };
         function makeErStaffWps(actObj) {
           const p = actObj.mesh.root.position;
@@ -5291,7 +6793,7 @@
           drVance.summon = {
             active: true, waypoints: makeErStaffWps(drVance), wpIdx: 0,
             targetX: 65.8, targetY: 0.12, targetZ: -72.0,
-            pose: 'work_examine', holdProp: 'instrument', follow: false, timer: 15.5, arrived: false, firedArrive: false,
+            pose: 'work_examine', holdProp: 'instrument', follow: false, timer: 17.5, arrived: false, firedArrive: false,
             faceYaw: -Math.PI * 0.5,
           };
           setActorPropVisible(drVance, 'instrument');
@@ -5300,23 +6802,296 @@
           drMarch.summon = {
             active: true, waypoints: makeErStaffWps(drMarch), wpIdx: 0,
             targetX: 65.8, targetY: 0.12, targetZ: -70.8,
-            pose: 'work_station', holdProp: 'chart', follow: false, timer: 15.5, arrived: false, firedArrive: false,
+            pose: 'intern_observe', holdProp: 'chart', follow: false, timer: 17.5, arrived: false, firedArrive: false,
             faceYaw: -Math.PI * 0.75,
           };
           setActorPropVisible(drMarch, 'chart');
         }
         if (nurseCl) {
+          nurseCl.homeY = 0.12;
+          nurseCl.mesh.root.position.set(63.6, 0.12, -59.9);
           nurseCl.summon = {
-            active: true, waypoints: makeErStaffWps(nurseCl), wpIdx: 0,
+            active: true,
+            waypoints: [{ x: 65.5, z: -68.4 }, { x: 64.5, z: -69.7 }],
+            wpIdx: 0,
             targetX: 64.5, targetY: 0.12, targetZ: -70.6,
-            pose: 'work_operate', holdProp: 'instrument', follow: false, timer: 15.5, arrived: false, firedArrive: false,
+            pose: 'give_shot', holdProp: 'syringe', follow: false, timer: 17.5, arrived: false, firedArrive: false,
             faceYaw: Math.PI,
           };
-          setActorPropVisible(nurseCl, 'instrument');
+          setActorPropVisible(nurseCl, 'syringe');
         }
         if (manual || Math.hypot(playerCtrl.actor.root.position.x - 75.0, playerCtrl.actor.root.position.z - -67.0) < 62) {
-          g.toast('LIVE EMERGENCY: Resident rushing into Seoul Royal ER Bay 01 — ER Doctors & Nurses responding!');
+          g.toast('LIVE EMERGENCY: Stretcher gurney rushing patient into ER Bay 01 — Nurse Clara preparing pain shot!');
         }
+      }
+
+      // ---- NURSE SUPPLY ERRANDS (GLOVES BOX & OUTPATIENT PHARMACY BAG) ----
+      function findHospitalNurseForErrand(preferredNurse) {
+        if (preferredNurse && preferredNurse.role === 'nurse') return preferredNurse;
+        const pPos = playerCtrl && playerCtrl.actor ? playerCtrl.actor.root.position : { x: 84, y: 0.12, z: -72 };
+        let best = null;
+        let bestScore = Infinity;
+        for (let i = 0; i < actors.length; i++) {
+          const a = actors[i];
+          if (!a || (a.role !== 'nurse' && String(a.id || '').indexOf('nurse-') !== 0)) continue;
+          const pos = a.mesh && a.mesh.root ? a.mesh.root.position : { x: 0, y: 0, z: 0 };
+          const d = Math.hypot(pos.x - pPos.x, pos.z - pPos.z) + (a.hospitalFloor === 'GF' ? 0 : 120);
+          if (d < bestScore) {
+            bestScore = d;
+            best = a;
+          }
+        }
+        return best || getActorById('nurse-amelie') || getActorById('nurse-clara');
+      }
+
+      function dispatchNurseSupplyErrand(errandType, preferredNurse) {
+        const nurse = findHospitalNurseForErrand(preferredNurse);
+        if (!nurse) {
+          g.toast('No nurse available nearby for hospital supply dispatch right now.');
+          return null;
+        }
+        const isGloves = errandType === 'gloves';
+        const pPos = playerCtrl.actor.root.position;
+        const pxNow = pPos.x;
+        const pyNow = pPos.y;
+        const pzNow = pPos.z;
+        const inB7 = !isGloves && pxNow >= 56 && pxNow <= 92 && pzNow <= -104 && pzNow >= -138 && Math.abs(pyNow - 0.12) < 1.5;
+
+        const pickupLoc = isGloves
+          ? { x: 102.4, y: 0.12, z: -83.6, yaw: Math.PI, label: 'Medical Supply Room' }
+          : inB7
+            ? { x: 82.4, y: 0.12, z: -119.1, yaw: 0, label: 'Outpatient Dispensary' }
+            : { x: 96.5, y: 0.12, z: -85.0, yaw: Math.PI, label: 'Main Pharmacy' };
+        const carryProp = isGloves ? 'gloveBox' : 'pharmacyBag';
+        const itemLabel = isGloves ? 'Sterile Nitrile Gloves Box' : 'Outpatient Prescription Bag';
+
+        const nPos = nurse.mesh.root.position;
+        const nurseFarFromPickup = Math.abs(nPos.y - pickupLoc.y) > 1.5 || Math.hypot(nPos.x - pickupLoc.x, nPos.z - pickupLoc.z) > 48;
+        if (nurseFarFromPickup) {
+          nPos.set(84.0, pickupLoc.y, inB7 ? -119.0 : -79.5);
+          nurse.homeY = pickupLoc.y;
+        }
+
+        const pickupWps = (!inB7 && nPos.x < 81.5 && nPos.z > -82.0)
+          ? [{ x: 84.0, z: -79.2 }, { x: 94.0, z: -80.4 }]
+          : null;
+
+        nurse.isTalking = false;
+        nurse.carriedItem = null;
+        if (nurse.mesh) nurse.mesh.carriedItem = null;
+        setActorPropVisible(nurse, 'chart');
+
+        nurse.summon = {
+          active: true,
+          targetX: pickupLoc.x,
+          targetY: pickupLoc.y,
+          targetZ: pickupLoc.z,
+          waypoints: pickupWps,
+          wpIdx: 0,
+          pose: 'work_operate',
+          holdProp: 'chart',
+          carryProp: null,
+          pickupWait: 0.85,
+          follow: false,
+          timer: 32,
+          arrived: false,
+          firedArrive: false,
+          faceYaw: pickupLoc.yaw,
+          nextLeg: {
+            carryProp: carryProp,
+            itemLabel: itemLabel,
+            pickupLabel: pickupLoc.label,
+            isGloves: isGloves,
+          },
+        };
+        g.toast(nurse.name + ' is heading to ' + pickupLoc.label + ' to collect ' + itemLabel + '!');
+        return nurse;
+      }
+
+      // ---- 7 REAL-WORLD HOSPITAL HIGHLIGHTS TRIGGERS & COURIERS ----
+      function triggerCodeBlueEvent(manual) {
+        const erPat = getActorById('patient-emergency');
+        const drVance = getActorById('er-doctor-vance');
+        const drMarch = getActorById('er-doctor-marchetti');
+        const nurseCl = getActorById('nurse-clara');
+        const internMj = getActorById('intern-minjun');
+        if (!erPat) return;
+        emergencyActiveTimer = 18;
+        emergencyCooldown = 78;
+        window.CrownEmergencyActiveUntil = performance.now() + 18000;
+        if (erGurneyMesh) erGurneyMesh.visible = false;
+
+        erPat.homeY = 0.12;
+        erPat.mesh.root.position.set(64.5, 0.74, -72.00);
+        erPat.summon = {
+          active: true,
+          targetX: 64.5, targetY: 0.74, targetZ: -72.00,
+          waypoints: null, wpIdx: 0,
+          pose: 'bed_pain',
+          holdProp: null,
+          follow: false, timer: 18.0, arrived: true, firedArrive: false,
+          rigOffsetY: 0.09, faceYaw: 0, yOverride: 0.74,
+        };
+        if (drVance) {
+          drVance.homeY = 0.12;
+          if (Math.hypot(drVance.mesh.root.position.x - 65.65, drVance.mesh.root.position.z - -72.0) > 22) {
+            drVance.mesh.root.position.set(69.8, 0.12, -74.5);
+          }
+          drVance.summon = {
+            active: true, waypoints: null, wpIdx: 0,
+            targetX: 65.65, targetY: 0.12, targetZ: -72.0,
+            pose: 'cpr_resus', holdProp: null, follow: false, timer: 18.0, arrived: false, firedArrive: false,
+            faceYaw: -Math.PI * 0.5,
+          };
+          setActorPropVisible(drVance, null);
+        }
+        if (nurseCl) {
+          nurseCl.homeY = 0.12;
+          if (Math.hypot(nurseCl.mesh.root.position.x - 64.5, nurseCl.mesh.root.position.z - -70.55) > 22) {
+            nurseCl.mesh.root.position.set(67.2, 0.12, -69.5);
+          }
+          nurseCl.summon = {
+            active: true, waypoints: null, wpIdx: 0,
+            targetX: 64.5, targetY: 0.12, targetZ: -70.55,
+            pose: 'give_shot', holdProp: 'syringe', follow: false, timer: 18.0, arrived: false, firedArrive: false,
+            faceYaw: Math.PI,
+          };
+          setActorPropVisible(nurseCl, 'syringe');
+        }
+        const obsDoc = drMarch || internMj;
+        if (obsDoc) {
+          obsDoc.homeY = 0.12;
+          if (Math.hypot(obsDoc.mesh.root.position.x - 65.7, obsDoc.mesh.root.position.z - -70.8) > 22) {
+            obsDoc.mesh.root.position.set(68.2, 0.12, -70.8);
+          }
+          obsDoc.summon = {
+            active: true, waypoints: null, wpIdx: 0,
+            targetX: 65.7, targetY: 0.12, targetZ: -70.8,
+            pose: 'intern_observe', holdProp: 'chart', follow: false, timer: 18.0, arrived: false, firedArrive: false,
+            faceYaw: -Math.PI * 0.75,
+          };
+          setActorPropVisible(obsDoc, 'chart');
+        }
+        if (manual || Math.hypot(playerCtrl.actor.root.position.x - 75.0, playerCtrl.actor.root.position.z - -67.0) < 62) {
+          g.toast('LIVE CODE BLUE: Dr. Vance performing rapid chest compressions & defibrillation in ER Bay 01!');
+        }
+      }
+
+      function triggerHeliRescueEvent(manual) {
+        const medTae = getActorById('medic-15f-heli');
+        const heliPat = getActorById('patient-15f-medevac');
+        if (!medTae && !heliPat) return;
+        window.CrownEmergencyActiveUntil = performance.now() + 16500;
+        if (heliPat) {
+          heliPat.homeY = 53.32;
+          heliPat.mesh.root.position.set(68.5, 53.32, -75.8);
+          heliPat.summon = {
+            active: true,
+            waypoints: [{ x: 70.6, z: -70.5 }],
+            wpIdx: 0,
+            targetX: 70.8, targetY: 53.32, targetZ: -65.0,
+            pose: 'pain',
+            holdProp: null,
+            follow: false,
+            timer: 16.5,
+            arrived: false,
+            firedArrive: false,
+            faceYaw: 0,
+          };
+        }
+        if (medTae) {
+          medTae.homeY = 53.32;
+          medTae.mesh.root.position.set(69.6, 53.32, -74.6);
+          medTae.summon = {
+            active: true,
+            waypoints: [{ x: 71.8, z: -70.2 }],
+            wpIdx: 0,
+            targetX: 72.2, targetY: 53.32, targetZ: -65.0,
+            pose: 'work_examine',
+            holdProp: 'instrument',
+            follow: false,
+            timer: 16.5,
+            arrived: false,
+            firedArrive: false,
+            faceYaw: -Math.PI * 0.5,
+          };
+          setActorPropVisible(medTae, 'instrument');
+        }
+        if (manual || Math.abs(playerCtrl.actor.root.position.y - 53.32) < 6) {
+          g.toast('15F DOCTOR-HELI MEDEVAC: Flight Paramedic Tae rushing coastal trauma arrival off the helipad!');
+        }
+      }
+
+      function dispatchHospitalCourier(kind, preferredStaff) {
+        let cfg;
+        if (kind === 'blood') {
+          cfg = {
+            staff: preferredStaff || getActorById('tech-3f-blood') || getActorById('path-3f-lab') || findHospitalNurseForErrand(),
+            pickup: { x: 101.0, y: 7.72, z: -83.0, yaw: Math.PI, label: '3F Blood Bank Vault' },
+            spawn: { x: 93.0, y: 7.72, z: -75.5 },
+            carryProp: 'bloodPack',
+            itemLabel: 'Type O-Neg Crossmatched Blood Pack',
+            reward: 105,
+          };
+        } else if (kind === 'sterile') {
+          cfg = {
+            staff: preferredStaff || getActorById('cssd-tech-yuna') || getActorById('nurse-4f-scrub') || findHospitalNurseForErrand(),
+            pickup: { x: 101.2, y: 11.52, z: -85.2, yaw: Math.PI, label: '4F CSSD Sterile Core Lift' },
+            spawn: { x: 93.0, y: 11.52, z: -75.5 },
+            carryProp: 'sterileTray',
+            itemLabel: 'Autoclaved 4F Surgical Instrument Tray',
+            reward: 110,
+          };
+        } else {
+          cfg = {
+            staff: preferredStaff || getActorById('cafeteria-chef-jun') || findHospitalNurseForErrand(),
+            pickup: { x: 93.5, y: -3.8, z: -86.6, yaw: Math.PI, label: 'B1 Hospital Dietary Kitchen' },
+            spawn: { x: 88.0, y: -3.8, z: -79.0 },
+            carryProp: 'mealTray',
+            itemLabel: 'Inpatient Dietary Meal Tray',
+            reward: 90,
+          };
+        }
+        const courier = cfg.staff;
+        if (!courier) {
+          g.toast('Hospital courier staff busy right now — try again shortly.');
+          return null;
+        }
+        const nPos = courier.mesh.root.position;
+        if (Math.abs(nPos.y - cfg.pickup.y) > 1.5 || Math.hypot(nPos.x - cfg.pickup.x, nPos.z - cfg.pickup.z) > 45) {
+          nPos.set(cfg.spawn.x, cfg.spawn.y, cfg.spawn.z);
+          courier.homeY = cfg.pickup.y;
+        }
+        courier.isTalking = false;
+        courier.carriedItem = null;
+        if (courier.mesh) courier.mesh.carriedItem = null;
+        setActorPropVisible(courier, 'chart');
+        courier.summon = {
+          active: true,
+          targetX: cfg.pickup.x,
+          targetY: cfg.pickup.y,
+          targetZ: cfg.pickup.z,
+          waypoints: null,
+          wpIdx: 0,
+          pose: 'work_operate',
+          holdProp: 'chart',
+          carryProp: null,
+          pickupWait: 0.9,
+          follow: false,
+          timer: 34,
+          arrived: false,
+          firedArrive: false,
+          faceYaw: cfg.pickup.yaw,
+          nextLeg: {
+            carryProp: cfg.carryProp,
+            itemLabel: cfg.itemLabel,
+            pickupLabel: cfg.pickup.label,
+            isGloves: false,
+            reward: cfg.reward,
+          },
+        };
+        g.toast(courier.name + ' is collecting ' + cfg.itemLabel + ' at ' + cfg.pickup.label + '!');
+        return courier;
       }
 
       // ---- CHAUFFEUR DRIVE & CAR PASSENGERS ----
@@ -5671,6 +7446,10 @@
         for (let di = 0; di < activeDiningGroup.length; di++) {
           const dm = activeDiningGroup[di];
           if (!dm) continue;
+          if (dm.mesh) {
+            dm.mesh.carryingFood = false;
+            dm.mesh.mealMode = 'meal';
+          }
           setActorPropVisible(dm, null);
           if (dm.wasInPose) {
             resetNpcToUpright(dm, false);
@@ -5698,7 +7477,7 @@
         activeDiningGroup = [];
       }
 
-      function seatMemberAtChair(act, seat, instantSit) {
+      function seatMemberAtChair(act, seat, instantSit, foodSpec) {
         if (!act || !seat) return;
         const nPos = act.mesh.root.position;
         const diffFloor = Math.abs(nPos.y - seat.y) > 1.3;
@@ -5709,8 +7488,19 @@
           nPos.set(sx, seat.y, sz);
           act.homeY = seat.y;
         }
+        const guestMeal = foodSpec || g.carriedFood || {
+          mode: 'meal',
+          plateHex: 0xd97706,
+          soupHex: 0xb45309,
+          drinkHex: 0x0ea5e9,
+        };
         act.isTalking = false;
-        setActorPropVisible(act, 'teacup');
+        act.mesh.carryingFood = true;
+        act.mesh.mealMode = guestMeal.mode || 'meal';
+        if (typeof act.mesh.setMealAppearance === 'function') {
+          act.mesh.setMealAppearance(guestMeal);
+        }
+        setActorPropVisible(act, 'mealTray');
         if (instantSit) {
           nPos.set(seat.x, seat.y, seat.z);
           act.mesh.root.rotation.y = seat.yaw || 0;
@@ -5720,8 +7510,8 @@
           targetX: seat.x,
           targetY: seat.y,
           targetZ: seat.z,
-          pose: 'eat',
-          holdProp: 'teacup',
+          pose: 'eat_meal',
+          holdProp: 'eat_meal',
           follow: false,
           timer: 180,
           arrived: Boolean(instantSit),
@@ -5735,10 +7525,37 @@
         };
       }
 
+      function resolveDiningSeats(targetSpot, activeAct) {
+        let seatsList =
+          (targetSpot && targetSpot.seats) ||
+          (activeAct && activeAct.seats) ||
+          (activeAct && activeAct.partnerAnchor ? [activeAct.partnerAnchor] : null);
+        if (!seatsList || !seatsList.length) {
+          const baseEat = targetSpot && Array.isArray(targetSpot.actions)
+            ? targetSpot.actions.find(function (a) { return a && (a.pose === 'eat' || a.pose === 'sit') && a.anchor; })
+            : null;
+          if (baseEat && baseEat.anchor) {
+            if (Array.isArray(baseEat.anchor.seats) && baseEat.anchor.seats.length) {
+              seatsList = baseEat.anchor.seats;
+            } else {
+              const a = baseEat.anchor;
+              const yaw = a.yaw || 0;
+              const oppYaw = yaw + Math.PI;
+              const offX = Math.sin(yaw) * 1.15;
+              const offZ = Math.cos(yaw) * 1.15;
+              seatsList = [
+                { x: a.x, y: a.y, z: a.z, yaw: yaw, rigOffsetY: a.rigOffsetY },
+                { x: a.x + offX, y: a.y, z: a.z + offZ, yaw: oppYaw, rigOffsetY: a.rigOffsetY },
+              ];
+            }
+          }
+        }
+        return seatsList;
+      }
+
       function getAvailableDiningSeats(seatsList) {
         if (!Array.isArray(seatsList) || !seatsList.length) return [];
         const pPos = playerCtrl.actor.root.position;
-        // Identify which chair the player is sitting in (nearest chair within 1.1m, else index 0)
         let playerSeatIdx = 0;
         let bestP = Infinity;
         for (let si = 0; si < seatsList.length; si++) {
@@ -5761,30 +7578,47 @@
         return avail;
       }
 
-      function callGroupToMeal(spot, action) {
-        const activeAct = interactMgr ? interactMgr.getActiveActivity() : null;
+      function ensurePlayerSeatedForDining(targetSpot) {
+        const cur = interactMgr ? interactMgr.getActiveActivity() : null;
+        if (cur && (cur.pose === 'eat' || cur.pose === 'eat_meal')) return true;
+        if (!targetSpot || !Array.isArray(targetSpot.actions) || !interactMgr) return false;
+        const eatMealAct = targetSpot.actions.find(function (a) { return a && a.pose === 'eat_meal'; });
+        const eatBase = targetSpot.actions.find(function (a) { return a && (a.pose === 'eat' || a.pose === 'sit') && a.anchor; });
+        if (eatMealAct) {
+          interactMgr.runAction(eatMealAct);
+          return true;
+        }
+        if (g.carriedFood && eatBase && typeof interactMgr.sitAndEatNearestTable === 'function') {
+          interactMgr.sitAndEatNearestTable({ game: g, playerCtrl: playerCtrl, toast: g.toast });
+          return true;
+        }
+        if (eatBase) {
+          interactMgr.runAction(eatBase);
+          return true;
+        }
+        return false;
+      }
+
+      function isDiningMedicalPeer(a) {
+        return a && (a.role === 'nurse' || a.role === 'doctor' || a.role === 'er_doctor' || a.role === 'surgeon' || a.role === 'intern' || a.actorCategory === 'medical') && a.id.indexOf('patient') !== 0;
+      }
+
+      function callGroupToMeal(spot, action, filterMode) {
+        let activeAct = interactMgr ? interactMgr.getActiveActivity() : null;
         let targetSpot = spot;
         if (!targetSpot && action && action.spotId && castle && castle.spots) {
           targetSpot = castle.spots[action.spotId];
         }
-        const seatsList =
-          (targetSpot && targetSpot.seats) ||
-          (activeAct && activeAct.seats) ||
-          (activeAct && activeAct.partnerAnchor ? [activeAct.partnerAnchor] : null);
+        if (!targetSpot && activeAct && activeAct.spotId && castle && castle.spots) {
+          targetSpot = castle.spots[activeAct.spotId];
+        }
+        ensurePlayerSeatedForDining(targetSpot);
+        activeAct = interactMgr ? interactMgr.getActiveActivity() : null;
+        const seatsList = resolveDiningSeats(targetSpot, activeAct);
 
         if (!seatsList || !seatsList.length) {
           g.toast('No dining chairs found nearby!');
           return;
-        }
-
-        // Seat the player in seat[0] first if not already seated eating
-        if (!activeAct || activeAct.pose !== 'eat') {
-          const eatAction = targetSpot && Array.isArray(targetSpot.actions)
-            ? targetSpot.actions.find(function (a) { return a.pose === 'eat'; })
-            : null;
-          if (eatAction && interactMgr) {
-            interactMgr.runAction(eatAction);
-          }
         }
 
         releaseDiningGroup();
@@ -5795,20 +7629,26 @@
         }
 
         const pPos = playerCtrl.actor.root.position;
+        const fMode = filterMode || (action && action.filterMode) || 'all';
         const pool = actors
           .filter(function (a) {
-            return a.ageGroup !== 'toddler' && !a.isTalking &&
-              (a.actorCategory === 'friend' || a.actorCategory === 'citizen' || a.actorCategory === 'staff');
+            if (a.ageGroup === 'toddler' || a.isTalking) return false;
+            if (a.id && a.id.indexOf('patient') === 0) return false;
+            if (fMode === 'medical') return isDiningMedicalPeer(a);
+            if (fMode === 'friends') return a.actorCategory === 'friend' || a.isRoyalFamily || a.isCompanion;
+            return a.actorCategory === 'friend' || a.actorCategory === 'medical' || a.actorCategory === 'citizen' || a.actorCategory === 'staff';
           })
           .sort(function (a, b) {
             const aComp = a.isCompanion ? -80 : 0;
             const bComp = b.isCompanion ? -80 : 0;
-            const aFriend = a.actorCategory === 'friend' ? -30 : 0;
-            const bFriend = b.actorCategory === 'friend' ? -30 : 0;
+            const aMed = isDiningMedicalPeer(a) ? -36 : 0;
+            const bMed = isDiningMedicalPeer(b) ? -36 : 0;
+            const aFriend = a.actorCategory === 'friend' ? -34 : 0;
+            const bFriend = b.actorCategory === 'friend' ? -34 : 0;
             const aFloor = Math.abs((a.homeY || 0) - pPos.y) < 1.5 ? 0 : 18;
             const bFloor = Math.abs((b.homeY || 0) - pPos.y) < 1.5 ? 0 : 18;
-            const da = Math.hypot(a.mesh.root.position.x - pPos.x, a.mesh.root.position.z - pPos.z) + aComp + aFriend + aFloor;
-            const db = Math.hypot(b.mesh.root.position.x - pPos.x, b.mesh.root.position.z - pPos.z) + bComp + bFriend + bFloor;
+            const da = Math.hypot(a.mesh.root.position.x - pPos.x, a.mesh.root.position.z - pPos.z) + aComp + aMed + aFriend + aFloor;
+            const db = Math.hypot(b.mesh.root.position.x - pPos.x, b.mesh.root.position.z - pPos.z) + bComp + bMed + bFriend + bFloor;
             return da - db;
           });
 
@@ -5823,14 +7663,15 @@
         }
 
         if (window.CrownNeeds) window.CrownNeeds.applyBoost({ fun: 16, composure: 10 });
-        g.toast('Called to meal: ' + names.join(', ') + ' — everyone is heading to their own chair!');
+        g.toast(names.length ? ('Eating together with: ' + names.join(', ') + '!') : 'No nearby guests free right now.');
       }
 
-      function openDiningPartnerSheet() {
+      function openDiningPartnerSheet(optSpot) {
         const activeAct = interactMgr ? interactMgr.getActiveActivity() : null;
-        const seatsList = (activeAct && activeAct.seats) || (activeAct && activeAct.partnerAnchor ? [activeAct.partnerAnchor] : null);
-        if (!activeAct || !seatsList || !seatsList.length) {
-          g.toast('Sit at any dining table, bistro, or breakfast bar first!');
+        const targetSpot = optSpot || (activeAct && activeAct.spotId && castle && castle.spots ? castle.spots[activeAct.spotId] : null);
+        const seatsList = resolveDiningSeats(targetSpot, activeAct);
+        if (!seatsList || !seatsList.length) {
+          g.toast('Walk to any dining table, café, or breakfast bar first!');
           return;
         }
         const availSeats = getAvailableDiningSeats(seatsList);
@@ -5839,39 +7680,72 @@
           return;
         }
 
-        actionTitle.innerHTML = '<span class="s4-plumbob"></span>Call to Meal · Invite Guests';
+        actionTitle.innerHTML = '<span class="s4-plumbob"></span>Eat With Friends, Nurses & Doctors';
         actionList.innerHTML = '';
 
-        const callAllBtn = document.createElement('button');
-        callAllBtn.type = 'button';
-        callAllBtn.className = 'world-action-item s4-card s4-cat-meal';
-        callAllBtn.innerHTML =
-          '<strong>Call Household & Friends to Meal (' + availSeats.length + ' Open Chairs)</strong>' +
-          '<span>Fills every open seat automatically — zero chair stacking!</span>';
-        callAllBtn.addEventListener('click', function () {
-          closeActionSheet();
-          callGroupToMeal(null, null);
-        });
-        actionList.appendChild(callAllBtn);
+        const quickGroups = [
+          {
+            label: 'Eat With Friends, Nurses & Doctors (' + availSeats.length + ' Open Chairs)',
+            hint: 'Seats nearby friends, nurses, doctors & family together with real food trays!',
+            mode: 'all',
+            cls: 'world-action-item s4-card s4-cat-meal',
+          },
+          {
+            label: 'Invite Fellow Nurses & Doctors to Eat Together',
+            hint: 'Calls Nurses & Hospital Doctors to dine beside you in their own chairs',
+            mode: 'medical',
+            cls: 'world-action-item s4-card s4-cat-friendly',
+          },
+          {
+            label: 'Invite Closest Friends to Eat Together',
+            hint: 'Calls your closest friends & royal family to sit and dine together',
+            mode: 'friends',
+            cls: 'world-action-item s4-card s4-cat-friendly',
+          },
+        ];
 
-        const pool = actors.filter(function (a) {
-          return a.ageGroup !== 'toddler' &&
-            activeDiningGroup.indexOf(a) === -1 &&
-            (a.actorCategory === 'friend' || a.actorCategory === 'staff' || a.actorCategory === 'citizen');
-        }).slice(0, 14);
+        quickGroups.forEach(function (qg) {
+          const qBtn = document.createElement('button');
+          qBtn.type = 'button';
+          qBtn.className = qg.cls;
+          qBtn.innerHTML = '<strong>' + qg.label + '</strong><span>' + qg.hint + '</span>';
+          qBtn.addEventListener('click', function () {
+            closeActionSheet();
+            callGroupToMeal(targetSpot, null, qg.mode);
+          });
+          actionList.appendChild(qBtn);
+        });
+
+        const pool = actors
+          .filter(function (a) {
+            return a.ageGroup !== 'toddler' &&
+              (!a.id || a.id.indexOf('patient') !== 0) &&
+              activeDiningGroup.indexOf(a) === -1 &&
+              (a.actorCategory === 'friend' || a.actorCategory === 'medical' || a.actorCategory === 'staff' || a.actorCategory === 'citizen');
+          })
+          .sort(function (a, b) {
+            const aPri = isDiningMedicalPeer(a) ? 0 : (a.actorCategory === 'friend' ? 1 : 2);
+            const bPri = isDiningMedicalPeer(b) ? 0 : (b.actorCategory === 'friend' ? 1 : 2);
+            return aPri - bPri;
+          })
+          .slice(0, 18);
 
         pool.forEach(function (act) {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'world-action-item s4-card s4-cat-friendly';
+          const tag = act.role === 'nurse'
+            ? 'Fellow Nurse'
+            : (isDiningMedicalPeer(act) ? 'Doctor' : (act.actorCategory === 'friend' ? 'Friend' : 'Citizen'));
           const tEl = document.createElement('strong');
-          tEl.textContent = 'Invite ' + act.name + ' to Their Own Chair';
+          tEl.textContent = 'Eat With ' + act.name + ' (' + tag + ')';
           const hEl = document.createElement('span');
-          hEl.textContent = (act.roleLabel || 'Guest') + ' · Takes open seat #' + (activeDiningGroup.length + 2);
+          hEl.textContent = (act.roleLabel || tag) + ' · Sits beside you with a real food tray';
           btn.appendChild(tEl);
           btn.appendChild(hEl);
           btn.addEventListener('click', function () {
             closeActionSheet();
+            ensurePlayerSeatedForDining(targetSpot);
             const openNow = getAvailableDiningSeats(seatsList);
             if (!openNow.length) {
               g.toast('All chairs are taken!');
@@ -5881,7 +7755,7 @@
             activeDiningGroup.push(act);
             seatMemberAtChair(act, openNow[0], true);
             if (window.CrownNeeds) window.CrownNeeds.applyBoost({ fun: 14, composure: 8 });
-            g.toast(act.name + ' sat down in their own chair to dine with you! (+14 Fun)');
+            g.toast(act.name + ' sat down with a real food tray to dine with you! (+14 Fun)');
           });
           actionList.appendChild(btn);
         });
@@ -6522,22 +8396,122 @@
         { id: 'village_cottage', title: 'Charming Village Hearth Cottage', subtitle: 'West Courtyard Quarter · Rustic Hearth & Cozy Study', price: 420, x: -50.8, y: 0.08, z: 9.0, yaw: Math.PI * 0.5 },
       ];
 
+      const LOT_TRAIT_OPTIONS = ['Royal Castle', 'Peasant Home', 'Artisan Atelier', 'Wellness Sanctuary'];
+
+      function computeDailyEstateBill() {
+        const owned = Array.isArray(g.ownedProperties) && g.ownedProperties.length ? g.ownedProperties : ['palace'];
+        const traitsMap = g.propertyTraits || { palace: 'Royal Castle' };
+        let total = 25 + owned.length * 18;
+        owned.forEach(function (pid) {
+          const lt = traitsMap[pid] || 'Royal Castle';
+          if (lt === 'Royal Castle') total += 20;
+          else if (lt === 'Peasant Home') total = Math.max(10, total - 10);
+          else if (lt === 'Artisan Atelier') total += 6;
+          else if (lt === 'Wellness Sanctuary') total += 10;
+        });
+        return Math.max(15, Math.round(total));
+      }
+
+      function openBillsLedger() {
+        if (!g.bills || typeof g.bills !== 'object') {
+          g.bills = { dailyBill: 0, debtBalance: 0, lastBillDay: (g.world && g.world.day) || 1 };
+        }
+        const dailyEstimate = computeDailyEstateBill();
+        const due = Math.max(0, Math.round(g.bills.debtBalance || 0));
+        actionTitle.textContent = 'Household Bills & Estate Debt Ledger';
+        actionList.innerHTML = '';
+
+        const summaryCard = document.createElement('div');
+        summaryCard.className = 'world-action-item';
+        summaryCard.style.cursor = 'default';
+        summaryCard.innerHTML =
+          '<strong>Balance Due: ₡' + due + ' Crowns</strong>' +
+          '<span>Daily Estate & Utility Upkeep: ₡' + dailyEstimate + ' / day · Owned Properties: ' +
+          ((g.ownedProperties && g.ownedProperties.length) || 1) + '</span>';
+        actionList.appendChild(summaryCard);
+
+        const payAllBtn = document.createElement('button');
+        payAllBtn.type = 'button';
+        payAllBtn.className = 'world-action-item s4-card s4-cat-activity';
+        payAllBtn.innerHTML =
+          '<strong>' + (due > 0 ? ('Pay Full Household Bill (₡' + due + ')') : 'Account Clear — No Bills Due') + '</strong>' +
+          '<span>Clears estate debt & restores +12 Poise (+3 Clout)</span>';
+        payAllBtn.addEventListener('click', function () {
+          if (due <= 0) return g.toast('All estate & utility bills are already paid!');
+          if ((g.money || 0) < due) return g.toast('Need ₡' + due + ' Crowns to pay bills in full.');
+          g.money -= due;
+          g.bills.debtBalance = 0;
+          if (window.CrownNeeds) window.CrownNeeds.applyBoost({ composure: 12 });
+          if (g.reputation) g.reputation.clout = Math.min(100, (g.reputation.clout || 50) + 3);
+          if (window.CrownSave) window.CrownSave.save(true);
+          syncHud(playerCtrl.actor.root.position);
+          g.toast('Settled ₡' + due + ' Household Bills! (+12 Poise, +3 Clout)');
+          openBillsLedger();
+        });
+        actionList.appendChild(payAllBtn);
+
+        if (due > 25) {
+          const partAmt = Math.min(due, Math.max(25, Math.floor(due * 0.5)));
+          const partBtn = document.createElement('button');
+          partBtn.type = 'button';
+          partBtn.className = 'world-action-item';
+          partBtn.innerHTML =
+            '<strong>Make Partial Payment (₡' + partAmt + ')</strong>' +
+            '<span>Reduces overdue balance to ₡' + (due - partAmt) + '</span>';
+          partBtn.addEventListener('click', function () {
+            if ((g.money || 0) < partAmt) return g.toast('Need ₡' + partAmt + ' Crowns.');
+            g.money -= partAmt;
+            g.bills.debtBalance = Math.max(0, due - partAmt);
+            if (window.CrownSave) window.CrownSave.save(true);
+            syncHud(playerCtrl.actor.root.position);
+            g.toast('Paid ₡' + partAmt + ' toward Household Bills!');
+            openBillsLedger();
+          });
+          actionList.appendChild(partBtn);
+        }
+
+        const taxBtn = document.createElement('button');
+        taxBtn.type = 'button';
+        taxBtn.className = 'world-action-item s4-card s4-cat-friendly';
+        taxBtn.innerHTML =
+          '<strong>Collect Crown Treasury Tithe (+₡110)</strong>' +
+          '<span>Benevolent reduces Scandal; Iron-Fisted raises extra taxes</span>';
+        taxBtn.addEventListener('click', function () {
+          const isIron = g.reputation && g.reputation.ruleStyle === 'iron-fisted';
+          const grant = isIron ? 175 : 110;
+          g.money = (g.money || 0) + grant;
+          if (g.reputation) {
+            if (isIron) g.reputation.scandal = Math.min(100, (g.reputation.scandal || 0) + 5);
+            else g.reputation.clout = Math.min(100, (g.reputation.clout || 50) + 3);
+          }
+          if (window.CrownSave) window.CrownSave.save(true);
+          syncHud(playerCtrl.actor.root.position);
+          g.toast('Treasury Tithe collected: +₡' + grant + (isIron ? ' (+5 Scandal)' : ' (+3 Clout)') + '!');
+          openBillsLedger();
+        });
+        actionList.appendChild(taxBtn);
+
+        actionOverlay.classList.add('open');
+      }
+
       function openRealEstateSheet() {
         if (!Array.isArray(g.ownedProperties)) g.ownedProperties = ['palace'];
         if (g.ownedProperties.indexOf('palace') === -1) g.ownedProperties.unshift('palace');
         if (!g.homePropertyId) g.homePropertyId = 'palace';
-        actionTitle.textContent = 'Royal Real Estate & Kingdom Homes';
+        if (!g.propertyTraits || typeof g.propertyTraits !== 'object') g.propertyTraits = { palace: 'Royal Castle' };
+        actionTitle.textContent = 'Royal Real Estate & Lot Traits';
         actionList.innerHTML = '';
         REAL_ESTATE_CATALOG.forEach(function (prop) {
           const isOwned = g.ownedProperties.indexOf(prop.id) !== -1;
           const isPrimary = g.homePropertyId === prop.id;
+          const curTrait = g.propertyTraits[prop.id] || (prop.id === 'palace' ? 'Royal Castle' : 'Peasant Home');
           const card = document.createElement('div');
           card.className = 'world-action-item';
           card.style.cursor = 'default';
           const titleEl = document.createElement('strong');
           titleEl.textContent = prop.title + (isPrimary ? ' [Primary Home]' : isOwned ? ' [Owned]' : ' · ₡' + prop.price);
           const subEl = document.createElement('span');
-          subEl.textContent = prop.subtitle;
+          subEl.textContent = prop.subtitle + (isOwned ? (' · Lot Trait: ' + curTrait) : '');
           card.appendChild(titleEl);
           card.appendChild(subEl);
 
@@ -6559,6 +8533,7 @@
               g.money -= prop.price;
               g.ownedProperties.push(prop.id);
               g.homePropertyId = prop.id;
+              if (!g.propertyTraits[prop.id]) g.propertyTraits[prop.id] = 'Peasant Home';
               if (g.reputation) g.reputation.clout = Math.min(100, (g.reputation.clout || 50) + 6);
               if (!Array.isArray(g.gossipLog)) g.gossipLog = [];
               g.gossipLog.unshift({
@@ -6571,18 +8546,32 @@
               openRealEstateSheet();
             });
             btnRow.appendChild(buyBtn);
-          } else if (!isPrimary) {
-            const homeBtn = document.createElement('button');
-            homeBtn.type = 'button';
-            homeBtn.className = 'world-dir-tab';
-            homeBtn.textContent = 'Set as Primary Home';
-            homeBtn.addEventListener('click', function () {
-              g.homePropertyId = prop.id;
+          } else {
+            if (!isPrimary) {
+              const homeBtn = document.createElement('button');
+              homeBtn.type = 'button';
+              homeBtn.className = 'world-dir-tab';
+              homeBtn.textContent = 'Set as Primary Home';
+              homeBtn.addEventListener('click', function () {
+                g.homePropertyId = prop.id;
+                if (window.CrownSave) window.CrownSave.save(true);
+                g.toast(prop.title + ' set as your Primary Residence!');
+                openRealEstateSheet();
+              });
+              btnRow.appendChild(homeBtn);
+            }
+            const traitBtn = document.createElement('button');
+            traitBtn.type = 'button';
+            traitBtn.className = 'world-dir-tab';
+            traitBtn.textContent = 'Lot Trait: ' + curTrait;
+            traitBtn.addEventListener('click', function () {
+              const nextTrait = LOT_TRAIT_OPTIONS[(LOT_TRAIT_OPTIONS.indexOf(curTrait) + 1) % LOT_TRAIT_OPTIONS.length];
+              g.propertyTraits[prop.id] = nextTrait;
               if (window.CrownSave) window.CrownSave.save(true);
-              g.toast(prop.title + ' set as your Primary Residence!');
+              g.toast(prop.title + ' Lot Trait set to ' + nextTrait + '!');
               openRealEstateSheet();
             });
-            btnRow.appendChild(homeBtn);
+            btnRow.appendChild(traitBtn);
           }
 
           const visitBtn = document.createElement('button');
@@ -6607,151 +8596,431 @@
       }
 
       let activeVenueEvent = null;
-      const ROYAL_EVENTS_CATALOG = [
-        {
-          id: 'yacht_gala', title: 'Riviera Superyacht Champagne & Helipad Gala', cost: 240,
-          eventKind: 'yacht',
-          venue: '39m Riviera Royal Superyacht (Aft Pool & Crystal Bar)', x: 18.0, y: 1.52, z: 76.0, yaw: Math.PI * 0.5,
-          clout: 14, scandal: 2, fun: 44, hunger: 26, composure: 24,
-          headline: 'Champagne crystal bars & infinity pool soirees aboard the 39m Royal Superyacht lit up Riviera Bay!',
-        },
-        {
-          id: 'jet_island_gala', title: 'Private Jet VIP & Île d’Or Sunset Gala', cost: 280,
-          eventKind: 'beach',
-          venue: 'Île d’Or Private Island Sunset Pergola', x: 62.0, y: 0.37, z: 147.0, yaw: Math.PI,
-          clout: 15, scandal: 1, fun: 42, hunger: 24, composure: 26,
-          headline: 'Over a dozen royals arrived by Private Jet for a private lagoon soirée on Île d’Or!',
-        },
-        {
-          id: 'state_dinner', title: 'Royal State Dinner Banquet', cost: 120,
-          eventKind: 'dinner',
-          venue: 'West Royal Dining Salon (1F)', x: -13.0, y: 0.65, z: -24.5, yaw: Math.PI,
-          clout: 5, scandal: 0, fun: 28, hunger: 35, composure: 16,
-          headline: 'Candlelit State Dinner dazzled courtiers inside the Royal Dining Salon!',
-        },
-        {
-          id: 'birthday_party', title: 'Princess Birthday Soirée', cost: 150,
-          eventKind: 'party',
-          venue: 'Hall of Mirrors Crystal Ballroom', x: 0, y: 0.65, z: -23.0, yaw: Math.PI,
-          clout: 7, scandal: 1, fun: 36, hunger: 20, composure: 20,
-          headline: 'Champagne towers & birthday toasts echoed beneath the Hall of Mirrors!',
-        },
-        {
-          id: 'grand_ball', title: 'Golden Chandelier Grand Royal Ball', cost: 220,
-          eventKind: 'ball',
-          venue: 'Grand Royal Ballroom (1F East)', x: 15.0, y: 0.65, z: -31.0, yaw: Math.PI,
-          clout: 10, scandal: 0, fun: 40, hunger: 18, composure: 28,
-          headline: 'Silk ballgowns & waltzes captivated high society at the Grand Royal Ball!',
-        },
-        {
-          id: 'royal_wedding', title: 'Royal Wedding & Coronation Celebration', cost: 350,
-          eventKind: 'ball',
-          venue: 'Grand Ballroom Thrones (1F)', x: 15.0, y: 0.65, z: -30.5, yaw: Math.PI,
-          clout: 15, scandal: 0, fun: 45, hunger: 25, composure: 32,
-          headline: 'Bells rang across the Kingdom as guests celebrated a glittering Royal Wedding Gala!',
-        },
-        {
-          id: 'family_gathering', title: 'Private Royal Family Tea Gathering', cost: 60,
-          eventKind: 'dinner',
-          venue: 'Private Family Sitting Room (1F)', x: 16.0, y: 0.65, z: -22.5, yaw: Math.PI,
-          clout: 4, scandal: -2, fun: 24, hunger: 22, composure: 18,
-          headline: 'Warm laughter & pastries united the Royal Family in their private sitting room.',
-        },
-        {
-          id: 'charity_gala', title: 'Kingdom Hearts & Charity Gala', cost: 140,
-          eventKind: 'party',
-          venue: 'Kingdom Community Centre', x: 173.5, y: 0.12, z: 32.0, yaw: Math.PI,
-          clout: 12, scandal: -4, fun: 26, hunger: 15, composure: 22,
-          headline: 'Generous Kingdom Charity Gala raised Crowns for citizens across Riviera Town!',
-        },
-        {
-          id: 'university_convocation', title: 'Royal University Honors Convocation & Lecture', cost: 130,
-          eventKind: 'library',
-          venue: 'Crown University Quad & Cathedral Library', x: 106.5, y: 0.08, z: 24.4, yaw: 0,
-          clout: 11, scandal: 0, fun: 32, hunger: 16, composure: 30,
-          headline: 'The Royal Family, faculty & honors students packed Crown University’s Cherry Blossom Quad for Convocation!',
-        },
-        {
-          id: 'beach_party', title: 'Riviera Waterfront Sunset Party', cost: 160,
-          eventKind: 'beach',
-          venue: 'Paloma Beach Club & Shore', x: -35.5, y: 0.21, z: 54.4, yaw: 0,
-          clout: 8, scandal: 2, fun: 38, hunger: 20, composure: 14,
-          headline: 'Music & golden sunset lanterns illuminated Paloma Beach Club for a royal party!',
-        },
-        {
-          id: 'mall_gala', title: 'Galerie Royale VIP Shopping & 4F Cinema Night', cost: 150,
-          eventKind: 'mall',
-          venue: 'Galerie Royale Grand Shopping Mall (1F Atrium)', x: 108.6, y: 0.14, z: 40.8, yaw: Math.PI,
-          clout: 11, scandal: 0, fun: 40, hunger: 24, composure: 22,
-          headline: 'Royals and Riviera socialites filled all four storeys of Galerie Royale for luxury shopping, boba & a 4F premiere!',
-        },
-      ];
+      function updateEventHud() {
+        if (!activeVenueEvent || !activeVenueEvent.goals) {
+          eventHudEl.classList.remove('visible');
+          return;
+        }
+        eventHudEl.classList.add('visible');
+        eventTitleEl.textContent = activeVenueEvent.title || 'Royal Social Event';
+        const rem = Math.max(0, Math.ceil((activeVenueEvent.expiresAt || 0) - performance.now() * 0.001));
+        const mins = Math.floor(rem / 60);
+        const secs = rem % 60;
+        eventTimerEl.textContent = mins + ':' + (secs < 10 ? '0' : '') + secs;
+        eventGoalsEl.innerHTML = '';
+        let completedCount = 0;
+        activeVenueEvent.goals.forEach(function (gl) {
+          const isDone = gl.count >= gl.target;
+          if (isDone) completedCount += 1;
+          const row = document.createElement('div');
+          row.className = 'world-event-goal' + (isDone ? ' done' : '');
+          row.textContent = (isDone ? '✓ ' : '○ ') + gl.label + ' (' + Math.min(gl.count, gl.target) + '/' + gl.target + ')';
+          eventGoalsEl.appendChild(row);
+        });
+        const totalGoals = Math.max(1, activeVenueEvent.goals.length);
+        const medal = completedCount >= totalGoals ? 'Gold Medal' : completedCount >= Math.max(2, totalGoals - 1) ? 'Silver Medal' : completedCount >= 1 ? 'Bronze Medal' : 'No Medal Yet';
+        eventMedalEl.textContent = 'Tier: ' + medal + (activeVenueEvent.goldAwarded ? ' ★' : '');
+
+        // Live One-Tap Party Activity Buttons
+        eventQuickRowEl.innerHTML = '';
+        if (eventMgr && eventMgr.getActiveRig && eventMgr.getActiveRig()) {
+          const rigNow = eventMgr.getActiveRig();
+          const quickList = [];
+          if (rigNow.eventType && rigNow.eventType.hasWeddingArch) {
+            quickList.push({ kind: 'vows', label: 'Vows & Kiss' });
+          }
+          if (rigNow.eventType && rigNow.eventType.isSleepover) {
+            quickList.push({ kind: 'pajamas', label: 'Pajamas' });
+            quickList.push({ kind: 'pillow_fight', label: 'Pillow Fight' });
+          }
+          quickList.push(
+            { kind: 'cake', label: rigNow.cakeCut ? 'Cake Slice' : 'Cut Cake' },
+            { kind: 'drink', label: 'Toast Drink' },
+            { kind: 'gift', label: 'Gifts (' + rigNow.giftQueue.length + ')' },
+            { kind: 'dance', label: 'Dance All' }
+          );
+          quickList.forEach(function (qb) {
+            const btnQ = document.createElement('button');
+            btnQ.type = 'button';
+            btnQ.className = 'world-event-quick-btn';
+            btnQ.textContent = qb.label;
+            btnQ.addEventListener('click', function () {
+              eventMgr.triggerQuickGroupAction(qb.kind);
+              updateEventHud();
+            });
+            eventQuickRowEl.appendChild(btnQ);
+          });
+        }
+      }
+
+      function concludeGoalTrackedEvent(manual) {
+        if (!activeVenueEvent) return;
+        const ev = activeVenueEvent;
+        let doneGoals = 0;
+        (ev.goals || []).forEach(function (gl) {
+          if (gl.count >= gl.target) doneGoals += 1;
+        });
+        activeVenueEvent = null;
+        if (eventMgr) eventMgr.clearVenueProps();
+        if (playerCtrl && typeof playerCtrl.setPajamasPreferred === 'function') {
+          playerCtrl.setPajamasPreferred(false);
+        }
+        if (playerCtrl && typeof playerCtrl.setCarriedItem === 'function') {
+          const ciNow = playerCtrl.getCarriedItem();
+          if (ciNow && /champagneFlute|cocktailGlass|cakePlate|pillow|cocoaMug|giftBox/.test(ciNow.prop || '')) {
+            playerCtrl.setCarriedItem(null);
+          }
+        }
+        actors.forEach(function (a) {
+          a.pajamasPreferred = false;
+          a._pendingGiftDelivery = false;
+          if (a.mesh && typeof a.mesh.setPajamas === 'function') a.mesh.setPajamas(false);
+          if (/champagneFlute|cocktailGlass|cakePlate|pillow|cocoaMug|giftBox/.test(a.carriedItem || '')) {
+            a.carriedItem = null;
+            if (a.mesh) a.mesh.carriedItem = null;
+            setActorPropVisible(a, null);
+          }
+          a.venuePlan = null;
+        });
+        updateEventHud();
+        const totalGoals = Math.max(1, (ev.goals || []).length);
+        const medal = doneGoals >= totalGoals ? 'Gold' : doneGoals >= Math.max(2, totalGoals - 1) ? 'Silver' : doneGoals >= 1 ? 'Bronze' : 'Participation';
+        if (!ev.goldAwarded) {
+          const bonusCrowns = doneGoals >= totalGoals ? 350 : doneGoals >= Math.max(2, totalGoals - 1) ? 180 : doneGoals >= 1 ? 90 : 30;
+          const bonusClout = doneGoals >= totalGoals ? 14 : doneGoals >= Math.max(2, totalGoals - 1) ? 7 : doneGoals >= 1 ? 3 : 0;
+          g.money = (g.money || 0) + bonusCrowns;
+          if (g.reputation && bonusClout > 0) {
+            g.reputation.clout = Math.min(100, (g.reputation.clout || 50) + bonusClout);
+          }
+          if (window.CrownSave) window.CrownSave.save(true);
+          syncHud(playerCtrl.actor.root.position);
+          g.toast((manual ? 'Concluded ' : 'Completed ') + (ev.title || 'Event') + ': ' + medal + ' Medal! (+₡' + bonusCrowns + (bonusClout ? ', +' + bonusClout + ' Clout' : '') + ')');
+        } else {
+          syncHud(playerCtrl.actor.root.position);
+          g.toast('Ended ' + (ev.title || 'Event') + ' — Gold Medal Rewards already banked!');
+        }
+      }
+
+      function recordEventGoal(goalKey, inc) {
+        if (!activeVenueEvent || !Array.isArray(activeVenueEvent.goals)) return;
+        let changed = false;
+        let allDone = true;
+        activeVenueEvent.goals.forEach(function (gl) {
+          if (gl.key === goalKey && gl.count < gl.target) {
+            gl.count = Math.min(gl.target, gl.count + (inc || 1));
+            changed = true;
+          }
+          if (gl.count < gl.target) allDone = false;
+        });
+        if (changed) {
+          if (allDone && !activeVenueEvent.goldAwarded) {
+            activeVenueEvent.goldAwarded = true;
+            g.money = (g.money || 0) + 350;
+            if (g.reputation) g.reputation.clout = Math.min(100, (g.reputation.clout || 50) + 14);
+            if (window.CrownSave) window.CrownSave.save(true);
+            g.toast('Gold Medal Achieved! (+₡350 Crowns, +14 Clout) — Keep celebrating or tap Conclude!');
+          }
+          updateEventHud();
+        }
+      }
+
+      eventEndBtn.addEventListener('click', function () {
+        concludeGoalTrackedEvent(true);
+      });
+
+      const ROYAL_EVENTS_CATALOG = (window.CrownEvents && window.CrownEvents.EVENT_TYPES) || [];
+
+      function launchConfiguredEvent(ev, venue, guestsList, partnerActor) {
+        if ((g.money || 0) < ev.cost) {
+          return g.toast('Need ₡' + ev.cost + ' Crowns to host ' + ev.title + '.');
+        }
+        closeActionSheet();
+        g.money -= ev.cost;
+        g.world.hostedEventsCount = (g.world.hostedEventsCount || 0) + 1;
+        floorMode = 'auto';
+        btnFloorCutaway.textContent = 'Cutaway: Auto';
+        btnFloorCutaway.classList.remove('active');
+
+        const spawnX = venue.isYacht && castle.superyacht ? castle.superyacht.localToWorld(0.0, 1.94, -5.8).x : venue.x;
+        const spawnY = venue.isYacht && castle.superyacht ? castle.superyacht.localToWorld(0.0, 1.94, -5.8).y : venue.y;
+        const spawnZ = venue.isYacht && castle.superyacht ? castle.superyacht.localToWorld(0.0, 1.94, -5.8).z : venue.z;
+        const spawnYaw = venue.yaw || Math.PI;
+        playerCtrl.teleport(spawnX, spawnZ, spawnYaw, spawnY);
+        camCtrl.resetCamera(spawnYaw);
+
+        const resolvedKind = venue.isYacht ? 'yacht' : (venue.eventKindHint || ev.eventKind || 'party');
+        activeVenueEvent = {
+          id: ev.id,
+          title: ev.title,
+          kind: resolvedKind,
+          drinkKind: ev.drinkKind || 'champagne',
+          isSleepover: Boolean(ev.isSleepover),
+          x: spawnX,
+          y: spawnY,
+          z: spawnZ,
+          expiresAt: performance.now() * 0.001 + 300,
+          goldAwarded: false,
+          goals: (ev.goals || []).map(function (gl) {
+            return { key: gl.key, label: gl.label, count: 0, target: gl.target || 1 };
+          }),
+        };
+
+        const pickedGuests = Array.isArray(guestsList) && guestsList.length
+          ? guestsList
+          : actors.filter(function (a) {
+              return a.ageGroup !== 'toddler' && (a.actorCategory === 'friend' || a.actorCategory === 'citizen' || a.role === 'butler');
+            }).slice(0, 14);
+
+        if (eventMgr) {
+          eventMgr.spawnEventVenue({
+            eventType: ev,
+            venue: venue,
+            guests: pickedGuests,
+            partnerActor: partnerActor || null,
+          });
+        }
+        updateEventHud();
+
+        const giftStationTarget = eventMgr ? eventMgr.getStationTarget('gift') : null;
+        pickedGuests.forEach(function (guest, gi) {
+          guest.isCompanion = true;
+          guest.venuePlan = null;
+          guest.pajamasPreferred = false;
+          guest._giftDroppedThisEvent = null;
+          guest._pendingGiftDelivery = true;
+          guest.carriedItem = 'giftBox';
+          if (guest.mesh) {
+            guest.mesh.carriedItem = 'giftBox';
+            if (typeof guest.mesh.setPajamas === 'function') guest.mesh.setPajamas(false);
+          }
+          summonActorToPlayer(guest, {
+            follow: true,
+            announce: false,
+            holdProp: 'giftBox',
+            pose: 'converse',
+            distance: 2.3 + (gi % 4) * 1.1,
+            sideAngle: ((gi / Math.max(1, pickedGuests.length)) * Math.PI * 2),
+          });
+          if (guest.summon) {
+            guest.summon.carryProp = 'giftBox';
+            if (giftStationTarget) {
+              const gAng = (gi / Math.max(1, pickedGuests.length)) * Math.PI * 2;
+              guest.summon.targetX = giftStationTarget.x + Math.sin(gAng) * 1.15;
+              guest.summon.targetZ = giftStationTarget.z + Math.cos(gAng) * 1.15;
+              guest.summon.targetY = giftStationTarget.y;
+            }
+            guest.summon.onArrive = function () {
+              if (!guest._giftDroppedThisEvent) {
+                guest._giftDroppedThisEvent = ev.id + '_' + g.world.hostedEventsCount;
+                guest._pendingGiftDelivery = false;
+                const gLoot = eventMgr ? eventMgr.deliverGuestGift(guest) : null;
+                guest.carriedItem = null;
+                if (guest.mesh) guest.mesh.carriedItem = null;
+                if (guest.summon) {
+                  guest.summon.carryProp = null;
+                  guest.summon.holdProp = null;
+                }
+                setActorPropVisible(guest, null);
+                updateEventHud();
+                if (gi < 3 && gLoot) {
+                  g.toast(guest.name + ' placed a wrapped gift on the Present Table!');
+                }
+              }
+            };
+          }
+        });
+
+        if (window.CrownNeeds) {
+          window.CrownNeeds.applyBoost({ fun: ev.fun, hunger: ev.hunger, composure: ev.composure });
+        }
+        if (!g.reputation) g.reputation = { clout: 50, scandal: 0, rank: 'Crown Heiress' };
+        g.reputation.clout = Math.min(100, (g.reputation.clout || 50) + ev.clout);
+        g.reputation.scandal = Math.max(0, Math.min(100, (g.reputation.scandal || 0) + ev.scandal));
+        if (!Array.isArray(g.gossipLog)) g.gossipLog = [];
+        g.gossipLog.unshift({
+          day: (g.world && g.world.day) || 1,
+          text: 'Crown Dispatch Events: ' + ev.headline,
+        });
+        if (g.gossipLog.length > 24) g.gossipLog.length = 24;
+        if (window.CrownSave) window.CrownSave.save(true);
+        syncHud(playerCtrl.actor.root.position);
+        g.toast(ev.title + ' started at ' + venue.shortLabel + '! Guests are arriving with presents!');
+      }
+
+      function openEventPlannerConfig(ev) {
+        const venues = (window.CrownEvents && window.CrownEvents.EVENT_VENUES) || [];
+        let selectedVenueId = ev.defaultVenueId || (venues[0] && venues[0].id);
+        const guestCandidates = actors.filter(function (a) {
+          return a.ageGroup !== 'toddler' && (a.actorCategory === 'friend' || a.actorCategory === 'citizen' || a.role === 'butler');
+        });
+        const selectedIds = {};
+        guestCandidates.slice(0, 12).forEach(function (a) { selectedIds[a.id] = true; });
+        let selectedPartnerId = (guestCandidates.find(function (a) { return a.ageGroup === 'adult'; }) || guestCandidates[0] || {}).id || '';
+
+        actionTitle.textContent = 'Plan Event: ' + ev.title;
+        actionList.innerHTML = '';
+
+        const summaryEl = document.createElement('div');
+        summaryEl.className = 'world-planner-sec';
+        const sHead = document.createElement('strong');
+        sHead.style.fontSize = '13px';
+        sHead.style.color = '#241920';
+        sHead.textContent = ev.title + ' · Cost ₡' + ev.cost + ' (+' + ev.clout + ' Clout)';
+        const sDesc = document.createElement('span');
+        sDesc.style.fontSize = '12px';
+        sDesc.style.color = '#5b434b';
+        sDesc.textContent = ev.summary || ev.headline;
+        summaryEl.appendChild(sHead);
+        summaryEl.appendChild(sDesc);
+        actionList.appendChild(summaryEl);
+
+        // Step 1: Venue Selector
+        const vSec = document.createElement('div');
+        vSec.className = 'world-planner-sec';
+        const vLbl = document.createElement('div');
+        vLbl.className = 'world-planner-label';
+        vLbl.textContent = '1. Event Location & Prop Setup';
+        const vSel = document.createElement('select');
+        vSel.className = 'world-planner-select';
+        venues.forEach(function (vn) {
+          const opt = document.createElement('option');
+          opt.value = vn.id;
+          opt.textContent = vn.label;
+          if (vn.id === selectedVenueId) opt.selected = true;
+          vSel.appendChild(opt);
+        });
+        vSel.addEventListener('change', function () {
+          selectedVenueId = vSel.value;
+        });
+        vSec.appendChild(vLbl);
+        vSec.appendChild(vSel);
+        actionList.appendChild(vSec);
+
+        // Optional Partner / Honoree Picker for Weddings & Birthdays
+        if (ev.hasWeddingArch || ev.id === 'birthday_party') {
+          const pSec = document.createElement('div');
+          pSec.className = 'world-planner-sec';
+          const pLbl = document.createElement('div');
+          pLbl.className = 'world-planner-label';
+          pLbl.textContent = ev.hasWeddingArch ? '2. Wedding Partner at the Arch' : '2. VIP Co-Host / Guest of Honor';
+          const pSel = document.createElement('select');
+          pSel.className = 'world-planner-select';
+          guestCandidates.filter(function (a) { return ev.hasWeddingArch ? a.ageGroup === 'adult' : true; }).forEach(function (a) {
+            const opt = document.createElement('option');
+            opt.value = a.id;
+            opt.textContent = a.name + ' (' + (a.roleLabel || 'Court Guest') + ')';
+            if (a.id === selectedPartnerId) opt.selected = true;
+            pSel.appendChild(opt);
+          });
+          pSel.addEventListener('change', function () {
+            selectedPartnerId = pSel.value;
+            selectedIds[selectedPartnerId] = true;
+          });
+          pSec.appendChild(pLbl);
+          pSec.appendChild(pSel);
+          actionList.appendChild(pSec);
+        }
+
+        // Step 2/3: Guest List Multi-Select
+        const gSec = document.createElement('div');
+        gSec.className = 'world-planner-sec';
+        const gHead = document.createElement('div');
+        gHead.style.display = 'flex';
+        gHead.style.justifyContent = 'space-between';
+        gHead.style.alignItems = 'center';
+        const gLbl = document.createElement('div');
+        gLbl.className = 'world-planner-label';
+        function refreshGuestLabel() {
+          const cnt = Object.keys(selectedIds).filter(function (k) { return selectedIds[k]; }).length;
+          gLbl.textContent = 'Invite Guests (' + cnt + ' bringing presents)';
+        }
+        refreshGuestLabel();
+
+        const gQuickAll = document.createElement('button');
+        gQuickAll.type = 'button';
+        gQuickAll.className = 'world-btn-sm';
+        gQuickAll.textContent = 'Select 14';
+        const gGrid = document.createElement('div');
+        gGrid.className = 'world-guest-grid';
+
+        function renderChips() {
+          gGrid.innerHTML = '';
+          guestCandidates.forEach(function (a) {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            const isSel = Boolean(selectedIds[a.id]);
+            chip.className = 'world-guest-chip' + (isSel ? ' selected' : '');
+            chip.textContent = (isSel ? '✓ ' : '+ ') + a.name;
+            chip.addEventListener('click', function () {
+              if (selectedIds[a.id]) {
+                delete selectedIds[a.id];
+              } else {
+                const countNow = Object.keys(selectedIds).length;
+                if (countNow >= 16) return g.toast('Up to 16 guests can be invited per event.');
+                selectedIds[a.id] = true;
+              }
+              refreshGuestLabel();
+              renderChips();
+            });
+            gGrid.appendChild(chip);
+          });
+        }
+        gQuickAll.addEventListener('click', function () {
+          guestCandidates.slice(0, 14).forEach(function (a) { selectedIds[a.id] = true; });
+          refreshGuestLabel();
+          renderChips();
+        });
+        gHead.appendChild(gLbl);
+        gHead.appendChild(gQuickAll);
+        renderChips();
+        gSec.appendChild(gHead);
+        gSec.appendChild(gGrid);
+        actionList.appendChild(gSec);
+
+        // Goals Preview + Launch Button
+        const launchBtn = document.createElement('button');
+        launchBtn.type = 'button';
+        launchBtn.className = 'world-action-item s4-card s4-cat-activity';
+        const lStrong = document.createElement('strong');
+        lStrong.textContent = 'Start ' + ev.title + ' Now! (₡' + ev.cost + ')';
+        const lSpan = document.createElement('span');
+        lSpan.textContent = 'Spawns 3D Cake, Champagne/Cocktail Bar, Gift Table & Dance Floor — complete all ' + (ev.goals ? ev.goals.length : 4) + ' goals for Gold!';
+        launchBtn.appendChild(lStrong);
+        launchBtn.appendChild(lSpan);
+        launchBtn.addEventListener('click', function () {
+          const pickedVenue = window.CrownEvents.getVenueById(selectedVenueId);
+          const pickedGuests = guestCandidates.filter(function (a) { return selectedIds[a.id]; });
+          const partner = guestCandidates.find(function (a) { return a.id === selectedPartnerId; }) || pickedGuests[0] || null;
+          launchConfiguredEvent(ev, pickedVenue, pickedGuests, partner);
+        });
+
+        const backBtn = document.createElement('button');
+        backBtn.type = 'button';
+        backBtn.className = 'world-action-item';
+        backBtn.innerHTML = '<strong>← Back to Event Catalog</strong><span>Choose a different celebration, party, wedding or sleepover</span>';
+        backBtn.addEventListener('click', openHostEventSheet);
+
+        actionList.appendChild(launchBtn);
+        actionList.appendChild(backBtn);
+        actionOverlay.classList.add('open');
+      }
 
       function openHostEventSheet() {
-        actionTitle.textContent = 'Host Royal Party, Gala or Ceremony';
+        actionTitle.textContent = 'Host Goaled Royal Event, Party & Sleepover';
         actionList.innerHTML = '';
         ROYAL_EVENTS_CATALOG.forEach(function (ev) {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'world-action-item';
+          btn.className = 'world-action-item s4-card ' + (ev.isSleepover ? 's4-cat-friendly' : ev.eventKind === 'yacht' || ev.eventKind === 'villa_pool' ? 's4-cat-swim' : 's4-cat-activity');
           const tEl = document.createElement('strong');
           tEl.textContent = ev.title + ' (₡' + ev.cost + ')';
           const hEl = document.createElement('span');
-          hEl.textContent = ev.venue + ' · +' + ev.clout + ' Clout, +' + ev.fun + ' Fun & summons 14 guests';
+          const defV = window.CrownEvents ? window.CrownEvents.getVenueById(ev.defaultVenueId) : { label: 'Royal Venue' };
+          hEl.textContent = '[' + (ev.category || 'Event') + '] ' + defV.label + ' · ' + (ev.summary || ev.headline);
           btn.appendChild(tEl);
           btn.appendChild(hEl);
           btn.addEventListener('click', function () {
-            if ((g.money || 0) < ev.cost) {
-              return g.toast('Need ₡' + ev.cost + ' Crowns to host ' + ev.title + '.');
-            }
-            closeActionSheet();
-            g.money -= ev.cost;
-            g.world.hostedEventsCount = (g.world.hostedEventsCount || 0) + 1;
-            floorMode = 'auto';
-            btnFloorCutaway.textContent = 'Cutaway: Auto';
-            btnFloorCutaway.classList.remove('active');
-            playerCtrl.teleport(ev.x, ev.z, ev.yaw, ev.y);
-            camCtrl.resetCamera(ev.yaw);
-
-            activeVenueEvent = {
-              id: ev.id,
-              kind: ev.eventKind || 'party',
-              x: ev.x,
-              y: ev.y,
-              z: ev.z,
-              expiresAt: performance.now() * 0.001 + 240,
-            };
-
-            // Summon 14 friends/courtiers/citizens to enjoy event-aligned activities around the venue!
-            const guestPool = actors.filter(function (a) {
-              return a.ageGroup !== 'toddler' && (a.actorCategory === 'friend' || a.actorCategory === 'citizen' || a.role === 'butler');
-            }).slice(0, 14);
-            guestPool.forEach(function (guest, gi) {
-              guest.isCompanion = true;
-              guest.venuePlan = null;
-              summonActorToPlayer(guest, {
-                follow: true,
-                announce: false,
-                distance: 2.2 + (gi % 4) * 1.15,
-                sideAngle: ((gi / Math.max(1, guestPool.length)) * Math.PI * 2),
-              });
-            });
-
-            if (window.CrownNeeds) {
-              window.CrownNeeds.applyBoost({ fun: ev.fun, hunger: ev.hunger, composure: ev.composure });
-            }
-            if (!g.reputation) g.reputation = { clout: 50, scandal: 0, rank: 'Crown Heiress' };
-            g.reputation.clout = Math.min(100, (g.reputation.clout || 50) + ev.clout);
-            g.reputation.scandal = Math.max(0, Math.min(100, (g.reputation.scandal || 0) + ev.scandal));
-            if (!Array.isArray(g.gossipLog)) g.gossipLog = [];
-            g.gossipLog.unshift({
-              day: (g.world && g.world.day) || 1,
-              text: 'Crown Dispatch Events: ' + ev.headline,
-            });
-            if (g.gossipLog.length > 24) g.gossipLog.length = 24;
-            if (window.CrownSave) window.CrownSave.save(true);
-            syncHud(playerCtrl.actor.root.position);
-            g.toast('Hosted ' + ev.title + '! ' + guestPool.length + ' guests arrived & mingling!');
+            openEventPlannerConfig(ev);
           });
           actionList.appendChild(btn);
         });
@@ -6979,6 +9248,44 @@
         return candidates[0];
       }
 
+      function openCareerPanel() {
+        if (!window.CrownCareer || typeof window.CrownCareer.renderCareerSheet !== 'function') {
+          g.toast('Career system is loading...');
+          return;
+        }
+        window.CrownCareer.renderCareerSheet({
+          actionTitle: actionTitle,
+          actionList: actionList,
+          game: g,
+          onClose: closeActionSheet,
+          onRefreshHud: function () {
+            if (playerCtrl && playerCtrl.actor) syncHud(playerCtrl.actor.root.position);
+          },
+          onGoTask: function (tk) {
+            if (!tk) return;
+            cancelAutonomy();
+            if (interactMgr && interactMgr.getActiveActivity()) interactMgr.stopActivity(true);
+            if (playerCtrl && playerCtrl.getTransport()) playerCtrl.exitTransport();
+            floorMode = 'auto';
+            btnFloorCutaway.textContent = 'Cutaway: Auto';
+            btnFloorCutaway.classList.remove('active');
+            if (castle.hospital && typeof castle.hospital.setActiveFloor === 'function') {
+              castle.hospital.setActiveFloor(tk.floorKey || 'GF');
+            }
+            const spotObj = castle && castle.spots && tk.spotId ? castle.spots[tk.spotId] : null;
+            const destX = spotObj && typeof spotObj.x === 'number' ? spotObj.x : tk.x;
+            const destZ = spotObj && typeof spotObj.z === 'number' ? spotObj.z : tk.z;
+            const destY = spotObj && typeof spotObj.y === 'number' ? spotObj.y : (typeof tk.y === 'number' ? tk.y : 0.12);
+            playerCtrl.teleport(destX, destZ, 0, destY);
+            camCtrl.resetCamera(0);
+            syncHud(playerCtrl.actor.root.position);
+            g.toast('Heading to: ' + (tk.label || 'Department Duty') + ' — tap Use / E!');
+          },
+        });
+        actionOverlay.classList.add('open');
+      }
+      btnCareer.addEventListener('click', openCareerPanel);
+
       const royalCommands = {
         summonActorToPlayer: summonActorToPlayer,
         serveMealInBed: serveMealInBed,
@@ -6987,6 +9294,18 @@
         summonMyCar: summonMyCar,
         dismissAllSummons: dismissAllSummons,
         triggerEmergency: triggerEmergencyEvent,
+        triggerCodeBlue: triggerCodeBlueEvent,
+        triggerHeliRescue: triggerHeliRescueEvent,
+        dispatchHospitalCourier: dispatchHospitalCourier,
+        sendNurseForGloves: function (nurseOpt) { return dispatchNurseSupplyErrand('gloves', nurseOpt); },
+        sendNurseForOutpatientBag: function (nurseOpt) { return dispatchNurseSupplyErrand('outpatient_bag', nurseOpt); },
+        carryMedicalItem: function (propKey, label) {
+          if (typeof playerCtrl.setCarriedItem === 'function') {
+            playerCtrl.setCarriedItem(propKey ? { prop: propKey, label: label || propKey } : null);
+            syncHud(playerCtrl.actor.root.position);
+          }
+        },
+        openCareerPanel: openCareerPanel,
         openChauffeurRideSheet: openChauffeurRideSheet,
         openCarPassengersSheet: openCarPassengersSheet,
         openBoatCaptainSheet: openBoatCaptainSheet,
@@ -7004,6 +9323,7 @@
         triggerNpcInvite: triggerNpcInvite,
         acceptNpcInvite: acceptNpcInvite,
         declineNpcInvite: hideNpcInvite,
+        openBillsLedger: openBillsLedger,
         setFreeWill: function (enabled) {
           autonomyState.enabled = Boolean(enabled);
           if (!autonomyState.enabled) cancelAutonomy();
@@ -7081,6 +9401,9 @@
           }
         } else if (playerCtrl.isSwimming()) {
           cycleSwimStroke();
+        } else if (g.carriedFood && interactMgr && (!interactMgr.getActiveActivity())) {
+          interactMgr.sitAndEatNearestTable({ game: g, playerCtrl: playerCtrl, toast: g.toast });
+          syncHud(playerCtrl.actor.root.position);
         }
       });
 
@@ -7137,7 +9460,7 @@
           const activeAct = interactMgr ? interactMgr.getActiveActivity() : null;
           if (activeAct && (activeAct.pose === 'sleep' || activeAct.pose === 'nap')) {
             serveMealInBed(null, activeAct);
-          } else if (activeAct && activeAct.pose === 'eat' && (activeAct.partnerAnchor || activeAct.seats)) {
+          } else if (activeAct && (activeAct.pose === 'eat' || activeAct.pose === 'eat_meal') && (activeAct.partnerAnchor || activeAct.seats)) {
             openDiningPartnerSheet();
           }
         }
@@ -7161,6 +9484,18 @@
         }
         if (castle.superyacht && castle.superyacht.isOnDryYacht && castle.superyacht.isOnDryYacht(playerCtrl.actor.root.position)) {
           openBoatCaptainSheet('riviera_royal_yacht');
+          return;
+        }
+        if (g.carriedFood) {
+          g.carriedFood = null;
+          if (typeof playerCtrl.setCarryingFood === 'function') playerCtrl.setCarryingFood(null);
+          g.toast('Cleared meal tray.');
+          syncHud(playerCtrl.actor.root.position);
+        } else if (g.carriedItem) {
+          g.carriedItem = null;
+          if (typeof playerCtrl.setCarriedItem === 'function') playerCtrl.setCarriedItem(null);
+          g.toast('Put down medical item.');
+          syncHud(playerCtrl.actor.root.position);
         }
       });
 
@@ -7336,7 +9671,7 @@
           row.className = 'world-action-item';
           row.style.cursor = 'default';
           const dEl = document.createElement('strong');
-          dEl.textContent = 'Day ' + (entry.day || 1) + ' Bulletin';
+          dEl.textContent = formatWeekday(entry.day || 1) + ' · Day ' + (entry.day || 1) + ' Bulletin';
           const tEl = document.createElement('span');
           tEl.textContent = entry.text || '';
           row.appendChild(dEl);
@@ -7563,6 +9898,9 @@
           });
           itemsBox.innerHTML = '';
           if (tabId === 'commands') {
+            addCmdItem('Sims Career Panel & Hospital Shifts (J)', 'Clock In, complete medical/campus duties for Crowns & earn promotions', function () {
+              openCareerPanel();
+            });
             addCmdItem('Serve Meal in Bed', 'Tuck into nearest bed & summon Butler/Maid with silver breakfast platter', function () {
               serveMealInBed();
             });
@@ -7618,14 +9956,57 @@
             addCmdItem('Invite 14 VIPs Aboard Private Jet', 'Seat up to 14 VIP guests in the extended cream leather cabin & fly together', function () {
               openJetPassengersSheet('royal_private_jet');
             });
-            addCmdItem('Host Royal Party, Superyacht Gala or Wedding', 'Summon 14 guests for Superyacht Gala, Private Jet Soiree, Grand Ball or Wedding', function () {
+            addCmdItem('Host Goaled Royal Event (Debutant Ball / Coronation / Gala)', 'Timed social event with Bronze/Silver/Gold medal Crowns & 14 guests', function () {
               openHostEventSheet();
+            });
+            addCmdItem('Dispatch: Nobility Assembly (Rabbithole)', 'Attend high-court council away from court (+22 Clout, +₡120, +16 Poise)', function () {
+              const rep = g.reputation || (g.reputation = { clout: 50, scandal: 0, rank: 'Crown Heiress' });
+              const isIron = rep.ruleStyle === 'iron-fisted';
+              g.money = (g.money || 0) + (isIron ? 185 : 120);
+              rep.clout = Math.min(100, (rep.clout || 50) + 22);
+              if (isIron) rep.scandal = Math.min(100, (rep.scandal || 0) + 5);
+              if (window.CrownNeeds) window.CrownNeeds.applyBoost({ composure: 16, energy: -8 });
+              if (!Array.isArray(g.gossipLog)) g.gossipLog = [];
+              g.gossipLog.unshift({
+                day: (g.world && g.world.day) || 1,
+                text: 'Crown Nobility Dispatch: Addressed the Chamber of Peers (' + (isIron ? 'Iron-Fisted Decree' : 'Benevolent Accord') + ').',
+              });
+              if (window.CrownSave) window.CrownSave.save(true);
+              syncHud(playerCtrl.actor.root.position);
+              g.toast('Nobility Assembly complete! (+22 Clout, +₡' + (isIron ? 185 : 120) + ')');
+            });
+            addCmdItem('Dispatch: Royal Charity Drive (Rabbithole)', 'Sponsor Riviera orphanages & clinics (-₡80, -12 Scandal, +15 Clout)', function () {
+              if ((g.money || 0) < 80) return g.toast('Need ₡80 Crowns to fund the Royal Charity Drive.');
+              g.money -= 80;
+              const rep = g.reputation || (g.reputation = { clout: 50, scandal: 0, rank: 'Crown Heiress' });
+              rep.scandal = Math.max(0, (rep.scandal || 0) - 12);
+              rep.clout = Math.min(100, (rep.clout || 50) + 15);
+              if (window.CrownNeeds) window.CrownNeeds.applyBoost({ fun: 16, composure: 18 });
+              if (!Array.isArray(g.gossipLog)) g.gossipLog = [];
+              g.gossipLog.unshift({
+                day: (g.world && g.world.day) || 1,
+                text: 'Crown Charity Dispatch: Philanthropic endowment cheered across Riviera Town!',
+              });
+              if (window.CrownSave) window.CrownSave.save(true);
+              syncHud(playerCtrl.actor.root.position);
+              g.toast('Royal Charity Drive cheered! (-12 Scandal, +15 Clout)');
+            });
+            addCmdItem('Household Bills & Debt Ledger (Due: ₡' + Math.round((g.bills && g.bills.debtBalance) || 0) + ')', 'Inspect daily estate upkeep, settle overdue bills or collect treasury tithe', function () {
+              openBillsLedger();
+            });
+            addCmdItem('Visit 6F Versailles Royal Chapel', 'Pray beneath stained-glass rose window or renew wedding vows', function () {
+              playerCtrl.teleport(-0.5, -31.8, Math.PI, 25.67);
+              floorMode = 'auto';
+              btnFloorCutaway.textContent = 'Cutaway: Auto';
+              btnFloorCutaway.classList.remove('active');
+              camCtrl.resetCamera(Math.PI);
+              syncHud(playerCtrl.actor.root.position);
             });
             addCmdItem('Check Friend Invitations', 'Receive a live hangout invite from a friend around the Kingdom or Lagoon', function () {
               const inv = triggerNpcInvite();
               if (!inv) g.toast('All your friends are relaxing nearby.');
             });
-            addCmdItem('Royal Real Estate & Kingdom Properties', 'Buy beachfront villas, Belvedere Penthouse or set your primary home', function () {
+            addCmdItem('Royal Real Estate & Lot Traits', 'Buy beachfront villas, toggle Castle/Peasant/Atelier/Wellness traits or go home', function () {
               openRealEstateSheet();
             });
             addCmdItem('Cycle Estate Gate Security (' + (SECURITY_LABELS[(g.world && g.world.securityMode) || 'royal']) + ')', 'Switch Kingdom Gate Checkpoints between Public, Royal Court or Lockdown', function () {
@@ -7644,8 +10025,29 @@
               camCtrl.resetCamera(0);
               syncHud(playerCtrl.actor.root.position);
             });
-            addCmdItem('Call Live Hospital ER Emergency', 'Trigger ambulance emergency arrival with ER doctors & nurses treating live', function () {
+            addCmdItem('Call Live Hospital ER Emergency', 'Trigger stretcher gurney arrival with ER doctors & nurses treating live', function () {
               triggerEmergencyEvent(true);
+            });
+            addCmdItem('Call Live Code Blue CPR & Defib Drill', 'Watch Dr. Vance perform chest compressions & defibrillation in ER Bay 01', function () {
+              triggerCodeBlueEvent(true);
+            });
+            addCmdItem('Launch 15F Doctor-Heli Rooftop Medevac', 'Watch Flight Paramedic Tae & medevac arrival beside spinning rotor', function () {
+              triggerHeliRescueEvent(true);
+            });
+            addCmdItem('Send Nurse for Sterile Gloves Box', 'Dispatch a nurse to Medical Supply to collect & visibly carry back nitrile gloves', function () {
+              dispatchNurseSupplyErrand('gloves');
+            });
+            addCmdItem('Send Nurse for Outpatient Prescription Bag', 'Dispatch a nurse to Pharmacy to collect & carry back outpatient meds in a bag', function () {
+              dispatchNurseSupplyErrand('outpatient_bag');
+            });
+            addCmdItem('Dispatch 3F Blood Bank IV Pack Courier', 'Send Blood Tech to cold fridge to deliver crimson Type O-Neg blood pack (+₡105)', function () {
+              dispatchHospitalCourier('blood');
+            });
+            addCmdItem('Dispatch 4F CSSD Sterile Instrument Tray', 'Deliver autoclaved metallic surgical kit tray from Sterile Core (+₡110)', function () {
+              dispatchHospitalCourier('sterile');
+            });
+            addCmdItem('Dispatch B1 Inpatient Dietary Meal Tray', 'Send hospital kitchen courier with covered patient meal tray (+₡90)', function () {
+              dispatchHospitalCourier('meal');
             });
             addCmdItem('Summon Medical House Call', 'Call Chief Physician Dr. Moreau or Nurse Amélie for check-up (+65 Energy)', function () {
               const pPos = playerCtrl.actor.root.position;
@@ -7714,6 +10116,12 @@
 
       const rowActions = document.createElement('div');
       rowActions.className = 'world-dock-actions';
+
+      const btnDockCareer = document.createElement('button');
+      btnDockCareer.type = 'button';
+      btnDockCareer.className = 'world-dock-btn active';
+      btnDockCareer.textContent = 'Career & Shifts (J)';
+      btnDockCareer.addEventListener('click', openCareerPanel);
 
       const btnPalaceMenu = document.createElement('button');
       btnPalaceMenu.type = 'button';
@@ -8002,6 +10410,7 @@
         g.toast(nextFw ? 'Sims-4 Free Will enabled (Princess acts naturally when idle).' : 'Free Will paused (Full manual control).');
       });
 
+      rowActions.appendChild(btnDockCareer);
       rowActions.appendChild(btnPalaceMenu);
       rowActions.appendChild(btnDockCommands);
       rowActions.appendChild(btnDispatch);
@@ -8187,6 +10596,8 @@
           if (!trNow || trNow.kind !== 'jet') {
             openCallAndCommandsSheet('commands');
           }
+        } else if (ev.code === 'KeyJ') {
+          openCareerPanel();
         } else if (ev.code === 'KeyH') {
           dockToggle.click();
         } else if (ev.code === 'Escape') {
@@ -8248,7 +10659,8 @@
         g.world.zone = castle.detectZone(pos);
         setTextCached(zoneSpan, 'zone', g.world.zone);
         const sLbl = SEASON_LABELS[getCurrentSeason()] || 'Spring';
-        setTextCached(timeSpan, 'time', 'Day ' + (g.world.day || 1) + ' · ' + sLbl + ' · ' + formatClock(g.world.hour || 10.5));
+        const dNum = g.world.day || 1;
+        setTextCached(timeSpan, 'time', formatWeekday(dNum) + ' · ' + formatClock(g.world.hour || 10.5) + ' · Day ' + dNum + ' (' + sLbl + ')');
         setTextCached(moneySpan, 'money', window.CrownSave ? window.CrownSave.formatCrowns(g.money) : '₡' + g.money);
 
         setTextCached(chipEnergy, 'energy', 'Energy ' + Math.round(g.needs.energy) + '%');
@@ -8329,7 +10741,7 @@
         setJetFlightBtnsDisplay('none', 'none');
         if (activeAct) {
           const isInBed = activeAct.pose === 'sleep' || activeAct.pose === 'nap';
-          const canDinePartner = activeAct.pose === 'eat' && Boolean(activeAct.partnerAnchor || activeAct.seats);
+          const canDinePartner = (activeAct.pose === 'eat' || activeAct.pose === 'eat_meal') && Boolean(activeAct.partnerAnchor || activeAct.seats);
           setExtraBtnDisplay(isInBed || canDinePartner ? 'inline-block' : 'none');
           if (isInBed) {
             setTextCached(activityExtraBtn, 'extraText', 'Meal in Bed');
@@ -8393,6 +10805,19 @@
           setTextCached(activityStopBtn, 'stopText', 'Captain Henri');
           setTextCached(activityText, 'actText', 'Aboard 39m Royal Superyacht — Take Helm, Captain Sail or Suites');
           setBannerVisible(true);
+        } else if (g.carriedFood) {
+          setDoorBtnDisplay('inline-block');
+          setExtraBtnDisplay('none');
+          setTextCached(activityDoorBtn, 'doorText', 'Sit & Eat at Table');
+          setTextCached(activityStopBtn, 'stopText', 'Drop Tray');
+          setTextCached(activityText, 'actText', 'Carrying: ' + (g.carriedFood.name || 'Cafeteria Meal') + ' — walk to any table or tap Sit & Eat!');
+          setBannerVisible(true);
+        } else if (g.carriedItem) {
+          setDoorBtnDisplay('none');
+          setExtraBtnDisplay('none');
+          setTextCached(activityStopBtn, 'stopText', 'Drop Item');
+          setTextCached(activityText, 'actText', 'Carrying: ' + (g.carriedItem.label || 'Hospital Supply') + ' — visible in your hand!');
+          setBannerVisible(true);
         } else {
           setExtraBtnDisplay('none');
           setBannerVisible(false);
@@ -8422,6 +10847,7 @@
 
       let lastTimeMs = performance.now();
       let hudTickAccum = 0;
+      let mealEatElapsed = 0;
       let frameHandle = 0;
       let active = true;
       let hasMounted = false;
@@ -8477,6 +10903,7 @@
         renderer.domElement.removeEventListener('pointerdown', onCanvasPointerDown);
         renderer.domElement.removeEventListener('pointerup', onCanvasPointerUp);
         if (interactMgr) interactMgr.stopActivity(true);
+        if (eventMgr) eventMgr.clearVenueProps();
         camCtrl.dispose();
         playerCtrl.dispose();
         castle.dispose();
@@ -8487,6 +10914,10 @@
         if (chatBubbleTex && chatBubbleTex.dispose) {
           chatBubbleTex.dispose();
           chatBubbleTex = null;
+        }
+        if (sleepZTex && sleepZTex.dispose) {
+          sleepZTex.dispose();
+          sleepZTex = null;
         }
         scene.traverse(function (obj) {
           if (obj.geometry) obj.geometry.dispose();
@@ -8601,6 +11032,42 @@
         }
       })();
 
+      // Zero-GC Pooled 3D "Zzz" Floating Sleep Bubbles for sleeping actors & princess
+      const sleepZPool = [];
+      let sleepZTex = null;
+      (function initSleepZPool() {
+        const cv = document.createElement('canvas');
+        cv.width = 128;
+        cv.height = 96;
+        const g2 = cv.getContext('2d');
+        if (g2) {
+          g2.clearRect(0, 0, 128, 96);
+          g2.font = 'bold 42px Georgia, serif';
+          g2.textAlign = 'center';
+          g2.fillStyle = '#a5d8ff';
+          g2.strokeStyle = '#1f365c';
+          g2.lineWidth = 4;
+          g2.strokeText('Z', 36, 70);
+          g2.fillText('Z', 36, 70);
+          g2.font = 'bold 34px Georgia, serif';
+          g2.strokeText('z', 68, 48);
+          g2.fillText('z', 68, 48);
+          g2.font = 'bold 26px Georgia, serif';
+          g2.strokeText('z', 94, 30);
+          g2.fillText('z', 94, 30);
+        }
+        sleepZTex = new THREE.CanvasTexture(cv);
+        sleepZTex.colorSpace = THREE.SRGBColorSpace;
+        const sMat = new THREE.SpriteMaterial({ map: sleepZTex, transparent: true, depthWrite: false });
+        for (let zi = 0; zi < 5; zi++) {
+          const zSp = new THREE.Sprite(sMat);
+          zSp.scale.set(0.62, 0.46, 1);
+          zSp.visible = false;
+          scene.add(zSp);
+          sleepZPool.push({ sprite: zSp });
+        }
+      })();
+
       const _npcColOpts = { prevX: 0, prevZ: 0, wallsOnly: false };
       const _npcCarPoseOpts = { steer: 0, rigOffsetY: -0.54 };
       const _npcWpPoseOpts = { rigOffsetY: 0 };
@@ -8653,14 +11120,36 @@
           lastCutDist = camCtrl.state.distance;
         }
 
-        // Day / Sunset / Night / Weather Cycle
+        // Day / Sunset / Night / Weather Cycle (5x slower clock for natural daytime & evening pacing)
         const prevDay = g.world.day || 1;
-        g.world.hour = (g.world.hour || 10.5) + delta * 0.07 * (g.world.timeScale || 1);
+        g.world.hour = (g.world.hour || 10.5) + delta * 0.014 * (g.world.timeScale || 1);
         if (g.world.hour >= 24) {
           g.world.hour -= 24;
           g.world.day = prevDay + 1;
           if (window.CrownSave) window.CrownSave.grantAllowanceIfNewWeek(prevDay, g.world.day);
+          if (!g.bills || typeof g.bills !== 'object') g.bills = { dailyBill: 0, debtBalance: 0, lastBillDay: prevDay };
+          const dayBill = computeDailyEstateBill();
+          g.bills.dailyBill = dayBill;
+          g.bills.debtBalance = Math.round((g.bills.debtBalance || 0) + dayBill);
+          g.bills.lastBillDay = g.world.day;
           applySeasonEffects(false);
+          if (window.CrownCareer && typeof window.CrownCareer.syncUniform === 'function') {
+            window.CrownCareer.syncUniform(g);
+          }
+          g.toast(
+            formatWeekday(g.world.day) +
+            ' (Day ' + g.world.day + ')! Daily Bills +₡' + dayBill +
+            (g.bills.debtBalance >= 120 ? (' · Overdue: ₡' + g.bills.debtBalance + ' (Pay at Desk!)') : '')
+          );
+        }
+        g._lastElapsedSec = elapsed;
+        if (eventMgr) eventMgr.update(elapsed);
+        if (activeVenueEvent) {
+          if (performance.now() * 0.001 >= activeVenueEvent.expiresAt) {
+            concludeGoalTrackedEvent(false);
+          } else if (npcFrameCount % 30 === 0) {
+            updateEventHud();
+          }
         }
 
         const hr = g.world.hour;
@@ -8742,6 +11231,21 @@
           lastSunZ = pz;
         }
 
+        // Soft Alpha CC Portrait Beauty-Fill Light (non-shadow-casting, zero-alloc wrap light toward camera)
+        const fDx = camera.position.x - px;
+        const fDz = camera.position.z - pz;
+        const fDist = Math.hypot(fDx, fDz) || 1;
+        const fNx = fDx / fDist;
+        const fNz = fDz / fDist;
+        portraitFillLight.position.set(
+          px + fNx * 1.15 - fNz * 0.42,
+          py + 1.64,
+          pz + fNz * 1.15 + fNx * 0.42
+        );
+        const portraitCloseBoost = camCtrl.state.distance < 4.2 ? 1.12 : 0.92;
+        const portraitNightFade = 1.0 - (_envInfo.moonMix || 0) * 0.42;
+        portraitFillLight.intensity = 0.32 * portraitCloseBoost * portraitNightFade;
+
         if (window.CrownNeeds) {
           const curNeedAct =
             interactMgr && interactMgr.getActiveActivity()
@@ -8768,9 +11272,31 @@
           triggerNpcInvite();
         }
 
-        // Sims-4 Princess Free Will Autonomy Engine
+        // Sims-4 Princess Free Will Autonomy Engine + Seated Human Eating Completion
         const idleSec = typeof playerCtrl.getIdleDurationSec === 'function' ? playerCtrl.getIdleDurationSec() : 0;
         const curAutoAct = interactMgr ? interactMgr.getActiveActivity() : null;
+        if (curAutoAct && curAutoAct.isMealConsumption && curAutoAct.pose === 'eat_meal') {
+          mealEatElapsed += delta;
+          if (mealEatElapsed >= (curAutoAct.mealDuration || 10)) {
+            mealEatElapsed = 0;
+            const eaten = g.carriedFood;
+            const dishTitle = (eaten && eaten.name) || 'Cafeteria Meal';
+            if (window.CrownNeeds && eaten) {
+              window.CrownNeeds.applyBoost({
+                hunger: Number(eaten.nutrition || 48),
+                fun: Number(eaten.fun || 14),
+                composure: 8,
+              });
+            }
+            g.carriedFood = null;
+            if (typeof playerCtrl.setCarryingFood === 'function') playerCtrl.setCarryingFood(null);
+            if (interactMgr) interactMgr.stopActivity(false);
+            g.toast('Finished eating ' + dishTitle + '! Feeling nourished.');
+            if (window.CrownSave) window.CrownSave.save(true);
+          }
+        } else {
+          mealEatElapsed = 0;
+        }
         if (idleSec < 0.35 || pInfo.transport || activeConversation || actionOverlay.classList.contains('open')) {
           cancelAutonomy();
         } else if (autonomyState.enabled) {
@@ -8858,7 +11384,7 @@
 
         // Release all seated dining companions cleanly if Princess stood up via WASD
         const curPlayerAct = interactMgr && typeof interactMgr.getActiveActivity === 'function' ? interactMgr.getActiveActivity() : null;
-        if (activeDiningGroup.length && (!curPlayerAct || curPlayerAct.pose !== 'eat')) {
+        if (activeDiningGroup.length && (!curPlayerAct || (curPlayerAct.pose !== 'eat' && curPlayerAct.pose !== 'eat_meal'))) {
           releaseDiningGroup();
         }
 
@@ -9051,7 +11577,27 @@
           chatBubblePool[bi].sprite.visible = false;
           chatBubblePool[bi].owner = null;
         }
+        for (let zi = 0; zi < sleepZPool.length; zi++) {
+          sleepZPool[zi].sprite.visible = false;
+        }
         let bubbleIdx = 0;
+        let sleepZIdx = 0;
+
+        if (curPlayerAct && (curPlayerAct.pose === 'sleep' || curPlayerAct.pose === 'nap') && sleepZIdx < sleepZPool.length) {
+          const pzSp = sleepZPool[sleepZIdx++].sprite;
+          const bobZ = (elapsed * 0.45) % 1;
+          pzSp.position.set(px, py + 0.85 + bobZ * 0.42, pz);
+          pzSp.visible = true;
+        }
+
+        const monarchOnThrone = Boolean(
+          curPlayerAct &&
+          curPlayerAct.pose === 'sit' &&
+          (curPlayerAct.id || '').indexOf('throne') !== -1 &&
+          g.princess &&
+          Array.isArray(g.princess.traits) &&
+          g.princess.traits.indexOf('monarch') !== -1
+        );
 
         // Natural Waypoint Pedestrian Walking + Arrival Pauses + Summoned Staff/Friends + Vehicle/Vessel Occupants + Work/Home Poses
         let followSlotCounter = 0;
@@ -9090,11 +11636,41 @@
           const maxNpcCullSq = (isMobileDevice || g.settings.quality === 'low') ? 1024 : 1681;
           let npcDt = delta;
           let npcDistSq = 0;
+          const isBedtimeHours = hr >= 21 || hr < 6;
+          const isWeekendDay = (((Math.max(1, Math.floor(Number(g.world.day || 1))) - 1) % 7) >= 5);
+          if (!act._checkedSleepWp) {
+            act._checkedSleepWp = true;
+            if (Array.isArray(act.waypoints)) {
+              for (let wi = 0; wi < act.waypoints.length; wi++) {
+                if (act.waypoints[wi] && act.waypoints[wi].workPose === 'sleep') {
+                  act.sleepWp = act.waypoints[wi];
+                  break;
+                }
+              }
+            }
+          }
+          if (act.id === 'patient-3f-mri' && !act.isTalking) {
+            act.homeZ = -66.15 - Math.sin(elapsed * 0.55) * 0.65;
+          }
           if (!act.isTalking && !isSummoned) {
             const dxP = posNow.x - px;
             const dzP = posNow.z - pz;
             const distSqP = dxP * dxP + dzP * dzP;
             npcDistSq = distSqP;
+            const isNightActive = Boolean(
+              act.isMedicalStaff || act.hospitalFloor || act.isCompanion ||
+              act.role === 'doctor' || act.role === 'er_doctor' || act.role === 'surgeon' ||
+              act.role === 'nurse' || act.role === 'guard' || act.role === 'patient' ||
+              act.role === 'chauffeur' || act.role === 'butler' ||
+              act.id === 'conv-clerk-minho' || act.id === 'dj-vivienne' || act.id === 'patron-club-roxanne' ||
+              act.id === 'hotel-barman-hugo' || act.id === 'receptionist-camille' ||
+              act.id === 'airfield-atc-lucas'
+            );
+            const hiddenByBedtime = Boolean(isBedtimeHours && !isNightActive && !act.sleepWp && act.stationaryPose !== 'sleep' && act.stationaryPose !== 'bed_pain');
+            const hiddenByWeekendSchool = Boolean(
+              isWeekendDay && !act.hospitalFloor && !act.isCompanion &&
+              (act.isUniversityFaculty || act.role === 'teacher' || act.id === 'teacher-beatrice' || act.id === 'headmistress-laurent' || act.id === 'kid-noah' || act.id === 'patron-school-emilie' || act.id === 'patron-primary-mila')
+            );
             const actorInPalace = Math.abs(posNow.x) <= 30.8 && posNow.z <= -17.2 && posNow.z >= -38.8;
             const hiddenByCutaway = actorInPalace && getPalaceFloorFromY(typeof act.homeY === 'number' ? act.homeY : posNow.y) > visiblePalaceMaxFloor;
             const insideHotelNow = px >= 133.2 && px <= 152.4 && pz >= 3.5 && pz <= 16.1;
@@ -9105,7 +11681,14 @@
             const hiddenByMallCutaway = typeof act.mallFloor === 'number' && insideMallNow && (
               (act.mallFloor >= 4 && py < 9.8) || (act.mallFloor >= 3 && py < 6.1) || (act.mallFloor >= 2 && py < 2.3)
             );
-            const showActor = !hiddenByCutaway && !hiddenByHotelCutaway && !hiddenByMallCutaway && distSqP <= maxNpcCullSq;
+            const activeHospFloor = (castle.hospital && typeof castle.hospital.getActiveFloorKey === 'function')
+              ? castle.hospital.getActiveFloorKey()
+              : 'GF';
+            const actorInHospitalB1 = posNow.x >= 60.5 && posNow.x <= 107.5 && posNow.z >= -92.5 && posNow.z <= -59.5;
+            const hiddenByHospitalCutaway = Boolean(
+              actorInHospitalB1 && act.hospitalFloor && activeHospFloor && act.hospitalFloor !== activeHospFloor
+            );
+            const showActor = !hiddenByBedtime && !hiddenByWeekendSchool && !hiddenByCutaway && !hiddenByHotelCutaway && !hiddenByMallCutaway && !hiddenByHospitalCutaway && distSqP <= maxNpcCullSq;
             if (rootObj.visible !== showActor) rootObj.visible = showActor;
             if (!showActor) continue;
             // Distant NPC cadence throttling so mobile & laptops stay smooth
@@ -9120,17 +11703,42 @@
           } else if (!rootObj.visible) {
             rootObj.visible = true;
           }
+          if (!act.isTalking && !isSummoned && isBedtimeHours && act.sleepWp) {
+            const swp = act.sleepWp;
+            const curActBedStr = curPlayerAct && curPlayerAct.id ? curPlayerAct.id : '';
+            if (!(swp.lockSpotId && curActBedStr.indexOf(swp.lockSpotId) === 0)) {
+              posNow.set(swp.x, typeof swp.yOverride === 'number' ? swp.yOverride : (act.homeY || 0), swp.z);
+              rootObj.rotation.y = swp.faceYaw || 0;
+              if (window.CrownAnim) {
+                _npcWpPoseOpts.rigOffsetY = swp.rigOffsetY;
+                window.CrownAnim.applyPose(act.mesh, 'sleep', delta, elapsed + act.phase, _npcWpPoseOpts);
+                act.wasInPose = true;
+              }
+              if (npcDistSq <= 256 && sleepZIdx < sleepZPool.length) {
+                const zSpB = sleepZPool[sleepZIdx++].sprite;
+                zSpB.position.set(posNow.x, posNow.y + 0.82 + ((elapsed * 0.42 + act.phase) % 1) * 0.4, posNow.z);
+                zSpB.visible = true;
+              }
+              if (npcDistSq <= 256 && updateSkinFn) {
+                updateSkinFn(act.mesh, elapsed + act.phase, null, false, 0);
+              }
+              continue;
+            }
+          }
 
           if (typeof act.mesh.setSwimwear === 'function') {
-            const nearAnyWaterBox = act.swimwearPreferred || posNow.z > 48 || (posNow.x > 66 && posNow.x < 94 && posNow.z > 16 && posNow.z < 36) || (posNow.y > 18 && posNow.y < 24);
+            const nearAnyWaterBox = act.swimwearPreferred || posNow.z > 48 || (posNow.x > 66 && posNow.x < 94 && posNow.z > 16 && posNow.z < 36) || (posNow.x >= 70 && posNow.x <= 80 && posNow.z >= -131 && posNow.z <= -121) || (posNow.y > 18 && posNow.y < 24);
             if (nearAnyWaterBox) {
               const npcInPool = Boolean(castle.isInPool && castle.isInPool(posNow));
               if (npcInPool) {
                 act.swimwearPreferred = true;
+                act.pajamasPreferred = false;
               } else if (!castle.isNearWaterZone || !castle.isNearWaterZone(posNow)) {
                 act.swimwearPreferred = false;
               }
-              act.mesh.setSwimwear(Boolean(npcInPool || act.swimwearPreferred));
+              if (!act.pajamasPreferred || npcInPool) {
+                act.mesh.setSwimwear(Boolean(npcInPool || act.swimwearPreferred));
+              }
             }
           }
 
@@ -9143,8 +11751,11 @@
             const keepRestingPose = Boolean(
               activeRestPose && (
                 activeRestPose === 'sleep' || activeRestPose === 'nap' || activeRestPose === 'sit' ||
-                activeRestPose === 'sofa' || activeRestPose === 'eat' || activeRestPose === 'eat_in_bed' ||
-                activeRestPose === 'sit_read'
+                activeRestPose === 'sofa' || activeRestPose === 'eat' || activeRestPose === 'eat_meal' ||
+                activeRestPose === 'eat_in_bed' || activeRestPose === 'sit_read' ||
+                activeRestPose === 'pain' || activeRestPose === 'bed_pain' ||
+                activeRestPose === 'give_shot' || activeRestPose === 'give_meds' ||
+                activeRestPose === 'operate_surgery' || activeRestPose === 'intern_observe'
               )
             );
             if (keepRestingPose && window.CrownAnim) {
@@ -9182,10 +11793,11 @@
             if (sum.follow) {
               const distFromPlayer = Math.hypot(px - posNow.x, pz - posNow.z);
               const sameVenueNow = distFromPlayer < 28.0 && Math.abs(py - posNow.y) < 4.2;
+              const nowSecEvent = performance.now() * 0.001;
               const eventActiveHere = Boolean(
-                activeVenueEvent && elapsed < activeVenueEvent.expiresAt &&
-                Math.hypot(px - activeVenueEvent.x, pz - activeVenueEvent.z) < 28 &&
-                Math.abs(py - activeVenueEvent.y) < 3.4
+                activeVenueEvent && nowSecEvent < activeVenueEvent.expiresAt &&
+                Math.hypot(px - activeVenueEvent.x, pz - activeVenueEvent.z) < 32 &&
+                Math.abs(py - activeVenueEvent.y) < 4.2
               );
               const onYachtNow = Boolean(castle.superyacht && castle.superyacht.isOnYachtFootprint(px, pz) && py >= 0.4);
               const inVillaPoolNow = Boolean(py < 2.2 && px >= 70.0 && px <= 89.2 && pz >= 22.0 && pz <= 34.4);
@@ -9198,11 +11810,28 @@
                 act.venueIdleSec = (act.venueIdleSec || 0) + delta;
               }
 
+              // Let guests walk over & deliver their wrapped gift box before mingling
+              if (act._pendingGiftDelivery && sum.carryProp === 'giftBox' && (act.venueIdleSec || 0) >= 9.5) {
+                act._pendingGiftDelivery = false;
+                if (!act._giftDroppedThisEvent && activeVenueEvent) {
+                  act._giftDroppedThisEvent = (activeVenueEvent.id || 'ev') + '_' + ((g.world && g.world.hostedEventsCount) || 1);
+                  if (eventMgr) eventMgr.deliverGuestGift(act);
+                  updateEventHud();
+                }
+                sum.carryProp = null;
+                sum.holdProp = null;
+                act.carriedItem = null;
+                if (act.mesh) act.mesh.carriedItem = null;
+                setActorPropVisible(act, null);
+              }
+              const waitingGiftDrop = Boolean(act._pendingGiftDelivery && sum.carryProp === 'giftBox' && (act.venueIdleSec || 0) < 9.5);
+
               const fIdx = followSlotCounter++;
               const shouldDoVenueActivity = Boolean(
+                !waitingGiftDrop &&
                 (onYachtNow || inVillaPoolNow || eventActiveHere || nearWaterNow || curPlayerAct || (act.venueIdleSec || 0) > 0.8) &&
-                distFromPlayer < 26.0 &&
-                Math.abs(py - posNow.y) < 4.2
+                distFromPlayer < 28.0 &&
+                Math.abs(py - posNow.y) < 4.5
               );
 
               if (shouldDoVenueActivity) {
@@ -9215,26 +11844,46 @@
                   let vYaw = null;
                   let vSwim = false;
                   let vRigY = undefined;
+                  const evDrinkProp = activeVenueEvent && activeVenueEvent.drinkKind === 'cocoa'
+                    ? 'cocoaMug'
+                    : (activeVenueEvent && activeVenueEvent.drinkKind === 'cocktail' ? 'cocktailGlass' : 'champagneFlute');
+                  const evIsSleepover = Boolean(activeVenueEvent && activeVenueEvent.isSleepover);
 
                   if (onYachtNow && castle.superyacht) {
-                    const ySpots = [
-                      { lx: -1.1, ly: 0.96, lz: -12.4, pose: 'swim', swim: true },
-                      { lx: 1.1, ly: 0.96, lz: -11.6, pose: 'swim_float', swim: true, rigY: -0.22 },
-                      { lx: -1.8, ly: 2.00, lz: 2.1, pose: 'converse', prop: 'teacup' },
-                      { lx: 1.8, ly: 2.00, lz: 1.7, pose: 'converse', prop: 'teacup' },
-                      { lx: -2.4, ly: 2.02, lz: 5.0, pose: 'eat', prop: 'teacup', rigY: -0.45 },
-                      { lx: 2.4, ly: 2.02, lz: 6.8, pose: 'eat', prop: 'teacup', rigY: -0.45 },
-                      { lx: 2.5, ly: 1.98, lz: -2.1, pose: 'sofa', rigY: -0.42 },
-                      { lx: -2.4, ly: 1.94, lz: -6.9, pose: 'eat', prop: 'teacup', rigY: -0.42 },
-                      { lx: 2.4, ly: 1.94, lz: -6.9, pose: 'converse', prop: 'teacup' },
-                      { lx: -1.5, ly: 2.02, lz: 15.0, pose: 'sofa', rigY: -0.35 },
-                      { lx: 1.5, ly: 2.02, lz: 15.0, pose: 'stargaze' },
-                      { lx: -2.2, ly: 4.77, lz: -6.8, pose: 'stargaze' },
-                      { lx: 2.2, ly: 4.77, lz: -6.8, pose: 'converse', prop: 'teacup' },
-                      { lx: 0.0, ly: 1.44, lz: -16.8, pose: 'stargaze' },
-                      { lx: -3.2, ly: 1.44, lz: -12.5, pose: 'converse', prop: 'teacup' },
-                      { lx: 0.0, ly: 2.16, lz: 8.6, pose: 'converse' },
-                    ];
+                    const ySpots = evIsSleepover
+                      ? [
+                          { lx: -1.4, ly: 1.94, lz: -5.2, pose: 'pillow_fight', prop: 'pillow' },
+                          { lx: 1.4, ly: 1.94, lz: -5.2, pose: 'pillow_fight', prop: 'pillow' },
+                          { lx: -2.0, ly: 2.00, lz: 2.1, pose: 'drink_toast', prop: 'cocoaMug' },
+                          { lx: 2.0, ly: 2.00, lz: 1.7, pose: 'converse', prop: 'cocoaMug' },
+                          { lx: -1.0, ly: 1.94, lz: -6.9, pose: 'club_dance' },
+                          { lx: 1.0, ly: 1.94, lz: -6.9, pose: 'converse', prop: 'cakePlate' },
+                          { lx: -2.4, ly: 2.02, lz: 5.0, pose: 'nap', rigY: 0.08 },
+                          { lx: 2.4, ly: 2.02, lz: 6.8, pose: 'eat', prop: 'cakePlate', rigY: -0.45 },
+                          { lx: 2.5, ly: 1.98, lz: -2.1, pose: 'sofa', rigY: -0.42 },
+                          { lx: -1.5, ly: 2.02, lz: 15.0, pose: 'sofa', rigY: -0.35 },
+                          { lx: 1.5, ly: 2.02, lz: 15.0, pose: 'stargaze' },
+                        ]
+                      : [
+                          { lx: -1.1, ly: 0.96, lz: -12.4, pose: 'swim', swim: true },
+                          { lx: 1.1, ly: 0.96, lz: -11.6, pose: 'swim_float', swim: true, rigY: -0.22 },
+                          { lx: -1.3, ly: 1.94, lz: -6.8, pose: 'club_dance' },
+                          { lx: 1.3, ly: 1.94, lz: -6.8, pose: 'drink_toast', prop: 'cocktailGlass' },
+                          { lx: 0.2, ly: 1.94, lz: -5.8, pose: 'club_dance', prop: 'champagneFlute' },
+                          { lx: -2.0, ly: 2.00, lz: 2.1, pose: 'drink_toast', prop: 'champagneFlute' },
+                          { lx: 2.0, ly: 2.00, lz: 1.7, pose: 'converse', prop: 'cocktailGlass' },
+                          { lx: -2.4, ly: 2.02, lz: 5.0, pose: 'eat', prop: 'cakePlate', rigY: -0.45 },
+                          { lx: 2.4, ly: 2.02, lz: 6.8, pose: 'eat', prop: 'cocktailGlass', rigY: -0.45 },
+                          { lx: 2.5, ly: 1.98, lz: -2.1, pose: 'sofa', rigY: -0.42 },
+                          { lx: -2.4, ly: 1.94, lz: -6.9, pose: 'converse', prop: 'cakePlate' },
+                          { lx: 2.4, ly: 1.94, lz: -6.9, pose: 'converse', prop: 'champagneFlute' },
+                          { lx: -1.5, ly: 2.02, lz: 15.0, pose: 'sofa', rigY: -0.35 },
+                          { lx: 1.5, ly: 2.02, lz: 15.0, pose: 'stargaze' },
+                          { lx: -2.2, ly: 4.77, lz: -6.8, pose: 'stargaze' },
+                          { lx: 2.2, ly: 4.77, lz: -6.8, pose: 'drink_toast', prop: 'champagneFlute' },
+                          { lx: 0.0, ly: 1.44, lz: -16.8, pose: 'stargaze' },
+                          { lx: -3.2, ly: 1.44, lz: -12.5, pose: 'converse', prop: 'cocktailGlass' },
+                        ];
                     const chosen = ySpots[(fIdx + Math.floor(elapsed * 0.06 + act.phase)) % ySpots.length];
                     const wpYacht = castle.superyacht.localToWorld(chosen.lx, chosen.ly, chosen.lz);
                     vTx = wpYacht.x;
@@ -9244,17 +11893,18 @@
                     vProp = chosen.prop || null;
                     vSwim = Boolean(chosen.swim);
                     vRigY = chosen.rigY;
-                  } else if (inVillaPoolNow || (activeVenueEvent && activeVenueEvent.kind === 'villa_pool')) {
+                  } else if (inVillaPoolNow || (eventActiveHere && activeVenueEvent.kind === 'villa_pool' && !evIsSleepover)) {
                     const lagoonSpots = [
                       { x: 78.6, z: 26.8, y: 0.20, pose: 'swim', swim: true },
                       { x: 81.8, z: 28.4, y: 0.20, pose: 'swim_float', swim: true, rigY: -0.22 },
                       { x: 80.2, z: 30.8, y: 0.20, pose: 'swim_splash', swim: true, rigY: -0.96 },
-                      { x: 80.8, z: 23.1, y: 0.56, yaw: 0, pose: 'daydream', rigY: 0.34 },
-                      { x: 83.8, z: 23.1, y: 0.56, yaw: 0, pose: 'daydream', rigY: 0.34 },
-                      { x: 86.7, z: 23.1, y: 0.56, yaw: 0, pose: 'daydream', rigY: 0.34 },
-                      { x: 72.3, z: 25.8, y: 0.42, yaw: Math.PI, pose: 'eat', prop: 'teacup', rigY: -0.46 },
-                      { x: 73.5, z: 24.2, y: 0.42, yaw: 0, pose: 'eat', prop: 'teacup', rigY: -0.46 },
-                      { x: 75.8, z: 32.3, y: 0.24, pose: 'converse', prop: 'teacup' },
+                      { x: 80.8, z: 22.78, y: 0.66, yaw: 0, pose: 'daydream', rigY: 0.08 },
+                      { x: 83.8, z: 22.78, y: 0.66, yaw: 0, pose: 'daydream', rigY: 0.08 },
+                      { x: 86.7, z: 22.78, y: 0.66, yaw: 0, pose: 'daydream', rigY: 0.08 },
+                      { x: 72.3, z: 25.8, y: 0.42, yaw: Math.PI, pose: 'eat', prop: 'cocktailGlass', rigY: -0.46 },
+                      { x: 73.5, z: 24.2, y: 0.42, yaw: 0, pose: 'drink_toast', prop: 'cocktailGlass', rigY: -0.46 },
+                      { x: 78.4, z: 33.1, y: 0.24, pose: 'club_dance' },
+                      { x: 81.2, z: 33.1, y: 0.24, pose: 'drink_toast', prop: 'cocktailGlass' },
                       { x: 83.4, z: 25.4, y: 0.20, pose: 'swim', swim: true },
                     ];
                     const lPick = lagoonSpots[(fIdx + Math.floor(elapsed * 0.05 + act.phase)) % lagoonSpots.length];
@@ -9266,8 +11916,8 @@
                     vProp = lPick.prop || null;
                     vSwim = Boolean(lPick.swim);
                     vRigY = lPick.rigY;
-                  } else if (nearWaterNow || (activeVenueEvent && activeVenueEvent.kind === 'beach')) {
-                    const roleMod = fIdx % 5;
+                  } else if ((nearWaterNow || (eventActiveHere && activeVenueEvent.kind === 'beach')) && !evIsSleepover) {
+                    const roleMod = fIdx % 6;
                     const angW = ((fIdx * 1.17 + act.phase) % (Math.PI * 2));
                     const radW = 2.6 + (fIdx % 3) * 1.3;
                     if (roleMod <= 1) {
@@ -9281,26 +11931,59 @@
                       vTx = THREE.MathUtils.clamp(px + Math.sin(angW) * radW, -162, 162);
                       vTz = Math.min(57.2, pz - 1.5 - (fIdx % 3) * 0.8);
                       vTy = castle.groundHeightAt(vTx, vTz, py);
-                      vPose = roleMod === 2 ? 'daydream' : roleMod === 3 ? 'dance' : 'converse';
-                      vProp = roleMod === 4 ? 'teacup' : null;
+                      vPose = roleMod === 2 ? 'daydream' : roleMod === 3 ? 'club_dance' : roleMod === 4 ? 'drink_toast' : 'converse';
+                      vProp = roleMod >= 4 ? 'cocktailGlass' : null;
                     }
                   } else {
                     const zStr = ((g.world && g.world.zone) || '') + ' ' + (activeVenueEvent ? activeVenueEvent.kind : '');
                     const angV = ((fIdx / Math.max(2, followSlotCounter + 3)) * Math.PI * 2) + act.phase * 0.2;
-                    const radV = 2.4 + (fIdx % 3) * 1.15;
-                    vTx = px + Math.sin(angV) * radV;
-                    vTz = pz + Math.cos(angV) * radV;
+                    const radV = 2.2 + (fIdx % 3) * 1.1;
+                    vTx = (eventActiveHere ? activeVenueEvent.x : px) + Math.sin(angV) * radV;
+                    vTz = (eventActiveHere ? activeVenueEvent.z : pz) + Math.cos(angV) * radV;
                     if (typeof castle.resolveCollision === 'function') {
                       const vr = castle.resolveCollision(vTx, vTz, 0.28, py, { prevX: px, prevZ: pz });
                       vTx = vr.x;
                       vTz = vr.z;
                     }
                     vTy = castle.groundHeightAt(vTx, vTz, py);
-                    if (/ball|club|party|wedding/i.test(zStr)) {
-                      vPose = fIdx % 4 === 0 ? 'club_dance' : (fIdx % 4 === 1 ? 'dance' : (fIdx % 4 === 2 ? 'converse' : 'stargaze'));
-                      vProp = vPose === 'converse' ? 'teacup' : null;
+                    if (eventActiveHere && evIsSleepover) {
+                      const slMod = fIdx % 5;
+                      if (slMod === 0 || slMod === 1) {
+                        vPose = 'pillow_fight';
+                        vProp = 'pillow';
+                      } else if (slMod === 2) {
+                        vPose = 'drink_toast';
+                        vProp = 'cocoaMug';
+                      } else if (slMod === 3) {
+                        vPose = 'converse';
+                        vProp = 'cakePlate';
+                      } else {
+                        vPose = 'club_dance';
+                        vProp = null;
+                      }
+                    } else if (eventActiveHere) {
+                      const pMod = fIdx % 5;
+                      if (pMod === 0) {
+                        vPose = /ball|wedding/i.test(zStr) ? 'dance' : 'club_dance';
+                        vProp = null;
+                      } else if (pMod === 1) {
+                        vPose = 'drink_toast';
+                        vProp = evDrinkProp;
+                      } else if (pMod === 2) {
+                        vPose = 'converse';
+                        vProp = 'cakePlate';
+                      } else if (pMod === 3) {
+                        vPose = 'club_dance';
+                        vProp = evDrinkProp;
+                      } else {
+                        vPose = 'cheer_clap';
+                        vProp = null;
+                      }
+                    } else if (/ball|club|party|wedding/i.test(zStr)) {
+                      vPose = fIdx % 4 === 0 ? 'club_dance' : (fIdx % 4 === 1 ? 'dance' : (fIdx % 4 === 2 ? 'drink_toast' : 'stargaze'));
+                      vProp = vPose === 'drink_toast' ? evDrinkProp : null;
                     } else if (/mall|galerie|supermarket|tech|salon|arcade|cinema|food court/i.test(zStr)) {
-                      vPose = fIdx % 4 === 0 ? 'eat' : (fIdx % 4 === 1 ? 'powder' : (fIdx % 4 === 2 ? 'read' : 'converse'));
+                      vPose = fIdx % 4 === 0 ? 'eat' : (fIdx % 4 === 1 ? 'converse' : (fIdx % 4 === 2 ? 'read' : 'converse'));
                       vProp = vPose === 'eat' ? 'teacup' : (vPose === 'read' ? 'book' : null);
                     } else if (/dinner|dining|bakery|cafe|bistro|pizz/i.test(zStr)) {
                       vPose = fIdx % 3 === 0 ? 'eat' : 'converse';
@@ -9311,7 +11994,7 @@
                     } else if (/gym|athletic|spa/i.test(zStr)) {
                       vPose = fIdx % 2 === 0 ? 'workout' : 'converse';
                     } else {
-                      const casualPoses = ['converse', 'read', 'converse', 'powder', 'wish'];
+                      const casualPoses = ['converse', 'read', 'converse', 'stargaze'];
                       vPose = casualPoses[fIdx % casualPoses.length];
                       vProp = vPose === 'read' ? 'book' : (vPose === 'converse' && fIdx % 2 === 1 ? 'teacup' : null);
                     }
@@ -9334,7 +12017,7 @@
                 sum.faceYaw = act.venuePlan.yaw;
                 sum.yOverride = (act.venuePlan.swim || onYachtNow || inVillaPoolNow) && typeof act.venuePlan.y === 'number' ? act.venuePlan.y : null;
                 sum.waypoints = null;
-              } else {
+              } else if (!waitingGiftDrop) {
                 const pYaw = playerCtrl.actor.root.rotation.y || 0;
                 const fSide = fIdx % 2 === 0 ? 1 : -1;
                 const fAng = pYaw + Math.PI + fSide * (0.48 + Math.floor(fIdx / 2) * 0.36);
@@ -9366,7 +12049,10 @@
             } else {
               sum.timer -= delta;
               if (sum.timer <= 0) {
+                if (sum.isStretcherArrival && erGurneyMesh) erGurneyMesh.visible = false;
                 act.summon = null;
+                act.carriedItem = null;
+                if (act.mesh) act.mesh.carriedItem = null;
                 if (act.wasInPose) {
                   resetNpcToUpright(act, false);
                   act.wasInPose = false;
@@ -9376,6 +12062,11 @@
                 posNow.y = castle.groundHeightAt(posNow.x, posNow.z, typeof act.homeY === 'number' ? act.homeY : 0);
                 continue;
               }
+            }
+
+            if (sum.carryProp) {
+              act.carriedItem = sum.carryProp;
+              if (act.mesh) act.mesh.carriedItem = sum.carryProp;
             }
 
             let goalX = sum.targetX;
@@ -9405,7 +12096,7 @@
             if (sDist > arrivedThreshold || viaWaypoint) {
               sum.arrived = false;
               if (act.wasInPose) {
-                resetNpcToUpright(act, Boolean(sum.holdProp));
+                resetNpcToUpright(act, Boolean(sum.holdProp || sum.carryProp));
                 act.wasInPose = false;
               }
               const spd = (act.walkSpeed || 1.32) * (sum.follow ? 1.75 : 1.48);
@@ -9415,17 +12106,17 @@
               let bestX = posNow.x + (sdx / Math.max(0.001, sDist)) * step;
               let bestZ = posNow.z + (sdz / Math.max(0.001, sDist)) * step;
               let chosenAng = baseAng;
-              const nearFinalBed = !viaWaypoint && (typeof sum.yOverride === 'number' || sum.pose === 'sleep') && sDist < 1.55;
+              const nearFinalBed = !viaWaypoint && (typeof sum.yOverride === 'number' || sum.pose === 'sleep' || sum.pose === 'bed_pain') && sDist < 1.55;
               if (typeof castle.resolveCollision === 'function') {
                 const res = castle.resolveCollision(bestX, bestZ, 0.24, sum.targetY, {
                   prevX: posNow.x,
                   prevZ: posNow.z,
-                  wallsOnly: nearFinalBed,
+                  wallsOnly: nearFinalBed || Boolean(sum.isStretcherArrival),
                 });
                 let moved = Math.hypot(res.x - posNow.x, res.z - posNow.z);
                 bestX = res.x;
                 bestZ = res.z;
-                if (moved < step * 0.35 && !nearFinalBed) {
+                if (moved < step * 0.35 && !nearFinalBed && !sum.isStretcherArrival) {
                   const steerOffsets = [0.78, -0.78, 1.35, -1.35, 1.75, -1.75];
                   for (let si = 0; si < steerOffsets.length; si++) {
                     const ang = baseAng + steerOffsets[si];
@@ -9449,18 +12140,27 @@
               const stepWaterY = stepInPool && typeof castle.getWaterSurfaceY === 'function' ? castle.getWaterSurfaceY({ x: bestX, y: py, z: bestZ }, elapsed) : null;
               const stepInWater = Boolean(sum.follow && stepInPool && typeof stepWaterY === 'number');
               if (!stepInWater && act.wasSwimming) {
-                resetNpcToUpright(act, Boolean(sum.holdProp));
+                resetNpcToUpright(act, Boolean(sum.holdProp || sum.carryProp));
                 act.wasSwimming = false;
               }
-              const nextPosY = stepInWater && typeof stepWaterY === 'number'
-                ? stepWaterY
-                : castle.groundHeightAt(bestX, bestZ, sum.targetY);
+              const nextPosY = sum.isStretcherArrival
+                ? 0.58
+                : (stepInWater && typeof stepWaterY === 'number'
+                  ? stepWaterY
+                  : castle.groundHeightAt(bestX, bestZ, sum.targetY));
               posNow.set(bestX, nextPosY, bestZ);
               let yawDiff = ((chosenAng - rootObj.rotation.y + Math.PI) % (Math.PI * 2)) - Math.PI;
               if (yawDiff < -Math.PI) yawDiff += Math.PI * 2;
               rootObj.rotation.y += yawDiff * Math.min(1, delta * 9.0);
               act.phase += delta * 6.0;
-              if (stepInWater && window.CrownAnim && typeof window.CrownAnim.applySwimLocomotion === 'function') {
+              if (sum.isStretcherArrival && window.CrownAnim) {
+                const gurney = getErGurneyMesh();
+                gurney.position.set(bestX, 0.02, bestZ);
+                gurney.rotation.y = rootObj.rotation.y;
+                gurney.visible = true;
+                window.CrownAnim.applyPose(act.mesh, 'bed_pain', delta, elapsed + act.phase, { rigOffsetY: 0.09 });
+                act.wasInPose = true;
+              } else if (stepInWater && window.CrownAnim && typeof window.CrownAnim.applySwimLocomotion === 'function') {
                 const npcStroke = ['freestyle', 'backstroke', 'butterfly'][actIdx % 3];
                 window.CrownAnim.applySwimLocomotion(act.mesh, delta, elapsed + act.phase, act.phase, 0.9, act.mesh.baseLeg || 0.94, npcStroke);
                 act.wasSwimming = true;
@@ -9475,7 +12175,7 @@
                 act.mesh.leftArm.rotation.x = -swing * 0.6;
                 act.mesh.rightArm.rotation.x = swing * 0.6;
               }
-              if (sum.pose === 'serve') {
+              if (sum.pose === 'serve' && !sum.isStretcherArrival) {
                 act.mesh.rightArm.rotation.x = -1.18;
                 act.mesh.rightArm.rotation.z = -0.14;
                 act.mesh.leftArm.rotation.x = -0.35;
@@ -9483,12 +12183,79 @@
             } else {
               sum.arrived = true;
               act.curSpeed = 0;
+              if (sum.isStretcherArrival && erGurneyMesh && erGurneyMesh.visible) {
+                erGurneyMesh.visible = false;
+              }
+              if (sum.nextLeg) {
+                sum.pickupWait = (typeof sum.pickupWait === 'number' ? sum.pickupWait : 0.85) - delta;
+                rootObj.rotation.y = typeof sum.faceYaw === 'number' ? sum.faceYaw : rootObj.rotation.y;
+                if (window.CrownAnim) {
+                  window.CrownAnim.applyPose(act.mesh, 'work_operate', delta, elapsed + act.phase);
+                  act.wasInPose = true;
+                }
+                if (sum.pickupWait <= 0) {
+                  const nl = sum.nextLeg;
+                  sum.nextLeg = null;
+                  sum.arrived = false;
+                  sum.firedArrive = false;
+                  sum.waypoints = null;
+                  sum.wpIdx = 0;
+                  sum.holdProp = nl.carryProp;
+                  sum.carryProp = nl.carryProp;
+                  act.carriedItem = nl.carryProp;
+                  if (act.mesh) act.mesh.carriedItem = nl.carryProp;
+                  setActorPropVisible(act, nl.carryProp);
+                  const destAng = (playerCtrl.actor.root.rotation.y || 0) + 0.32;
+                  let dX = px + Math.sin(destAng) * 1.45;
+                  let dZ = pz + Math.cos(destAng) * 1.45;
+                  if (typeof castle.resolveCollision === 'function') {
+                    const dr = castle.resolveCollision(dX, dZ, 0.28, py);
+                    dX = dr.x;
+                    dZ = dr.z;
+                  }
+                  if (Math.abs(posNow.y - py) > 1.4 || Math.hypot(posNow.x - dX, posNow.z - dZ) > 36) {
+                    const spawnA = destAng + 0.25;
+                    let sx = px + Math.sin(spawnA) * 6.5;
+                    let sz = pz + Math.cos(spawnA) * 6.5;
+                    if (typeof castle.resolveCollision === 'function') {
+                      const sr = castle.resolveCollision(sx, sz, 0.28, py);
+                      sx = sr.x;
+                      sz = sr.z;
+                    }
+                    posNow.set(sx, castle.groundHeightAt(sx, sz, py), sz);
+                    act.homeY = py;
+                  }
+                  if (!nl.isGloves && posNow.y < 1.0 && px < 81.5 && pz > -82.0 && posNow.x > 83.0 && posNow.z < -81.0) {
+                    sum.waypoints = [{ x: 84.0, z: -79.2 }];
+                  }
+                  sum.targetX = dX;
+                  sum.targetY = py;
+                  sum.targetZ = dZ;
+                  sum.pose = 'converse';
+                  sum.faceYaw = null;
+                  sum.timer = 26;
+                  sum.onArrive = function () {
+                    sum.timer = Math.min(sum.timer, 7.0);
+                    const rwd = typeof nl.reward === 'number' ? nl.reward : (nl.isGloves ? 85 : 95);
+                    g.money = (g.money || 0) + rwd;
+                    if (window.CrownNeeds) window.CrownNeeds.applyBoost({ composure: nl.isGloves ? 20 : 22, fun: 8 });
+                    addRelScore(act, 6);
+                    g.toast(act.name + ' picked up ' + nl.itemLabel + ' from ' + nl.pickupLabel + ' & delivered it! (+₡' + rwd + ')');
+                  };
+                  g.toast(act.name + ' collected the ' + nl.itemLabel + ' and is carrying it over!');
+                }
+                if (updateSkinFn) updateSkinFn(act.mesh, elapsed + act.phase, null, false, 0);
+                continue;
+              }
+              if (sum.isStretcherArrival && sum.calmPose && sum.timer < (17.5 - (sum.painUntilOffset || 7.0))) {
+                sum.pose = sum.calmPose;
+              }
               if (!sum.firedArrive) {
                 sum.firedArrive = true;
                 if (typeof sum.onArrive === 'function') sum.onArrive();
               }
               const arrWaterY = followInWaterNow && typeof castle.getWaterSurfaceY === 'function' ? castle.getWaterSurfaceY(posNow, elapsed) : null;
-              if (typeof sum.yOverride === 'number' || sum.pose === 'sleep') {
+              if (typeof sum.yOverride === 'number' || sum.pose === 'sleep' || sum.pose === 'bed_pain') {
                 posNow.set(sum.targetX, sum.targetY, sum.targetZ);
               } else if (followInWaterNow && typeof arrWaterY === 'number') {
                 posNow.y = arrWaterY;
@@ -9507,7 +12274,7 @@
                 act.wasSwimming = false;
               } else {
                 if (act.wasInPose || act.wasSwimming) {
-                  resetNpcToUpright(act, Boolean(sum.holdProp));
+                  resetNpcToUpright(act, Boolean(sum.holdProp || sum.carryProp));
                   act.wasInPose = false;
                   act.wasSwimming = false;
                 }
@@ -9593,8 +12360,24 @@
               } else {
                 posNow.set(act.homeX, act.homeY, act.homeZ);
                 rootObj.rotation.y = act.stationaryYaw || 0;
-                _npcStPoseOpts.rigOffsetY = act.rigOffsetY;
+              _npcStPoseOpts.rigOffsetY = act.rigOffsetY;
                 window.CrownAnim.applyPose(act.mesh, act.stationaryPose, delta, elapsed + act.phase, _npcStPoseOpts);
+                act.wasInPose = true;
+                if ((act.stationaryPose === 'sleep' || act.stationaryPose === 'nap') && npcDistSq <= 256 && sleepZIdx < sleepZPool.length) {
+                  const zSpS = sleepZPool[sleepZIdx++].sprite;
+                  zSpS.position.set(posNow.x, posNow.y + 0.82 + ((elapsed * 0.42 + act.phase) % 1) * 0.4, posNow.z);
+                  zSpS.visible = true;
+                }
+              }
+              if (nearDetail && updateSkinFn) {
+                updateSkinFn(act.mesh, elapsed + act.phase, null, false, 0);
+              }
+              continue;
+            }
+            if (monarchOnThrone && act.ageGroup !== 'toddler' && Math.abs(posNow.y - py) < 1.2 && npcDistSq < 32.0) {
+              rootObj.rotation.y = Math.atan2(px - posNow.x, pz - posNow.z);
+              if (window.CrownAnim) {
+                window.CrownAnim.applyPose(act.mesh, 'bow_court', delta, elapsed + act.phase);
                 act.wasInPose = true;
               }
               if (nearDetail && updateSkinFn) {
@@ -9643,11 +12426,27 @@
               _npcWpPoseOpts.rigOffsetY = prevWp.rigOffsetY;
               window.CrownAnim.applyPose(act.mesh, prevWp.workPose, delta, elapsed + act.phase, _npcWpPoseOpts);
               act.wasInPose = true;
+              if ((prevWp.workPose === 'sleep' || prevWp.workPose === 'nap') && nearDetail && sleepZIdx < sleepZPool.length) {
+                const zSpW = sleepZPool[sleepZIdx++].sprite;
+                zSpW.position.set(posNow.x, posNow.y + 0.82 + ((elapsed * 0.42 + act.phase) % 1) * 0.4, posNow.z);
+                zSpW.visible = true;
+              }
               if (nearDetail && updateSkinFn) {
                 updateSkinFn(act.mesh, elapsed + act.phase, null, false, 0);
               }
               continue;
             } else {
+              if (monarchOnThrone && act.ageGroup !== 'toddler' && Math.abs(posNow.y - py) < 1.2 && npcDistSq < 32.0) {
+                rootObj.rotation.y = Math.atan2(px - posNow.x, pz - posNow.z);
+                if (window.CrownAnim) {
+                  window.CrownAnim.applyPose(act.mesh, 'bow_court', delta, elapsed + act.phase);
+                  act.wasInPose = true;
+                }
+                if (nearDetail && updateSkinFn) {
+                  updateSkinFn(act.mesh, elapsed + act.phase, null, false, 0);
+                }
+                continue;
+              }
               if (act.wasInPose) {
                 resetNpcToUpright(act, false);
                 act.wasInPose = false;

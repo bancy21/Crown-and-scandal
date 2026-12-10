@@ -819,12 +819,37 @@
       radius: 4.5,
       actions: [
         {
-          id: 'cafe_buy_lunch', label: 'Order Campus Panini & Fresh Salad Bowl (₡24)', hint: '+46 Food, +16 Energy & +10 Fun', instant: true,
+          id: 'cafe_buy_lunch', label: 'Order Campus Panini & Fresh Salad Bowl Tray (₡24)', hint: 'Carry real 3D tray · Sit with friends/doctors at table to eat (+48 Food)', instant: true,
           onInstant: function (actCtx) {
-            if ((actCtx.game.money || 0) < 24) return actCtx.toast('Need ₡24 Crowns.');
-            actCtx.game.money -= 24;
-            if (window.CrownNeeds) window.CrownNeeds.applyBoost({ hunger: 46, energy: 16, fun: 10 });
-            actCtx.toast('Fresh panini, salad bowl & matcha served at THE ICON Bistro! (+46 Food)');
+            if (actCtx.orderFood) {
+              actCtx.orderFood({
+                id: 'icon_bistro_panini',
+                name: 'Campus Panini & Fresh Salad Tray',
+                cost: 24,
+                nutrition: 48,
+                fun: 14,
+                plateHex: 0xd97706,
+                soupHex: 0x16a34a,
+                drinkHex: 0x0ea5e9,
+                mode: 'meal',
+              }, actCtx);
+            }
+          },
+        },
+        {
+          id: 'cafe_buy_matcha', label: 'Order Iced Vanilla Matcha Latte (₡9)', hint: 'Carry drink in hand & sip at any campus table (+20 Food)', instant: true,
+          onInstant: function (actCtx) {
+            if (actCtx.orderFood) {
+              actCtx.orderFood({
+                id: 'icon_bistro_matcha',
+                name: 'Iced Vanilla Matcha Latte',
+                cost: 9,
+                nutrition: 20,
+                fun: 16,
+                drinkHex: 0x22c55e,
+                mode: 'drink',
+              }, actCtx);
+            }
           },
         },
         {
@@ -918,12 +943,43 @@
       ],
     });
 
+    // Stock 2F Mezzanine Dining Tables & Espresso Bar (batched InstancedMeshes!)
+    const c2Dum = new THREE.Object3D();
+    const c2PlateMat = keepMat(new THREE.MeshStandardMaterial({ color: 0xfaf7f0, roughness: 0.28 }));
+    const c2FoodMat = keepMat(new THREE.MeshStandardMaterial({ color: 0x3b7a57, roughness: 0.62 }));
+    const c2PastryMat = keepMat(new THREE.MeshStandardMaterial({ color: 0xd99b52, roughness: 0.55 }));
+    const c2GlassMat = keepMat(new THREE.MeshPhysicalMaterial({ color: 0xeaf6ff, roughness: 0.08, transparent: true, opacity: 0.55 }));
+    const c2Plates = new THREE.InstancedMesh(kit.g.cyl1, c2PlateMat, 8);
+    const c2Bowls = new THREE.InstancedMesh(kit.g.cyl1, c2FoodMat, 8);
+    [cafe.cx - 8.4, cafe.cx - 4.4, cafe.cx - 0.4, cafe.cx + 3.6].forEach(function (tx, ti) {
+      [-0.32, 0.32].forEach(function (dx, si) {
+        const idx = ti * 2 + si;
+        c2Dum.position.set(tx + dx, cafeY2 + 0.78, cafe.cz + 3.45 + (si === 0 ? -0.10 : 0.10));
+        c2Dum.rotation.set(0, 0, 0);
+        c2Dum.scale.set(0.22, 0.03, 0.22);
+        c2Dum.updateMatrix();
+        c2Plates.setMatrixAt(idx, c2Dum.matrix);
+
+        c2Dum.position.set(tx + dx, cafeY2 + 0.83, cafe.cz + 3.45 + (si === 0 ? -0.10 : 0.10));
+        c2Dum.scale.set(0.14, 0.08, 0.14);
+        c2Dum.updateMatrix();
+        c2Bowls.setMatrixAt(idx, c2Dum.matrix);
+      });
+    });
+    c2Plates.computeBoundingBox(); c2Plates.computeBoundingSphere();
+    c2Bowls.computeBoundingBox(); c2Bowls.computeBoundingSphere();
+    cafe2Grp.add(c2Plates, c2Bowls);
+
     const bar2 = kit.buildCashierCounter('cafeteria_2f_bar', '#23272e', '2F ESPRESSO BAR');
     bar2.rotation.y = Math.PI;
     bar2.position.set(cafe.cx + 7.2, cafeY2, cafe.cz + 4.3);
     cafe2Grp.add(bar2);
     tagInteractable(bar2, 'cafeteria_2f_bar');
     addBox(cafe2Colliders, cafe.cx + 7.2, cafe.cz + 4.3, 2.7, 0.95);
+    kit.addMesh(cafe2Grp, kit.g.box1, bistroSteelMat, 0.56, 0.42, 0.40, cafe.cx + 6.5, cafeY2 + 1.18, cafe.cz + 4.32);
+    kit.addMesh(cafe2Grp, kit.g.box1, c2GlassMat, 0.76, 0.34, 0.44, cafe.cx + 7.4, cafeY2 + 1.14, cafe.cz + 4.28);
+    kit.addMesh(cafe2Grp, kit.g.cyl1, c2PastryMat, 0.26, 0.08, 0.26, cafe.cx + 7.4, cafeY2 + 1.04, cafe.cz + 4.28);
+    kit.addMesh(cafe2Grp, kit.g.cyl1, c2PlateMat, 0.12, 0.22, 0.12, cafe.cx + 8.0, cafeY2 + 1.08, cafe.cz + 4.32);
     registerSpot({
       id: 'cafeteria_2f_bar',
       title: 'THE ICON Bistro 2F Espresso & Waffle Bar',
@@ -931,15 +987,41 @@
       category: 'schools',
       x: cafe.cx + 7.2, y: cafeY2, z: cafe.cz + 4.3,
       radius: 3.8,
-      actions: [{
-        id: 'cafe_2f_coffee', label: 'Order 2F Matcha Latte & Belgian Waffle (₡18)', hint: '+36 Food, +20 Energy & +14 Fun', instant: true,
-        onInstant: function (actCtx) {
-          if ((actCtx.game.money || 0) < 18) return actCtx.toast('Need ₡18 Crowns.');
-          actCtx.game.money -= 18;
-          if (window.CrownNeeds) window.CrownNeeds.applyBoost({ hunger: 36, energy: 20, fun: 14 });
-          actCtx.toast('Enjoyed 2F mezzanine matcha & warm waffle! (+36 Food)');
+      actions: [
+        {
+          id: 'cafe_2f_coffee', label: 'Order 2F Matcha Latte & Belgian Waffle Tray (₡18)', hint: 'Carry real tray · Sit beneath the 2F flags to eat (+40 Food)', instant: true,
+          onInstant: function (actCtx) {
+            if (actCtx.orderFood) {
+              actCtx.orderFood({
+                id: 'icon_2f_waffle',
+                name: 'Belgian Waffle & Matcha Latte',
+                cost: 18,
+                nutrition: 40,
+                fun: 16,
+                plateHex: 0xf59e0b,
+                drinkHex: 0x16a34a,
+                mode: 'pastry',
+              }, actCtx);
+            }
+          },
         },
-      }],
+        {
+          id: 'cafe_2f_drink', label: 'Order Caramel Espresso Frappe (₡8)', hint: 'Carry drink in hand & sip at mezzanine tables (+20 Food)', instant: true,
+          onInstant: function (actCtx) {
+            if (actCtx.orderFood) {
+              actCtx.orderFood({
+                id: 'icon_2f_frappe',
+                name: 'Caramel Espresso Frappe',
+                cost: 8,
+                nutrition: 20,
+                fun: 16,
+                drinkHex: 0x92400e,
+                mode: 'drink',
+              }, actCtx);
+            }
+          },
+        },
+      ],
     });
 
     // Track Lighting Grid Overhead at 2F Ceiling Height
@@ -1313,6 +1395,8 @@
     addBox(lec2Colliders, lecBalcMinX + 0.10, lec.cz - 0.4, 0.24, 10.4);
 
     const lecBalcSeats = [];
+    const balcLapSpecs = [];
+    const balcBottleSpecs = [];
     [lec.cx + 4.8, lec.cx + 7.6].forEach(function (bx) {
       const dStrip = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.72, 8.2), lecPaleOakMat);
       dStrip.position.set(bx - 0.78, lecY2 + 0.36, lec.cz - 0.5);
@@ -1327,8 +1411,42 @@
           x: bx, y: lecY2, z: lec.cz - 0.5 + sz, yaw: -Math.PI * 0.5, rigOffsetY: -0.45,
           floorY: lecY2, exitX: bx + 0.72, exitZ: lec.cz - 0.5 + sz, exitYaw: -Math.PI * 0.5,
         });
+        balcLapSpecs.push([bx - 0.79, lecY2 + 0.74, lec.cz - 0.5 + sz]);
+        balcBottleSpecs.push([bx - 0.81, lecY2 + 0.83, lec.cz - 0.5 + sz + 0.35]);
       });
     });
+    if (balcLapSpecs.length) {
+      const bDum = new THREE.Object3D();
+      const bBase = new THREE.InstancedMesh(kit.g.box1, lecLaptopMat, balcLapSpecs.length);
+      const bScr = new THREE.InstancedMesh(kit.g.box1, lecScreenGlowMat, balcLapSpecs.length);
+      const bBot = new THREE.InstancedMesh(kit.g.cyl1, lecBottleMat, balcBottleSpecs.length);
+      for (let i = 0; i < balcLapSpecs.length; i++) {
+        const lp = balcLapSpecs[i];
+        bDum.position.set(lp[0], lp[1], lp[2]);
+        bDum.rotation.set(0, 0, 0);
+        bDum.scale.set(0.24, 0.02, 0.34);
+        bDum.updateMatrix();
+        bBase.setMatrixAt(i, bDum.matrix);
+
+        bDum.position.set(lp[0] - 0.11, lp[1] + 0.10, lp[2]);
+        bDum.rotation.set(0, 0, 0.24);
+        bDum.scale.set(0.02, 0.20, 0.34);
+        bDum.updateMatrix();
+        bScr.setMatrixAt(i, bDum.matrix);
+      }
+      for (let i = 0; i < balcBottleSpecs.length; i++) {
+        const bt = balcBottleSpecs[i];
+        bDum.position.set(bt[0], bt[1], bt[2]);
+        bDum.rotation.set(0, 0, 0);
+        bDum.scale.set(0.06, 0.18, 0.06);
+        bDum.updateMatrix();
+        bBot.setMatrixAt(i, bDum.matrix);
+      }
+      bBase.computeBoundingBox(); bBase.computeBoundingSphere();
+      bScr.computeBoundingBox(); bScr.computeBoundingSphere();
+      bBot.computeBoundingBox(); bBot.computeBoundingSphere();
+      lec2Grp.add(bBase, bScr, bBot);
+    }
     registerSpot({
       id: 'lecture_balcony_seating',
       title: 'Amphithéâtre Royal 2F Upper Balcony',

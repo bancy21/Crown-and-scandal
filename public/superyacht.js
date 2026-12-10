@@ -934,8 +934,8 @@
           label: 'Sleep Inside Royal Canopy Suite',
           hint: '+20 Energy/s & +4 Poise/s with ocean breeze',
           pose: 'sleep',
-          anchor: { x: 0, y: 2.48, z: 9.65, yaw: 0, rigOffsetY: 0.12, floorY: 2.16, exitX: 0, exitZ: 8.0, exitYaw: Math.PI },
-          localAnchor: { lx: 0, ly: 2.48, lz: 9.65, lyaw: Math.PI, elx: 0, elz: 8.0, rigOffsetY: 0.12, floorLy: 2.16 },
+          anchor: { x: 0, y: 2.55, z: 9.48, yaw: Math.PI, rigOffsetY: 0.09, floorY: 2.16, exitX: 0, exitZ: 8.0, exitYaw: Math.PI },
+          localAnchor: { lx: 0, ly: 2.55, lz: 9.48, lyaw: Math.PI, elx: 0, elz: 8.0, rigOffsetY: 0.09, floorLy: 2.16 },
           rates: { energy: 20, composure: 4 },
           statusText: 'Sleeping inside the gold-column Royal Canopy Suite...',
         },
@@ -944,8 +944,8 @@
           label: 'Rest & Power Nap on Canopy Bed',
           hint: '+15 Energy/s & +6 Fun/s',
           pose: 'nap',
-          anchor: { x: 0, y: 2.48, z: 9.65, yaw: 0, rigOffsetY: 0.12, floorY: 2.16, exitX: 0, exitZ: 8.0, exitYaw: Math.PI },
-          localAnchor: { lx: 0, ly: 2.48, lz: 9.65, lyaw: Math.PI, elx: 0, elz: 8.0, rigOffsetY: 0.12, floorLy: 2.16 },
+          anchor: { x: 0, y: 2.55, z: 9.48, yaw: Math.PI, rigOffsetY: 0.09, floorY: 2.16, exitX: 0, exitZ: 8.0, exitYaw: Math.PI },
+          localAnchor: { lx: 0, ly: 2.55, lz: 9.48, lyaw: Math.PI, elx: 0, elz: 8.0, rigOffsetY: 0.09, floorLy: 2.16 },
           rates: { energy: 15, fun: 6 },
           statusText: 'Napping under the sheer white yacht canopy...',
         },
@@ -954,8 +954,8 @@
           label: 'Order Breakfast & Champagne in Bed',
           hint: '+18 Food/s, +10 Energy/s & +14 Fun/s',
           pose: 'eat_in_bed',
-          anchor: { x: 0, y: 2.48, z: 9.65, yaw: 0, rigOffsetY: 0.16, floorY: 2.16, exitX: 0, exitZ: 8.0, exitYaw: Math.PI },
-          localAnchor: { lx: 0, ly: 2.48, lz: 9.65, lyaw: Math.PI, elx: 0, elz: 8.0, rigOffsetY: 0.16, floorLy: 2.16 },
+          anchor: { x: 0, y: 2.55, z: 9.48, yaw: Math.PI, rigOffsetY: 0.08, floorY: 2.16, exitX: 0, exitZ: 8.0, exitYaw: Math.PI },
+          localAnchor: { lx: 0, ly: 2.55, lz: 9.48, lyaw: Math.PI, elx: 0, elz: 8.0, rigOffsetY: 0.08, floorLy: 2.16 },
           rates: { hunger: 18, energy: 10, fun: 14, composure: 8 },
           statusText: 'Enjoying royal breakfast & champagne in the canopy bed...',
         },
@@ -1005,6 +1005,25 @@
           localAnchor: { lx: -1.78, ly: 2.05, lz: 2.2, lyaw: -Math.PI * 0.5, elx: 0, elz: 2.2, rigOffsetY: -0.22, floorLy: 1.98 },
           rates: { fun: 24, hunger: 14, composure: 14 },
           statusText: 'Sipping vintage champagne under crystal chandeliers...',
+        },
+        {
+          id: 'yacht_bar_pour_drink',
+          label: 'Pour Vintage Crystal Champagne Flute to Carry',
+          hint: 'Carry champagne glass across deck, pool lounge, or banquet table',
+          instant: true,
+          onInstant: function (actCtx) {
+            if (actCtx.orderFood) {
+              actCtx.orderFood({
+                id: 'yacht_champagne_flute',
+                name: 'Vintage Crystal Champagne Flute',
+                cost: 0,
+                nutrition: 20,
+                fun: 26,
+                drinkHex: 0xfef08a,
+                mode: 'drink',
+              }, actCtx);
+            }
+          },
         },
       ],
     });

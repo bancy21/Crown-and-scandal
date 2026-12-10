@@ -321,6 +321,16 @@
       offShelf4.position.set(2.4, y4 + 0.02, -24.4);
       f4G.add(offShelf4);
       addBox(f4C, 2.4, -24.4, 1.8, 0.55);
+      const offShelf4E = kit.buildBookshelf('office_shelf_4f', true);
+      offShelf4E.position.set(8.8, y4 + 0.02, -24.4);
+      f4G.add(offShelf4E);
+      addBox(f4C, 8.8, -24.4, 1.8, 0.55);
+    }
+    if (typeof kit.buildPedestalPlant === 'function') {
+      const offPlant4 = kit.buildPedestalPlant(true);
+      offPlant4.position.set(9.8, y4 + 0.02, -19.2);
+      f4G.add(offPlant4);
+      addCircle(f4C, 9.8, -19.2, 0.34);
     }
     const officeDeskGrp = typeof kit.buildWritingDesk === 'function' ? kit.buildWritingDesk(true) : new THREE.Group();
     officeDeskGrp.position.set(5.8, y4 + 0.02, -21.2);
@@ -481,6 +491,32 @@
     confPed.position.set(0, y5 + 0.38, -32.2);
     f5G.add(confPed);
     addCircle(f5C, 0, -32.2, 2.2);
+    // Stock 5F Diplomatic Table with Centerpiece Golden Urn, Batched State Folios & Goblets
+    kit.addMesh(f5G, kit.g.vaseUrn, goldMat, 1.1, 1.1, 1.1, 0, y5 + 0.85, -32.2);
+    kit.addMesh(f5G, kit.g.sphere1, kit.palette.fabricColors.rose, 0.36, 0.26, 0.36, 0, y5 + 1.32, -32.2);
+    (function stockConf5F() {
+      const pDum = new THREE.Object3D();
+      const folios = new THREE.InstancedMesh(kit.g.box1, kit.palette.fabricColors.crimson, 6);
+      const goblets = new THREE.InstancedMesh(kit.g.cyl1, goldMat, 6);
+      for (let i = 0; i < 6; i++) {
+        const ang = (i / 6) * Math.PI * 2;
+        pDum.position.set(Math.cos(ang) * 1.55, y5 + 0.86, -32.2 + Math.sin(ang) * 1.55);
+        pDum.rotation.set(0, -ang + Math.PI * 0.5, 0);
+        pDum.scale.set(0.36, 0.04, 0.26);
+        pDum.updateMatrix();
+        folios.setMatrixAt(i, pDum.matrix);
+        pDum.position.set(Math.cos(ang + 0.22) * 1.28, y5 + 0.93, -32.2 + Math.sin(ang + 0.22) * 1.28);
+        pDum.rotation.set(0, 0, 0);
+        pDum.scale.set(0.08, 0.16, 0.08);
+        pDum.updateMatrix();
+        goblets.setMatrixAt(i, pDum.matrix);
+      }
+      [folios, goblets].forEach(function (im) {
+        im.computeBoundingBox();
+        im.computeBoundingSphere();
+        f5G.add(im);
+      });
+    })();
     [[-3.0, -32.2, Math.PI * 0.5], [3.0, -32.2, -Math.PI * 0.5], [0, -35.2, 0]].forEach(function (cp) {
       const dc = kit.buildDiningChair('emerald', false);
       dc.position.set(cp[0], y5 + 0.02, cp[1]);
@@ -532,6 +568,21 @@
     f5G.add(rockGrp);
     tagInteractable(rockGrp, 'royal_nursery_5f');
     addBox(f5C, 4.4, -20.2, 1.2, 0.75);
+
+    if (typeof kit.buildBookshelf === 'function') {
+      const nursShelf = kit.buildBookshelf('royal_nursery_5f', false);
+      nursShelf.position.set(5.6, y5 + 0.02, -24.4);
+      f5G.add(nursShelf);
+      addBox(f5C, 5.6, -24.4, 1.75, 0.55);
+    }
+    // Colorful Wooden Toy Blocks beside Rocking Horse
+    [
+      { x: 5.5, z: -20.8, mat: kit.palette.fabricColors.rose },
+      { x: 5.8, z: -20.8, mat: kit.palette.fabricColors.sapphire },
+      { x: 5.65, z: -20.8, yOff: 0.24, mat: goldMat },
+    ].forEach(function (tb) {
+      kit.addMesh(f5G, kit.g.box1, tb.mat, 0.22, 0.22, 0.22, tb.x, y5 + 0.13 + (tb.yOff || 0), tb.z);
+    });
 
     placeArmchair(f5G, f5C, { id: 'nursery_chair_5f', title: '5F Royal Nursery Armchair', floor: 5, x: 2.8, y: y5 + 0.02, z: -22.6, yaw: Math.PI * 0.5, tone: 'rose' });
     registerSpot({
@@ -645,10 +696,20 @@
         },
       ],
     });
-    // Audience Cream Tufted Cinema Armchairs + Ottomans
+    // Audience Cream Tufted Cinema Armchairs + Ottomans + Champagne & Playbill Sideboard
     [-21.0, -18.0, -15.0].forEach(function (ax, ai) {
       placeArmchair(f6G, f6C, { id: 'theatre_seat_' + ai, title: 'Royal Theatre Velvet Seat', floor: 6, ottoman: true, x: ax, y: y6 + 0.02, z: -28.6, yaw: Math.PI, tone: 'creamTufted' });
     });
+    const thBar = new THREE.Group();
+    thBar.position.set(-18.0, y6 + 0.02, -26.35);
+    kit.addMesh(thBar, kit.g.box1, kit.palette.mahogany, 2.2, 0.82, 0.58, 0, 0.41, 0);
+    kit.addMesh(thBar, kit.g.box1, goldMat, 2.26, 0.06, 0.62, 0, 0.85, 0);
+    kit.addMesh(thBar, kit.g.cyl1, goldMat, 0.20, 0.22, 0.20, -0.55, 0.99, 0);
+    kit.addMesh(thBar, kit.g.cyl1, kit.palette.crystal || ivoryMat, 0.08, 0.16, 0.08, -0.25, 0.96, 0);
+    kit.addMesh(thBar, kit.g.cyl1, kit.palette.crystal || ivoryMat, 0.08, 0.16, 0.08, -0.08, 0.96, 0);
+    kit.addMesh(thBar, kit.g.box1, kit.palette.fabricColors.crimson, 0.34, 0.05, 0.26, 0.55, 0.90, 0);
+    f6G.add(thBar);
+    addBox(f6C, -18.0, -26.35, 2.3, 0.65);
 
     placeBed(f6G, f6C, { id: 'bed_20', title: 'Bedroom #20 (Prima Donna Suite 6F)', floor: 6, x: 14.5, y: y6 + 0.02, z: -34.2, yaw: 0, tone: 'lavender', w: 2.3, d: 2.8 });
     placeBed(f6G, f6C, { id: 'bed_21', title: 'Bedroom #21 (Sapphire Loggia 6F)', floor: 6, x: 26.5, y: y6 + 0.02, z: -34.2, yaw: 0, tone: 'sapphire', w: 2.1, d: 2.7 });
@@ -657,6 +718,78 @@
     if (typeof placeShower === 'function') {
       placeShower(f6G, f6C, { id: 'shower_6f', title: '6F Theatre Rain Shower', floor: 6, x: -28.8, y: y6 + 0.02, z: -29.2, yaw: 0 });
     }
+
+    // 6F Versailles Royal Chapel Sanctuary (x: -8.5..+7.5, z: -38.2..-25.4)
+    const chapelGrp = new THREE.Group();
+    chapelGrp.position.set(-0.5, y6 + 0.02, -31.8);
+    // Crimson & Gold Ceremonial Aisle Runner
+    kit.addMesh(chapelGrp, kit.g.box1, kit.palette.fabricColors.crimson, 2.3, 0.025, 11.4, 0, 0.015, 0.4);
+    kit.addMesh(chapelGrp, kit.g.box1, goldMat, 2.48, 0.018, 11.55, 0, 0.008, 0.4);
+    // Rose Stained-Glass Vaulted Window Backdrop
+    kit.addMesh(chapelGrp, kit.g.box1, goldMat, 4.6, 3.8, 0.16, 0, 2.35, -6.15);
+    kit.addMesh(chapelGrp, kit.g.box1, kit.palette.fabricColors.sapphire, 4.2, 3.4, 0.18, 0, 2.35, -6.13);
+    kit.addMesh(chapelGrp, kit.g.cyl1, goldMat, 2.3, 0.22, 2.3, 0, 2.65, -6.08, Math.PI * 0.5, 0, 0);
+    kit.addMesh(chapelGrp, kit.g.cyl1, kit.palette.fabricColors.rose, 1.9, 0.24, 1.9, 0, 2.65, -6.06, Math.PI * 0.5, 0, 0);
+    kit.addMesh(chapelGrp, kit.g.cyl1, kit.palette.fabricColors.champagne, 1.0, 0.26, 1.0, 0, 2.65, -6.04, Math.PI * 0.5, 0, 0);
+    // Marble Dais & Gilded High Altar + Altar Candelabras
+    kit.addMesh(chapelGrp, kit.g.box1, marbleMat, 6.2, 0.24, 2.6, 0, 0.12, -4.9);
+    kit.addMesh(chapelGrp, kit.g.box1, ivoryMat, 2.6, 0.96, 0.95, 0, 0.72, -5.0);
+    kit.addMesh(chapelGrp, kit.g.box1, goldMat, 2.7, 0.08, 1.02, 0, 1.22, -5.0);
+    kit.addMesh(chapelGrp, kit.g.box1, kit.palette.fabricColors.crimson, 1.15, 0.68, 0.98, 0, 0.72, -4.96);
+    [-0.95, 0.95].forEach(function (cx) {
+      kit.addMesh(chapelGrp, kit.g.cyl1, goldMat, 0.08, 0.42, 0.08, cx, 1.45, -5.0);
+      kit.addMesh(chapelGrp, kit.g.sphere1, kit.palette.warmBulb, 0.09, 0.13, 0.09, cx, 1.72, -5.0);
+    });
+    // 4 Velvet Carved Chapel Pews flanking the aisle
+    [-1.8, 0.4].forEach(function (pz) {
+      [-2.8, 2.8].forEach(function (px) {
+        kit.addMesh(chapelGrp, kit.g.box1, kit.palette.mahogany, 2.25, 0.46, 0.62, px, 0.23, pz);
+        kit.addMesh(chapelGrp, kit.g.box1, kit.palette.fabricColors.crimson, 2.15, 0.1, 0.52, px, 0.48, pz);
+        kit.addMesh(chapelGrp, kit.g.box1, kit.palette.mahogany, 2.25, 0.62, 0.1, px, 0.78, pz + 0.26);
+        addBox(f6C, -0.5 + px, -31.8 + pz, 2.3, 0.72);
+      });
+    });
+    addBox(f6C, -0.5, -36.8, 2.8, 1.1);
+    f6G.add(chapelGrp);
+    tagInteractable(chapelGrp, 'royal_chapel_6f');
+    registerSpot({
+      id: 'royal_chapel_6f',
+      title: '6F Versailles Royal Chapel',
+      floor: 6,
+      category: 'living',
+      shortcut: true,
+      x: -0.5, y: y6 + 0.02, z: -31.8,
+      radius: 5.0,
+      actions: [
+        {
+          id: 'chapel_vespers_6f',
+          label: 'Pray & Attend Royal Vespers',
+          hint: '+22 Poise/s & +14 Serenity',
+          pose: 'pray_chapel',
+          anchor: { x: -3.3, y: y6 + 0.02, z: -33.6, yaw: Math.PI, rigOffsetY: -0.44, floorY: y6, exitX: -0.5, exitZ: -33.6, exitYaw: Math.PI },
+          rates: { composure: 22, energy: 6, fun: 10 },
+          statusText: 'Kneeling quietly beneath the rose stained-glass window for Royal Vespers...',
+        },
+        {
+          id: 'chapel_vows_6f',
+          label: 'Renew Royal Marriage Vows at Altar',
+          hint: '+10 Clout & Romantic Elegance',
+          pose: 'bow_court',
+          anchor: { x: -0.5, y: y6 + 0.26, z: -35.6, yaw: Math.PI, floorY: y6, exitX: -0.5, exitZ: -33.4, exitYaw: 0 },
+          rates: { composure: 20, fun: 18 },
+          statusText: 'Exchanging ceremonial vows beside the gilded high altar...',
+        },
+        {
+          id: 'chapel_choir_6f',
+          label: 'Direct Royal Cathedral Choir',
+          hint: '+18 Fun/s & +16 Poise/s',
+          pose: 'converse',
+          anchor: { x: 2.3, y: y6 + 0.02, z: -31.4, yaw: Math.PI, rigOffsetY: -0.44, floorY: y6, exitX: -0.5, exitZ: -31.4, exitYaw: Math.PI },
+          rates: { fun: 18, composure: 16 },
+          statusText: 'Listening to choral harmonies echoing through Versailles Chapel...',
+        },
+      ],
+    });
 
     // -----------------------------------------------------------
     // FLOOR 7 (y = 30.65): CROWN HEIRESS SKY PENTHOUSE & STARLIGHT OBSERVATORY (Bed #22, Toilet #11)
@@ -758,36 +891,74 @@
     const gymMirror = new THREE.Mesh(new THREE.BoxGeometry(8.2, 2.5, 0.08), kit.palette.crystal || marbleMat);
     gymMirror.position.set(24.0, y7 + 1.5, -38.12);
     f7G.add(gymMirror);
-    // 2 Luxury Sky Treadmills
-    [21.4, 24.0].forEach(function (tx) {
-      const tm = new THREE.Group();
-      tm.position.set(tx, y7 + 0.02, -35.6);
-      kit.addMesh(tm, kit.g.box1, kit.palette.iron || gymMatFloor, 0.96, 0.16, 1.9, 0, 0.08, 0);
-      kit.addMesh(tm, kit.g.cyl1, kit.palette.gold, 0.06, 1.15, 0.06, -0.4, 0.65, -0.78);
-      kit.addMesh(tm, kit.g.cyl1, kit.palette.gold, 0.06, 1.15, 0.06, 0.4, 0.65, -0.78);
-      kit.addMesh(tm, kit.g.box1, kit.palette.iron || gymMatFloor, 0.88, 0.32, 0.24, 0, 1.24, -0.78, -0.45, 0, 0);
-      f7G.add(tm);
-      tagInteractable(tm, 'palace_gym_7f');
-      addBox(f7C, tx, -35.6, 1.05, 1.95);
-    });
-    // Weight Bench + Gold Barbell + Stationary Cycle + Yoga Mats
-    const benchGym = new THREE.Group();
-    benchGym.position.set(27.8, y7 + 0.02, -35.4);
-    kit.addMesh(benchGym, kit.g.box1, kit.palette.fabricColors.crimson, 0.48, 0.12, 1.35, 0, 0.44, 0);
-    kit.addMesh(benchGym, kit.g.box1, kit.palette.gold, 0.12, 0.42, 0.9, 0, 0.21, 0);
-    kit.addMesh(benchGym, kit.g.cyl1, kit.palette.gold, 0.04, 1.65, 0.04, 0, 0.95, -0.46, 0, 0, Math.PI * 0.5);
-    kit.addMesh(benchGym, kit.g.cyl1, kit.palette.iron || gymMatFloor, 0.26, 0.12, 0.26, -0.72, 0.95, -0.46, 0, 0, Math.PI * 0.5);
-    kit.addMesh(benchGym, kit.g.cyl1, kit.palette.iron || gymMatFloor, 0.26, 0.12, 0.26, 0.72, 0.95, -0.46, 0, 0, Math.PI * 0.5);
-    f7G.add(benchGym);
-    tagInteractable(benchGym, 'palace_gym_7f');
-    addBox(f7C, 27.8, -35.4, 1.65, 1.5);
+    // 1. Sky Treadmill with glowing Touchscreen Console
+    const tm = new THREE.Group();
+    tm.position.set(21.4, y7 + 0.02, -35.6);
+    kit.addMesh(tm, kit.g.box1, kit.palette.iron || gymMatFloor, 0.96, 0.16, 1.9, 0, 0.08, 0);
+    kit.addMesh(tm, kit.g.cyl1, kit.palette.gold, 0.06, 1.15, 0.06, -0.4, 0.65, -0.78);
+    kit.addMesh(tm, kit.g.cyl1, kit.palette.gold, 0.06, 1.15, 0.06, 0.4, 0.65, -0.78);
+    kit.addMesh(tm, kit.g.box1, kit.palette.iron || gymMatFloor, 0.88, 0.32, 0.24, 0, 1.24, -0.78, -0.45, 0, 0);
+    kit.addMesh(tm, kit.g.box1, kit.palette.fabricColors.sapphire, 0.68, 0.22, 0.04, 0, 1.26, -0.68, -0.45, 0, 0);
+    f7G.add(tm);
+    tagInteractable(tm, 'palace_gym_7f');
+    addBox(f7C, 21.4, -35.6, 1.05, 1.95);
 
+    // 2. Pilates Reformer Bed & Sliding Carriage (x = 21.2, z = -31.8)
+    const refGrp = new THREE.Group();
+    refGrp.position.set(21.2, y7 + 0.02, -31.8);
+    kit.addMesh(refGrp, kit.g.box1, kit.palette.oak || ivoryMat, 0.82, 0.28, 2.28, 0, 0.14, 0);
+    kit.addMesh(refGrp, kit.g.box1, kit.palette.creamSilk || ivoryMat, 0.68, 0.1, 1.05, 0, 0.33, 0.12);
+    kit.addMesh(refGrp, kit.g.cyl1, goldMat, 0.05, 0.72, 0.05, 0, 0.52, -1.04, 0, 0, Math.PI * 0.5);
+    kit.addMesh(refGrp, kit.g.box1, kit.palette.fabricColors.rose, 0.34, 0.05, 0.24, 0, 0.39, 0.42);
+    f7G.add(refGrp);
+    tagInteractable(refGrp, 'palace_gym_7f');
+    addBox(f7C, 21.2, -31.8, 0.92, 2.35);
+
+    // 3. Squat Rack + Olympic Barbell (x = 27.6, z = -35.4)
+    const squatRack = new THREE.Group();
+    squatRack.position.set(27.6, y7 + 0.02, -35.4);
+    [-0.62, 0.62].forEach(function (rx) {
+      kit.addMesh(squatRack, kit.g.box1, kit.palette.iron || gymMatFloor, 0.09, 2.05, 0.09, rx, 1.02, -0.35);
+      kit.addMesh(squatRack, kit.g.box1, kit.palette.iron || gymMatFloor, 0.09, 0.12, 1.05, rx, 0.06, 0);
+    });
+    kit.addMesh(squatRack, kit.g.box1, goldMat, 1.32, 0.07, 0.07, 0, 2.02, -0.35);
+    kit.addMesh(squatRack, kit.g.cyl1, goldMat, 0.04, 1.72, 0.04, 0, 1.15, -0.25, 0, 0, Math.PI * 0.5);
+    kit.addMesh(squatRack, kit.g.cyl1, kit.palette.iron || gymMatFloor, 0.3, 0.12, 0.3, -0.76, 1.15, -0.25, 0, 0, Math.PI * 0.5);
+    kit.addMesh(squatRack, kit.g.cyl1, kit.palette.iron || gymMatFloor, 0.3, 0.12, 0.3, 0.76, 1.15, -0.25, 0, 0, Math.PI * 0.5);
+    f7G.add(squatRack);
+    tagInteractable(squatRack, 'palace_gym_7f');
+    addBox(f7C, 27.6, -35.4, 1.6, 1.25);
+
+    // 4. Crimson Heavy Boxing Bag & Stand (x = 26.0, z = -31.8)
+    const boxStand = new THREE.Group();
+    boxStand.position.set(26.0, y7 + 0.02, -31.8);
+    kit.addMesh(boxStand, kit.g.box1, kit.palette.iron || gymMatFloor, 0.88, 0.08, 0.88, 0, 0.04, -0.45);
+    kit.addMesh(boxStand, kit.g.cyl1, kit.palette.iron || gymMatFloor, 0.08, 2.15, 0.08, 0, 1.08, -0.45);
+    kit.addMesh(boxStand, kit.g.box1, goldMat, 0.08, 0.08, 0.56, 0, 2.12, -0.2);
+    kit.addMesh(boxStand, kit.g.cyl1, kit.palette.fabricColors.crimson, 0.36, 1.05, 0.36, 0, 1.38, 0.04);
+    f7G.add(boxStand);
+    tagInteractable(boxStand, 'palace_gym_7f');
+    addCircle(f7C, 26.0, -31.8, 0.55);
+
+    // 5. Sunset Yoga & Stretch Mats (x = 21.6, 25.0, z = -28.4)
     [21.6, 25.0].forEach(function (ymx, ymi) {
       const yMat = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.04, 2.0), ymi === 0 ? kit.palette.fabricColors.rose : kit.palette.fabricColors.emerald);
       yMat.position.set(ymx, y7 + 0.035, -28.4);
       f7G.add(yMat);
       tagInteractable(yMat, 'palace_gym_7f');
     });
+    // 7F Sky Gym Gold Dumbbell Rack + Rolled Towel & Hydration Station
+    const gymRack = new THREE.Group();
+    gymRack.position.set(29.2, y7 + 0.02, -31.8);
+    kit.addMesh(gymRack, kit.g.box1, kit.palette.iron || gymMatFloor, 0.55, 1.05, 1.85, 0, 0.52, 0);
+    kit.addMesh(gymRack, kit.g.box1, goldMat, 0.58, 0.06, 1.90, 0, 1.06, 0);
+    [-0.55, 0, 0.55].forEach(function (dz) {
+      kit.addMesh(gymRack, kit.g.cyl1, goldMat, 0.14, 0.24, 0.14, -0.05, 0.72, dz, Math.PI * 0.5, 0, 0);
+      kit.addMesh(gymRack, kit.g.cyl1, ivoryMat, 0.14, 0.28, 0.14, 0.08, 1.18, dz, 0, 0, Math.PI * 0.5);
+    });
+    kit.addMesh(gymRack, kit.g.cyl1, kit.palette.crystal || ivoryMat, 0.10, 0.24, 0.10, -0.15, 1.20, -0.35);
+    f7G.add(gymRack);
+    addBox(f7C, 29.2, -31.8, 0.65, 1.95);
     registerSpot({
       id: 'palace_gym_7f',
       title: '7F Palace Sky Gym & Wellness Studio',
@@ -804,16 +975,43 @@
           pose: 'workout',
           anchor: { x: 21.4, y: y7 + 0.18, z: -35.4, yaw: Math.PI, floorY: y7, exitX: 21.4, exitZ: -33.2, exitYaw: 0 },
           rates: { fun: 20, composure: 14, energy: -2 },
-          statusText: 'Running with panoramic Kingdom views in the 7F Palace Sky Gym...',
+          statusText: 'Running with panoramic Kingdom views on the 7F Sky Treadmill...',
+        },
+        {
+          id: 'gym_pilates_7f',
+          label: 'Sculpt Core on Pilates Reformer Bed',
+          hint: '+22 Poise/s & +16 Fun/s',
+          pose: 'pilates_reformer',
+          anchor: { x: 21.2, y: y7 + 0.02, z: -31.7, yaw: 0, rigOffsetY: -0.52, floorY: y7, exitX: 22.8, exitZ: -31.7, exitYaw: Math.PI * 0.5 },
+          rates: { composure: 22, fun: 16, energy: -1 },
+          statusText: 'Gliding cleanly along the 7F Pilates Reformer carriage...',
+        },
+        {
+          id: 'gym_squat_7f',
+          label: 'Lift Olympic Barbell at Squat Rack',
+          hint: '+24 Strength Poise & +14 Fun/s',
+          pose: 'barbell_squat',
+          anchor: { x: 27.6, y: y7 + 0.02, z: -34.7, yaw: 0, floorY: y7, exitX: 27.6, exitZ: -33.4, exitYaw: 0 },
+          rates: { composure: 24, fun: 14, energy: -3 },
+          statusText: 'Squatting & pressing the gilded barbell inside 7F Sky Gym...',
+        },
+        {
+          id: 'gym_box_7f',
+          label: 'Spar Combinations on Heavy Punching Bag',
+          hint: '+24 Fun/s & +16 Poise/s',
+          pose: 'box_bag',
+          anchor: { x: 26.0, y: y7 + 0.02, z: -31.0, yaw: Math.PI, floorY: y7, exitX: 26.0, exitZ: -29.8, exitYaw: 0 },
+          rates: { fun: 24, composure: 16, energy: -3 },
+          statusText: 'Throwing crisp jabs & hooks at the crimson heavy bag...',
         },
         {
           id: 'gym_yoga_7f',
-          label: 'Practice Sunset Yoga & Stretching',
-          hint: '+16 Poise/s & +12 Energy/s',
-          pose: 'curtsy',
-          anchor: { x: 25.0, y: y7 + 0.06, z: -28.4, yaw: Math.PI, floorY: y7, exitX: 25.0, exitZ: -31.0, exitYaw: 0 },
-          rates: { composure: 16, energy: 12, fun: 8 },
-          statusText: 'Flowing through restorative yoga in the 7F Wellness Studio...',
+          label: 'Flow Through Lunge & Downward Dog Stretch',
+          hint: '+18 Poise/s & +14 Energy/s',
+          pose: 'yoga_stretch',
+          anchor: { x: 25.0, y: y7 + 0.06, z: -28.4, yaw: Math.PI, floorY: y7, exitX: 25.0, exitZ: -30.6, exitYaw: 0 },
+          rates: { composure: 18, energy: 14, fun: 10 },
+          statusText: 'Holding deep lunges & restorative stretches on the mat...',
         },
       ],
     });

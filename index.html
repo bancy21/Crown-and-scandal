@@ -303,24 +303,75 @@
         padding: 4px 0 2px;
       }
 
-      .menu-hh-chip {
-        appearance: none;
+      .menu-hh-item {
+        display: inline-flex;
+        align-items: stretch;
+        border-radius: 10px;
+        overflow: hidden;
         border: 1px solid rgba(184, 137, 56, 0.34);
         background: rgba(255, 250, 242, 0.85);
+      }
+
+      .menu-hh-item.active {
+        border-color: #9f7328;
+      }
+
+      .menu-hh-chip {
+        appearance: none;
+        border: none;
+        background: transparent;
         color: var(--ink-primary);
-        border-radius: 10px;
-        padding: 6px 10px;
+        padding: 6px 9px 6px 10px;
         font-family: var(--font-sans);
         font-size: 12px;
         font-weight: 600;
         cursor: pointer;
-        transition: background-color 0.15s ease, border-color 0.15s ease;
+        transition: background-color 0.15s ease, color 0.15s ease;
       }
 
       .menu-hh-chip.active {
         background: linear-gradient(135deg, #c99a44 0%, #b4812e 100%);
-        border-color: #9f7328;
         color: #fffdf9;
+      }
+
+      .menu-hh-del {
+        appearance: none;
+        border: none;
+        border-left: 1px solid rgba(184, 137, 56, 0.28);
+        background: rgba(184, 93, 116, 0.08);
+        color: #8f3950;
+        padding: 6px 8px;
+        font-family: var(--font-sans);
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease;
+      }
+
+      .menu-hh-del.armed {
+        background: #a53c56;
+        color: #fffaf6;
+      }
+
+      .settings-hh-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        width: 100%;
+        margin-top: 6px;
+      }
+
+      .settings-hh-entry {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 7px 10px;
+        border-radius: 10px;
+        background: rgba(255, 250, 244, 0.9);
+        border: 1px solid rgba(184, 137, 56, 0.24);
+        font-size: 12px;
+        font-weight: 600;
       }
 
       /* Modal Backdrop & Sheets */
@@ -641,13 +692,21 @@
             </button>
           </div>
 
+          <div class="setting-row hidden" id="settings-households-row" style="flex-direction: column; align-items: stretch;">
+            <div>
+              <div class="setting-label">Saved Households</div>
+              <div class="setting-hint">Delete an individual dynasty household</div>
+            </div>
+            <div class="settings-hh-list" id="settings-households-list"></div>
+          </div>
+
           <div class="setting-row">
             <div>
               <div class="setting-label">Saved Dynasty Data</div>
               <div class="setting-hint" id="clear-data-hint">Stored offline on this device</div>
             </div>
             <button type="button" class="btn-danger-ghost" id="btn-clear-save">
-              Reset Data
+              Reset All
             </button>
           </div>
         </div>
@@ -791,7 +850,67 @@
         const toggleSound = document.getElementById('toggle-sound');
         const toggleMusic = document.getElementById('toggle-music');
         const btnClearSave = document.getElementById('btn-clear-save');
+        const settingsHouseRow = document.getElementById('settings-households-row');
+        const settingsHouseList = document.getElementById('settings-households-list');
         let clearConfirmArmed = false;
+
+        function renderSettingsHouseholds() {
+          if (!settingsHouseRow || !settingsHouseList) return;
+          if (!window.CrownSave || typeof window.CrownSave.listHouseholds !== 'function') {
+            settingsHouseRow.classList.add('hidden');
+            return;
+          }
+          const list = window.CrownSave.listHouseholds();
+          settingsHouseList.innerHTML = '';
+          if (!list.length) {
+            settingsHouseRow.classList.add('hidden');
+            return;
+          }
+          settingsHouseRow.classList.remove('hidden');
+          list.forEach(function (entry) {
+            const row = document.createElement('div');
+            row.className = 'settings-hh-entry';
+            const label = document.createElement('span');
+            const isCurrent = window.CrownGame.saveExists && window.CrownGame.household && window.CrownGame.household.id === entry.household.id;
+            const count = Array.isArray(entry.roster) && entry.roster.length ? entry.roster.length : entry.princess ? 1 : 0;
+            label.textContent = 'House ' + entry.household.houseName + (count ? ' (' + count + ')' : '') + (isCurrent ? ' · Active' : '');
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'btn-danger-ghost';
+            delBtn.style.minHeight = '32px';
+            delBtn.style.padding = '4px 10px';
+            delBtn.style.fontSize = '12px';
+            delBtn.textContent = 'Delete';
+            let armed = false;
+            let resetTimer = 0;
+            delBtn.addEventListener('click', function () {
+              if (!armed) {
+                armed = true;
+                delBtn.textContent = 'Confirm';
+                resetTimer = setTimeout(function () {
+                  armed = false;
+                  delBtn.textContent = 'Delete';
+                }, 3000);
+                return;
+              }
+              if (resetTimer) clearTimeout(resetTimer);
+              const deletedActive = window.CrownGame.household && window.CrownGame.household.id === entry.household.id;
+              window.CrownSave.deleteHousehold(entry.household.id);
+              syncSaveUI();
+              renderSettingsHouseholds();
+              showToast('Deleted House ' + entry.household.houseName);
+              if (deletedActive && window.CrownGame.screen && window.CrownGame.screen !== 'menu') {
+                closeSettings();
+                window.CrownGame.setScreen(window.CrownGame.saveExists ? (window.CrownGame.princess ? 'game' : 'creator') : 'menu');
+              }
+            });
+
+            row.appendChild(label);
+            row.appendChild(delBtn);
+            settingsHouseList.appendChild(row);
+          });
+        }
 
         function syncSettingsUI() {
           const s = window.CrownGame.settings;
@@ -805,6 +924,7 @@
 
           const labelMap = { low: 'Low (Battery)', medium: 'Medium', high: 'High (60 FPS)' };
           document.getElementById('save-graphics-text').textContent = 'Quality: ' + (labelMap[s.quality] || 'High');
+          renderSettingsHouseholds();
         }
 
         function syncSaveUI() {
@@ -825,7 +945,7 @@
 
         btnOpenSettings.addEventListener('click', function () {
           clearConfirmArmed = false;
-          btnClearSave.textContent = 'Reset Data';
+          btnClearSave.textContent = 'Reset All';
           syncSettingsUI();
           settingsModal.classList.remove('hidden');
         });
@@ -882,8 +1002,9 @@
             window.CrownGame.household = { houseName: '', homeland: '', allowance: 0 };
           }
           clearConfirmArmed = false;
-          btnClearSave.textContent = 'Reset Data';
+          btnClearSave.textContent = 'Reset All';
           syncSaveUI();
+          renderSettingsHouseholds();
           showToast('Saved dynasties cleared');
         });
 
@@ -1248,35 +1369,37 @@
     <!-- Royal Atelier & Court Modules -->
     <script type="module" src="/src/three-bridge.ts"></script>
     <script src="audio.js?v=9" defer></script>
-    <script src="save.js?v=11" defer></script>
-    <script src="menu.js?v=10" defer></script>
+    <script src="save.js?v=15" defer></script>
+    <script src="career.js?v=4" defer></script>
+    <script src="menu.js?v=11" defer></script>
     <script src="household.js?v=10" defer></script>
-    <script src="bodies.js?v=11" defer></script>
-    <script src="looks.js?v=10" defer></script>
-    <script src="accessories.js?v=10" defer></script>
-    <script src="wardrobe.js?v=10" defer></script>
-    <script src="cas.js?v=11" defer></script>
-    <script src="furniture.js?v=29" defer></script>
-    <script src="palace_rooms.js?v=21" defer></script>
-    <script src="palace_upper.js?v=23" defer></script>
-    <script src="hospital_floors.js?v=1" defer></script>
-    <script src="hospital_campus.js?v=1" defer></script>
-    <script src="hospital.js?v=7" defer></script>
-    <script src="bakery.js?v=4" defer></script>
-    <script src="hotel.js?v=5" defer></script>
-    <script src="kingdom_expansion.js?v=2" defer></script>
-    <script src="kingdom_part2.js?v=8" defer></script>
-    <script src="university.js?v=4" defer></script>
-    <script src="mall.js?v=2" defer></script>
-    <script src="town.js?v=42" defer></script>
-    <script src="anim.js?v=31" defer></script>
+    <script src="bodies.js?v=17" defer></script>
+    <script src="looks.js?v=18" defer></script>
+    <script src="accessories.js?v=12" defer></script>
+    <script src="wardrobe.js?v=13" defer></script>
+    <script src="cas.js?v=23" defer></script>
+    <script src="furniture.js?v=31" defer></script>
+    <script src="palace_rooms.js?v=22" defer></script>
+    <script src="palace_upper.js?v=25" defer></script>
+    <script src="hospital_floors.js?v=7" defer></script>
+    <script src="hospital_campus.js?v=7" defer></script>
+    <script src="hospital.js?v=11" defer></script>
+    <script src="bakery.js?v=7" defer></script>
+    <script src="hotel.js?v=7" defer></script>
+    <script src="kingdom_expansion.js?v=4" defer></script>
+    <script src="kingdom_part2.js?v=10" defer></script>
+    <script src="university.js?v=6" defer></script>
+    <script src="mall.js?v=4" defer></script>
+    <script src="town.js?v=49" defer></script>
+    <script src="anim.js?v=41" defer></script>
     <script src="needs.js?v=13" defer></script>
-    <script src="interact.js?v=26" defer></script>
+    <script src="interact.js?v=30" defer></script>
     <script src="camera.js?v=15" defer></script>
-    <script src="player.js?v=43" defer></script>
-    <script src="ocean.js?v=7" defer></script>
-    <script src="superyacht.js?v=2" defer></script>
-    <script src="castle.js?v=43" defer></script>
-    <script src="world.js?v=51" defer></script>
+    <script src="player.js?v=63" defer></script>
+    <script src="ocean.js?v=8" defer></script>
+    <script src="superyacht.js?v=5" defer></script>
+    <script src="castle.js?v=47" defer></script>
+    <script src="events.js?v=1" defer></script>
+    <script src="world.js?v=63" defer></script>
   </body>
 </html>

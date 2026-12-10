@@ -53,7 +53,19 @@
         scandal: 0,
         rank: 'Crown Heiress',
         queenMotherFavour: 60,
+        ruleStyle: 'benevolent',
       };
+    } else if (!g.reputation.ruleStyle) {
+      g.reputation.ruleStyle = 'benevolent';
+    }
+    if (!g.npcTitles || typeof g.npcTitles !== 'object') g.npcTitles = {};
+    if (!g.propertyTraits || typeof g.propertyTraits !== 'object') {
+      g.propertyTraits = { palace: 'Royal Castle' };
+    } else if (!g.propertyTraits.palace) {
+      g.propertyTraits.palace = 'Royal Castle';
+    }
+    if (!g.bills || typeof g.bills !== 'object') {
+      g.bills = { dailyBill: 0, debtBalance: 0, lastBillDay: (g.world && g.world.day) || 1 };
     }
     if (!g.dynasty) g.dynasty = { members: [], alliances: [] };
     if (!g.structures) g.structures = { customBuildings: [], routes: [] };
@@ -75,6 +87,19 @@
     if (!g.homePropertyId || g.ownedProperties.indexOf(g.homePropertyId) === -1) {
       g.homePropertyId = 'palace';
     }
+    if (!g.career || typeof g.career !== 'object') {
+      g.career = {
+        trackId: 'physician',
+        rankIndex: 0,
+        xp: 0,
+        shiftsCompleted: 0,
+        lifetimeEarnings: 0,
+        tasksCompletedToday: {},
+        taskDay: (g.world && g.world.day) || 1,
+        clockedIn: false,
+      };
+    }
+    if (typeof g.carriedFood === 'undefined') g.carriedFood = null;
     return g;
   }
 
@@ -89,10 +114,15 @@
       needs: g.needs,
       money: Number(g.money || 0),
       reputation: g.reputation,
+      career: g.career,
+      carriedFood: g.carriedFood || null,
       dynasty: g.dynasty,
       structures: g.structures,
       ownedProperties: g.ownedProperties,
       homePropertyId: g.homePropertyId,
+      npcTitles: g.npcTitles,
+      propertyTraits: g.propertyTraits,
+      bills: g.bills,
       world: g.world,
       gossipLog: (g.gossipLog || []).slice(0, 24),
     };
@@ -145,10 +175,15 @@
     g.needs = data.needs ? Object.assign({}, data.needs) : { hunger: 92, energy: 95, hygiene: 96, fun: 88, composure: 94, mood: 'Poised' };
     g.money = typeof data.money === 'number' ? data.money : 0;
     g.reputation = data.reputation ? Object.assign({}, data.reputation) : { clout: 50, scandal: 0, rank: 'Crown Heiress', queenMotherFavour: 60 };
+    g.career = data.career ? Object.assign({}, data.career) : null;
+    g.carriedFood = data.carriedFood ? Object.assign({}, data.carriedFood) : null;
     g.dynasty = data.dynasty ? Object.assign({}, data.dynasty) : { members: [], alliances: [] };
     g.structures = data.structures ? Object.assign({}, data.structures) : { customBuildings: [], routes: [] };
     g.ownedProperties = Array.isArray(data.ownedProperties) ? data.ownedProperties.slice() : ['palace'];
     g.homePropertyId = typeof data.homePropertyId === 'string' ? data.homePropertyId : 'palace';
+    g.npcTitles = data.npcTitles && typeof data.npcTitles === 'object' ? Object.assign({}, data.npcTitles) : {};
+    g.propertyTraits = data.propertyTraits && typeof data.propertyTraits === 'object' ? Object.assign({}, data.propertyTraits) : { palace: 'Royal Castle' };
+    g.bills = data.bills && typeof data.bills === 'object' ? Object.assign({}, data.bills) : { dailyBill: 0, debtBalance: 0, lastBillDay: 1 };
     g.world = data.world ? Object.assign(defaultWorldState(), data.world) : defaultWorldState();
     g.gossipLog = Array.isArray(data.gossipLog) ? data.gossipLog.slice() : [];
     g.saveExists = Boolean(g.household && g.household.houseName);
@@ -258,10 +293,24 @@
         g.princess = null;
         g.roster = [];
         g.money = 0;
+        g.reputation = {
+          clout: 50,
+          scandal: 0,
+          rank: 'Crown Heiress',
+          queenMotherFavour: 60,
+          ruleStyle: 'benevolent',
+        };
+        g.npcTitles = {};
+        g.propertyTraits = { palace: 'Royal Castle' };
+        g.bills = { dailyBill: 0, debtBalance: 0, lastBillDay: 1 };
+        g.dynasty = { members: [], alliances: [] };
+        g.structures = { customBuildings: [], routes: [] };
         g.ownedProperties = ['palace'];
         g.homePropertyId = 'palace';
         g.world = defaultWorldState();
         g.gossipLog = [];
+        g.career = null;
+        g.carriedFood = null;
         ensureStateDefaults();
       }
     }
@@ -286,13 +335,19 @@
       scandal: 0,
       rank: 'Crown Heiress',
       queenMotherFavour: 60,
+      ruleStyle: 'benevolent',
     };
+    g.npcTitles = {};
+    g.propertyTraits = { palace: 'Royal Castle' };
+    g.bills = { dailyBill: 0, debtBalance: 0, lastBillDay: 1 };
     g.dynasty = { members: [], alliances: [] };
     g.structures = { customBuildings: [], routes: [] };
     g.ownedProperties = ['palace'];
     g.homePropertyId = 'palace';
     g.world = defaultWorldState();
     g.gossipLog = [];
+    g.career = null;
+    g.carriedFood = null;
     ensureStateDefaults();
   }
 
@@ -307,14 +362,46 @@
     g.princess = null;
     g.roster = [];
     g.money = 0;
+    g.reputation = {
+      clout: 50,
+      scandal: 0,
+      rank: 'Crown Heiress',
+      queenMotherFavour: 60,
+      ruleStyle: 'benevolent',
+    };
+    g.npcTitles = {};
+    g.propertyTraits = { palace: 'Royal Castle' };
+    g.bills = { dailyBill: 0, debtBalance: 0, lastBillDay: 1 };
     g.ownedProperties = ['palace'];
     g.homePropertyId = 'palace';
     g.world = defaultWorldState();
     g.gossipLog = [];
+    g.career = null;
+    g.carriedFood = null;
     ensureStateDefaults();
     if (window.CrownMenu && typeof window.CrownMenu.refreshSummary === 'function') {
       window.CrownMenu.refreshSummary();
     }
+  }
+
+  const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+  function getWeekdayIndex(day) {
+    const d = Math.max(1, Math.floor(Number(day || 1)));
+    return (d - 1) % 7;
+  }
+
+  function getWeekday(day) {
+    return WEEKDAYS[getWeekdayIndex(day)];
+  }
+
+  function getWeekdayShort(day) {
+    return getWeekday(day).slice(0, 3);
+  }
+
+  function getWeekNumber(day) {
+    const d = Math.max(1, Math.floor(Number(day || 1)));
+    return Math.floor((d - 1) / 7) + 1;
   }
 
   function formatCrowns(amount) {
@@ -328,7 +415,7 @@
     if (nextWeek > prevWeek && g.household && g.household.allowance > 0) {
       g.money = Number(g.money || 0) + Number(g.household.allowance);
       if (typeof g.toast === 'function') {
-        g.toast('Weekly Royal Allowance: +' + formatCrowns(g.household.allowance));
+        g.toast('Monday Royal Allowance (Week ' + (nextWeek + 1) + '): +' + formatCrowns(g.household.allowance));
       }
       save(true);
     }
@@ -367,6 +454,10 @@
     deleteHousehold: deleteHousehold,
     startNewHouseholdDraft: startNewHouseholdDraft,
     formatCrowns: formatCrowns,
+    WEEKDAYS: WEEKDAYS,
+    getWeekday: getWeekday,
+    getWeekdayShort: getWeekdayShort,
+    getWeekNumber: getWeekNumber,
     grantAllowanceIfNewWeek: grantAllowanceIfNewWeek,
   };
 })();
