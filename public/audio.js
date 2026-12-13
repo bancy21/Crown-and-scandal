@@ -310,6 +310,19 @@
     playChamberVoice(987.77, 0.24, 0.10, 'triangle', sfxGain, 0.05);
   }
 
+  function playSchoolBell() {
+    if (!isSoundEnabled()) return;
+    const audioCtx = ensureContext();
+    if (!audioCtx) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(function () {});
+    // Classic bright brass school-bell double chime (E5 -> C#5 -> E5 -> A5)
+    playChamberVoice(1318.51, 0.34, 0.16, 'triangle', sfxGain, 0);
+    playChamberVoice(1975.53, 0.28, 0.07, 'sine', sfxGain, 0.01);
+    playChamberVoice(1108.73, 0.34, 0.15, 'triangle', sfxGain, 0.22);
+    playChamberVoice(1318.51, 0.38, 0.16, 'triangle', sfxGain, 0.44);
+    playChamberVoice(1760.0, 0.62, 0.17, 'sine', sfxGain, 0.66);
+  }
+
   // Unlock audio cleanly on first gesture anywhere in the app
   ['pointerdown', 'touchstart', 'keydown'].forEach(function (evt) {
     window.addEventListener(
@@ -362,5 +375,6 @@
     playClosetWhoosh: playClosetWhoosh,
     playSplash: playSplash,
     playMealChime: playMealChime,
+    playSchoolBell: playSchoolBell,
   };
 })();

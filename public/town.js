@@ -120,6 +120,12 @@
     addStreetStrip(-123.5, 18.0, 4.4, 57.0, false);
     addStreetStrip(-153.5, 4.0, 4.0, 88.0, false);
 
+    // West Retail Parkway & Boulevard Extensions (x = -236 to -298, serving standalone Target & Walmart)
+    addStreetStrip(-267.0, 0.0, 62.0, 4.4, true);
+    addStreetStrip(-243.0, 19.2, 14.0, 4.2, true);
+    addStreetStrip(-267.0, 48.0, 62.0, 5.6, true);
+    addStreetStrip(-250.0, 1.5, 4.4, 95.0, false);
+
     // East Campus, Hospital & Riviera Streets (shifted East edge 156.5 to clear 3-Storey Montieri Hotel + Valet Lot)
     addStreetStrip(105.0, -10.5, 122, 4.4, true);
     addStreetStrip(105.0, 0.0, 122, 4.4, true);
@@ -732,15 +738,19 @@
       [-1, 1].forEach(function (side) {
         const segLen = (maxZ - minZ) * 0.5 - 1.6;
         const railZ = side < 0 ? minZ + segLen * 0.5 : maxZ - segLen * 0.5;
-        const bar = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.72, segLen), ivoryMat);
-        bar.position.set(frontEdgeX, 0.36, railZ);
-        bar.castShadow = true;
-        townGroup.add(bar);
+        const fence = kit.buildPicketFence(segLen, 0.88, ivoryMat);
+        fence.position.set(frontEdgeX, 0, railZ);
+        fence.rotation.y = Math.PI * 0.5;
+        townGroup.add(fence);
         addBox(sharedColliders, frontEdgeX, railZ, 0.25, segLen);
       });
       [-2.8, 2.8].forEach(function (sz) {
-        const bush = new THREE.Mesh(new THREE.SphereGeometry(0.55, 8, 6), boxwoodMat);
-        bush.position.set(frontEdgeX - 0.75, 0.45, cz + sz);
+        const bush = new THREE.Group();
+        bush.position.set(frontEdgeX - 0.75, 0, cz + sz);
+        kit.addMesh(bush, kit.g.sphere1, boxwoodMat, 0.92, 0.78, 0.92, 0, 0.36, 0);
+        kit.addMesh(bush, kit.g.sphere1, boxwoodMat, 0.68, 0.62, 0.68, 0.16, 0.62, -0.10);
+        kit.addMesh(bush, kit.g.sphere1, kit.palette.fabricColors.rose, 0.16, 0.14, 0.16, -0.18, 0.58, 0.22);
+        kit.addMesh(bush, kit.g.sphere1, kit.palette.fabricColors.rose, 0.14, 0.14, 0.14, 0.22, 0.52, -0.18);
         townGroup.add(bush);
       });
     }
@@ -981,10 +991,23 @@
         ],
       });
 
+      const mhFridgeId = mh.id + '_fridge';
       const fridge = kit.buildFridge(true);
       fridge.position.set(cx + 6.1, y, cz - 4.8);
       townGroup.add(fridge);
+      tagInteractable(fridge, mhFridgeId);
       addBox(sharedColliders, cx + 6.1, cz - 4.8, 0.95, 0.78);
+      registerSpot({
+        id: mhFridgeId,
+        title: mh.title + ' Refrigerator',
+        floor: 0,
+        category: 'cottages',
+        x: cx + 6.1, y: y, z: cz - 3.7,
+        radius: 2.9,
+        actions: window.CrownInteract && window.CrownInteract.buildFridgeActions
+          ? window.CrownInteract.buildFridgeActions(mhFridgeId, mh.title + ' Fridge')
+          : [],
+      });
 
       const island = kit.buildModernBreakfastIsland();
       island.position.set(cx + 3.6, y, cz - 2.3);
@@ -1230,11 +1253,24 @@
         ],
       });
 
+      const msFridgeId = ms.id + '_fridge';
       const mFridge = kit.buildFridge(true);
       mFridge.position.set(cx + 1.4, y, cz - 2.6);
       mFridge.rotation.y = -Math.PI * 0.5;
       townGroup.add(mFridge);
+      tagInteractable(mFridge, msFridgeId);
       addBox(sharedColliders, cx + 1.4, cz - 2.6, 0.85, 0.9);
+      registerSpot({
+        id: msFridgeId,
+        title: ms.title + ' Refrigerator',
+        floor: 0,
+        category: 'cottages',
+        x: cx + 0.5, y: y, z: cz - 2.6,
+        radius: 2.9,
+        actions: window.CrownInteract && window.CrownInteract.buildFridgeActions
+          ? window.CrownInteract.buildFridgeActions(msFridgeId, ms.title + ' Fridge')
+          : [],
+      });
 
       const msRug = kit.buildRug(3.2, 2.6, ms.tone);
       msRug.position.set(cx + 3.4, y, cz + 1.6);
@@ -1290,6 +1326,29 @@
     barnGable.position.set(stX - 7.4, 3.38, stZ);
     townGroup.add(barnGable);
 
+    // Sculpted Stable Stall Doors (cross-braced Dutch doors), Round Hay Bales & Water Trough
+    const stableTrimGrp = new THREE.Group();
+    stableTrimGrp.position.set(stX - 5.18, 0, stZ);
+    [-3.4, 0, 3.4].forEach(function (dz) {
+      kit.addMesh(stableTrimGrp, kit.g.cushion, kit.palette.oak, 0.08, 2.15, 1.52, 0, 1.08, dz);
+      kit.addMesh(stableTrimGrp, kit.g.box1, ivoryMat, 0.11, 2.24, 0.10, 0, 1.12, dz - 0.76);
+      kit.addMesh(stableTrimGrp, kit.g.box1, ivoryMat, 0.11, 2.24, 0.10, 0, 1.12, dz + 0.76);
+      kit.addMesh(stableTrimGrp, kit.g.box1, ivoryMat, 0.11, 0.10, 1.56, 0, 2.22, dz);
+      kit.addMesh(stableTrimGrp, kit.g.box1, ivoryMat, 0.11, 0.08, 1.46, 0, 1.15, dz);
+      kit.addMesh(stableTrimGrp, kit.g.box1, ivoryMat, 0.11, 0.07, 1.48, 0, 0.62, dz, 0.56, 0, 0);
+      kit.addMesh(stableTrimGrp, kit.g.box1, ivoryMat, 0.11, 0.07, 1.48, 0, 0.62, dz, -0.56, 0, 0);
+    });
+    const hayMat = kit.keepMat(new THREE.MeshStandardMaterial({ color: 0xd9b35b, roughness: 0.88 }));
+    const waterTroughMat = kit.keepMat(new THREE.MeshStandardMaterial({ color: 0x3b8ea5, roughness: 0.16, metalness: 0.12 }));
+    [-4.6, -4.05].forEach(function (hz, hi) {
+      kit.addMesh(stableTrimGrp, kit.g.cyl1, hayMat, 0.88, 0.72, 0.88, 0.68, 0.44 + hi * 0.02, hz, 0, 0, Math.PI * 0.5);
+      kit.addMesh(stableTrimGrp, kit.g.torus1, kit.palette.mahogany, 0.88, 0.88, 0.16, 0.68, 0.44 + hi * 0.02, hz, 0, Math.PI * 0.5, 0);
+    });
+    kit.addMesh(stableTrimGrp, kit.g.cushion, kit.palette.oak, 0.72, 0.46, 1.65, 0.65, 0.23, 4.75);
+    kit.addMesh(stableTrimGrp, kit.g.cushion, waterTroughMat, 0.56, 0.08, 1.48, 0.65, 0.44, 4.75);
+    townGroup.add(stableTrimGrp);
+
+    // Post-and-Rail Equestrian Paddock Fence (open 2-rail woodwork instead of solid wall slabs!)
     [
       [stX, stZ - 7.0, 20.0, 0.28],
       [stX - 6.0, stZ + 7.0, 8.0, 0.28],
@@ -1297,11 +1356,20 @@
       [stX + 10.0, stZ - 4.0, 0.28, 6.0],
       [stX + 10.0, stZ + 4.4, 0.28, 5.2],
     ].forEach(function (fn) {
-      const bar = new THREE.Mesh(new THREE.BoxGeometry(fn[2], 1.12, fn[3]), kit.palette.oak);
-      bar.position.set(fn[0], 0.56, fn[1]);
-      bar.castShadow = true;
-      bar.receiveShadow = true;
-      townGroup.add(bar);
+      const fGrp = new THREE.Group();
+      const alongX = fn[2] >= fn[3];
+      const len = alongX ? fn[2] : fn[3];
+      fGrp.position.set(fn[0], 0, fn[1]);
+      if (!alongX) fGrp.rotation.y = Math.PI * 0.5;
+      kit.addMesh(fGrp, kit.g.cushion, kit.palette.oak, len, 0.09, 0.07, 0, 0.54, 0);
+      kit.addMesh(fGrp, kit.g.cushion, kit.palette.oak, len, 0.09, 0.07, 0, 0.96, 0);
+      const posts = Math.max(2, Math.round(len / 2.4));
+      for (let pi = 0; pi <= posts; pi++) {
+        const px = -len * 0.5 + (pi / posts) * len;
+        kit.addMesh(fGrp, kit.g.cushion, kit.palette.oak, 0.13, 1.14, 0.13, px, 0.57, 0);
+        kit.addMesh(fGrp, kit.g.sphere1, ivoryMat, 0.15, 0.12, 0.15, px, 1.16, 0);
+      }
+      townGroup.add(fGrp);
       addBox(sharedColliders, fn[0], fn[1], fn[2], fn[3]);
     });
 
@@ -1452,7 +1520,19 @@
     farmFridge.position.set(farmHouse.cx - 4.4, farmHouse.y, farmHouse.cz + 1.4);
     farmFridge.rotation.y = Math.PI * 0.5;
     townGroup.add(farmFridge);
+    tagInteractable(farmFridge, 'farm_fridge');
     addBox(sharedColliders, farmHouse.cx - 4.4, farmHouse.cz + 1.4, 0.8, 0.9);
+    registerSpot({
+      id: 'farm_fridge',
+      title: 'Farmhouse Pantry Refrigerator',
+      floor: 0,
+      category: 'cottages',
+      x: farmHouse.cx - 3.4, y: farmHouse.y, z: farmHouse.cz + 1.4,
+      radius: 2.9,
+      actions: window.CrownInteract && window.CrownInteract.buildFridgeActions
+        ? window.CrownInteract.buildFridgeActions('farm_fridge', 'Farmhouse Fridge')
+        : [],
+    });
     const farmRug = kit.buildRug(2.8, 2.2, 'champagne');
     farmRug.position.set(farmHouse.cx + 2.8, farmHouse.y, farmHouse.cz + 1.6);
     townGroup.add(farmRug);
@@ -1475,7 +1555,7 @@
       });
     }
 
-    // Classic Red Farm Barn + Silo + Windmill + Tractor
+    // Classic Red Farm Barn + Cross-Braced Barn Doors + Hay Bales + Silo + Windmill + Tractor
     const farmBarn = new THREE.Mesh(new THREE.BoxGeometry(7.2, 4.2, 9.0), brickMat);
     farmBarn.position.set(-127.0, 2.1, -39.5);
     farmBarn.castShadow = true;
@@ -1484,6 +1564,20 @@
     const farmBarnRoof = kit.buildGableRoof(7.4, 9.2, 2.4, slateRoofMat, ivoryMat, { chimney: false });
     farmBarnRoof.position.set(-127.0, 4.18, -39.5);
     townGroup.add(farmBarnRoof);
+    const fBarnTrim = new THREE.Group();
+    fBarnTrim.position.set(-127.0, 0, -34.96);
+    kit.addMesh(fBarnTrim, kit.g.box1, ivoryMat, 2.95, 2.55, 0.10, 0, 1.28, 0);
+    kit.addMesh(fBarnTrim, kit.g.cushion, kit.palette.fabricColors.crimson, 2.65, 2.38, 0.12, 0, 1.22, 0.02);
+    [-0.66, 0.66].forEach(function (dx) {
+      kit.addMesh(fBarnTrim, kit.g.box1, ivoryMat, 0.08, 2.38, 0.14, dx, 1.22, 0.04, 0, 0, 0.45);
+      kit.addMesh(fBarnTrim, kit.g.box1, ivoryMat, 0.08, 2.38, 0.14, dx, 1.22, 0.04, 0, 0, -0.45);
+    });
+    kit.addMesh(fBarnTrim, kit.g.box1, ivoryMat, 1.28, 1.05, 0.10, 0, 3.32, 0);
+    kit.addMesh(fBarnTrim, kit.g.cushion, kit.palette.oak, 1.08, 0.88, 0.12, 0, 3.32, 0.02);
+    const farmHayMat = kit.keepMat(new THREE.MeshStandardMaterial({ color: 0xd9b35b, roughness: 0.88 }));
+    kit.addMesh(fBarnTrim, kit.g.cyl1, farmHayMat, 0.96, 0.82, 0.96, -2.55, 0.48, 0.72, Math.PI * 0.5, 0, 0.22);
+    kit.addMesh(fBarnTrim, kit.g.cyl1, farmHayMat, 0.92, 0.80, 0.92, -1.75, 0.46, 0.85, Math.PI * 0.5, 0, -0.18);
+    townGroup.add(fBarnTrim);
 
     const silo = kit.buildSilo();
     silo.position.set(-121.0, 0, -40.5);
@@ -1575,9 +1669,19 @@
       [-101.0, -39.0, 0.24, 12.0],
       [-83.0, -39.0, 0.24, 12.0],
     ].forEach(function (fn) {
-      const bar = new THREE.Mesh(new THREE.BoxGeometry(fn[2], 0.96, fn[3]), kit.palette.oak);
-      bar.position.set(fn[0], 0.48, fn[1]);
-      townGroup.add(bar);
+      const fGrp = new THREE.Group();
+      const alongX = fn[2] >= fn[3];
+      const len = alongX ? fn[2] : fn[3];
+      fGrp.position.set(fn[0], 0, fn[1]);
+      if (!alongX) fGrp.rotation.y = Math.PI * 0.5;
+      kit.addMesh(fGrp, kit.g.cushion, kit.palette.oak, len, 0.08, 0.06, 0, 0.46, 0);
+      kit.addMesh(fGrp, kit.g.cushion, kit.palette.oak, len, 0.08, 0.06, 0, 0.82, 0);
+      const posts = Math.max(2, Math.round(len / 2.25));
+      for (let pi = 0; pi <= posts; pi++) {
+        const px = -len * 0.5 + (pi / posts) * len;
+        kit.addMesh(fGrp, kit.g.cushion, kit.palette.oak, 0.12, 0.98, 0.12, px, 0.49, 0);
+      }
+      townGroup.add(fGrp);
       addBox(sharedColliders, fn[0], fn[1], fn[2], fn[3]);
     });
     [
@@ -1832,26 +1936,23 @@
     }
     const hsArtTbl = new THREE.Group();
     hsArtTbl.position.set(hs.cx + 6.8, hs.y, hs.cz - 4.5);
-    hsArtTbl.add(new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.08, 0.78), ivoryMat));
-    hsArtTbl.children[0].position.y = 0.76;
+    kit.addMesh(hsArtTbl, kit.g.cushion, ivoryMat, 1.48, 0.08, 0.82, 0, 0.76, 0);
     [[-0.62, -0.30], [0.62, -0.30], [-0.62, 0.30], [0.62, 0.30]].forEach(function (lp) {
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.74, 8), goldMat);
-      leg.position.set(lp[0], 0.37, lp[1]);
-      hsArtTbl.add(leg);
+      kit.addMesh(hsArtTbl, kit.g.leg, goldMat, 0.95, 0.74, 0.95, lp[0], 0, lp[1]);
     });
     townGroup.add(hsArtTbl);
     addBox(sharedColliders, hs.cx + 6.8, hs.cz - 4.5, 1.5, 0.85);
 
     (function stockHighSchool() {
       const hDum = new THREE.Object3D();
-      const boxG = kit.g.box1;
+      const boxG = kit.g.cushion || kit.g.box1;
       const cylG = kit.g.cyl1;
       const deskPts = [[-0.6, -1.6], [2.4, -1.6], [-0.6, 0.8], [2.4, 0.8]];
       const hsLaptopMat = kit.keepMat(new THREE.MeshStandardMaterial({ color: 0x333b48, roughness: 0.36, metalness: 0.65 }));
       const hsScreenMat = kit.keepMat(new THREE.MeshBasicMaterial({ color: 0x99e8ff }));
       const hsPropMat = kit.keepMat(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.48 }));
       const laps = new THREE.InstancedMesh(boxG, hsLaptopMat, 4);
-      const scrs = new THREE.InstancedMesh(boxG, hsScreenMat, 4);
+      const scrs = new THREE.InstancedMesh(kit.g.box1, hsScreenMat, 4);
       const colProps = new THREE.InstancedMesh(boxG, hsPropMat, 14);
       const paintCans = new THREE.InstancedMesh(cylG, hsPropMat, 8);
       const hCol = new THREE.Color();
@@ -2101,7 +2202,19 @@
       const dormCooler = kit.buildBeverageCooler();
       dormCooler.position.set(uniN.cx + 1.5, uniN.y, uniN.cz - 5.75);
       townGroup.add(dormCooler);
+      tagInteractable(dormCooler, 'uni_dorm_cooler');
       addBox(sharedColliders, uniN.cx + 1.5, uniN.cz - 5.75, 1.2, 0.75);
+      registerSpot({
+        id: 'uni_dorm_cooler',
+        title: 'Dorm Commons Beverage & Snack Fridge',
+        floor: 0,
+        category: 'schools',
+        x: uniN.cx + 1.5, y: uniN.y, z: uniN.cz - 4.8,
+        radius: 2.9,
+        actions: window.CrownInteract && window.CrownInteract.buildFridgeActions
+          ? window.CrownInteract.buildFridgeActions('uni_dorm_cooler', 'Dorm Mini-Fridge')
+          : [],
+      });
     }
     [uniN.cz - 5.6, uniN.cz + 5.6].forEach(function (dz, di) {
       if (typeof kit.buildWritingDesk === 'function') {
@@ -2115,14 +2228,14 @@
     });
     (function stockUniDorms() {
       const uDum = new THREE.Object3D();
-      const boxG = kit.g.box1;
+      const boxG = kit.g.cushion || kit.g.box1;
       const cylG = kit.g.cyl1;
       const uLapMat = kit.keepMat(new THREE.MeshStandardMaterial({ color: 0x2f3542, roughness: 0.35, metalness: 0.68 }));
       const uScrMat = kit.keepMat(new THREE.MeshBasicMaterial({ color: 0xa4ecff }));
       const uBookMat = kit.keepMat(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 }));
       const uChairMat = kit.keepMat(new THREE.MeshStandardMaterial({ color: 0x3b4963, roughness: 0.62 }));
       const uLaps = new THREE.InstancedMesh(boxG, uLapMat, 4);
-      const uScrs = new THREE.InstancedMesh(boxG, uScrMat, 4);
+      const uScrs = new THREE.InstancedMesh(kit.g.box1, uScrMat, 4);
       const uBooks = new THREE.InstancedMesh(boxG, uBookMat, 8);
       const uMugs = new THREE.InstancedMesh(cylG, uBookMat, 4);
       const uChairSeats = new THREE.InstancedMesh(boxG, uChairMat, 3);
@@ -2303,20 +2416,152 @@
       shutterMat: kit.palette.fabricColors.emerald,
     });
     [-3.6, 0, 3.6].forEach(function (ax, ai) {
-      const shelfRow = kit.buildBookshelf('market_aisle_' + ai, true);
-      shelfRow.position.set(market.cx + ax, market.y, market.cz - 1.5);
-      townGroup.add(shelfRow);
-      addBox(sharedColliders, market.cx + ax, market.cz - 1.5, 1.7, 0.55);
+      const aisleId = 'market_aisle_' + ai;
+      const aisleMeta = [
+        {
+          title: 'Marché Fresh Produce Aisle',
+          item: 'Heirloom Peaches & Organic Berries', price: 9, nutrition: 26,
+          item2: 'Honeycrisp Apples & Fresh Avocados', price2: 11, nutrition2: 24,
+        },
+        {
+          title: 'Marché Gourmet Pantry Aisle',
+          item: 'Tuscan Olive Oil & Artisanal Pasta', price: 14, nutrition: 28,
+          item2: 'Truffle Sea Salt & Wildflower Honey', price2: 16, nutrition2: 20,
+        },
+        {
+          title: 'Marché Artisan Bakery Aisle',
+          item: 'Warm Brioche Loaf & Croissants', price: 8, nutrition: 26,
+          item2: 'French Baguettes & Almond Tart', price2: 12, nutrition2: 28,
+        },
+      ][ai];
+      const gondola = kit.buildGroceryGondola(aisleId, ['produce', 'grocery', 'bakery'][ai]);
+      gondola.position.set(market.cx + ax, market.y, market.cz - 1.5);
+      townGroup.add(gondola);
+      tagInteractable(gondola, aisleId);
+      addBox(sharedColliders, market.cx + ax, market.cz - 1.5, 2.2, 0.85);
+      registerSpot({
+        id: aisleId,
+        title: aisleMeta.title,
+        floor: 0,
+        category: 'town',
+        x: market.cx + ax, y: market.y, z: market.cz - 1.5,
+        radius: 3.2,
+        actions: [
+          {
+            id: aisleId + '_add',
+            label: 'Put ' + aisleMeta.item + ' in Basket / Trolley (₡' + aisleMeta.price + ')',
+            hint: 'Add to your Marché Royale cart · Pay at Checkout POS',
+            instant: true,
+            onInstant: function (actCtx) {
+              if (actCtx.shopping) actCtx.shopping.addToBasket('marche', { id: aisleId + '_good', name: aisleMeta.item, price: aisleMeta.price, category: 'grocery', nutrition: aisleMeta.nutrition }, actCtx);
+            },
+          },
+          {
+            id: aisleId + '_add2',
+            label: 'Put ' + aisleMeta.item2 + ' in Basket / Trolley (₡' + aisleMeta.price2 + ')',
+            hint: 'Add second selection to your cart · Pay at Checkout POS',
+            instant: true,
+            onInstant: function (actCtx) {
+              if (actCtx.shopping) actCtx.shopping.addToBasket('marche', { id: aisleId + '_good2', name: aisleMeta.item2, price: aisleMeta.price2, category: 'grocery', nutrition: aisleMeta.nutrition2 }, actCtx);
+            },
+          },
+          {
+            id: aisleId + '_trolley',
+            label: 'Push Green Marché Royale Shopping Trolley',
+            hint: 'Wheel a rolling trolley down aisles & chillers',
+            instant: true,
+            onInstant: function (actCtx) {
+              if (actCtx.shopping) actCtx.shopping.pickCart('marche', actCtx);
+            },
+          },
+          {
+            id: aisleId + '_basket',
+            label: 'Pick Up Green Marché Royale Handheld Basket',
+            hint: 'Carry basket while browsing aisles & chillers',
+            instant: true,
+            onInstant: function (actCtx) {
+              if (actCtx.shopping) actCtx.shopping.pickBasket('marche', actCtx);
+            },
+          },
+        ],
+      });
+    });
+    [-1.1, 1.6].forEach(function (cxOff, ci) {
+      const cart = kit.buildShoppingCart({ accentColor: 0x25523b, filled: ci === 0, interactId: 'market_cart_bay' });
+      cart.position.set(market.cx + cxOff, market.y, market.cz + 2.25);
+      cart.rotation.y = ci === 0 ? -0.35 : 0.15;
+      townGroup.add(cart);
+      addBox(sharedColliders, market.cx + cxOff, market.cz + 2.25, 0.65, 0.85);
+    });
+    registerSpot({
+      id: 'market_cart_bay',
+      title: 'Marché Royale Shopping Trolley & Basket Bay',
+      floor: 0,
+      category: 'town',
+      x: market.cx + 0.25, y: market.y, z: market.cz + 2.25,
+      radius: 3.6,
+      actions: [
+        {
+          id: 'market_grab_cart',
+          label: 'Push Green Marché Royale Shopping Trolley',
+          hint: 'Wheel a rolling trolley through produce, bakery & coolers, then pay at Checkout!',
+          instant: true,
+          onInstant: function (actCtx) {
+            if (actCtx.shopping) actCtx.shopping.pickCart('marche', actCtx);
+          },
+        },
+        {
+          id: 'marche_grab_basket',
+          label: 'Pick Up Green Marché Royale Handheld Basket',
+          hint: 'Carry basket on your arm through aisles before paying at checkout',
+          instant: true,
+          onInstant: function (actCtx) {
+            if (actCtx.shopping) actCtx.shopping.pickBasket('marche', actCtx);
+          },
+        },
+      ],
     });
     [-5.6, -4.4].forEach(function (fx) {
       const mF = kit.buildFridge(false);
       mF.position.set(market.cx + fx, market.y, market.cz - 3.4);
       townGroup.add(mF);
+      tagInteractable(mF, 'market_fridge');
       addBox(sharedColliders, market.cx + fx, market.cz - 3.4, 0.95, 0.78);
+    });
+    registerSpot({
+      id: 'market_fridge',
+      title: 'Marché Royale Chilled Grab & Go Fridge',
+      floor: 0,
+      category: 'town',
+      x: market.cx - 5.0, y: market.y, z: market.cz - 2.3,
+      radius: 3.2,
+      actions: (window.CrownInteract && window.CrownInteract.buildFridgeActions
+        ? window.CrownInteract.buildFridgeActions('market_fridge', 'Chilled Case')
+        : []).concat([
+        {
+          id: 'market_fridge_basket',
+          label: 'Put Chilled Champagne & Juice Bottle in Basket / Trolley (₡16)',
+          hint: 'Add chilled beverages to your Marché Royale cart · Pay at Checkout',
+          instant: true,
+          onInstant: function (actCtx) {
+            if (actCtx.shopping) actCtx.shopping.addToBasket('marche', { id: 'marche_drink', name: 'Chilled Riviera Cider & Berry Bowl', price: 16, category: 'grocery', nutrition: 24 }, actCtx);
+          },
+        },
+        {
+          id: 'market_fridge_dairy',
+          label: 'Put Organic Brie, Milk & Yogurt in Basket / Trolley (₡13)',
+          hint: 'Add chilled dairy & artisanal cheese · Pay at Checkout',
+          instant: true,
+          onInstant: function (actCtx) {
+            if (actCtx.shopping) actCtx.shopping.addToBasket('marche', { id: 'marche_brie', name: 'Organic Brie & Farm Milk', price: 13, category: 'grocery', nutrition: 26 }, actCtx);
+          },
+        },
+      ]),
     });
     const mCooler = kit.buildBeverageCooler();
     mCooler.position.set(market.cx + 5.2, market.y, market.cz - 3.4);
     townGroup.add(mCooler);
+    tagInteractable(mCooler, 'market_fridge');
     addBox(sharedColliders, market.cx + 5.2, market.cz - 3.4, 1.2, 0.8);
     const checkout = kit.buildCashierCounter('market_checkout', '#25523b', 'CHECKOUT POS');
     checkout.position.set(market.cx - 3.6, market.y, market.cz + 1.8);
@@ -2330,16 +2575,37 @@
       category: 'town',
       x: market.cx - 3.6, y: market.y, z: market.cz + 1.8,
       radius: 4.0,
-      actions: [{
-        id: 'buy_groceries', label: 'Buy Gourmet Groceries & Champagne (₡45)', hint: '+55 Food & +10 Fun', instant: true,
-        onInstant: function (actCtx) {
-          if ((actCtx.game.money || 0) < 45) return actCtx.toast('Need ₡45 Crowns.');
-          actCtx.game.money -= 45;
-          if (window.CrownNeeds) window.CrownNeeds.applyBoost({ hunger: 55, fun: 10 });
-          recordDispatchGossip(actCtx, 'A royal princess spotted wheeling her own gourmet cart at Marché Royale!', 2, 1);
-          actCtx.toast('Gourmet hamper purchased! (+55 Food)');
+      actions: [
+        {
+          id: 'buy_groceries', label: 'Pay & Leave With Marché Royale Bags', hint: 'Checks out your basket/trolley (or grabs a ₡42 Gourmet Hamper Bag) to carry home!', instant: true,
+          onInstant: function (actCtx) {
+            if (actCtx.shopping) {
+              const ok = actCtx.shopping.checkoutBasket('marche', actCtx, {
+                name: 'Gourmet Groceries & Champagne',
+                cost: 42,
+                category: 'grocery',
+                boost: { hunger: 32, fun: 16, composure: 10 },
+                toast: 'Gourmet hamper bagged! Carry your green Marché Royale bag home to unpack.',
+              });
+              if (ok) {
+                recordDispatchGossip(actCtx, 'A royal princess spotted shopping with her own Marché Royale bags!', 2, 1);
+              }
+            }
+          },
         },
-      }],
+        {
+          id: 'market_grab_cart_chk', label: 'Push Green Marché Royale Shopping Trolley', hint: 'Wheel trolley through aisles before paying at checkout', instant: true,
+          onInstant: function (actCtx) {
+            if (actCtx.shopping) actCtx.shopping.pickCart('marche', actCtx);
+          },
+        },
+        {
+          id: 'marche_grab_basket', label: 'Pick Up Green Marché Royale Shopping Basket', hint: 'Carry basket through aisles before paying at checkout', instant: true,
+          onInstant: function (actCtx) {
+            if (actCtx.shopping) actCtx.shopping.pickBasket('marche', actCtx);
+          },
+        },
+      ],
     });
     addWallZ(townGroup, sharedColliders, 0, 3.3, market.cx + 3.4, market.cz + 1.2, market.cz + 4.2, market.cz + 2.7, 1.2, 0.2, mintWallMat);
     addWallX(townGroup, sharedColliders, 0, 3.3, market.cz + 1.2, market.cx + 3.4, market.cx + 6.7, null, 0, 0.2, mintWallMat);
@@ -2527,25 +2793,18 @@
     tagInteractable(seamDesk, 'seamstress_fitting');
     addBox(sharedColliders, seam.cx + 3.2, seam.cz + 1.0, 0.9, 2.4);
 
-    // Couture Sewing Machine Table + Gold Wheel & Silk Drape (seam.cx - 4.3, seam.cz - 0.1)
+    // Couture Sculpted Sewing Station + Gold Flywheel, Silk Drape & Handbag (seam.cx - 4.3, seam.cz - 0.1)
     (function buildSeamSewingTable() {
-      const swGrp = new THREE.Group();
+      const swGrp = kit.buildSewingStation('seamstress_fitting');
       swGrp.position.set(seam.cx - 4.3, seam.y, seam.cz - 0.1);
-      const oakMat = kit.palette.woodDark || kit.palette.gold;
-      const ironMat = kit.keepMat(new THREE.MeshStandardMaterial({ color: 0x1e2028, roughness: 0.35, metalness: 0.65 }));
-      kit.addMesh(swGrp, kit.g.box1, oakMat, 1.38, 0.08, 0.74, 0, 0.74, 0);
-      [[-0.58, -0.28], [0.58, -0.28], [-0.58, 0.28], [0.58, 0.28]].forEach(function (leg) {
-        kit.addMesh(swGrp, kit.g.cyl1, oakMat, 0.04, 0.74, 0.04, leg[0], 0.37, leg[1]);
-      });
-      // Sewing machine arm + flywheel + silk fabric swatch
-      kit.addMesh(swGrp, kit.g.box1, ironMat, 0.44, 0.06, 0.24, 0, 0.80, -0.05);
-      kit.addMesh(swGrp, kit.g.box1, ironMat, 0.10, 0.24, 0.12, 0.16, 0.92, -0.05);
-      kit.addMesh(swGrp, kit.g.box1, ironMat, 0.34, 0.09, 0.11, 0.02, 1.02, -0.05);
-      kit.addMesh(swGrp, kit.g.cyl1, kit.palette.gold, 0.09, 0.03, 0.09, 0.23, 0.98, -0.05, 0, 0, Math.PI * 0.5);
-      kit.addMesh(swGrp, kit.g.box1, kit.palette.fabricColors.champagne, 0.36, 0.02, 0.28, -0.08, 0.835, 0.08);
       townGroup.add(swGrp);
-      tagInteractable(swGrp, 'seamstress_fitting');
-      addBox(sharedColliders, seam.cx - 4.3, seam.cz - 0.1, 1.45, 0.85);
+      if (typeof kit.buildDesignerHandbag === 'function') {
+        const atelierBag = kit.buildDesignerHandbag({ mat: kit.palette.fabricColors.rose, style: 'kelly', scale: 1.05, interactId: 'seamstress_fitting' });
+        atelierBag.position.set(seam.cx + 3.05, seam.y + 0.94, seam.cz + 0.55);
+        atelierBag.rotation.y = -Math.PI * 0.4;
+        townGroup.add(atelierBag);
+      }
+      addBox(sharedColliders, seam.cx - 4.3, seam.cz - 0.1, 1.35, 0.78);
     })();
 
     // Hand-Sewing Velvet Armchair & Garment Rack
@@ -2554,39 +2813,51 @@
       x: seam.cx - 1.2, y: seam.y, z: seam.cz + 1.8, yaw: Math.PI * 0.2, tone: 'rose',
     });
     (function buildGarmentRackAndBridalArch() {
-      // Brass Garment Display Rack (seam.cx + 1.5, seam.cz - 2.9)
+      // Brass Garment Display Rack with Sculpted Silk Hangers (seam.cx + 1.5, seam.cz - 2.9)
       const rack = new THREE.Group();
       rack.position.set(seam.cx + 1.5, seam.y, seam.cz - 2.9);
-      kit.addMesh(rack, kit.g.cyl1, kit.palette.gold, 0.03, 1.55, 0.03, -0.75, 0.78, 0);
-      kit.addMesh(rack, kit.g.cyl1, kit.palette.gold, 0.03, 1.55, 0.03, 0.75, 0.78, 0);
-      kit.addMesh(rack, kit.g.cyl1, kit.palette.gold, 0.025, 1.56, 0.025, 0, 1.54, 0, 0, 0, Math.PI * 0.5);
+      kit.addMesh(rack, kit.g.cyl1, kit.palette.gold, 0.04, 1.55, 0.04, -0.75, 0.78, 0);
+      kit.addMesh(rack, kit.g.cyl1, kit.palette.gold, 0.04, 1.55, 0.04, 0.75, 0.78, 0);
+      kit.addMesh(rack, kit.g.cyl1, kit.palette.gold, 0.03, 1.56, 0.03, 0, 1.54, 0, 0, 0, Math.PI * 0.5);
       [-0.45, -0.15, 0.15, 0.45].forEach(function (hx, hi) {
         const dressCol = [kit.palette.fabricColors.rose, kit.palette.fabricColors.sapphire, kit.palette.fabricColors.champagne, kit.palette.fabricColors.emerald][hi];
-        kit.addMesh(rack, kit.g.box1, dressCol, 0.18, 0.95, 0.06, hx, 1.02, 0);
+        if (typeof kit.buildGarmentHanger === 'function') {
+          const hGown = kit.buildGarmentHanger({ kind: hi % 2 === 0 ? 'dress' : 'coat', mat: dressCol, scale: 1.45, noMerge: true });
+          hGown.position.set(hx, 0.90, 0);
+          rack.add(hGown);
+        } else {
+          kit.addMesh(rack, kit.g.garmentDress || kit.g.cushion, dressCol, 1.2, 1.2, 1.2, hx, 1.02, 0);
+        }
       });
       townGroup.add(rack);
       tagInteractable(rack, 'seamstress_fitting');
 
-      // Bridal Floral Arch + White Bridal Gown & Groom Tuxedo Mannequins (seam.cx + 3.5, seam.cz + 2.85)
+      // Curved Bridal Floral Arch + Sculpted White Bridal Gown & Tailored Groom Tuxedo Mannequins (seam.cx + 3.5, seam.cz + 2.85)
       const arch = new THREE.Group();
       arch.position.set(seam.cx + 3.5, seam.y, seam.cz + 2.85);
       arch.rotation.y = -Math.PI * 0.25;
       const ivoryWood = kit.palette.ivory || whiteMarbleMat;
-      kit.addMesh(arch, kit.g.box1, ivoryWood, 0.14, 2.35, 0.14, -1.05, 1.175, 0);
-      kit.addMesh(arch, kit.g.box1, ivoryWood, 0.14, 2.35, 0.14, 1.05, 1.175, 0);
-      kit.addMesh(arch, kit.g.box1, ivoryWood, 2.3, 0.18, 0.2, 0, 2.38, 0);
-      [-0.85, -0.35, 0.15, 0.75].forEach(function (fx) {
-        const flw = new THREE.Mesh(kit.g.sphere1, kit.palette.fabricColors.rose);
-        flw.scale.set(0.24, 0.16, 0.22);
-        flw.position.set(fx, 2.48, 0.06);
-        flw.castShadow = false;
-        arch.add(flw);
+      [-1.08, 1.08].forEach(function (ax) {
+        kit.addMesh(arch, kit.g.cyl1, ivoryWood, 0.16, 1.88, 0.16, ax, 0.94, 0);
+        kit.addMesh(arch, kit.g.vaseUrn, ivoryWood, 0.55, 0.45, 0.55, ax, 0.02, 0);
       });
-      // Bridal Gown Form (left) & Navy Tuxedo Form (right)
-      kit.addMesh(arch, kit.g.cyl1, kit.palette.gold, 0.08, 0.85, 0.08, -0.46, 0.42, 0);
-      kit.addMesh(arch, kit.g.cone1, ivoryWood, 0.62, 1.12, 0.62, -0.46, 0.96, 0);
-      kit.addMesh(arch, kit.g.cyl1, kit.palette.gold, 0.08, 0.85, 0.08, 0.46, 0.42, 0);
-      kit.addMesh(arch, kit.g.box1, kit.palette.fabricColors.sapphire, 0.34, 0.68, 0.22, 0.46, 1.18, 0);
+      const floralArchTop = new THREE.Mesh(new THREE.TorusGeometry(1.08, 0.085, 8, 20, Math.PI), ivoryWood);
+      floralArchTop.position.set(0, 1.88, 0);
+      arch.add(floralArchTop);
+      for (let fi = 0; fi < 7; fi++) {
+        const ang = (fi / 6) * Math.PI;
+        const flwMat = fi % 2 === 0 ? kit.palette.fabricColors.rose : kit.palette.fabricColors.champagne;
+        kit.addMesh(arch, kit.g.sphere1, flwMat, 0.24, 0.20, 0.22, Math.cos(ang) * 1.12, 1.92 + Math.sin(ang) * 1.12, 0.05);
+      }
+      // Bridal Gown Form (left) & Tailored Navy Tuxedo Mannequin (right)
+      kit.addMesh(arch, kit.g.cyl1, kit.palette.gold, 0.07, 0.85, 0.07, -0.46, 0.42, 0);
+      kit.addMesh(arch, kit.g.cone1, ivoryWood, 0.64, 1.12, 0.64, -0.46, 0.96, 0);
+      kit.addMesh(arch, kit.g.sphere1, ivoryWood, 0.22, 0.28, 0.18, -0.46, 1.48, 0);
+      kit.addMesh(arch, kit.g.cyl1, kit.palette.gold, 0.07, 0.85, 0.07, 0.46, 0.42, 0);
+      kit.addMesh(arch, kit.g.cyl1, kit.palette.fabricColors.sapphire, 0.24, 0.62, 0.18, 0.46, 1.14, 0);
+      kit.addMesh(arch, kit.g.cushion, kit.palette.fabricColors.sapphire, 0.42, 0.34, 0.20, 0.46, 1.32, 0);
+      kit.addMesh(arch, kit.g.cushion, ivoryWood, 0.12, 0.30, 0.22, 0.46, 1.33, 0.02);
+      kit.addMesh(arch, kit.g.sphere1, kit.palette.iron, 0.06, 0.04, 0.04, 0.46, 1.46, 0.12);
       townGroup.add(arch);
       tagInteractable(arch, 'seamstress_fitting');
       addBox(sharedColliders, seam.cx + 3.5, seam.cz + 2.85, 2.1, 0.9);
@@ -2685,6 +2956,47 @@
         registerDrivableCar: registerDrivableCar,
         recordDispatchGossip: recordDispatchGossip,
       });
+    }
+
+    // TARGET SUPERSTORE & WALMART SUPERCENTER (Two Completely Separate Standalone West Stores)
+    let targetMod = null;
+    let walmartMod = null;
+    const retailStoreCtx = {
+      THREE: THREE,
+      kit: kit,
+      townGroup: townGroup,
+      sharedColliders: sharedColliders,
+      walkableFloors: walkableFloors,
+      cutaways: cutaways,
+      townZones: townZones,
+      townDirectory: townDirectory,
+      townDoors: townDoors,
+      dynamicNodes: dynamicNodes,
+      ivoryMat: ivoryMat,
+      goldMat: goldMat,
+      glassMat: clearWindowMat,
+      clearWindowMat: clearWindowMat,
+      sidewalkMat: sidewalkMat,
+      asphaltMat: asphaltMat,
+      roadLineMat: roadLineMat,
+      boxwoodMat: boxwoodMat,
+      addBox: addBox,
+      addCircle: addCircle,
+      addWallX: addWallX,
+      addWallZ: addWallZ,
+      buildPiercedWallX: buildPiercedWallX,
+      placeToilet: placeToilet,
+      placeVanitySink: placeVanitySink,
+      tagInteractable: tagInteractable,
+      registerSpot: registerSpot,
+      registerDrivableCar: registerDrivableCar,
+      recordDispatchGossip: recordDispatchGossip,
+    };
+    if (window.CrownTarget && typeof window.CrownTarget.build === 'function') {
+      targetMod = window.CrownTarget.build(retailStoreCtx);
+    }
+    if (window.CrownWalmart && typeof window.CrownWalmart.build === 'function') {
+      walmartMod = window.CrownWalmart.build(retailStoreCtx);
     }
 
     // CLUB COURONNE PRIVÉ (18+, x = 133.6, z = 39.4)
@@ -3175,12 +3487,12 @@
     cabGrp.add(cabBackWall);
     addBox(sharedColliders, cabX, cabZ - 2.05, 4.4, 0.25);
 
-    const cabTableTop = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.08, 1.15), darkTimberMat);
-    cabTableTop.position.set(0, 0.74, 0.2);
-    cabGrp.add(cabTableTop);
-    const cabTablePed = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.72, 0.45), darkTimberMat);
-    cabTablePed.position.set(0, 0.36, 0.2);
-    cabGrp.add(cabTablePed);
+    kit.addMesh(cabGrp, kit.g.cushion, darkTimberMat, 2.08, 0.09, 1.18, 0, 0.74, 0.2);
+    [-0.74, 0.74].forEach(function (tx) {
+      kit.addMesh(cabGrp, kit.g.leg, darkTimberMat, 1.05, 0.72, 1.05, tx, 0, 0.2);
+    });
+    kit.addMesh(cabGrp, kit.g.vaseUrn, goldMat, 0.6, 0.6, 0.6, 0, 0.79, 0.2);
+    kit.addMesh(cabGrp, kit.g.sphere1, kit.palette.fabricColors.rose, 0.18, 0.13, 0.18, 0, 1.04, 0.2);
     addBox(sharedColliders, cabX, cabZ + 0.2, 2.05, 1.15);
 
     const cabSeatOffsets = [
@@ -3190,12 +3502,15 @@
       { dx: 0.62, dz: 1.05, yaw: Math.PI },
     ];
     cabSeatOffsets.forEach(function (cs) {
-      const seatBox = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.42, 0.46), darkTimberMat);
-      seatBox.position.set(cs.dx, 0.21, cs.dz);
-      cabGrp.add(seatBox);
-      const seatBack = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.44, 0.08), darkTimberMat);
-      seatBack.position.set(cs.dx, 0.60, cs.dz + (cs.yaw === 0 ? -0.20 : 0.20));
-      cabGrp.add(seatBack);
+      const sign = cs.yaw === 0 ? -1 : 1;
+      kit.addMesh(cabGrp, kit.g.cushion, darkTimberMat, 0.50, 0.08, 0.48, cs.dx, 0.40, cs.dz);
+      kit.addMesh(cabGrp, kit.g.cushion, kit.palette.fabricColors.champagne, 0.44, 0.08, 0.42, cs.dx, 0.46, cs.dz);
+      kit.addMesh(cabGrp, kit.g.cushion, darkTimberMat, 0.50, 0.46, 0.09, cs.dx, 0.68, cs.dz + sign * 0.20);
+      kit.addMesh(cabGrp, kit.g.pillow, kit.palette.fabricColors.champagne, 0.36, 0.32, 0.10, cs.dx, 0.65, cs.dz + sign * 0.12);
+      [-0.18, 0.18].forEach(function (lx) {
+        kit.addMesh(cabGrp, kit.g.leg, darkTimberMat, 0.78, 0.40, 0.78, cs.dx + lx, 0, cs.dz + 0.16);
+        kit.addMesh(cabGrp, kit.g.leg, darkTimberMat, 0.78, 0.40, 0.78, cs.dx + lx, 0, cs.dz - 0.16);
+      });
     });
     townGroup.add(cabGrp);
     tagInteractable(cabGrp, 'pool_cabana_dining');
@@ -3297,32 +3612,16 @@
       villaSplashRing2.userData.noMerge = true;
       townGroup.add(villaSplashRing2);
 
-      // Pushable Royal Baby Stroller on South Poolside Promenade (poolX - 5.2, 0.24, poolZ + 5.1)
-      const st = new THREE.Group();
+      // Pushable Sculpted Royal Baby Pram on South Poolside Promenade (poolX - 5.2, 0.24, poolZ + 5.1)
+      const st = kit.buildPramStroller('rose', 'villa_baby_stroller');
       st.position.set(poolX - 5.2, 0.24, poolZ + 5.1);
       st.rotation.y = Math.PI * 0.5;
-      const pramCloth = kit.palette.fabricColors.champagne;
       const babySkin = kit.keepMat(new THREE.MeshStandardMaterial({ color: 0xf0c7ab, roughness: 0.55 }));
-      // 4 spoked wheels
-      [[-0.28, -0.34], [0.28, -0.34], [-0.28, 0.34], [0.28, 0.34]].forEach(function (wp) {
-        const wh = new THREE.Mesh(kit.g.cyl1, kit.palette.gold);
-        wh.rotation.z = Math.PI * 0.5;
-        wh.scale.set(0.16, 0.04, 0.16);
-        wh.position.set(wp[0], 0.16, wp[1]);
-        wh.castShadow = false;
-        st.add(wh);
-      });
-      // Bassinet body, cream hood & bundled royal infant
-      kit.addMesh(st, kit.g.box1, pramCloth, 0.52, 0.28, 0.84, 0, 0.44, 0);
-      kit.addMesh(st, kit.g.sphere1, kit.palette.fabricColors.rose, 0.27, 0.24, 0.28, 0, 0.64, -0.18);
       const babyHead = new THREE.Mesh(kit.g.sphere1, babySkin);
       babyHead.scale.set(0.11, 0.11, 0.11);
-      babyHead.position.set(0, 0.64, 0.06);
+      babyHead.position.set(0, 0.70, 0.08);
       babyHead.castShadow = false;
       st.add(babyHead);
-      kit.addMesh(st, kit.g.cyl1, kit.palette.gold, 0.025, 0.52, 0.025, -0.24, 0.72, -0.44, -0.5, 0, 0);
-      kit.addMesh(st, kit.g.cyl1, kit.palette.gold, 0.025, 0.52, 0.025, 0.24, 0.72, -0.44, -0.5, 0, 0);
-      kit.addMesh(st, kit.g.cyl1, kit.palette.gold, 0.025, 0.50, 0.025, 0, 0.94, -0.58, 0, 0, Math.PI * 0.5);
       villaStrollerGroup = st;
       st.userData.baseX = poolX - 5.2;
       st.userData.baseZ = poolZ + 5.1;
@@ -3633,6 +3932,182 @@
           radius: 1.5,
         });
       });
+
+      // Neighborhood & School Curbside Bus Stop Shelters
+      if (typeof kit.buildBusStopSign === 'function') {
+        const busStops = [
+          { id: 'bus_stop_willow_east', title: 'Willow Creek East', x: -71.8, z: 16.9, yaw: 0 },
+          { id: 'bus_stop_willow_west', title: 'Willow Creek West', x: -114.0, z: 16.9, yaw: 0 },
+          { id: 'bus_stop_primary', title: 'Primary Academy', x: -220.8, z: 35.4, yaw: Math.PI * 0.5 },
+          { id: 'bus_stop_high_school', title: 'High School Curb', x: 74.2, z: 16.9, yaw: 0 },
+        ];
+        busStops.forEach(function (bs) {
+          const stopMesh = kit.buildBusStopSign(bs.title, bs.id);
+          stopMesh.position.set(bs.x, 0.02, bs.z);
+          stopMesh.rotation.y = bs.yaw;
+          townGroup.add(stopMesh);
+          addBox(sharedColliders, bs.x, bs.z, bs.yaw === 0 ? 2.2 : 1.1, bs.yaw === 0 ? 1.1 : 2.2);
+          registerSpot({
+            id: bs.id,
+            title: 'School Bus Stop: ' + bs.title,
+            floor: 0,
+            category: 'schools',
+            x: bs.x,
+            y: 0.02,
+            z: bs.z,
+            radius: 3.4,
+            actions: [{
+              id: bs.id + '_wait',
+              label: 'Wait on Bus Stop Bench (06:45–08:05 & 15:00–16:30)',
+              hint: '+8 Energy/s · Watch the Yellow School Bus pull up!',
+              pose: 'sit',
+              anchor: {
+                x: bs.x - Math.cos(bs.yaw) * 0.25,
+                y: 0.05,
+                z: bs.z + Math.sin(bs.yaw) * 0.25,
+                yaw: bs.yaw,
+                rigOffsetY: -0.45,
+                floorY: 0.02,
+                exitX: bs.x + Math.sin(bs.yaw) * 1.1,
+                exitZ: bs.z + Math.cos(bs.yaw) * 1.1,
+                exitYaw: bs.yaw,
+              },
+              rates: { energy: 8, composure: 4 },
+              statusText: 'Waiting at ' + bs.title + ' School Bus Stop...',
+            }],
+          });
+        });
+      }
+
+      // Scheduled Yellow School Buses (Route 07 Primary + Route 12 High School)
+      if (typeof kit.buildSchoolBus === 'function') {
+        const schoolBusDefs = [
+          {
+            id: 'school_bus_primary',
+            code: '07',
+            speed: 6.4,
+            isChildBus: true,
+            parkPos: { x: -218.0, z: 42.5, yaw: 0 },
+            loop: [
+              { x: -71.8, z: 19.2, isStop: true, dwellSec: 5.5, amRiders: 3, pmRiders: 5 },
+              { x: -114.0, z: 19.2, isStop: true, dwellSec: 5.5, amRiders: 5, pmRiders: 2 },
+              { x: -123.5, z: 19.2 },
+              { x: -218.0, z: 19.2 },
+              { x: -218.0, z: 32.0, isStop: true, dwellSec: 6.0, amRiders: 6, pmRiders: 6 },
+              { x: -218.0, z: 48.0 },
+              { x: -67.0, z: 48.0 },
+              { x: -67.0, z: 19.2 },
+            ],
+          },
+          {
+            id: 'school_bus_highschool',
+            code: '12',
+            speed: 6.8,
+            isChildBus: false,
+            parkPos: { x: 87.2, z: 17.5, yaw: Math.PI * 0.5 },
+            loop: [
+              { x: -114.0, z: 19.2, isStop: true, dwellSec: 5.5, amRiders: 3, pmRiders: 4 },
+              { x: -71.8, z: 19.2, isStop: true, dwellSec: 5.5, amRiders: 5, pmRiders: 2 },
+              { x: -67.0, z: 19.2 },
+              { x: -67.0, z: 0.0 },
+              { x: 67.0, z: 0.0 },
+              { x: 67.0, z: 19.2 },
+              { x: 74.2, z: 19.2, isStop: true, dwellSec: 6.0, amRiders: 6, pmRiders: 6 },
+              { x: 120.5, z: 19.2, isStop: true, dwellSec: 4.5, amRiders: 2, pmRiders: 4 },
+              { x: 120.5, z: 0.0 },
+              { x: -123.5, z: 0.0 },
+              { x: -123.5, z: 19.2 },
+            ],
+          },
+        ];
+
+        schoolBusDefs.forEach(function (sb) {
+          const bus = kit.buildSchoolBus(sb.code, null);
+          bus.traverse(function (m) { if (m.isMesh) m.castShadow = false; });
+          const pt0 = sb.loop[0];
+          const pt1 = sb.loop[1];
+          const initYaw = Math.atan2(pt1.x - pt0.x, pt1.z - pt0.z);
+          bus.position.set(sb.parkPos.x, 0.03, sb.parkPos.z);
+          bus.rotation.y = sb.parkPos.yaw;
+          bus.userData.noMerge = true;
+          bus.userData.noFreeze = true;
+          townGroup.add(bus);
+          dynamicNodes.push(bus);
+
+          const riderMeshes = [];
+          const busSeats = bus.userData.schoolBus && bus.userData.schoolBus.seats ? bus.userData.schoolBus.seats : [];
+          if (window.CrownPlayer && typeof window.CrownPlayer.buildRoyalCharacterMesh === 'function' && busSeats.length) {
+            const stuColors = ['#2f5888', '#a83d56', '#3a7a5c', '#6e498c', '#c97834', '#266b8a'];
+            const bpColors = ['#d94b57', '#2b6cb0', '#2f855a', '#b7791f', '#805ad5', '#0f766e'];
+            for (let si = 0; si < busSeats.length; si++) {
+              const sc = busSeats[si];
+              const isDrv = si === 0;
+              const isMaleStu = isDrv || (si % 2 === 1);
+              const sMesh = window.CrownPlayer.buildRoyalCharacterMesh(
+                {
+                  body: isDrv
+                    ? { bodyType: 'tailored-masc', sliders: { height: 1.0, shoulders: 1.08 } }
+                    : sb.isChildBus
+                      ? { sliders: { height: 0.96 } }
+                      : { sliders: { height: 0.98 } },
+                  look: {
+                    ageGroup: isDrv ? 'adult' : (sb.isChildBus ? 'child' : 'teen'),
+                    hairStyle: isMaleStu ? 'wavy-curtain-shag' : (si % 3 === 0 ? 'riviera-bob' : 'braided-pigtails'),
+                    gender: isMaleStu ? 'male' : 'female',
+                  },
+                  wardrobe: { outfitId: isDrv ? 'equestrian-tailored' : (isMaleStu ? 'chore-jacket-widejeans' : 'preppy-cardigan-tennis'), themeId: 'signature' },
+                },
+                {
+                  name: sb.id + '_rider_' + si,
+                  role: isDrv ? 'chauffeur' : 'student',
+                  gender: isMaleStu ? 'male' : 'female',
+                  ageGroup: isDrv ? 'adult' : (sb.isChildBus ? 'child' : 'teen'),
+                  dressHex: isDrv ? '#1e2c44' : stuColors[(si - 1) % stuColors.length],
+                  trimHex: isDrv ? '#e6c367' : '#f8f1df',
+                  hasBackpack: !isDrv,
+                  backpackHex: bpColors[(si - 1) % bpColors.length],
+                  showPlumbob: false,
+                }
+              );
+              if (!sMesh || !sMesh.root) continue;
+              sMesh.root.userData.noMerge = true;
+              sMesh.root.position.set(sc.x, sc.y - 0.14, sc.z);
+              sMesh.root.rotation.set(0, 0, 0);
+              bus.add(sMesh.root);
+              if (window.CrownAnim && typeof window.CrownAnim.applyPose === 'function') {
+                const rBaseLeg = sMesh.baseLeg || 0.94;
+                window.CrownAnim.applyPose(sMesh, isDrv ? 'drive' : 'drive_passenger', 0.016, si * 0.6, {
+                  steer: 0,
+                  rigOffsetY: -rBaseLeg * 0.62,
+                });
+              }
+              riderMeshes.push(sMesh);
+            }
+          }
+
+          cruisers.push({
+            id: sb.id,
+            group: bus,
+            loop: sb.loop,
+            segIdx: 0,
+            x: sb.parkPos.x,
+            z: sb.parkPos.z,
+            yaw: sb.parkPos.yaw || initYaw,
+            maxSpeed: sb.speed,
+            emergencySpeed: sb.speed,
+            isAmbulance: false,
+            isSchoolBus: true,
+            parkPos: sb.parkPos,
+            stopTimer: 0,
+            lastStopIdx: -1,
+            activeRiderCount: 0,
+            riderMeshes: riderMeshes,
+            curSpeed: 0,
+            wheelRot: 0,
+            radius: 2.3,
+          });
+        });
+      }
     }
 
     // -----------------------------------------------------------
@@ -3688,7 +4163,8 @@
     const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c412d, roughness: 0.9 });
     const leafMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.78 });
     const groveTrunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.22, 0.34, 2.4, 7), trunkMat, grovePts.length);
-    const groveCrowns = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1.75, 1), leafMat, grovePts.length);
+    const groveCrowns = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1.65, 1), leafMat, grovePts.length);
+    const groveCrownsTop = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1.18, 1), leafMat, grovePts.length);
     grovePts.forEach(function (gp, i) {
       const sc = 0.85 + ((i * 13) % 20) / 55;
       dObj.position.set(gp[0], 1.2 * sc, gp[1]);
@@ -3696,20 +4172,29 @@
       dObj.rotation.set(0, i * 0.7, 0);
       dObj.updateMatrix();
       groveTrunks.setMatrixAt(i, dObj.matrix);
-      dObj.position.set(gp[0], 3.2 * sc, gp[1]);
-      dObj.scale.set(sc * 0.92, sc * (i % 3 === 0 ? 1.65 : 1.05), sc * 0.92);
+      dObj.position.set(gp[0], 3.0 * sc, gp[1]);
+      dObj.scale.set(sc * 0.96, sc * (i % 3 === 0 ? 1.42 : 0.96), sc * 0.96);
       dObj.updateMatrix();
       groveCrowns.setMatrixAt(i, dObj.matrix);
+      dObj.position.set(gp[0] + (i % 2 === 0 ? 0.24 : -0.24), 4.05 * sc, gp[1] + (i % 3 === 0 ? 0.2 : -0.18));
+      dObj.scale.set(sc * 0.92, sc * 0.95, sc * 0.92);
+      dObj.updateMatrix();
+      groveCrownsTop.setMatrixAt(i, dObj.matrix);
       if (i % 4 === 0) tCol.setHex(0xf3bfd0);
       else if (i % 4 === 1) tCol.setHex(0x6c9658);
       else tCol.setHex(0x4b7444);
       groveCrowns.setColorAt(i, tCol);
+      tCol.offsetHSL(0, 0.02, 0.06);
+      groveCrownsTop.setColorAt(i, tCol);
     });
     if (groveCrowns.instanceColor) groveCrowns.instanceColor.needsUpdate = true;
+    if (groveCrownsTop.instanceColor) groveCrownsTop.instanceColor.needsUpdate = true;
     groveCrowns.castShadow = false;
+    groveCrownsTop.castShadow = false;
     groveTrunks.computeBoundingSphere();
     groveCrowns.computeBoundingSphere();
-    townGroup.add(groveTrunks, groveCrowns);
+    groveCrownsTop.computeBoundingSphere();
+    townGroup.add(groveTrunks, groveCrowns, groveCrownsTop);
 
     let expansionMod = null;
     if (window.CrownKingdomExpansion && typeof window.CrownKingdomExpansion.build === 'function') {
@@ -4100,6 +4585,14 @@
         const mz = mallMod.detectZone(pos);
         if (mz) return mz;
       }
+      if (targetMod && typeof targetMod.detectZone === 'function') {
+        const tzRetail = targetMod.detectZone(pos);
+        if (tzRetail) return tzRetail;
+      }
+      if (walmartMod && typeof walmartMod.detectZone === 'function') {
+        const wzRetail = walmartMod.detectZone(pos);
+        if (wzRetail) return wzRetail;
+      }
       if (bakeryMod && typeof bakeryMod.detectZone === 'function') {
         const bz = bakeryMod.detectZone(pos);
         if (bz) return bz;
@@ -4201,20 +4694,83 @@
 
       const isLiveEmergency = Boolean(window.CrownEmergencyActiveUntil && performance.now() < window.CrownEmergencyActiveUntil);
 
-      // Autonomous Boulevard Carpool Cruisers & Moving Ambulances (yield smoothly if player/car is ahead!)
+      const gWorldClock = (window.CrownGame && window.CrownGame.world) || {};
+      const townHour = typeof gWorldClock.hour === 'number' ? gWorldClock.hour : 10.5;
+      const townDay = Math.max(1, Math.floor(Number(gWorldClock.day || 1)));
+      const isTownWeekend = ((townDay - 1) % 7) >= 5;
+      const isBusMorning = !isTownWeekend && townHour >= 6.75 && townHour < 8.15;
+      const isBusAfternoon = !isTownWeekend && townHour >= 14.95 && townHour < 16.5;
+      const isBusActiveWindow = isBusMorning || isBusAfternoon;
+
+      // Autonomous Boulevard Carpool Cruisers, Scheduled School Buses & Moving Ambulances
       for (let ci = 0; ci < cruisers.length; ci++) {
         const cr = cruisers[ci];
-        const targetPt = cr.loop[(cr.segIdx + 1) % cr.loop.length];
-        const toX = targetPt[0] - cr.x;
-        const toZ = targetPt[1] - cr.z;
-        const dist = Math.hypot(toX, toZ);
-        if (dist < 0.85) {
-          cr.segIdx = (cr.segIdx + 1) % cr.loop.length;
+        if (cr.isSchoolBus) {
+          const busCtrl = cr.group && cr.group.userData && cr.group.userData.schoolBus;
+          if (!isBusActiveWindow && cr.parkPos) {
+            // Parked neatly outside commute hours with doors closed & lights off
+            cr.curSpeed = 0;
+            cr.stopTimer = 0;
+            cr.x = cr.parkPos.x;
+            cr.z = cr.parkPos.z;
+            cr.yaw = cr.parkPos.yaw || 0;
+            cr.group.position.set(cr.x, 0.03, cr.z);
+            cr.group.rotation.y = cr.yaw;
+            if (busCtrl) {
+              busCtrl.openRatio = 0;
+              busCtrl.stopArmRatio = 0;
+              if (busCtrl.stopArm) busCtrl.stopArm.rotation.y = 0;
+              if (busCtrl.doorLeaf) busCtrl.doorLeaf.rotation.y = 0;
+              if (busCtrl.amberMat) busCtrl.amberMat.color.setHex(0x5c3c08);
+              if (busCtrl.redMat) busCtrl.redMat.color.setHex(0x551218);
+            }
+            if (Array.isArray(cr.riderMeshes)) {
+              for (let ri = 0; ri < cr.riderMeshes.length; ri++) {
+                if (cr.riderMeshes[ri] && cr.riderMeshes[ri].root) cr.riderMeshes[ri].root.visible = false;
+              }
+            }
+            continue;
+          }
+          // Ensure riders are visible according to commute progress
+          if (Array.isArray(cr.riderMeshes)) {
+            const wantRiders = Math.max(1, cr.activeRiderCount || (isBusMorning ? 4 : 5));
+            for (let ri = 0; ri < cr.riderMeshes.length; ri++) {
+              if (cr.riderMeshes[ri] && cr.riderMeshes[ri].root) {
+                cr.riderMeshes[ri].root.visible = ri === 0 || ri <= wantRiders;
+              }
+            }
+          }
         }
-        const nx = dist > 0.01 ? toX / dist : 0;
-        const nz = dist > 0.01 ? toZ / dist : 1;
-        let yieldStop = false;
-        if (hasP && Math.abs(py - 0.03) < 2.5) {
+
+        const nextWpIdx = (cr.segIdx + 1) % cr.loop.length;
+        const targetPt = cr.loop[nextWpIdx];
+        const tpX = Array.isArray(targetPt) ? targetPt[0] : targetPt.x;
+        const tpZ = Array.isArray(targetPt) ? targetPt[1] : targetPt.z;
+        const toX = tpX - cr.x;
+        const toZ = tpZ - cr.z;
+        const dist = Math.hypot(toX, toZ);
+        let atScheduledStop = false;
+        if (cr.isSchoolBus && cr.stopTimer > 0) {
+          atScheduledStop = true;
+          cr.stopTimer = Math.max(0, cr.stopTimer - dtDoor);
+          if (cr.stopTimer <= 0) {
+            cr.segIdx = nextWpIdx;
+          }
+        } else if (dist < 0.85) {
+          if (cr.isSchoolBus && targetPt && targetPt.isStop && cr.lastStopIdx !== nextWpIdx) {
+            cr.stopTimer = targetPt.dwellSec || 5.5;
+            cr.lastStopIdx = nextWpIdx;
+            cr.activeRiderCount = isBusMorning ? (targetPt.amRiders || 4) : (targetPt.pmRiders || 4);
+            atScheduledStop = true;
+          } else {
+            cr.segIdx = nextWpIdx;
+            cr.lastStopIdx = -1;
+          }
+        }
+        const nx = dist > 0.01 ? toX / dist : Math.sin(cr.yaw);
+        const nz = dist > 0.01 ? toZ / dist : Math.cos(cr.yaw);
+        let yieldStop = atScheduledStop;
+        if (!yieldStop && hasP && Math.abs(py - 0.03) < 2.5) {
           const pdx = px - cr.x;
           const pdz = pz - cr.z;
           const fwd = pdx * nx + pdz * nz;
@@ -4249,7 +4805,8 @@
             }
           }
         }
-        const targetMax = cr.isAmbulance && isLiveEmergency ? cr.emergencySpeed : cr.maxSpeed;
+        const approachingBusStop = Boolean(cr.isSchoolBus && targetPt && targetPt.isStop && dist < 12.0);
+        const targetMax = cr.isAmbulance && isLiveEmergency ? cr.emergencySpeed : (approachingBusStop ? cr.maxSpeed * 0.52 : cr.maxSpeed);
         const goalSpeed = yieldStop ? 0 : targetMax;
         cr.curSpeed += (goalSpeed - cr.curSpeed) * Math.min(1, dtDoor * 6.0);
         cr.x += nx * cr.curSpeed * dtDoor;
@@ -4273,6 +4830,17 @@
           for (let si = 0; si < ud.frontSteer.length; si++) {
             ud.frontSteer[si].rotation.y = steerAng;
           }
+        }
+        if (ud && ud.schoolBus) {
+          const sbCtrl = ud.schoolBus;
+          const targetOpen = atScheduledStop ? 1 : 0;
+          sbCtrl.openRatio += (targetOpen - sbCtrl.openRatio) * Math.min(1, dtDoor * 6.5);
+          sbCtrl.stopArmRatio += (targetOpen - sbCtrl.stopArmRatio) * Math.min(1, dtDoor * 7.5);
+          if (sbCtrl.stopArm) sbCtrl.stopArm.rotation.y = -sbCtrl.stopArmRatio * Math.PI * 0.48;
+          if (sbCtrl.doorLeaf) sbCtrl.doorLeaf.rotation.y = sbCtrl.openRatio * Math.PI * 0.46;
+          const flashOn = Math.sin(elapsedSec * 7.0 + ci) >= 0;
+          if (sbCtrl.amberMat) sbCtrl.amberMat.color.setHex(approachingBusStop && !atScheduledStop ? (flashOn ? 0xffc12b : 0x5c3c08) : 0x5c3c08);
+          if (sbCtrl.redMat) sbCtrl.redMat.color.setHex(atScheduledStop ? (flashOn ? 0xff2b38 : 0x551218) : 0x551218);
         }
         if (ud && ud.ambulanceLights) {
           const flashRate = isLiveEmergency ? 12.0 : 5.5;
@@ -4521,7 +5089,16 @@
         return Boolean(hospitalMod && typeof hospitalMod.isInSubterraneanBasement === 'function' && hospitalMod.isInSubterraneanBasement(pos));
       },
       isExtraDrivable: function (x, z, r) {
+        const m = typeof r === 'number' ? r : 0.4;
+        // West Retail Parkway & West Boulevard Extensions (-298 .. -236)
+        if (x >= -298.5 && x <= -235.5) {
+          if (Math.abs(z - 0.0) <= 2.5 - m * 0.2 || (z >= 45.0 && z <= 50.8)) return true;
+          if (x >= -252.5 && Math.abs(z - 19.2) <= 2.4 - m * 0.2) return true;
+        }
+        if (Math.abs(x - -250.0) <= 2.5 - m * 0.2 && z >= -46.0 && z <= 49.5) return true;
         return Boolean(
+          (targetMod && typeof targetMod.isExtraDrivable === 'function' && targetMod.isExtraDrivable(x, z, r)) ||
+          (walmartMod && typeof walmartMod.isExtraDrivable === 'function' && walmartMod.isExtraDrivable(x, z, r)) ||
           (hospitalMod && typeof hospitalMod.isExtraDrivable === 'function' && hospitalMod.isExtraDrivable(x, z, r)) ||
           (universityMod && typeof universityMod.isExtraDrivable === 'function' && universityMod.isExtraDrivable(x, z, r)) ||
           (expansionMod && typeof expansionMod.isExtraDrivable === 'function' && expansionMod.isExtraDrivable(x, z, r)) ||
@@ -4538,6 +5115,11 @@
       poolZones: poolZones,
       dynamicNodes: dynamicNodes,
       hospital: hospitalMod,
+      clipCameraPos: function (focusPos, desiredCamPos) {
+        if (hospitalMod && typeof hospitalMod.clipCameraPos === 'function') {
+          hospitalMod.clipCameraPos(focusPos, desiredCamPos);
+        }
+      },
       update: update,
       dispose: function () {
         if (universityMod && typeof universityMod.dispose === 'function') universityMod.dispose();
@@ -4545,6 +5127,8 @@
         if (bakeryMod && typeof bakeryMod.dispose === 'function') bakeryMod.dispose();
         if (hotelMod && typeof hotelMod.dispose === 'function') hotelMod.dispose();
         if (mallMod && typeof mallMod.dispose === 'function') mallMod.dispose();
+        if (targetMod && typeof targetMod.dispose === 'function') targetMod.dispose();
+        if (walmartMod && typeof walmartMod.dispose === 'function') walmartMod.dispose();
         if (expansionMod && typeof expansionMod.dispose === 'function') expansionMod.dispose();
         if (part2Mod && typeof part2Mod.dispose === 'function') part2Mod.dispose();
       },

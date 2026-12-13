@@ -862,20 +862,25 @@
           addColWallZ(wallW, cols, y, wallH, B1_X0, -70.0, B1_Z1, -65.5, 3.4, M.ivoryWallMat);
           addColWallZ(wallE, cols, y, wallH, B1_X1, B1_Z0, B1_Z1, -76.0, 3.2, M.ivoryWallMat);
         } else {
-          // Curtain-glass band + ivory spandrel walls on 2F–14F for airy luxury Korean look!
-          addColWallX(wallN, cols, y, 1.05, B1_Z0, B1_X0, B1_X1, null, 0, M.ivoryWallMat);
+          // Permanent 0.78m waist-high perimeter spandrel ledge stays visible so cutaway floors stay grounded,
+          // while upper curtain glass & top beam cut away seamlessly on camera side!
+          addColWallX(staticGrp, cols, y, 0.78, B1_Z0, B1_X0, B1_X1, null, 0, M.ivoryWallMat);
+          addM(wallN, unitBox, M.ivoryWallMat, B1_W, 0.27, 0.22, B1_CX, y + 0.915, B1_Z0);
           addM(wallN, unitBox, M.glassMat, B1_W - 0.6, wallH - 1.35, 0.14, B1_CX, y + 1.05 + (wallH - 1.35) * 0.5, B1_Z0);
           addM(wallN, unitBox, M.champagneMat, B1_W, 0.25, 0.22, B1_CX, y + wallH - 0.125, B1_Z0);
 
-          addColWallX(wallS, cols, y, 1.05, B1_Z1, B1_X0, B1_X1, null, 0, M.ivoryWallMat);
+          addColWallX(staticGrp, cols, y, 0.78, B1_Z1, B1_X0, B1_X1, null, 0, M.ivoryWallMat);
+          addM(wallS, unitBox, M.ivoryWallMat, B1_W, 0.27, 0.22, B1_CX, y + 0.915, B1_Z1);
           addM(wallS, unitBox, M.glassMat, B1_W - 0.6, wallH - 1.35, 0.14, B1_CX, y + 1.05 + (wallH - 1.35) * 0.5, B1_Z1);
           addM(wallS, unitBox, M.champagneMat, B1_W, 0.25, 0.22, B1_CX, y + wallH - 0.125, B1_Z1);
 
-          addColWallZ(wallW, cols, y, 1.05, B1_X0, B1_Z0, B1_Z1, null, 0, M.ivoryWallMat);
+          addColWallZ(staticGrp, cols, y, 0.78, B1_X0, B1_Z0, B1_Z1, null, 0, M.ivoryWallMat);
+          addM(wallW, unitBox, M.ivoryWallMat, 0.22, 0.27, B1_D, B1_X0, y + 0.915, B1_CZ);
           addM(wallW, unitBox, M.glassMat, 0.14, wallH - 1.35, B1_D - 0.6, B1_X0, y + 1.05 + (wallH - 1.35) * 0.5, B1_CZ);
           addM(wallW, unitBox, M.champagneMat, 0.22, 0.25, B1_D, B1_X0, y + wallH - 0.125, B1_CZ);
 
-          addColWallZ(wallE, cols, y, 1.05, B1_X1, B1_Z0, B1_Z1, null, 0, M.ivoryWallMat);
+          addColWallZ(staticGrp, cols, y, 0.78, B1_X1, B1_Z0, B1_Z1, null, 0, M.ivoryWallMat);
+          addM(wallE, unitBox, M.ivoryWallMat, 0.22, 0.27, B1_D, B1_X1, y + 0.915, B1_CZ);
           addM(wallE, unitBox, M.glassMat, 0.14, wallH - 1.35, B1_D - 0.6, B1_X1, y + 1.05 + (wallH - 1.35) * 0.5, B1_CZ);
           addM(wallE, unitBox, M.champagneMat, 0.22, 0.25, B1_D, B1_X1, y + wallH - 0.125, B1_CZ);
         }
@@ -899,8 +904,8 @@
       if (!o.noCorridor) {
         const wRun = STAIR_X0 - 0.1 - (B1_X0 + 0.6);
         const eRun = (B1_X1 - 0.6) - (STAIR_X1 + 0.1);
-        addM(staticGrp, unitBox, M.terrazzoMat, wRun, 0.016, 4.0, (B1_X0 + 0.6) + wRun * 0.5, y + 0.022, -75.5);
-        addM(staticGrp, unitBox, M.terrazzoMat, eRun, 0.016, 4.0, (STAIR_X1 + 0.1) + eRun * 0.5, y + 0.022, -75.5);
+        addM(staticGrp, unitBox, M.terrazzoMat, wRun, 0.004, 4.0, (B1_X0 + 0.6) + wRun * 0.5, y + 0.002, -75.5);
+        addM(staticGrp, unitBox, M.terrazzoMat, eRun, 0.004, 4.0, (STAIR_X1 + 0.1) + eRun * 0.5, y + 0.002, -75.5);
         ceilingGrp = addCorridorLights(grp, y);
       } else {
         ceilingGrp = new THREE.Group();
@@ -1009,7 +1014,7 @@
       const walls = addBaseShell(grp, staticGrp, cols, floorDef, openNavFn, { floorMat: M.marbleFloorMat, noCorridor: true });
 
       // 1. GRAND 5-STOREY ATRIUM LOBBY (x: 75.5..93.2, z: -82..-61)
-      addM(staticGrp, keepGeo(new THREE.CylinderGeometry(5.2, 5.2, 0.03, 32)), M.atriumMedallionMat, 1, 1, 1, 84.0, y + 0.02, -73.0);
+      addM(staticGrp, keepGeo(new THREE.CylinderGeometry(5.2, 5.2, 0.005, 32)), M.atriumMedallionMat, 1, 1, 1, 84.0, y + 0.0025, -73.0);
       addM(staticGrp, unitCyl, M.ivoryMat, 2.6, 0.46, 2.6, 84.0, y + 0.23, -76.2);
       addM(staticGrp, unitCyl, M.waterMat, 2.2, 0.38, 2.2, 84.0, y + 0.28, -76.2);
       addM(staticGrp, unitCyl, M.champagneMat, 0.45, 0.92, 0.45, 84.0, y + 0.52, -76.2);
@@ -2693,12 +2698,12 @@
       // Stock 2F Specialist Consult Suites (chart binders, Rx pads, supply cabinet cartons, rugs, ECG carts & guest chairs)
       const sb2 = createStockBatcher(grp);
       // Waiting lounge area rug & coffee magazine spread
-      sb2.box(M.pastelSkyMat, 85.5, y + 0.042, -69.0, 6.2, 0.016, 4.4);
+      sb2.box(M.pastelSkyMat, 85.5, y + 0.003, -69.0, 6.2, 0.016, 4.4);
       [
         { x: 66.0, z: -85.5, cabZ: -89.8 }, { x: 75.2, z: -85.5, cabZ: -89.8 }, { x: 84.8, z: -85.5, cabZ: -89.8 }, { x: 100.8, z: -85.5, cabZ: -89.8 },
         { x: 66.0, z: -66.0, cabZ: -62.2 }, { x: 75.2, z: -66.0, cabZ: -62.2 }, { x: 96.0, z: -66.0, cabZ: -62.2 }, { x: 102.6, z: -66.0, cabZ: -62.2 },
       ].forEach(function (cl) {
-        sb2.box(M.creamFabricMat, cl.x + 0.4, y + 0.042, cl.z, 3.6, 0.016, 3.4);
+        sb2.box(M.creamFabricMat, cl.x + 0.4, y + 0.003, cl.z, 3.6, 0.016, 3.4);
         sb2.box(M.medicalBlueMat, cl.x + 0.35, y + 0.83, cl.z + 0.1, 0.28, 0.06, 0.22);
         sb2.cyl(M.pastelSkyMat, cl.x + 0.56, y + 0.88, cl.z - 0.15, 0.08, 0.16, 0.08);
         const czFront = cl.cabZ + (cl.cabZ < -75 ? 0.12 : -0.12);
@@ -2883,8 +2888,8 @@
 
       // Stock 3F Labs, Blood Bank & Control Consoles (vacutainer tube racks, reagents, lead apron rack, centrifuge & CT workstation)
       const sb3 = createStockBatcher(grp);
-      sb3.box(M.pastelSkyMat, 67.5, y + 0.042, -66.5, 6.4, 0.016, 6.2);
-      sb3.box(M.pastelMintMat, 81.0, y + 0.042, -85.0, 9.2, 0.016, 5.8);
+      sb3.box(M.pastelSkyMat, 67.5, y + 0.003, -66.5, 6.4, 0.016, 6.2);
+      sb3.box(M.pastelMintMat, 81.0, y + 0.003, -85.0, 9.2, 0.016, 5.8);
       [77.5, 84.5].forEach(function (lx) {
         [-0.3, 0.0, 0.3].forEach(function (ox, oi) {
           sb3.cyl([SM.berry, SM.lavender, SM.teaGreen][oi], lx + ox, y + 1.02, -84.72, 0.05, 0.16, 0.05);
@@ -3200,7 +3205,7 @@
 
       // Stock 5F Crash Cart Defibrillator, ICU Telemetry Binders, Ventilators & Family Waiting Furnishings
       const sb5 = createStockBatcher(grp);
-      sb5.box(M.creamFabricMat, 101.2, y + 0.042, -85.2, 5.4, 0.016, 5.0);
+      sb5.box(M.creamFabricMat, 101.2, y + 0.003, -85.2, 5.4, 0.016, 5.0);
       sb5.box(M.erRedMat, 84.3, y + 1.18, -62.8, 0.34, 0.24, 0.28);
       sb5.box(M.porcelainMat, 84.72, y + 1.12, -62.8, 0.22, 0.12, 0.28);
       sb5.box(M.medicalBlueMat, 87.2, y + 1.12, -66.5, 0.30, 0.06, 0.22);
@@ -3410,8 +3415,8 @@
 
       // Stock 6F-8F Ward Med Prep, Doctors Workroom Reference Books, Family Pantry, Lounge Rugs & Smart TVs
       const sbW = createStockBatcher(grp);
-      sbW.box(M.creamFabricMat, 101.2, y + 0.042, -85.2, 5.2, 0.016, 4.8);
-      sbW.box(M.pastelMintMat, 66.5, y + 0.042, -66.5, 4.4, 0.016, 4.2);
+      sbW.box(M.creamFabricMat, 101.2, y + 0.003, -85.2, 5.2, 0.016, 4.8);
+      sbW.box(M.pastelMintMat, 66.5, y + 0.003, -66.5, 4.4, 0.016, 4.2);
       for (let mx = 85.2; mx <= 87.2; mx += 0.40) {
         sbW.box(mx < 86.2 ? M.porcelainMat : M.medicalBlueMat, mx, y + 1.00, -89.8, 0.26, 0.14, 0.24);
         sbW.cyl(SM.amberGlass, mx, y + 1.16, -89.9, 0.07, 0.16, 0.07);
@@ -3582,8 +3587,8 @@
 
       // Stock 9F Embryology IVF Dishes, Newborn Swaddles, Rugs, Rocking Chairs & Milk Warmers
       const sb9 = createStockBatcher(grp);
-      sb9.box(M.pastelPinkMat, 101.2, y + 0.042, -85.0, 5.2, 0.016, 4.8);
-      sb9.box(M.pastelPinkMat, 83.2, y + 0.042, -85.0, 7.6, 0.016, 4.6);
+      sb9.box(M.pastelPinkMat, 101.2, y + 0.003, -85.0, 5.2, 0.016, 4.8);
+      sb9.box(M.pastelPinkMat, 83.2, y + 0.003, -85.0, 7.6, 0.016, 4.6);
       [-0.35, 0.0, 0.35].forEach(function (ox) {
         sb9.cyl(M.pastelSkyMat, 67.5 + ox, y + 0.96, -84.78, 0.12, 0.04, 0.12);
         sb9.cyl(SM.foil, 67.5 + ox, y + 1.06, -85.22, 0.10, 0.24, 0.10);
@@ -3651,7 +3656,7 @@
       ], 2.85);
 
       // Playroom Carpet, Round Table & Story Bookcase
-      addM(staticGrp, keepGeo(new THREE.CylinderGeometry(3.2, 3.2, 0.04, 24)), M.pastelSkyMat, 1, 1, 1, 83.0, y + 0.03, -84.5);
+      addM(staticGrp, keepGeo(new THREE.CylinderGeometry(3.2, 3.2, 0.006, 24)), M.pastelSkyMat, 1, 1, 1, 83.0, y + 0.003, -84.5);
       addM(staticGrp, unitBox, M.oakMat, 2.2, 0.54, 1.1, 83.0, y + 0.27, -84.5);
       addM(staticGrp, unitBox, M.pastelMintMat, 2.6, 1.55, 0.55, 83.0, y + 0.775, -89.2);
       addColBox(cols, 83.0, -84.5, 2.3, 1.2);
@@ -3709,7 +3714,7 @@
 
       // Stock 10F Children's Playroom Toy Blocks, Storybooks, Plushies, Rugs & Nurse Props
       const sb10 = createStockBatcher(grp);
-      sb10.box(M.pastelMintMat, 101.2, y + 0.042, -85.0, 5.2, 0.016, 4.8);
+      sb10.box(M.pastelMintMat, 101.2, y + 0.003, -85.0, 5.2, 0.016, 4.8);
       [82.3, 82.7, 83.1, 83.5].forEach(function (tx, ti) {
         sb10.box([SM.banana, SM.coral, M.pastelSkyMat, SM.lavender][ti], tx, y + 0.62, -84.45, 0.16, 0.16, 0.16, 0, 0.3, 0);
         sb10.sph([SM.berry, SM.teaGreen, SM.amber, M.pastelPinkMat][ti], tx, y + 0.64, -84.72, 0.16, 0.16, 0.16);
@@ -3857,10 +3862,10 @@
       // Richly Furnish 11F Rooms (Oncology Pharmacy cabinets, Chemo rugs/nurse hub/warmers, RO filter bank, LINAC QA & Palliative lounge)
       const sb11 = createStockBatcher(grp);
       // Warm woven rugs across Infusion Lounge, Palliative Office & Dialysis Ward
-      sb11.box(M.creamFabricMat, 82.0, y + 0.042, -85.0, 11.4, 0.016, 6.2);
-      sb11.box(M.pastelPinkMat, 83.5, y + 0.042, -66.0, 8.2, 0.016, 6.0);
-      sb11.box(M.pastelMintMat, 100.2, y + 0.042, -66.5, 7.0, 0.016, 7.6);
-      sb11.box(M.pastelSkyMat, 67.5, y + 0.042, -85.5, 6.4, 0.016, 5.4);
+      sb11.box(M.creamFabricMat, 82.0, y + 0.003, -85.0, 11.4, 0.016, 6.2);
+      sb11.box(M.pastelPinkMat, 83.5, y + 0.003, -66.0, 8.2, 0.016, 6.0);
+      sb11.box(M.pastelMintMat, 100.2, y + 0.003, -66.5, 7.0, 0.016, 7.6);
+      sb11.box(M.pastelSkyMat, 67.5, y + 0.003, -85.5, 6.4, 0.016, 5.4);
       // Oncology Pharmacy (NW): tall medicine shelf, vials, pass-through cart & sterile compounding hood
       sb11.box(M.ivoryMat, 64.6, y + 1.0, -89.6, 2.2, 2.0, 0.56);
       addColBox(cols, 64.6, -89.6, 2.3, 0.66);
@@ -4024,8 +4029,8 @@
 
       // Stock 12F Executive Boardroom Dossiers, Carafes, Policy Binders, Woven Rugs & Desk Accessories
       const sb12 = createStockBatcher(grp);
-      sb12.box(M.champagneMat, 69.0, y + 0.042, -66.5, 8.2, 0.016, 5.2);
-      sb12.box(M.creamFabricMat, 101.2, y + 0.042, -85.0, 5.2, 0.016, 4.8);
+      sb12.box(M.champagneMat, 69.0, y + 0.003, -66.5, 8.2, 0.016, 5.2);
+      sb12.box(M.creamFabricMat, 101.2, y + 0.003, -85.0, 5.2, 0.016, 4.8);
       [66.6, 68.2, 69.8, 71.4].forEach(function (cx) {
         [-67.1, -65.9].forEach(function (cz) {
           sb12.box(M.walnutMat, cx, y + 0.81, cz, 0.32, 0.05, 0.24);
@@ -4037,7 +4042,7 @@
         { x: 67.5, z: -85.0, bz: -89.8 }, { x: 79.0, z: -85.0, bz: -89.8 }, { x: 88.0, z: -85.0, bz: -89.8 },
         { x: 82.0, z: -66.0, bz: -62.0 }, { x: 96.5, z: -66.0, bz: -62.0 },
       ].forEach(function (ox) {
-        sb12.box(M.creamFabricMat, ox.x, y + 0.042, ox.z, 3.8, 0.016, 3.6);
+        sb12.box(M.creamFabricMat, ox.x, y + 0.003, ox.z, 3.8, 0.016, 3.6);
         sb12.box(M.erRedMat, ox.x + 0.35, y + 0.83, ox.z, 0.28, 0.06, 0.22);
         for (let bx = ox.x - 0.7; bx <= ox.x + 0.7; bx += 0.24) {
           sb12.box(bx < ox.x ? M.walnutMat : M.emeraldMat, bx, y + 2.18, ox.bz, 0.16, 0.26, 0.30);
@@ -4188,8 +4193,8 @@
 
       // Stock 13F Biomedical Lab Flasks, Library Hardcover Encyclopedias, Rugs & Lecture Hall Notebooks
       const sb13 = createStockBatcher(grp);
-      sb13.box(M.creamFabricMat, 99.0, y + 0.042, -85.2, 8.8, 0.016, 5.8);
-      sb13.box(M.pastelSkyMat, 74.5, y + 0.042, -85.0, 12.0, 0.016, 5.2);
+      sb13.box(M.creamFabricMat, 99.0, y + 0.003, -85.2, 8.8, 0.016, 5.8);
+      sb13.box(M.pastelSkyMat, 74.5, y + 0.003, -85.0, 12.0, 0.016, 5.2);
       [67.5, 81.5].forEach(function (rx) {
         [-0.35, 0.0, 0.35].forEach(function (ox, oi) {
           sb13.cone([M.medicalBlueMat, SM.amberGlass, SM.teaGreen][oi], rx + ox, y + 1.03, -84.72, 0.14, 0.22, 0.14);
@@ -4322,7 +4327,7 @@
       const sb14 = createStockBatcher(grp);
       vipSuites.forEach(function (vs) {
         const dinZ = vs.z < -75 ? -88.8 : -62.4;
-        sb14.box(M.champagneMat, vs.x + 1.4, y + 0.042, vs.z, 7.2, 0.016, 5.2);
+        sb14.box(M.champagneMat, vs.x + 1.4, y + 0.003, vs.z, 7.2, 0.016, 5.2);
         sb14.cyl(M.porcelainMat, vs.x + 2.85, y + 0.80, dinZ, 0.12, 0.12, 0.12);
         sb14.cyl(M.porcelainMat, vs.x + 3.35, y + 0.80, dinZ, 0.12, 0.12, 0.12);
         sb14.sph(SM.berry, vs.x + 3.1, y + 1.06, dinZ, 0.22, 0.18, 0.22);
@@ -4390,10 +4395,10 @@
       buildStairwellBay(floorDef, staticGrp, cols, grp, openNavFn);
 
       // East Half (x: 95.4..105.6, z: -90.6..-61.4): Enclosed Sky Conservatory & Wellness Spa Pavilion (split oak deck around stairwell!)
-      addM(staticGrp, unitBox, M.oakFloorMat, 10.2, 0.06, STAIR_Z0 - -90.4, 100.5, y + 0.03, (-90.4 + STAIR_Z0) * 0.5);
-      addM(staticGrp, unitBox, M.oakFloorMat, 10.2, 0.06, -61.6 - STAIR_Z1, 100.5, y + 0.03, (STAIR_Z1 + -61.6) * 0.5);
-      addM(staticGrp, unitBox, M.oakFloorMat, STAIR_X0 - 95.4, 0.06, STAIR_Z1 - STAIR_Z0, (95.4 + STAIR_X0) * 0.5, y + 0.03, (STAIR_Z0 + STAIR_Z1) * 0.5);
-      addM(staticGrp, unitBox, M.oakFloorMat, 105.6 - STAIR_X1, 0.06, STAIR_Z1 - STAIR_Z0, (STAIR_X1 + 105.6) * 0.5, y + 0.03, (STAIR_Z0 + STAIR_Z1) * 0.5);
+      addM(staticGrp, unitBox, M.oakFloorMat, 10.2, 0.006, STAIR_Z0 - -90.4, 100.5, y + 0.003, (-90.4 + STAIR_Z0) * 0.5);
+      addM(staticGrp, unitBox, M.oakFloorMat, 10.2, 0.006, -61.6 - STAIR_Z1, 100.5, y + 0.003, (STAIR_Z1 + -61.6) * 0.5);
+      addM(staticGrp, unitBox, M.oakFloorMat, STAIR_X0 - 95.4, 0.006, STAIR_Z1 - STAIR_Z0, (95.4 + STAIR_X0) * 0.5, y + 0.003, (STAIR_Z0 + STAIR_Z1) * 0.5);
+      addM(staticGrp, unitBox, M.oakFloorMat, 105.6 - STAIR_X1, 0.006, STAIR_Z1 - STAIR_Z0, (STAIR_X1 + 105.6) * 0.5, y + 0.003, (STAIR_Z0 + STAIR_Z1) * 0.5);
       addColWallZ(staticGrp, cols, y, 3.05, 95.4, -73.0, -61.6, -67.0, 2.8, M.ivoryWallMat);
       addColWallZ(staticGrp, cols, y, 3.05, 95.4, -90.4, -79.2, -84.8, 2.8, M.ivoryWallMat);
       addM(staticGrp, unitBox, M.oakMat, 10.4, 0.14, 29.0, 100.5, y + 3.15, B1_CZ);
@@ -4402,8 +4407,8 @@
       addLoungeSofaGroup(staticGrp, cols, 100.2, y, -66.5, M.vipSilkMat);
       addM(staticGrp, unitBox, M.oakMat, 3.4, 0.94, 0.72, 101.0, y + 0.47, -89.0);
       addM(staticGrp, unitBox, M.porcelainMat, 3.48, 0.06, 0.78, 101.0, y + 0.97, -89.0);
-      addM(staticGrp, unitBox, M.pastelMintMat, 1.85, 0.04, 0.78, 99.6, y + 0.06, -84.2);
-      addM(staticGrp, unitBox, M.pastelPinkMat, 1.85, 0.04, 0.78, 102.2, y + 0.06, -84.2);
+      addM(staticGrp, unitBox, M.pastelMintMat, 1.85, 0.016, 0.78, 99.6, y + 0.012, -84.2);
+      addM(staticGrp, unitBox, M.pastelPinkMat, 1.85, 0.016, 0.78, 102.2, y + 0.012, -84.2);
       addPlantPot(staticGrp, cols, 96.5, y, -63.0);
       addPlantPot(staticGrp, cols, 104.2, y, -63.0);
       addPlantPot(staticGrp, cols, 96.5, y, -88.8);
@@ -4415,7 +4420,7 @@
         addM(staticGrp, unitBox, M.ivoryWallMat, 4.4, 0.24, 24.4, gx, y + 0.12, -76.0);
         addM(staticGrp, unitBox, M.foliageMat, 4.0, 0.12, 24.0, gx, y + 0.24, -76.0);
       });
-      addM(staticGrp, unitBox, M.oakFloorMat, 4.6, 0.06, 25.0, 83.0, y + 0.03, -76.0);
+      addM(staticGrp, unitBox, M.oakFloorMat, 4.6, 0.006, 25.0, 83.0, y + 0.003, -76.0);
       // Central Lotus Water Fountain
       addM(staticGrp, unitCyl, M.ivoryMat, 2.5, 0.44, 2.5, 83.0, y + 0.22, -76.0);
       addM(staticGrp, unitCyl, M.waterMat, 2.1, 0.36, 2.1, 83.0, y + 0.28, -76.0);

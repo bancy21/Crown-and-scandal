@@ -428,17 +428,40 @@
     });
 
     // Brass Luggage Cart near Entrance (`131.6, 11.9`)
+    const gCushion = kit && kit.g && kit.g.cushion ? kit.g.cushion : keepGeo(new THREE.BoxGeometry(1, 1, 1));
+    const gPillow = kit && kit.g && kit.g.pillow ? kit.g.pillow : gCushion;
+    const gLeg = kit && kit.g && kit.g.leg ? kit.g.leg : keepGeo(new THREE.CylinderGeometry(0.04, 0.03, 1, 8));
     const lugCart = new THREE.Group();
     lugCart.position.set(131.6, 0.06, 11.9);
-    const lcDeck = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(1.1, 0.10, 0.72)), crimsonVelvetMat);
+    const lcDeck = new THREE.Mesh(gCushion, crimsonVelvetMat);
+    lcDeck.scale.set(1.12, 0.10, 0.74);
     lcDeck.position.y = 0.16;
-    const lcArch = new THREE.Mesh(keepGeo(new THREE.TorusGeometry(0.42, 0.03, 6, 12, Math.PI)), brassMat);
-    lcArch.position.y = 1.25;
-    const trunk1 = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(0.68, 0.42, 0.46)), onyxMat);
-    trunk1.position.set(-0.08, 0.42, 0);
-    const trunk2 = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(0.46, 0.30, 0.34)), creamVelvetMat);
-    trunk2.position.set(0.08, 0.78, 0);
-    lugCart.add(lcDeck, lcArch, trunk1, trunk2);
+    const lcRim = new THREE.Mesh(gCushion, brassMat);
+    lcRim.scale.set(1.16, 0.05, 0.78);
+    lcRim.position.y = 0.11;
+    [[-0.46, -0.28], [0.46, -0.28], [-0.46, 0.28], [0.46, 0.28]].forEach(function (wp) {
+      const wh = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.065, 0.065, 0.05, 10)), onyxMat);
+      wh.rotation.x = Math.PI * 0.5;
+      wh.position.set(wp[0], 0.065, wp[1]);
+      const post = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.025, 0.025, 1.08, 8)), brassMat);
+      post.position.set(wp[0], 0.70, wp[1]);
+      lugCart.add(wh, post);
+    });
+    const lcArch = new THREE.Mesh(keepGeo(new THREE.TorusGeometry(0.42, 0.032, 8, 14, Math.PI)), brassMat);
+    lcArch.position.y = 1.24;
+    const trunk1 = new THREE.Mesh(gCushion, onyxMat);
+    trunk1.scale.set(0.68, 0.40, 0.46);
+    trunk1.position.set(-0.08, 0.41, 0);
+    const strap1 = new THREE.Mesh(gCushion, brassMat);
+    strap1.scale.set(0.06, 0.42, 0.48);
+    strap1.position.set(-0.24, 0.41, 0);
+    const strap2 = new THREE.Mesh(gCushion, brassMat);
+    strap2.scale.set(0.06, 0.42, 0.48);
+    strap2.position.set(0.08, 0.41, 0);
+    const trunk2 = new THREE.Mesh(gCushion, creamVelvetMat);
+    trunk2.scale.set(0.46, 0.28, 0.34);
+    trunk2.position.set(0.08, 0.75, 0);
+    lugCart.add(lcDeck, lcRim, lcArch, trunk1, strap1, strap2, trunk2);
     hotelGroup.add(lugCart);
     addBox(sharedColliders, 131.6, 11.9, 1.2, 0.85);
 
@@ -839,10 +862,19 @@
       });
       // Crimson Velvet Dining Armchairs
       [-0.96, 0.96].forEach(function (cx) {
-        const seat = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(0.46, 0.44, 0.48)), crimsonVelvetMat);
-        seat.position.set(cx, 0.22, 0);
-        const back = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(0.12, 0.56, 0.48)), crimsonVelvetMat);
-        back.position.set(cx + (cx < 0 ? -0.18 : 0.18), 0.62, 0);
+        const seat = new THREE.Mesh(gCushion, crimsonVelvetMat);
+        seat.scale.set(0.48, 0.12, 0.50);
+        seat.position.set(cx, 0.42, 0);
+        const back = new THREE.Mesh(gPillow, crimsonVelvetMat);
+        back.scale.set(0.46, 0.54, 0.11);
+        back.rotation.y = Math.PI * 0.5;
+        back.position.set(cx + (cx < 0 ? -0.19 : 0.19), 0.70, 0);
+        [[-0.18, -0.18], [0.18, -0.18], [-0.18, 0.18], [0.18, 0.18]].forEach(function (lp) {
+          const leg = new THREE.Mesh(gLeg, brassMat);
+          leg.scale.set(0.85, 0.38, 0.85);
+          leg.position.set(cx + lp[0], 0, lp[1]);
+          tg.add(leg);
+        });
         tg.add(seat, back);
       });
       tg.add(cloth, top, lamp, vase);
@@ -956,28 +988,35 @@
 
     const kRange = new THREE.Group();
     kRange.position.set(150.6, y1, 4.4);
-    const krBase = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(2.6, 0.92, 0.9)), stainlessMat);
+    const krBase = new THREE.Mesh(gCushion, stainlessMat);
+    krBase.scale.set(2.6, 0.92, 0.9);
     krBase.position.y = 0.46;
-    const krHood = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(2.7, 0.55, 1.0)), stainlessMat);
+    const krHood = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.58, 1.55, 0.58, 4)), stainlessMat);
+    krHood.rotation.y = Math.PI * 0.25;
     krHood.position.set(0, 2.55, 0);
-    const potRack = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(2.2, 0.08, 0.45)), copperMat);
+    const krFlue = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.28, 0.34, 0.72, 12)), stainlessMat);
+    krFlue.position.set(0, 3.12, 0);
+    const potRack = new THREE.Mesh(gCushion, copperMat);
+    potRack.scale.set(2.2, 0.07, 0.45);
     potRack.position.set(0, 2.15, 0);
     const pot1 = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.18, 0.16, 0.18, 10)), copperMat);
     pot1.position.set(-0.55, 1.02, 0);
     const pan2 = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.16, 0.14, 0.08, 10)), copperMat);
     pan2.position.set(0.45, 0.96, 0.05);
-    kRange.add(krBase, krHood, potRack, pot1, pan2);
+    kRange.add(krBase, krHood, krFlue, potRack, pot1, pan2);
     hotelGroup.add(kRange);
     tagInteractable(kRange, 'hotel_kitchen_cook');
     addBox(sharedColliders, 150.6, 4.4, 2.7, 1.0);
 
-    const kIsland = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(2.4, 0.90, 0.95)), stainlessMat);
+    const kIsland = new THREE.Mesh(gCushion, stainlessMat);
+    kIsland.scale.set(2.4, 0.90, 0.95);
     kIsland.position.set(149.6, y1 + 0.45, 6.8);
     hotelGroup.add(kIsland);
     tagInteractable(kIsland, 'hotel_kitchen_cook');
     addBox(sharedColliders, 149.6, 6.8, 2.5, 1.05);
 
-    const kCooler = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(1.1, 2.2, 1.1)), stainlessMat);
+    const kCooler = new THREE.Mesh(gCushion, stainlessMat);
+    kCooler.scale.set(1.1, 2.2, 1.1);
     kCooler.position.set(151.6, y1 + 1.1, 8.6);
     hotelGroup.add(kCooler);
     addBox(sharedColliders, 151.6, 8.6, 1.2, 1.2);
@@ -1230,19 +1269,20 @@
     });
 
     // 2F Thermal Rose Jacuzzi Spa (Photo 10: `x = 147.6..152.2, z = 9.4..16.0`)
-    const spaStep = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(2.9, 0.26, 2.7)), whiteMarbleMat);
+    const spaStep = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(1.42, 1.52, 0.26, 20)), whiteMarbleMat);
     spaStep.position.set(150.1, y2 + 0.13, 12.6);
-    const spaRim = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(2.5, 0.30, 2.3)), whiteMarbleMat);
+    const spaRim = new THREE.Mesh(keepGeo(new THREE.TorusGeometry(1.12, 0.17, 10, 24)), whiteMarbleMat);
+    spaRim.rotation.x = Math.PI * 0.5;
     spaRim.position.set(150.1, y2 + 0.36, 12.6);
-    const spaWater = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(2.0, 0.12, 1.8)), spaGlowWaterMat);
-    spaWater.position.set(150.1, y2 + 0.48, 12.6);
+    const spaWater = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(1.06, 1.06, 0.12, 20)), spaGlowWaterMat);
+    spaWater.position.set(150.1, y2 + 0.44, 12.6);
     hotel2Grp.add(spaStep, spaRim, spaWater);
     tagInteractable(spaRim, 'hotel_spa_jacuzzi');
     tagInteractable(spaWater, 'hotel_spa_jacuzzi');
     addBox(hotel2Colliders, 150.1, 12.6, 2.7, 2.5);
 
     // Classical White Marble Statue in Arched Niche on East Spa Wall + Candles + Monogrammed "M" Towel Tray
-    const statuePedestal = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(0.65, 1.0, 0.55)), whiteMarbleMat);
+    const statuePedestal = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.32, 0.38, 1.0, 14)), whiteMarbleMat);
     statuePedestal.position.set(151.9, y2 + 0.5, 12.6);
     const statueBody = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.18, 0.24, 1.35, 10)), whiteMarbleMat);
     statueBody.position.set(151.9, y2 + 1.65, 12.6);
@@ -1272,8 +1312,21 @@
     if (spaCandles.length) animatedFlames.push(spaCandles);
 
     // Crimson Spa Daybed (`150.0, 15.1`)
-    const spaDaybed = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(2.1, 0.42, 0.95)), crimsonVelvetMat);
-    spaDaybed.position.set(150.0, y2 + 0.21, 15.1);
+    const spaDaybed = new THREE.Group();
+    spaDaybed.position.set(150.0, y2, 15.1);
+    const dbMatt = new THREE.Mesh(gCushion, crimsonVelvetMat);
+    dbMatt.scale.set(2.1, 0.28, 0.96);
+    dbMatt.position.y = 0.28;
+    const dbBolster = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.11, 0.11, 0.84, 10)), creamVelvetMat);
+    dbBolster.rotation.x = Math.PI * 0.5;
+    dbBolster.position.set(-0.82, 0.48, 0);
+    [[-0.92, -0.38], [0.92, -0.38], [-0.92, 0.38], [0.92, 0.38]].forEach(function (lp) {
+      const leg = new THREE.Mesh(gLeg, brassMat);
+      leg.scale.set(1.1, 0.18, 1.1);
+      leg.position.set(lp[0], 0, lp[1]);
+      spaDaybed.add(leg);
+    });
+    spaDaybed.add(dbMatt, dbBolster);
     hotel2Grp.add(spaDaybed);
     tagInteractable(spaDaybed, 'hotel_spa_jacuzzi');
     addBox(hotel2Colliders, 150.0, 15.1, 2.2, 1.0);
@@ -1423,8 +1476,10 @@
     pentRug.position.set(136.4, y3 + 0.01, 10.6);
     const pentTbl = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.62, 0.52, 0.44, 16)), onyxMat);
     pentTbl.position.set(136.4, y3 + 0.22, 10.6);
-    const pentSofa = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(2.1, 0.78, 0.86)), creamVelvetMat);
-    pentSofa.position.set(136.4, y3 + 0.39, 9.2);
+    const pentSofa = kit && typeof kit.buildSofa === 'function'
+      ? kit.buildSofa({ tone: 'champagne', w: 2.1 })
+      : new THREE.Mesh(gCushion, creamVelvetMat);
+    pentSofa.position.set(136.4, y3, 9.2);
     // Brass Champagne Bucket, Flutes, Art Book & Rose Arrangement on Penthouse Table
     const pentBucket = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.11, 0.08, 0.20, 10)), brassMat);
     pentBucket.position.set(136.32, y3 + 0.54, 10.55);
@@ -1432,7 +1487,8 @@
     pentBottle.position.set(136.32, y3 + 0.62, 10.55);
     const pentRoses = new THREE.Mesh(keepGeo(new THREE.SphereGeometry(0.12, 10, 8)), rosePetalMat);
     pentRoses.position.set(136.58, y3 + 0.52, 10.66);
-    const pentBook = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(0.28, 0.05, 0.22)), crimsonVelvetMat);
+    const pentBook = new THREE.Mesh(gCushion, crimsonVelvetMat);
+    pentBook.scale.set(0.28, 0.05, 0.22);
     pentBook.position.set(136.12, y3 + 0.465, 10.72);
     hotel3Grp.add(pentRug, pentTbl, pentSofa, pentBucket, pentBottle, pentRoses, pentBook);
     addCircle(hotel3Colliders, 136.4, 10.6, 0.65);
@@ -1477,18 +1533,24 @@
 
     const skyBarGrp = new THREE.Group();
     skyBarGrp.position.set(149.4, y3, 11.4);
-    const barBody = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(1.1, 1.06, 3.6)), onyxMat);
+    const barBody = new THREE.Mesh(gCushion, onyxMat);
+    barBody.scale.set(1.1, 1.06, 3.6);
     barBody.position.y = 0.53;
-    const barCounter = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(1.28, 0.09, 3.8)), brassMat);
+    const barCounter = new THREE.Mesh(gCushion, brassMat);
+    barCounter.scale.set(1.28, 0.09, 3.8);
     barCounter.position.y = 1.08;
-    const barBackShelf = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(0.45, 2.1, 2.8)), onyxMat);
+    const barFootrail = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.03, 0.03, 3.55, 8)), brassMat);
+    barFootrail.rotation.x = Math.PI * 0.5;
+    barFootrail.position.set(-0.62, 0.18, 0);
+    const barBackShelf = new THREE.Mesh(gCushion, onyxMat);
+    barBackShelf.scale.set(0.45, 2.1, 2.8);
     barBackShelf.position.set(1.45, 1.05, 0);
     // Cocktail shaker & brass ice bucket on Sky Bar counter
     const shaker = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.055, 0.04, 0.24, 10)), stainlessMat);
     shaker.position.set(0.18, 1.24, -0.45);
     const iceBucket = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.12, 0.10, 0.22, 12)), brassMat);
     iceBucket.position.set(0.15, 1.23, 0.55);
-    skyBarGrp.add(barBody, barCounter, barBackShelf, shaker, iceBucket);
+    skyBarGrp.add(barBody, barCounter, barFootrail, barBackShelf, shaker, iceBucket);
 
     // 3 tiers of colorful backlit spirits & champagne bottles on barBackShelf (batched InstancedMesh)
     const botDummy = new THREE.Object3D();

@@ -637,9 +637,9 @@
       const tz = cz + 1.15;
       const tbl = new THREE.Group();
       tbl.position.set(tx, y1, tz);
-      kit.addMesh(tbl, kit.g.box1, oakTableMat, 2.40, 0.08, 1.25, 0, 0.74, 0);
+      kit.addMesh(tbl, kit.g.cushion, oakTableMat, 2.40, 0.08, 1.25, 0, 0.74, 0);
       [[-1.05, -0.50], [1.05, -0.50], [-1.05, 0.50], [1.05, 0.50]].forEach(function (leg) {
-        kit.addMesh(tbl, kit.g.cyl1, darkMullionMat, 0.04, 0.72, 0.04, leg[0], 0.36, leg[1]);
+        kit.addMesh(tbl, kit.g.leg, darkMullionMat, 0.9, 0.72, 0.9, leg[0], 0, leg[1]);
       });
       kit.addMesh(tbl, kit.g.cyl1, goldMat, 0.08, 0.04, 0.08, 0, 0.80, 0);
       kit.addMesh(tbl, kit.g.cyl1, darkMullionMat, 0.025, 0.34, 0.025, 0, 0.96, 0);
@@ -650,10 +650,10 @@
         const cGrp = new THREE.Group();
         cGrp.position.set(tx + (sideIdx === 0 ? -0.45 : 0.45), y1, tz + czOff);
         cGrp.rotation.y = chairYaw;
-        kit.addMesh(cGrp, kit.g.box1, loungeSofaMat, 0.46, 0.08, 0.44, 0, 0.45, 0);
-        kit.addMesh(cGrp, kit.g.box1, oakTableMat, 0.46, 0.42, 0.06, 0, 0.70, -0.20);
+        kit.addMesh(cGrp, kit.g.cushion, loungeSofaMat, 0.46, 0.09, 0.44, 0, 0.45, 0);
+        kit.addMesh(cGrp, kit.g.pillow || kit.g.cushion, oakTableMat, 0.46, 0.42, 0.07, 0, 0.70, -0.20);
         [[-0.18, -0.16], [0.18, -0.16], [-0.18, 0.16], [0.18, 0.16]].forEach(function (lg) {
-          kit.addMesh(cGrp, kit.g.cyl1, darkMullionMat, 0.04, 0.44, 0.04, lg[0], 0.22, lg[1]);
+          kit.addMesh(cGrp, kit.g.leg, darkMullionMat, 0.75, 0.44, 0.75, lg[0], 0, lg[1]);
         });
         townGroup.add(cGrp);
         tagInteractable(cGrp, 'uni_library_tables');
@@ -685,9 +685,9 @@
 
     if (lapSpecs.length) {
       const dummy = new THREE.Object3D();
-      const baseInst = new THREE.InstancedMesh(kit.g.box1, silverMetalMat, lapSpecs.length);
+      const baseInst = new THREE.InstancedMesh(kit.g.cushion || kit.g.box1, silverMetalMat, lapSpecs.length);
       const scrInst = new THREE.InstancedMesh(kit.g.box1, laptopGlowMat, lapSpecs.length);
-      const bkInst = new THREE.InstancedMesh(kit.g.box1, bookPaperMat, bookSpecs.length);
+      const bkInst = new THREE.InstancedMesh(kit.g.cushion || kit.g.box1, bookPaperMat, bookSpecs.length);
       const flInst = new THREE.InstancedMesh(kit.g.cyl1, darkMullionMat, flaskSpecs.length);
       for (let i = 0; i < lapSpecs.length; i++) {
         const l = lapSpecs[i];
@@ -982,9 +982,9 @@
     addCircle(floor2Colliders, cx + 6.9, zN + 0.8, 0.35);
 
     // Mezzanine Oak Reading Table & Armchair
-    kit.addMesh(uni2Grp, kit.g.box1, walnutWoodMat, 1.45, 0.06, 0.85, cx + 4.2, y2 + 0.76, mezCz);
+    kit.addMesh(uni2Grp, kit.g.cushion, walnutWoodMat, 1.45, 0.07, 0.85, cx + 4.2, y2 + 0.76, mezCz);
     [[-0.62, -0.34], [0.62, -0.34], [-0.62, 0.34], [0.62, 0.34]].forEach(function (lo) {
-      kit.addMesh(uni2Grp, kit.g.cyl1, brassPropMat, 0.06, 0.74, 0.06, cx + 4.2 + lo[0], y2 + 0.37, mezCz + lo[1]);
+      kit.addMesh(uni2Grp, kit.g.leg, brassPropMat, 0.85, 0.74, 0.85, cx + 4.2 + lo[0], y2, mezCz + lo[1]);
     });
     addBox(floor2Colliders, cx + 4.2, mezCz, 1.55, 0.95);
 
@@ -1176,24 +1176,25 @@
     // Room 301 — Applied Royal Sciences & Computing Lab (x=99.6..106.4, z=5.8..14.8)
     const labBench = new THREE.Group();
     labBench.position.set(cx - 2.6, y3, cz + 0.2);
-    kit.addMesh(labBench, kit.g.box1, silverMetalMat, 4.4, 0.88, 1.35, 0, 0.44, 0);
-    kit.addMesh(labBench, kit.g.box1, darkMullionMat, 4.46, 0.06, 1.42, 0, 0.90, 0);
+    kit.addMesh(labBench, kit.g.cushion, silverMetalMat, 4.4, 0.88, 1.35, 0, 0.44, 0);
+    kit.addMesh(labBench, kit.g.cushion, darkMullionMat, 4.46, 0.07, 1.42, 0, 0.90, 0);
     [-1.4, -0.45, 0.45, 1.4].forEach(function (lx, li) {
-      kit.addMesh(labBench, kit.g.box1, darkMullionMat, 0.56, 0.36, 0.05, lx, 1.15, 0);
+      kit.addMesh(labBench, kit.g.cyl1, silverMetalMat, 0.05, 0.16, 0.05, lx, 0.98, 0);
+      kit.addMesh(labBench, kit.g.cushion, darkMullionMat, 0.56, 0.36, 0.05, lx, 1.15, 0);
       kit.addMesh(labBench, kit.g.box1, labCyanMat, 0.50, 0.30, 0.06, lx, 1.15, (li % 2 === 0 ? 0.02 : -0.02));
-      kit.addMesh(labBench, kit.g.cyl1, cathedralGlassMat, 0.10, 0.24, 0.10, lx + 0.22, 1.04, 0.38);
+      kit.addMesh(labBench, kit.g.vaseUrn, cathedralGlassMat, 0.7, 0.75, 0.7, lx + 0.22, 0.93, 0.38);
     });
     uni3Grp.add(labBench);
     tagInteractable(labBench, 'uni_science_lab');
     addBox(floor3Colliders, cx - 2.6, cz + 0.2, 4.5, 1.45);
 
     // Second Lab Reagent Bench + South Chemical Storage Shelving
-    kit.addMesh(uni3Grp, kit.g.box1, silverMetalMat, 3.8, 0.86, 1.15, cx - 2.6, y3 + 0.43, cz - 2.2);
-    kit.addMesh(uni3Grp, kit.g.box1, darkMullionMat, 3.86, 0.06, 1.22, cx - 2.6, y3 + 0.89, cz - 2.2);
+    kit.addMesh(uni3Grp, kit.g.cushion, silverMetalMat, 3.8, 0.86, 1.15, cx - 2.6, y3 + 0.43, cz - 2.2);
+    kit.addMesh(uni3Grp, kit.g.cushion, darkMullionMat, 3.86, 0.07, 1.22, cx - 2.6, y3 + 0.89, cz - 2.2);
     addBox(floor3Colliders, cx - 2.6, cz - 2.2, 3.9, 1.25);
 
     [-4.1, -1.2].forEach(function (sx) {
-      kit.addMesh(uni3Grp, kit.g.box1, walnutWoodMat, 2.2, 2.0, 0.52, cx + sx, y3 + 1.0, zS - 0.52);
+      kit.addMesh(uni3Grp, kit.g.cushion, walnutWoodMat, 2.2, 2.0, 0.52, cx + sx, y3 + 1.0, zS - 0.52);
       addBox(floor3Colliders, cx + sx, zS - 0.52, 2.3, 0.60);
     });
 
@@ -1249,9 +1250,13 @@
       addCircle(floor3Colliders, ex, cz - 3.4, 0.7);
     });
     // Sculpture Pedestal + Paint-Supply Worktable + Architectural Drafting Table
-    kit.addMesh(uni3Grp, kit.g.box1, oakTableMat, 1.8, 0.78, 0.9, cx + 5.0, y3 + 0.39, cz - 1.2);
+    kit.addMesh(uni3Grp, kit.g.cushion, oakTableMat, 1.84, 0.07, 0.92, cx + 5.0, y3 + 0.75, cz - 1.2);
+    [[-0.78, -0.36], [0.78, -0.36], [-0.78, 0.36], [0.78, 0.36]].forEach(function (lg) {
+      kit.addMesh(uni3Grp, kit.g.leg, walnutWoodMat, 0.85, 0.72, 0.85, cx + 5.0 + lg[0], y3, cz - 1.2 + lg[1]);
+    });
     addBox(floor3Colliders, cx + 5.0, cz - 1.2, 1.9, 1.0);
-    kit.addMesh(uni3Grp, kit.g.box1, ivoryMat, 0.78, 1.0, 0.78, cx + 9.2, y3 + 0.50, cz - 2.8);
+    kit.addMesh(uni3Grp, kit.g.cyl1, ivoryMat, 0.68, 0.96, 0.68, cx + 9.2, y3 + 0.48, cz - 2.8);
+    kit.addMesh(uni3Grp, kit.g.cushion, ivoryMat, 0.78, 0.10, 0.78, cx + 9.2, y3 + 0.96, cz - 2.8);
     addBox(floor3Colliders, cx + 9.2, cz - 2.8, 0.88, 0.88);
     sb3F.sph(parchmentPropMat, cx + 9.2, y3 + 1.32, cz - 2.8, 0.24, 0.32, 0.24);
     [-0.55, -0.18, 0.2, 0.55].forEach(function (px, pi) {
@@ -1359,9 +1364,9 @@
     }
 
     const sb4F = createFloorStockBatcher(uni4Grp);
-    // Stock 4F Bistro Counter (espresso machine, glass pastry dome with croissants, matcha tins, stacked mugs)
+    // Stock 4F Bistro Counter (espresso machine, dome pastry display, matcha tins, stacked mugs)
     sb4F.box(silverMetalMat, cx - 2.55, y4 + 1.18, zN + 1.55, 0.56, 0.42, 0.42);
-    sb4F.box(cathedralGlassMat, cx - 1.55, y4 + 1.14, zN + 1.58, 0.76, 0.34, 0.44);
+    sb4F.sph(cathedralGlassMat, cx - 1.55, y4 + 1.04, zN + 1.58, 0.38, 0.28, 0.38);
     sb4F.sph(brassPropMat, cx - 1.70, y4 + 1.06, zN + 1.58, 0.10, 0.07, 0.10);
     sb4F.sph(crimsonBookMat, cx - 1.40, y4 + 1.06, zN + 1.58, 0.10, 0.08, 0.10);
     sb4F.cyl(emeraldBookMat, cx - 0.92, y4 + 1.10, zN + 1.52, 0.12, 0.22, 0.12);

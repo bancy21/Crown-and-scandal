@@ -237,10 +237,14 @@
     // Royal Crown Jewel Display Case (4F West Vault x = -22, z = -33)
     const vaultGrp = new THREE.Group();
     vaultGrp.position.set(-22.0, y4 + 0.02, -33.0);
-    kit.addMesh(vaultGrp, kit.g.cushion, kit.palette.gold, 2.2, 0.95, 1.5, 0, 0.48, 0);
-    kit.addMesh(vaultGrp, kit.g.cushion, kit.palette.fabricColors.crimson, 1.85, 0.14, 1.2, 0, 1.0, 0);
-    kit.addMesh(vaultGrp, kit.g.torus1, kit.palette.gold, 0.55, 0.55, 0.35, -0.4, 1.15, 0, Math.PI * 0.5, 0, 0);
-    kit.addMesh(vaultGrp, kit.g.sphere1, kit.palette.fabricColors.sapphire, 0.24, 0.32, 0.24, 0.42, 1.2, 0);
+    [[-0.95, -0.58], [0.95, -0.58], [-0.95, 0.58], [0.95, 0.58]].forEach(function (vp) {
+      kit.addMesh(vaultGrp, kit.g.leg, kit.palette.gold, 1.2, 0.92, 1.2, vp[0], 0, vp[1]);
+    });
+    kit.addMesh(vaultGrp, kit.g.cushion, kit.palette.gold, 2.24, 0.16, 1.54, 0, 0.90, 0);
+    kit.addMesh(vaultGrp, kit.g.pillow, kit.palette.fabricColors.crimson, 1.88, 0.16, 1.22, 0, 1.02, 0);
+    kit.addMesh(vaultGrp, kit.g.torus1, kit.palette.gold, 0.55, 0.55, 0.35, -0.45, 1.15, 0, Math.PI * 0.5, 0, 0);
+    kit.addMesh(vaultGrp, kit.g.octa1, kit.palette.fabricColors.sapphire, 0.24, 0.30, 0.24, 0.42, 1.22, 0);
+    kit.addMesh(vaultGrp, kit.g.octa1, kit.palette.fabricColors.emerald, 0.16, 0.20, 0.16, 0.0, 1.18, 0.18);
     kit.addMesh(vaultGrp, kit.g.box1, kit.palette.crystal, 2.1, 0.85, 1.4, 0, 1.4, 0);
     f4G.add(vaultGrp);
     tagInteractable(vaultGrp, 'crown_vault_4f');
@@ -542,29 +546,45 @@
     }
     const cribGrp = new THREE.Group();
     cribGrp.position.set(7.6, y5 + 0.02, -22.8);
-    kit.addMesh(cribGrp, kit.g.box1, kit.palette.ivory || ivoryMat, 1.5, 0.14, 0.96, 0, 0.36, 0);
-    kit.addMesh(cribGrp, kit.g.cushion, kit.palette.fabricColors.rose, 1.38, 0.18, 0.84, 0, 0.48, 0);
-    kit.addMesh(cribGrp, kit.g.box1, kit.palette.ivory || ivoryMat, 1.5, 0.62, 0.08, 0, 0.72, -0.44);
-    kit.addMesh(cribGrp, kit.g.box1, kit.palette.ivory || ivoryMat, 1.5, 0.52, 0.08, 0, 0.68, 0.44);
-    [-0.71, 0.71].forEach(function (px) {
-      kit.addMesh(cribGrp, kit.g.cyl1, kit.palette.gold, 0.06, 1.65, 0.06, px, 0.82, -0.44);
-      kit.addMesh(cribGrp, kit.g.cyl1, kit.palette.gold, 0.06, 1.65, 0.06, px, 0.82, 0.44);
+    const cribIvory = kit.palette.ivory || ivoryMat;
+    kit.addMesh(cribGrp, kit.g.cushion, cribIvory, 1.52, 0.12, 0.98, 0, 0.36, 0);
+    kit.addMesh(cribGrp, kit.g.cushion, kit.palette.fabricColors.rose, 1.38, 0.16, 0.84, 0, 0.48, 0);
+    kit.addMesh(cribGrp, kit.g.pillow, kit.palette.creamSilk || cribIvory, 0.44, 0.10, 0.58, -0.44, 0.58, 0);
+    // Open spindle side rails instead of solid boards!
+    [-0.44, 0.44].forEach(function (rz) {
+      kit.addMesh(cribGrp, kit.g.cushion, cribIvory, 1.46, 0.06, 0.06, 0, 0.96, rz);
+      kit.addMesh(cribGrp, kit.g.cushion, cribIvory, 1.46, 0.06, 0.06, 0, 0.46, rz);
+      [-0.56, -0.34, -0.11, 0.11, 0.34, 0.56].forEach(function (sx) {
+        kit.addMesh(cribGrp, kit.g.cyl1, cribIvory, 0.032, 0.50, 0.032, sx, 0.71, rz);
+      });
     });
-    kit.addMesh(cribGrp, kit.g.box1, kit.palette.fabricColors.champagne, 1.54, 0.12, 1.0, 0, 1.68, 0);
+    [-0.71, 0.71].forEach(function (px) {
+      kit.addMesh(cribGrp, kit.g.cyl1, kit.palette.gold, 0.055, 1.65, 0.055, px, 0.82, -0.44);
+      kit.addMesh(cribGrp, kit.g.cyl1, kit.palette.gold, 0.055, 1.65, 0.055, px, 0.82, 0.44);
+      kit.addMesh(cribGrp, kit.g.sphere1, kit.palette.gold, 0.10, 0.10, 0.10, px, 1.72, -0.44);
+      kit.addMesh(cribGrp, kit.g.sphere1, kit.palette.gold, 0.10, 0.10, 0.10, px, 1.72, 0.44);
+    });
+    kit.addMesh(cribGrp, kit.g.cushion, kit.palette.fabricColors.champagne, 1.56, 0.10, 1.02, 0, 1.68, 0);
+    kit.addMesh(cribGrp, kit.g.cyl1, kit.palette.gold, 0.02, 0.24, 0.02, 0, 1.54, 0);
     kit.addMesh(cribGrp, kit.g.sphere1, kit.palette.gold, 0.12, 0.12, 0.12, 0, 1.38, 0);
     f5G.add(cribGrp);
     tagInteractable(cribGrp, 'royal_nursery_5f');
     addBox(f5C, 7.6, -22.8, 1.65, 1.1);
 
-    // Hand-Carved Rocking Horse + Toy Chest
+    // Sculpted Hand-Carved Rocking Horse + Toy Chest
     const rockGrp = new THREE.Group();
     rockGrp.position.set(4.4, y5 + 0.02, -20.2);
-    kit.addMesh(rockGrp, kit.g.box1, kit.palette.mahogany, 1.1, 0.07, 0.08, 0, 0.05, -0.2);
-    kit.addMesh(rockGrp, kit.g.box1, kit.palette.mahogany, 1.1, 0.07, 0.08, 0, 0.05, 0.2);
-    kit.addMesh(rockGrp, kit.g.box1, kit.palette.ivory || ivoryMat, 0.72, 0.34, 0.26, 0, 0.48, 0);
-    kit.addMesh(rockGrp, kit.g.box1, kit.palette.ivory || ivoryMat, 0.24, 0.4, 0.2, 0.34, 0.72, 0, 0, 0, -0.35);
-    kit.addMesh(rockGrp, kit.g.cushion, kit.palette.fabricColors.crimson, 0.32, 0.08, 0.28, -0.02, 0.68, 0);
-    kit.addMesh(rockGrp, kit.g.box1, kit.palette.gold, 0.65, 0.34, 0.42, 3.8, 0.22, -0.4);
+    [-0.20, 0.20].forEach(function (rz) {
+      kit.addMesh(rockGrp, kit.g.archRib || kit.g.cushion, kit.palette.mahogany, 1.15, 0.22, 0.46, 0, 0.12, rz, Math.PI, 0, 0);
+      kit.addMesh(rockGrp, kit.g.cyl1, kit.palette.mahogany, 0.055, 0.34, 0.055, -0.22, 0.26, rz);
+      kit.addMesh(rockGrp, kit.g.cyl1, kit.palette.mahogany, 0.055, 0.34, 0.055, 0.22, 0.26, rz);
+    });
+    kit.addMesh(rockGrp, kit.g.capsule1, cribIvory, 0.28, 0.46, 0.28, 0, 0.48, 0, 0, 0, Math.PI * 0.5);
+    kit.addMesh(rockGrp, kit.g.capsule1, cribIvory, 0.18, 0.26, 0.18, 0.30, 0.66, 0, 0, 0, -0.45);
+    kit.addMesh(rockGrp, kit.g.sphere1, cribIvory, 0.22, 0.18, 0.16, 0.44, 0.80, 0, 0, 0, -0.4);
+    kit.addMesh(rockGrp, kit.g.cone1, kit.palette.fabricColors.champagne, 0.14, 0.26, 0.12, -0.38, 0.44, 0, 0, 0, 0.6);
+    kit.addMesh(rockGrp, kit.g.pillow, kit.palette.fabricColors.crimson, 0.30, 0.08, 0.26, -0.02, 0.64, 0);
+    kit.addMesh(rockGrp, kit.g.cushion, kit.palette.gold, 0.68, 0.36, 0.44, 3.8, 0.20, -0.4);
     f5G.add(rockGrp);
     tagInteractable(rockGrp, 'royal_nursery_5f');
     addBox(f5C, 4.4, -20.2, 1.2, 0.75);
@@ -575,14 +595,20 @@
       f5G.add(nursShelf);
       addBox(f5C, 5.6, -24.4, 1.75, 0.55);
     }
-    // Colorful Wooden Toy Blocks beside Rocking Horse
+    // Rounded Wooden Toy Blocks & Teddy Plush beside Rocking Horse
     [
       { x: 5.5, z: -20.8, mat: kit.palette.fabricColors.rose },
       { x: 5.8, z: -20.8, mat: kit.palette.fabricColors.sapphire },
       { x: 5.65, z: -20.8, yOff: 0.24, mat: goldMat },
     ].forEach(function (tb) {
-      kit.addMesh(f5G, kit.g.box1, tb.mat, 0.22, 0.22, 0.22, tb.x, y5 + 0.13 + (tb.yOff || 0), tb.z);
+      kit.addMesh(f5G, kit.g.cushion, tb.mat, 0.22, 0.22, 0.22, tb.x, y5 + 0.13 + (tb.yOff || 0), tb.z);
     });
+    if (typeof kit.buildRetailProduct === 'function') {
+      const nursPlush = kit.buildRetailProduct('plush', { color: 0xd98fa0, scale: 1.35, interactId: 'royal_nursery_5f' });
+      nursPlush.position.set(6.2, y5 + 0.02, -20.8);
+      nursPlush.rotation.y = -0.4;
+      f5G.add(nursPlush);
+    }
 
     placeArmchair(f5G, f5C, { id: 'nursery_chair_5f', title: '5F Royal Nursery Armchair', floor: 5, x: 2.8, y: y5 + 0.02, z: -22.6, yaw: Math.PI * 0.5, tone: 'rose' });
     registerSpot({
@@ -702,12 +728,12 @@
     });
     const thBar = new THREE.Group();
     thBar.position.set(-18.0, y6 + 0.02, -26.35);
-    kit.addMesh(thBar, kit.g.box1, kit.palette.mahogany, 2.2, 0.82, 0.58, 0, 0.41, 0);
-    kit.addMesh(thBar, kit.g.box1, goldMat, 2.26, 0.06, 0.62, 0, 0.85, 0);
-    kit.addMesh(thBar, kit.g.cyl1, goldMat, 0.20, 0.22, 0.20, -0.55, 0.99, 0);
+    kit.addMesh(thBar, kit.g.cushion, kit.palette.mahogany, 2.2, 0.82, 0.58, 0, 0.41, 0);
+    kit.addMesh(thBar, kit.g.cushion, goldMat, 2.26, 0.07, 0.64, 0, 0.85, 0);
+    kit.addMesh(thBar, kit.g.vaseUrn, goldMat, 0.9, 0.75, 0.9, -0.55, 0.89, 0);
     kit.addMesh(thBar, kit.g.cyl1, kit.palette.crystal || ivoryMat, 0.08, 0.16, 0.08, -0.25, 0.96, 0);
     kit.addMesh(thBar, kit.g.cyl1, kit.palette.crystal || ivoryMat, 0.08, 0.16, 0.08, -0.08, 0.96, 0);
-    kit.addMesh(thBar, kit.g.box1, kit.palette.fabricColors.crimson, 0.34, 0.05, 0.26, 0.55, 0.90, 0);
+    kit.addMesh(thBar, kit.g.cushion, kit.palette.fabricColors.crimson, 0.34, 0.06, 0.26, 0.55, 0.90, 0);
     f6G.add(thBar);
     addBox(f6C, -18.0, -26.35, 2.3, 0.65);
 
@@ -723,29 +749,34 @@
     const chapelGrp = new THREE.Group();
     chapelGrp.position.set(-0.5, y6 + 0.02, -31.8);
     // Crimson & Gold Ceremonial Aisle Runner
-    kit.addMesh(chapelGrp, kit.g.box1, kit.palette.fabricColors.crimson, 2.3, 0.025, 11.4, 0, 0.015, 0.4);
-    kit.addMesh(chapelGrp, kit.g.box1, goldMat, 2.48, 0.018, 11.55, 0, 0.008, 0.4);
+    kit.addMesh(chapelGrp, kit.g.cushion, kit.palette.fabricColors.crimson, 2.3, 0.025, 11.4, 0, 0.015, 0.4);
+    kit.addMesh(chapelGrp, kit.g.cushion, goldMat, 2.48, 0.018, 11.55, 0, 0.008, 0.4);
     // Rose Stained-Glass Vaulted Window Backdrop
-    kit.addMesh(chapelGrp, kit.g.box1, goldMat, 4.6, 3.8, 0.16, 0, 2.35, -6.15);
+    kit.addMesh(chapelGrp, kit.g.cushion, goldMat, 4.6, 3.8, 0.16, 0, 2.35, -6.15);
     kit.addMesh(chapelGrp, kit.g.box1, kit.palette.fabricColors.sapphire, 4.2, 3.4, 0.18, 0, 2.35, -6.13);
     kit.addMesh(chapelGrp, kit.g.cyl1, goldMat, 2.3, 0.22, 2.3, 0, 2.65, -6.08, Math.PI * 0.5, 0, 0);
     kit.addMesh(chapelGrp, kit.g.cyl1, kit.palette.fabricColors.rose, 1.9, 0.24, 1.9, 0, 2.65, -6.06, Math.PI * 0.5, 0, 0);
     kit.addMesh(chapelGrp, kit.g.cyl1, kit.palette.fabricColors.champagne, 1.0, 0.26, 1.0, 0, 2.65, -6.04, Math.PI * 0.5, 0, 0);
     // Marble Dais & Gilded High Altar + Altar Candelabras
-    kit.addMesh(chapelGrp, kit.g.box1, marbleMat, 6.2, 0.24, 2.6, 0, 0.12, -4.9);
-    kit.addMesh(chapelGrp, kit.g.box1, ivoryMat, 2.6, 0.96, 0.95, 0, 0.72, -5.0);
-    kit.addMesh(chapelGrp, kit.g.box1, goldMat, 2.7, 0.08, 1.02, 0, 1.22, -5.0);
-    kit.addMesh(chapelGrp, kit.g.box1, kit.palette.fabricColors.crimson, 1.15, 0.68, 0.98, 0, 0.72, -4.96);
+    kit.addMesh(chapelGrp, kit.g.cushion, marbleMat, 6.2, 0.24, 2.6, 0, 0.12, -4.9);
+    kit.addMesh(chapelGrp, kit.g.cushion, ivoryMat, 2.6, 0.96, 0.95, 0, 0.72, -5.0);
+    kit.addMesh(chapelGrp, kit.g.cushion, goldMat, 2.74, 0.09, 1.05, 0, 1.22, -5.0);
+    kit.addMesh(chapelGrp, kit.g.cushion, kit.palette.fabricColors.crimson, 1.15, 0.68, 0.98, 0, 0.72, -4.96);
     [-0.95, 0.95].forEach(function (cx) {
       kit.addMesh(chapelGrp, kit.g.cyl1, goldMat, 0.08, 0.42, 0.08, cx, 1.45, -5.0);
       kit.addMesh(chapelGrp, kit.g.sphere1, kit.palette.warmBulb, 0.09, 0.13, 0.09, cx, 1.72, -5.0);
     });
-    // 4 Velvet Carved Chapel Pews flanking the aisle
+    // 4 Carved & Cushioned Chapel Pews flanking the aisle
     [-1.8, 0.4].forEach(function (pz) {
       [-2.8, 2.8].forEach(function (px) {
-        kit.addMesh(chapelGrp, kit.g.box1, kit.palette.mahogany, 2.25, 0.46, 0.62, px, 0.23, pz);
-        kit.addMesh(chapelGrp, kit.g.box1, kit.palette.fabricColors.crimson, 2.15, 0.1, 0.52, px, 0.48, pz);
-        kit.addMesh(chapelGrp, kit.g.box1, kit.palette.mahogany, 2.25, 0.62, 0.1, px, 0.78, pz + 0.26);
+        kit.addMesh(chapelGrp, kit.g.cushion, kit.palette.mahogany, 2.25, 0.10, 0.60, px, 0.42, pz);
+        kit.addMesh(chapelGrp, kit.g.cushion, kit.palette.fabricColors.crimson, 2.12, 0.10, 0.50, px, 0.49, pz);
+        kit.addMesh(chapelGrp, kit.g.cushion, kit.palette.mahogany, 2.25, 0.58, 0.10, px, 0.76, pz + 0.25);
+        [-1.08, 1.08].forEach(function (ex) {
+          kit.addMesh(chapelGrp, kit.g.leg, kit.palette.mahogany, 0.85, 0.44, 0.85, px + ex, 0, pz - 0.16);
+          kit.addMesh(chapelGrp, kit.g.leg, kit.palette.mahogany, 0.85, 0.44, 0.85, px + ex, 0, pz + 0.20);
+          kit.addMesh(chapelGrp, kit.g.archRib || kit.g.cushion, kit.palette.mahogany, 0.36, 0.20, 0.10, px + ex, 0.50, pz, 0, Math.PI * 0.5, 0);
+        });
         addBox(f6C, -0.5 + px, -31.8 + pz, 2.3, 0.72);
       });
     });
@@ -891,40 +922,47 @@
     const gymMirror = new THREE.Mesh(new THREE.BoxGeometry(8.2, 2.5, 0.08), kit.palette.crystal || marbleMat);
     gymMirror.position.set(24.0, y7 + 1.5, -38.12);
     f7G.add(gymMirror);
-    // 1. Sky Treadmill with glowing Touchscreen Console
+    // 1. Sky Treadmill with glowing Touchscreen Console & Side Rails
     const tm = new THREE.Group();
     tm.position.set(21.4, y7 + 0.02, -35.6);
-    kit.addMesh(tm, kit.g.box1, kit.palette.iron || gymMatFloor, 0.96, 0.16, 1.9, 0, 0.08, 0);
+    kit.addMesh(tm, kit.g.cushion, kit.palette.iron || gymMatFloor, 0.96, 0.16, 1.92, 0, 0.08, 0);
     kit.addMesh(tm, kit.g.cyl1, kit.palette.gold, 0.06, 1.15, 0.06, -0.4, 0.65, -0.78);
     kit.addMesh(tm, kit.g.cyl1, kit.palette.gold, 0.06, 1.15, 0.06, 0.4, 0.65, -0.78);
-    kit.addMesh(tm, kit.g.box1, kit.palette.iron || gymMatFloor, 0.88, 0.32, 0.24, 0, 1.24, -0.78, -0.45, 0, 0);
+    kit.addMesh(tm, kit.g.cyl1, kit.palette.iron || gymMatFloor, 0.045, 0.56, 0.045, -0.4, 0.92, -0.52, Math.PI * 0.42, 0, 0);
+    kit.addMesh(tm, kit.g.cyl1, kit.palette.iron || gymMatFloor, 0.045, 0.56, 0.045, 0.4, 0.92, -0.52, Math.PI * 0.42, 0, 0);
+    kit.addMesh(tm, kit.g.cushion, kit.palette.iron || gymMatFloor, 0.88, 0.34, 0.22, 0, 1.24, -0.78, -0.45, 0, 0);
     kit.addMesh(tm, kit.g.box1, kit.palette.fabricColors.sapphire, 0.68, 0.22, 0.04, 0, 1.26, -0.68, -0.45, 0, 0);
     f7G.add(tm);
     tagInteractable(tm, 'palace_gym_7f');
     addBox(f7C, 21.4, -35.6, 1.05, 1.95);
 
-    // 2. Pilates Reformer Bed & Sliding Carriage (x = 21.2, z = -31.8)
+    // 2. Contoured Pilates Reformer Bed & Sliding Carriage (x = 21.2, z = -31.8)
     const refGrp = new THREE.Group();
     refGrp.position.set(21.2, y7 + 0.02, -31.8);
-    kit.addMesh(refGrp, kit.g.box1, kit.palette.oak || ivoryMat, 0.82, 0.28, 2.28, 0, 0.14, 0);
-    kit.addMesh(refGrp, kit.g.box1, kit.palette.creamSilk || ivoryMat, 0.68, 0.1, 1.05, 0, 0.33, 0.12);
+    kit.addMesh(refGrp, kit.g.cushion, kit.palette.oak || ivoryMat, 0.84, 0.18, 2.30, 0, 0.24, 0);
+    [[-0.36, -1.04], [0.36, -1.04], [-0.36, 1.04], [0.36, 1.04]].forEach(function (rp) {
+      kit.addMesh(refGrp, kit.g.leg, kit.palette.gold, 0.7, 0.22, 0.7, rp[0], 0, rp[1]);
+    });
+    kit.addMesh(refGrp, kit.g.cushion, kit.palette.creamSilk || ivoryMat, 0.68, 0.12, 1.06, 0, 0.36, 0.12);
     kit.addMesh(refGrp, kit.g.cyl1, goldMat, 0.05, 0.72, 0.05, 0, 0.52, -1.04, 0, 0, Math.PI * 0.5);
-    kit.addMesh(refGrp, kit.g.box1, kit.palette.fabricColors.rose, 0.34, 0.05, 0.24, 0, 0.39, 0.42);
+    kit.addMesh(refGrp, kit.g.pillow, kit.palette.fabricColors.rose, 0.36, 0.08, 0.24, 0, 0.44, 0.44);
     f7G.add(refGrp);
     tagInteractable(refGrp, 'palace_gym_7f');
     addBox(f7C, 21.2, -31.8, 0.92, 2.35);
 
-    // 3. Squat Rack + Olympic Barbell (x = 27.6, z = -35.4)
+    // 3. Tubular Squat Rack + Olympic Barbell & Weight Plates (x = 27.6, z = -35.4)
     const squatRack = new THREE.Group();
     squatRack.position.set(27.6, y7 + 0.02, -35.4);
     [-0.62, 0.62].forEach(function (rx) {
-      kit.addMesh(squatRack, kit.g.box1, kit.palette.iron || gymMatFloor, 0.09, 2.05, 0.09, rx, 1.02, -0.35);
-      kit.addMesh(squatRack, kit.g.box1, kit.palette.iron || gymMatFloor, 0.09, 0.12, 1.05, rx, 0.06, 0);
+      kit.addMesh(squatRack, kit.g.cyl1, kit.palette.iron || gymMatFloor, 0.09, 2.05, 0.09, rx, 1.02, -0.35);
+      kit.addMesh(squatRack, kit.g.cushion, kit.palette.iron || gymMatFloor, 0.14, 0.09, 1.08, rx, 0.05, 0);
     });
-    kit.addMesh(squatRack, kit.g.box1, goldMat, 1.32, 0.07, 0.07, 0, 2.02, -0.35);
+    kit.addMesh(squatRack, kit.g.cyl1, goldMat, 0.06, 1.32, 0.06, 0, 2.02, -0.35, 0, 0, Math.PI * 0.5);
     kit.addMesh(squatRack, kit.g.cyl1, goldMat, 0.04, 1.72, 0.04, 0, 1.15, -0.25, 0, 0, Math.PI * 0.5);
-    kit.addMesh(squatRack, kit.g.cyl1, kit.palette.iron || gymMatFloor, 0.3, 0.12, 0.3, -0.76, 1.15, -0.25, 0, 0, Math.PI * 0.5);
-    kit.addMesh(squatRack, kit.g.cyl1, kit.palette.iron || gymMatFloor, 0.3, 0.12, 0.3, 0.76, 1.15, -0.25, 0, 0, Math.PI * 0.5);
+    [-0.76, 0.76].forEach(function (wx) {
+      kit.addMesh(squatRack, kit.g.cyl1, kit.palette.iron || gymMatFloor, 0.34, 0.08, 0.34, wx, 1.15, -0.25, 0, 0, Math.PI * 0.5);
+      kit.addMesh(squatRack, kit.g.cyl1, kit.palette.fabricColors.crimson, 0.24, 0.06, 0.24, wx * 1.10, 1.15, -0.25, 0, 0, Math.PI * 0.5);
+    });
     f7G.add(squatRack);
     tagInteractable(squatRack, 'palace_gym_7f');
     addBox(f7C, 27.6, -35.4, 1.6, 1.25);
@@ -932,26 +970,29 @@
     // 4. Crimson Heavy Boxing Bag & Stand (x = 26.0, z = -31.8)
     const boxStand = new THREE.Group();
     boxStand.position.set(26.0, y7 + 0.02, -31.8);
-    kit.addMesh(boxStand, kit.g.box1, kit.palette.iron || gymMatFloor, 0.88, 0.08, 0.88, 0, 0.04, -0.45);
+    kit.addMesh(boxStand, kit.g.cyl1, kit.palette.iron || gymMatFloor, 0.92, 0.07, 0.92, 0, 0.035, -0.45);
     kit.addMesh(boxStand, kit.g.cyl1, kit.palette.iron || gymMatFloor, 0.08, 2.15, 0.08, 0, 1.08, -0.45);
-    kit.addMesh(boxStand, kit.g.box1, goldMat, 0.08, 0.08, 0.56, 0, 2.12, -0.2);
-    kit.addMesh(boxStand, kit.g.cyl1, kit.palette.fabricColors.crimson, 0.36, 1.05, 0.36, 0, 1.38, 0.04);
+    kit.addMesh(boxStand, kit.g.cyl1, goldMat, 0.07, 0.58, 0.07, 0, 2.12, -0.20, Math.PI * 0.5, 0, 0);
+    kit.addMesh(boxStand, kit.g.capsule1, kit.palette.fabricColors.crimson, 0.36, 0.85, 0.36, 0, 1.38, 0.04);
     f7G.add(boxStand);
     tagInteractable(boxStand, 'palace_gym_7f');
     addCircle(f7C, 26.0, -31.8, 0.55);
 
-    // 5. Sunset Yoga & Stretch Mats (x = 21.6, 25.0, z = -28.4)
+    // 5. Sunset Yoga & Stretch Mats with Bolsters (x = 21.6, 25.0, z = -28.4)
     [21.6, 25.0].forEach(function (ymx, ymi) {
-      const yMat = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.04, 2.0), ymi === 0 ? kit.palette.fabricColors.rose : kit.palette.fabricColors.emerald);
-      yMat.position.set(ymx, y7 + 0.035, -28.4);
+      const mCol = ymi === 0 ? kit.palette.fabricColors.rose : kit.palette.fabricColors.emerald;
+      const yMat = new THREE.Group();
+      yMat.position.set(ymx, y7 + 0.02, -28.4);
+      kit.addMesh(yMat, kit.g.cushion, mCol, 0.95, 0.04, 2.0, 0, 0.02, 0);
+      kit.addMesh(yMat, kit.g.cyl1, mCol, 0.14, 0.92, 0.14, 0, 0.08, -0.92, 0, 0, Math.PI * 0.5);
       f7G.add(yMat);
       tagInteractable(yMat, 'palace_gym_7f');
     });
     // 7F Sky Gym Gold Dumbbell Rack + Rolled Towel & Hydration Station
     const gymRack = new THREE.Group();
     gymRack.position.set(29.2, y7 + 0.02, -31.8);
-    kit.addMesh(gymRack, kit.g.box1, kit.palette.iron || gymMatFloor, 0.55, 1.05, 1.85, 0, 0.52, 0);
-    kit.addMesh(gymRack, kit.g.box1, goldMat, 0.58, 0.06, 1.90, 0, 1.06, 0);
+    kit.addMesh(gymRack, kit.g.cushion, kit.palette.iron || gymMatFloor, 0.56, 1.05, 1.85, 0, 0.52, 0);
+    kit.addMesh(gymRack, kit.g.cushion, goldMat, 0.60, 0.07, 1.92, 0, 1.06, 0);
     [-0.55, 0, 0.55].forEach(function (dz) {
       kit.addMesh(gymRack, kit.g.cyl1, goldMat, 0.14, 0.24, 0.14, -0.05, 0.72, dz, Math.PI * 0.5, 0, 0);
       kit.addMesh(gymRack, kit.g.cyl1, ivoryMat, 0.14, 0.28, 0.14, 0.08, 1.18, dz, 0, 0, Math.PI * 0.5);

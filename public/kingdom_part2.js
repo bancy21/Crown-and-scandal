@@ -88,20 +88,11 @@
       { dx: -1.15, dz: 0, yaw: Math.PI * 0.5 },
       { dx: 1.15, dz: 0, yaw: -Math.PI * 0.5 },
     ].forEach(function (b) {
-      const bg = new THREE.Group();
+      const bg = typeof kit.buildGardenBench === 'function'
+        ? kit.buildGardenBench(whiteMarbleMat, ivoryMat, benchVelvet, 'palace_hedge_maze')
+        : new THREE.Group();
       bg.position.set(mazeCx + b.dx, 0.16, mazeCz + b.dz);
       bg.rotation.y = b.yaw;
-      const bSeat = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.1, 0.54), whiteMarbleMat);
-      bSeat.position.y = 0.42;
-      bg.add(bSeat);
-      const bCush = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.06, 0.44), benchVelvet);
-      bCush.position.y = 0.49;
-      bg.add(bCush);
-      [-0.52, 0.52].forEach(function (lx) {
-        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.38, 0.46), ivoryMat);
-        leg.position.set(lx, 0.19, 0);
-        bg.add(leg);
-      });
       mazeGroup.add(bg);
       tagInteractable(bg, 'palace_hedge_maze');
       addBox(sharedColliders, mazeCx + b.dx, mazeCz + b.dz, 0.55, 1.35);
@@ -135,7 +126,7 @@
       { cx: mazeCx + 2.2, cz: mazeCz - 0.45, w: hT, d: 2.2 },
     ];
 
-    const hedgeInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), boxwoodMat, wallSpecs.length);
+    const hedgeInst = new THREE.InstancedMesh(kit.g.cushion || new THREE.BoxGeometry(1, 1, 1), boxwoodMat, wallSpecs.length);
     const hDummy = new THREE.Object3D();
     wallSpecs.forEach(function (ws, wi) {
       hDummy.position.set(ws.cx, hH * 0.5 + 0.08, ws.cz);
@@ -157,14 +148,15 @@
       [mazeCx - 1.15, mazeCz + mazeD * 0.5],
       [mazeCx + 1.15, mazeCz + mazeD * 0.5],
     ];
-    const urnInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.28, 0.22, 0.55, 8), whiteMarbleMat, urnSpots.length);
-    const orbInst = new THREE.InstancedMesh(new THREE.SphereGeometry(0.32, 8, 6), boxwoodMat, urnSpots.length);
+    const urnInst = new THREE.InstancedMesh(kit.g.vaseUrn || new THREE.CylinderGeometry(0.28, 0.22, 0.55, 8), whiteMarbleMat, urnSpots.length);
+    const orbInst = new THREE.InstancedMesh(new THREE.SphereGeometry(0.32, 10, 8), boxwoodMat, urnSpots.length);
     urnSpots.forEach(function (us, ui) {
-      hDummy.position.set(us[0], 1.85, us[1]);
-      hDummy.scale.set(1, 1, 1);
+      hDummy.position.set(us[0], 1.56, us[1]);
+      hDummy.scale.set(2.4, 1.75, 2.4);
       hDummy.updateMatrix();
       urnInst.setMatrixAt(ui, hDummy.matrix);
       hDummy.position.set(us[0], 2.28, us[1]);
+      hDummy.scale.set(1, 1, 1);
       hDummy.updateMatrix();
       orbInst.setMatrixAt(ui, hDummy.matrix);
     });
@@ -479,9 +471,18 @@
       [pgX + pgW * 0.5, pgZ - 3.65, 0.2, 3.3],
       [pgX + pgW * 0.5, pgZ + 3.65, 0.2, 3.3],
     ].forEach(function (fn) {
-      const fMesh = new THREE.Mesh(new THREE.BoxGeometry(fn[2], 0.88, fn[3]), ivoryMat);
-      fMesh.position.set(fn[0], 0.48, fn[1]);
-      townGroup.add(fMesh);
+      const alongX = fn[2] >= fn[3];
+      const segLen = alongX ? fn[2] : fn[3];
+      if (typeof kit.buildPicketFence === 'function') {
+        const pf = kit.buildPicketFence(segLen, 0.9, ivoryMat);
+        pf.position.set(fn[0], 0.04, fn[1]);
+        if (!alongX) pf.rotation.y = Math.PI * 0.5;
+        townGroup.add(pf);
+      } else {
+        const fMesh = new THREE.Mesh(new THREE.BoxGeometry(fn[2], 0.88, fn[3]), ivoryMat);
+        fMesh.position.set(fn[0], 0.48, fn[1]);
+        townGroup.add(fMesh);
+      }
       addBox(sharedColliders, fn[0], fn[1], fn[2] + 0.1, fn[3] + 0.1);
     });
 
@@ -509,7 +510,8 @@
         chain.position.set(cx, -0.92, 0);
         piv.add(chain);
       });
-      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.08, 0.34), pgSlideMat);
+      const seat = new THREE.Mesh(kit.g.cushion || new THREE.BoxGeometry(1, 1, 1), pgSlideMat);
+      seat.scale.set(0.62, 0.09, 0.36);
       seat.position.set(0, -1.86, 0);
       piv.add(seat);
       piv.userData.noMerge = true;
@@ -551,33 +553,33 @@
     // Royal Slide (South-West corner)
     const slideGrp = new THREE.Group();
     slideGrp.position.set(pgX - 4.2, 0.08, pgZ + 2.6);
-    const sDeck = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.12, 1.1), pgWoodMat);
-    sDeck.position.set(-0.9, 1.75, 0);
-    slideGrp.add(sDeck);
+    kit.addMesh(slideGrp, kit.g.cushion, pgWoodMat, 1.15, 0.12, 1.15, -0.9, 1.75, 0);
     [-1.4, -0.4].forEach(function (px) {
       [-0.48, 0.48].forEach(function (pz) {
-        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.1, 8), pgWoodMat);
-        post.position.set(px, 1.05, pz);
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.35, 8), pgWoodMat);
+        post.position.set(px, 1.18, pz);
         slideGrp.add(post);
       });
     });
-    const chute = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.14, 0.78), pgSlideMat);
-    chute.position.set(0.65, 0.92, 0);
-    chute.rotation.z = -0.62;
-    slideGrp.add(chute);
+    [-0.48, 0.48].forEach(function (rz) {
+      kit.addMesh(slideGrp, kit.g.cyl1, goldMat, 0.05, 1.05, 0.05, -0.9, 2.28, rz, 0, 0, Math.PI * 0.5);
+    });
+    for (let rung = 0; rung < 5; rung++) {
+      kit.addMesh(slideGrp, kit.g.cyl1, goldMat, 0.045, 0.92, 0.045, -1.42, 0.34 + rung * 0.32, 0, Math.PI * 0.5, 0, 0);
+    }
+    kit.addMesh(slideGrp, kit.g.cushion, pgSlideMat, 2.6, 0.12, 0.78, 0.65, 0.92, 0, 0, 0, -0.62);
+    [-0.38, 0.38].forEach(function (sz) {
+      kit.addMesh(slideGrp, kit.g.cushion, goldMat, 2.62, 0.16, 0.06, 0.65, 1.02, sz, 0, 0, -0.62);
+    });
     townGroup.add(slideGrp);
     tagInteractable(slideGrp, 'primary_playground');
     addBox(sharedColliders, pgX - 4.2, pgZ + 2.6, 3.6, 1.3);
 
     // Parent Observation Bench
-    const pgBench = new THREE.Group();
+    const pgBench = typeof kit.buildGardenBench === 'function'
+      ? kit.buildGardenBench(pgWoodMat, kit.palette.iron || pgWoodMat, null, 'primary_playground')
+      : new THREE.Group();
     pgBench.position.set(pgX + 4.4, 0.08, pgZ - 2.6);
-    const pgBSeat = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.12, 0.68), pgWoodMat);
-    pgBSeat.position.y = 0.45;
-    pgBench.add(pgBSeat);
-    const pgBBack = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.48, 0.1), pgWoodMat);
-    pgBBack.position.set(0, 0.72, -0.28);
-    pgBench.add(pgBBack);
     townGroup.add(pgBench);
     tagInteractable(pgBench, 'primary_playground');
     addBox(sharedColliders, pgX + 4.4, pgZ - 2.6, 2.2, 0.8);
@@ -788,10 +790,10 @@
     // Brushed Stainless-Steel Serving Line + Glass Refrigerated Salad & Pastry Display Case (Photo 1)
     const serveLine = new THREE.Group();
     serveLine.position.set(cafe.cx - 5.8, cafe.y, cafe.cz + 3.05);
-    kit.addMesh(serveLine, kit.g.box1, bistroSteelMat, 7.6, 0.92, 1.08, 0, 0.46, 0);
+    kit.addMesh(serveLine, kit.g.cushion, bistroSteelMat, 7.6, 0.92, 1.08, 0, 0.46, 0);
     // Glass Vitrine Top Case
-    kit.addMesh(serveLine, kit.g.box1, bistroGlassMat, 6.2, 0.62, 0.88, -0.4, 1.22, 0);
-    kit.addMesh(serveLine, kit.g.box1, bistroSteelMat, 6.26, 0.04, 0.92, -0.4, 1.54, 0);
+    kit.addMesh(serveLine, kit.g.cushion, bistroGlassMat, 6.2, 0.62, 0.88, -0.4, 1.22, 0);
+    kit.addMesh(serveLine, kit.g.cushion, bistroSteelMat, 6.26, 0.04, 0.92, -0.4, 1.54, 0);
     // Colorful Salad Bowls, Panini Trays & Pastry Plates inside the Glass Case
     const dishCols = [0x6cb84d, 0xf28b3c, 0xead15b, 0xd94b57, 0x73c991];
     for (let di = 0; di < 7; di++) {
@@ -799,11 +801,11 @@
       const bowlMat = keepMat(new THREE.MeshStandardMaterial({ color: dishCols[di % dishCols.length], roughness: 0.45 }));
       kit.addMesh(serveLine, kit.g.cyl1, ivoryMat, 0.42, 0.06, 0.42, dx, 0.96, 0.05);
       kit.addMesh(serveLine, kit.g.sphere1, bowlMat, 0.34, 0.14, 0.34, dx, 1.03, 0.05);
-      kit.addMesh(serveLine, kit.g.box1, bowlMat, 0.36, 0.08, 0.28, dx, 1.25, -0.12);
+      kit.addMesh(serveLine, kit.g.cushion, bowlMat, 0.36, 0.08, 0.28, dx, 1.25, -0.12);
     }
     // Cutlery Caddies & Tray Stack at East end
     kit.addMesh(serveLine, kit.g.cyl1, bistroSteelMat, 0.22, 0.24, 0.22, 3.2, 1.04, 0.12);
-    kit.addMesh(serveLine, kit.g.box1, bistroCharcoalMat, 0.48, 0.18, 0.36, 3.2, 1.01, -0.25);
+    kit.addMesh(serveLine, kit.g.cushion, bistroCharcoalMat, 0.48, 0.18, 0.36, 3.2, 1.01, -0.25);
 
     townGroup.add(serveLine);
     tagInteractable(serveLine, 'cafeteria_counter');
@@ -1297,20 +1299,23 @@
       townGroup.add(tierStep);
 
       // Sloped Oak Student Desk Strip
-      const deskStrip = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.72, 9.2), lecPaleOakMat);
+      const deskStrip = new THREE.Mesh(kit.g.cushion || new THREE.BoxGeometry(1, 1, 1), lecPaleOakMat);
+      deskStrip.scale.set(0.48, 0.72, 9.2);
       deskStrip.position.set(tierX - 0.85, lec.y + tierH + 0.36, lec.cz);
       townGroup.add(deskStrip);
 
-      // Emerald-Green Upholstered Chair Row (seat cushions + backrests)
-      const seatBench = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.40, 9.2), lecEmeraldSeatMat);
-      seatBench.position.set(tierX + 0.04, lec.y + tierH + 0.20, lec.cz);
-      townGroup.add(seatBench);
-      const backRest = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.44, 9.2), lecEmeraldSeatMat);
-      backRest.position.set(tierX + 0.28, lec.y + tierH + 0.58, lec.cz);
-      townGroup.add(backRest);
-
-      tagInteractable(seatBench, 'lecture_seating');
-      tagInteractable(backRest, 'lecture_seating');
+      // Sculpted Individual Emerald-Green Upholstered Auditorium Seats (with cushions, backs & armrests)
+      const seatRowGrp = new THREE.Group();
+      for (let si = -4; si <= 4; si++) {
+        const zOff = si * 1.02;
+        kit.addMesh(seatRowGrp, kit.g.cyl1, lecLaptopMat, 0.12, 0.34, 0.12, tierX + 0.08, lec.y + tierH + 0.17, lec.cz + zOff);
+        kit.addMesh(seatRowGrp, kit.g.cushion, lecEmeraldSeatMat, 0.48, 0.10, 0.54, tierX + 0.04, lec.y + tierH + 0.36, lec.cz + zOff);
+        kit.addMesh(seatRowGrp, kit.g.pillow || kit.g.cushion, lecEmeraldSeatMat, 0.10, 0.46, 0.52, tierX + 0.28, lec.y + tierH + 0.58, lec.cz + zOff);
+        kit.addMesh(seatRowGrp, kit.g.cushion, lecPaleOakMat, 0.36, 0.04, 0.06, tierX + 0.04, lec.y + tierH + 0.52, lec.cz + zOff - 0.30);
+        kit.addMesh(seatRowGrp, kit.g.cushion, lecPaleOakMat, 0.36, 0.04, 0.06, tierX + 0.04, lec.y + tierH + 0.52, lec.cz + zOff + 0.30);
+      }
+      townGroup.add(seatRowGrp);
+      tagInteractable(seatRowGrp, 'lecture_seating');
       addBox(sharedColliders, tierX - 0.85, lec.cz, 0.52, 9.2);
 
       [-2.8, 0.0, 2.8].forEach(function (sz) {
@@ -1325,7 +1330,7 @@
 
     if (lecLapSpecs.length) {
       const lDum = new THREE.Object3D();
-      const lBase = new THREE.InstancedMesh(kit.g.box1, lecLaptopMat, lecLapSpecs.length);
+      const lBase = new THREE.InstancedMesh(kit.g.cushion || kit.g.box1, lecLaptopMat, lecLapSpecs.length);
       const lScr = new THREE.InstancedMesh(kit.g.box1, lecScreenGlowMat, lecLapSpecs.length);
       const lBot = new THREE.InstancedMesh(kit.g.cyl1, lecBottleMat, lecBottleSpecs.length);
       for (let i = 0; i < lecLapSpecs.length; i++) {
@@ -1398,13 +1403,19 @@
     const balcLapSpecs = [];
     const balcBottleSpecs = [];
     [lec.cx + 4.8, lec.cx + 7.6].forEach(function (bx) {
-      const dStrip = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.72, 8.2), lecPaleOakMat);
+      const dStrip = new THREE.Mesh(kit.g.cushion || new THREE.BoxGeometry(1, 1, 1), lecPaleOakMat);
+      dStrip.scale.set(0.45, 0.72, 8.2);
       dStrip.position.set(bx - 0.78, lecY2 + 0.36, lec.cz - 0.5);
       lec2Grp.add(dStrip);
-      const sBench = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.40, 8.2), lecEmeraldSeatMat);
-      sBench.position.set(bx, lecY2 + 0.20, lec.cz - 0.5);
-      lec2Grp.add(sBench);
-      tagInteractable(sBench, 'lecture_balcony_seating');
+      const balRowGrp = new THREE.Group();
+      for (let si = -3; si <= 3; si++) {
+        const zOff = si * 1.12;
+        kit.addMesh(balRowGrp, kit.g.cyl1, lecLaptopMat, 0.12, 0.34, 0.12, bx + 0.04, lecY2 + 0.17, lec.cz - 0.5 + zOff);
+        kit.addMesh(balRowGrp, kit.g.cushion, lecEmeraldSeatMat, 0.46, 0.10, 0.52, bx, lecY2 + 0.36, lec.cz - 0.5 + zOff);
+        kit.addMesh(balRowGrp, kit.g.pillow || kit.g.cushion, lecEmeraldSeatMat, 0.10, 0.44, 0.50, bx + 0.23, lecY2 + 0.56, lec.cz - 0.5 + zOff);
+      }
+      lec2Grp.add(balRowGrp);
+      tagInteractable(balRowGrp, 'lecture_balcony_seating');
       addBox(lec2Colliders, bx - 0.78, lec.cz - 0.5, 0.48, 8.2);
       [-2.6, 0.0, 2.4].forEach(function (sz) {
         lecBalcSeats.push({
@@ -1417,7 +1428,7 @@
     });
     if (balcLapSpecs.length) {
       const bDum = new THREE.Object3D();
-      const bBase = new THREE.InstancedMesh(kit.g.box1, lecLaptopMat, balcLapSpecs.length);
+      const bBase = new THREE.InstancedMesh(kit.g.cushion || kit.g.box1, lecLaptopMat, balcLapSpecs.length);
       const bScr = new THREE.InstancedMesh(kit.g.box1, lecScreenGlowMat, balcLapSpecs.length);
       const bBot = new THREE.InstancedMesh(kit.g.cyl1, lecBottleMat, balcBottleSpecs.length);
       for (let i = 0; i < balcLapSpecs.length; i++) {
@@ -1510,11 +1521,16 @@
       townGroup.add(gGrp);
       addBox(sharedColliders, spX, spZ + gz, 3.1, 0.5);
     });
-    // Spectator Bleachers along East Edge
+    // Spectator Bleachers along East Edge (contoured plank benches over stringer supports)
     [0, 1, 2].forEach(function (bi) {
-      const bleacher = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.35 + bi * 0.35, 10.5), ivoryMat);
-      bleacher.position.set(spX + 8.9 + bi * 0.52, (0.35 + bi * 0.35) * 0.5, spZ);
-      townGroup.add(bleacher);
+      const benchH = 0.35 + bi * 0.35;
+      const plank = new THREE.Mesh(kit.g.cushion || new THREE.BoxGeometry(1, 1, 1), ivoryMat);
+      plank.scale.set(0.54, 0.12, 10.5);
+      plank.position.set(spX + 8.9 + bi * 0.52, benchH, spZ);
+      townGroup.add(plank);
+      [-4.2, 0, 4.2].forEach(function (sz) {
+        kit.addMesh(townGroup, kit.g.cyl1, goldMat, 0.08, benchH, 0.08, spX + 8.9 + bi * 0.52, benchH * 0.5, spZ + sz);
+      });
     });
     addBox(sharedColliders, spX + 9.4, spZ, 1.7, 10.6);
 
@@ -1696,8 +1712,19 @@
     towerGrp.add(tRoof);
     const radarDish = new THREE.Group();
     radarDish.position.set(0, 15.35, 0);
-    const rBar = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.25, 0.28), goldMat);
-    radarDish.add(rBar);
+    const rPed = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 0.65, 8), goldMat);
+    rPed.position.y = -0.15;
+    const dishBowlMat = keepMat(new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.35, metalness: 0.45, side: THREE.DoubleSide }));
+    const dishBowl = new THREE.Mesh(new THREE.SphereGeometry(0.92, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.42), dishBowlMat);
+    dishBowl.rotation.x = Math.PI * 0.5;
+    dishBowl.position.set(0, 0.18, -0.35);
+    const feedHorn = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 0.62, 8), goldMat);
+    feedHorn.rotation.x = Math.PI * 0.5;
+    feedHorn.position.set(0, 0.18, 0.32);
+    const rBar = new THREE.Mesh(kit.g.cushion || new THREE.BoxGeometry(1, 1, 1), goldMat);
+    rBar.scale.set(1.65, 0.16, 0.22);
+    rBar.position.set(0, 0.18, 0);
+    radarDish.add(rPed, dishBowl, feedHorn, rBar);
     radarDish.userData.noMerge = true;
     radarDish.userData.noFreeze = true;
     radarDish.userData.rotor = true;

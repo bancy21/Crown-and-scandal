@@ -38,14 +38,14 @@
 
       .world-topbar {
         position: absolute;
-        top: max(10px, env(safe-area-inset-top));
+        top: max(8px, env(safe-area-inset-top));
         left: 10px;
         right: 10px;
         display: flex;
         align-items: flex-start;
         justify-content: space-between;
-        gap: 8px;
-        flex-wrap: wrap;
+        gap: 6px;
+        flex-wrap: nowrap;
         pointer-events: none;
         z-index: 5;
       }
@@ -53,9 +53,9 @@
       .world-hud-left {
         display: flex;
         align-items: center;
-        gap: 6px;
+        gap: 5px;
         flex-wrap: wrap;
-        flex: 1 1 220px;
+        flex: 1 1 auto;
         min-width: 0;
         pointer-events: none;
       }
@@ -64,17 +64,17 @@
         pointer-events: auto;
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        padding: 6px 11px;
-        border-radius: 13px;
-        background: rgba(28, 19, 24, 0.92);
-        border: 1px solid rgba(212, 175, 85, 0.48);
+        gap: 5px;
+        padding: 5px 9px;
+        border-radius: 11px;
+        background: rgba(28, 19, 24, 0.9);
+        border: 1px solid rgba(212, 175, 85, 0.46);
         color: #fff8ee;
         font-family: var(--font-sans);
-        font-size: 12px;
+        font-size: 11px;
         font-weight: 600;
         font-variant-numeric: tabular-nums;
-        box-shadow: 0 4px 14px rgba(15, 10, 14, 0.25);
+        box-shadow: 0 3px 12px rgba(15, 10, 14, 0.24);
         max-width: 100%;
         min-width: 0;
         white-space: nowrap;
@@ -89,7 +89,7 @@
 
       .world-zone-pill {
         min-width: 0;
-        max-width: min(320px, 60vw);
+        max-width: min(290px, 56vw);
       }
 
       .world-pill-gold {
@@ -105,29 +105,46 @@
       }
 
       .world-btn-sm {
-        min-height: 36px;
-        padding: 6px 11px;
-        border-radius: 12px;
-        border: 1px solid rgba(212, 175, 85, 0.48);
+        min-height: 34px;
+        padding: 5px 11px;
+        border-radius: 11px;
+        border: 1px solid rgba(212, 175, 85, 0.56);
         background: rgba(255, 250, 246, 0.96);
         color: var(--ink-primary);
         font-family: var(--font-sans);
-        font-size: 12px;
+        font-size: 11.5px;
         font-weight: 700;
         cursor: pointer;
-        box-shadow: 0 4px 12px rgba(15, 10, 14, 0.2);
+        box-shadow: 0 4px 12px rgba(15, 10, 14, 0.22);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
       }
 
       .world-btn-sm:active {
         transform: scale(0.96);
       }
 
+      .world-folder-alert {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #d94a48;
+        box-shadow: 0 0 0 2px rgba(217, 74, 72, 0.28);
+        display: none;
+      }
+
+      .world-folder-alert.on {
+        display: inline-block;
+      }
+
       .world-joy-zone {
         position: absolute;
-        left: max(14px, env(safe-area-inset-left));
-        bottom: calc(136px + env(safe-area-inset-bottom));
-        width: 98px;
-        height: 98px;
+        left: max(12px, env(safe-area-inset-left));
+        bottom: calc(14px + env(safe-area-inset-bottom));
+        width: 88px;
+        height: 88px;
         border-radius: 50%;
         background: rgba(28, 19, 24, 0.34);
         border: 2px solid rgba(243, 205, 105, 0.65);
@@ -139,8 +156,8 @@
       }
 
       .world-joy-knob {
-        width: 42px;
-        height: 42px;
+        width: 38px;
+        height: 38px;
         border-radius: 50%;
         background: rgba(255, 248, 236, 0.95);
         border: 2px solid #b88938;
@@ -149,66 +166,10 @@
         transform: translate3d(0, 0, 0);
       }
 
-      .world-dock-wrap {
-        position: absolute;
-        bottom: calc(8px + env(safe-area-inset-bottom));
-        left: 50%;
-        transform: translateX(-50%);
-        width: min(760px, 95vw);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 4px;
-        z-index: 7;
-        pointer-events: none;
-        transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-      }
-
-      .world-dock-wrap.collapsed {
-        transform: translateX(-50%) translateY(calc(100% - 30px));
-      }
-
-      .world-dock-toggle {
-        pointer-events: auto;
-        min-height: 26px;
-        padding: 3px 12px;
-        border-radius: 9px;
-        border: 1px solid rgba(212, 175, 85, 0.5);
-        background: rgba(28, 19, 24, 0.92);
-        color: #f3cd69;
-        font-family: var(--font-sans);
-        font-size: 10px;
-        font-weight: 700;
-        cursor: pointer;
-      }
-
-      .world-dock {
-        pointer-events: auto;
-        width: 100%;
-        padding: 7px 10px;
-        border-radius: 15px;
-        background: rgba(255, 250, 246, 0.97);
-        border: 1px solid rgba(184, 137, 56, 0.45);
-        box-shadow: 0 8px 24px rgba(24, 15, 20, 0.22);
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
-      }
-
-      .world-dock-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 6px;
-        flex-wrap: wrap;
-      }
-
       .world-interact-btn {
-        flex: 1;
-        min-width: 170px;
-        min-height: 34px;
-        padding: 5px 10px;
-        border-radius: 10px;
+        min-height: 38px;
+        padding: 7px 12px;
+        border-radius: 12px;
         border: 1px solid #9f7328;
         background: linear-gradient(135deg, #c69742, #9e7326);
         color: #fffdf9;
@@ -220,54 +181,239 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 6px;
+        gap: 8px;
+        box-shadow: 0 6px 18px rgba(24, 15, 20, 0.28);
+      }
+
+      .world-interact-standalone {
+        position: absolute;
+        right: max(12px, env(safe-area-inset-right));
+        bottom: calc(18px + env(safe-area-inset-bottom));
+        max-width: min(250px, calc(100vw - 116px));
+        z-index: 6;
+      }
+
+      .world-interact-standalone span:first-child {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .world-interact-standalone span:last-child {
+        flex-shrink: 0;
+        opacity: 0.9;
+        font-size: 10px;
       }
 
       .world-interact-btn:disabled {
-        background: rgba(236, 224, 212, 0.96);
-        border-color: rgba(184, 137, 56, 0.28);
+        background: rgba(236, 224, 212, 0.94);
+        border-color: rgba(184, 137, 56, 0.3);
         color: var(--ink-muted);
         cursor: default;
+      }
+
+      .world-folder-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(18, 12, 16, 0.45);
+        z-index: 40;
+        display: none;
+        align-items: flex-end;
+        justify-content: center;
+        padding: 12px 12px calc(14px + env(safe-area-inset-bottom));
+      }
+
+      .world-folder-overlay.open {
+        display: flex;
+      }
+
+      .world-folder-sheet {
+        width: min(640px, 100%);
+        max-height: 78vh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 12px;
+        border-radius: 18px;
+        background: rgba(255, 250, 246, 0.98);
+        border: 1px solid rgba(184, 137, 56, 0.55);
+        box-shadow: 0 18px 46px rgba(15, 10, 14, 0.38);
+      }
+
+      .world-map-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(16, 12, 16, 0.62);
+        z-index: 44;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 12px;
+      }
+
+      .world-map-overlay.open {
+        display: flex;
+      }
+
+      .world-map-sheet {
+        width: min(860px, 100%);
+        max-height: 88vh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 12px;
+        border-radius: 18px;
+        background: rgba(255, 250, 246, 0.99);
+        border: 1px solid rgba(184, 137, 56, 0.65);
+        box-shadow: 0 22px 54px rgba(10, 8, 12, 0.45);
+      }
+
+      .world-map-body {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        overflow-y: auto;
+      }
+
+      .world-map-canvas {
+        width: 100%;
+        height: 290px;
+        border-radius: 12px;
+        border: 1px solid rgba(184, 137, 56, 0.42);
+        background: #9cd3e8;
+        cursor: pointer;
+        touch-action: manipulation;
+        display: block;
+      }
+
+      .world-map-detail {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 9px 11px;
+        border-radius: 12px;
+        background: #fff7ea;
+        border: 1px solid rgba(184, 137, 56, 0.35);
+      }
+
+      .world-map-chips {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        padding-bottom: 2px;
+      }
+
+      .world-map-chip {
+        padding: 5px 10px;
+        border-radius: 9px;
+        border: 1px solid var(--border-hairline);
+        background: #ffffff;
+        color: var(--ink-primary);
+        font-family: var(--font-sans);
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+
+      .world-map-chip.active {
+        background: #1c1318;
+        color: #f3cd69;
+        border-color: rgba(212, 175, 85, 0.72);
+      }
+
+      .world-folder-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .world-folder-title {
+        font-family: var(--font-serif);
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--ink-primary);
       }
 
       .world-needs {
         display: flex;
         align-items: center;
-        gap: 4px;
+        gap: 5px;
         flex-wrap: wrap;
       }
 
       .world-need-chip {
-        padding: 2px 6px;
-        border-radius: 7px;
+        padding: 3px 8px;
+        border-radius: 8px;
         background: rgba(242, 229, 226, 0.95);
-        border: 1px solid rgba(184, 137, 56, 0.24);
+        border: 1px solid rgba(184, 137, 56, 0.28);
         font-family: var(--font-sans);
-        font-size: 10px;
+        font-size: 10.5px;
         font-weight: 600;
         color: var(--ink-primary);
         font-variant-numeric: tabular-nums;
       }
 
-      .world-dock-actions {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-        overflow-x: auto;
-        width: 100%;
+      .world-need-chip.low {
+        background: #fde8e8;
+        border-color: rgba(217, 74, 72, 0.55);
+        color: #9e2222;
       }
 
-      .world-dock-btn {
-        min-height: 29px;
-        padding: 3px 8px;
-        border-radius: 8px;
+      .world-folder-tabs {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        padding-bottom: 2px;
+      }
+
+      .world-folder-tab {
+        min-height: 31px;
+        padding: 4px 11px;
+        border-radius: 9px;
         border: 1px solid var(--border-hairline);
         background: #ffffff;
         color: var(--ink-primary);
         font-family: var(--font-sans);
-        font-size: 10px;
+        font-size: 11px;
         font-weight: 700;
         white-space: nowrap;
+        cursor: pointer;
+      }
+
+      .world-folder-tab.active {
+        background: rgba(28, 19, 24, 0.92);
+        border-color: rgba(212, 175, 85, 0.72);
+        color: #f3cd69;
+      }
+
+      .world-folder-body {
+        overflow-y: auto;
+        padding-right: 2px;
+      }
+
+      .world-folder-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+        gap: 7px;
+      }
+
+      .world-dock-btn {
+        min-height: 36px;
+        padding: 7px 10px;
+        border-radius: 10px;
+        border: 1px solid var(--border-hairline);
+        background: #ffffff;
+        color: var(--ink-primary);
+        font-family: var(--font-sans);
+        font-size: 11px;
+        font-weight: 700;
+        text-align: left;
         cursor: pointer;
       }
 
@@ -422,6 +568,29 @@
         background: linear-gradient(135deg, #c69742, #9e7326);
         border-color: #9f7328;
         color: #fffdf9;
+      }
+
+      .world-basket-bar {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1px solid rgba(184, 137, 56, 0.36);
+        background: rgba(255, 250, 240, 0.92);
+      }
+
+      .world-basket-bar-head {
+        font-family: var(--font-sans);
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--ink-primary);
+      }
+
+      .world-basket-bar-sub {
+        font-family: var(--font-sans);
+        font-size: 11px;
+        color: #6b5a45;
       }
 
       .world-converse-overlay {
@@ -897,6 +1066,28 @@
     return short ? name.slice(0, 3) : name;
   }
 
+  const TOWN_SCHEDULE_PERIODS = [
+    { id: 'commute_am', start: 6.75, end: 8.0, jump: 7.25, label: '06:45–08:00 · School Walk & Bus Pickup', desc: 'Kids & teens put on backpacks, walk sidewalks, and board yellow school buses.' },
+    { id: 'class_am', start: 8.0, end: 11.5, jump: 8.5, label: '08:00–11:30 · Morning Classes & Lectures', desc: 'Primary desks, High School, Amphithéâtre Royal & Uni 2F classrooms are in session.' },
+    { id: 'recess_lunch', start: 11.5, end: 13.0, jump: 12.0, label: '11:30–13:00 · Playground Recess & Bistro Lunch', desc: 'Primary kids run to the Junior Playground; Uni & HS students eat at THE ICON & 4F Bistro.' },
+    { id: 'class_pm', start: 13.0, end: 15.0, jump: 13.5, label: '13:00–15:00 · Afternoon Labs & Storytime', desc: 'Afternoon art, story circle, 1F Cathedral Library, 3F Science Lab & Med College.' },
+    { id: 'dismissal', start: 15.0, end: 16.5, jump: 15.25, label: '15:00–16:30 · Dismissal Bell & School Buses', desc: 'Backpacks go back on as yellow buses run neighborhood drop-off stops.' },
+    { id: 'evening', start: 16.5, end: 21.0, jump: 18.75, label: '16:30–21:00 · Evening Study & Family Dinner', desc: 'Families dine at Willow Creek kitchens; teens & Uni scholars relax around town.' },
+    { id: 'night', start: 21.0, end: 6.75, jump: 22.0, label: '21:00–06:45 · Bedtime & Honors Dorms', desc: 'Families sleep tucked in beds while 24/7 Hospital & Nightlife shifts continue.' },
+  ];
+
+  function getTownSchedulePhase(hourVal, isWeekend) {
+    const h = ((Number(hourVal || 0) % 24) + 24) % 24;
+    if (h >= 21 || h < 6.75) return 'night';
+    if (isWeekend) return 'weekend';
+    if (h < 8.0) return 'commute_am';
+    if (h < 11.5) return 'class_am';
+    if (h < 13.0) return 'recess_lunch';
+    if (h < 15.0) return 'class_pm';
+    if (h < 16.5) return 'dismissal';
+    return 'evening';
+  }
+
   window.CrownScreens.game = {
     render: function () {
       const g = window.CrownGame;
@@ -961,11 +1152,17 @@
 
       const isMobileDevice = Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
       const qualityCap = isMobileDevice
-        ? (g.settings.quality === 'low' ? 0.85 : 1.0)
+        ? (g.settings.quality === 'low' ? 0.72 : 0.85)
         : (g.settings.quality === 'low' ? 1 : g.settings.quality === 'medium' ? 1.25 : 1.5);
       renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, qualityCap));
       renderer.shadowMap.enabled = !isSoftwareGl;
       renderer.shadowMap.type = THREE.PCFShadowMap;
+      let mobileShadowSkip = 0;
+      const throttleShadows = isMobileDevice || isSoftwareGl || g.settings.quality === 'low';
+      if (throttleShadows) {
+        renderer.shadowMap.autoUpdate = false;
+        renderer.shadowMap.needsUpdate = true;
+      }
       renderer.setSize(window.innerWidth || 390, window.innerHeight || 844);
       canvasMount.appendChild(renderer.domElement);
 
@@ -1030,6 +1227,7 @@
       });
       const skyDome = new THREE.Mesh(skyGeo, skyMat);
       skyDome.frustumCulled = false;
+      skyDome.userData.noTapRaycast = true;
       scene.add(skyDome);
 
       // Warm Golden Sunlight & Cool Riviera Sky Fill (Player-tracking shadows cover all of Town!)
@@ -1196,9 +1394,9 @@
           { id: 'pizzeria', name: 'Pizza Place', title: 'Palazzo Napoli Pizza Place', spotId: 'pizza_cashier', x: -139.0, y: 0, z: 34.5, yaw: Math.PI },
           { id: 'seamstress', name: 'Seamstress', title: 'Maison de Couture Seamstress', spotId: 'seamstress_fitting', x: 79.6, y: 0, z: 34.5, yaw: Math.PI },
           { id: 'shopping', name: 'Shopping Mall (1F)', title: 'Galerie Royale 4-Storey Shopping Mall', spotId: 'shop_cashier', x: 108.6, y: 0.14, z: 41.6, yaw: Math.PI },
-          { id: 'mall_2f', name: 'Mall 2F Market', title: 'Galerie Royale 2F Supermarket & Bookstore Café', spotId: 'mall_supermarket', x: 108.6, y: 3.94, z: 36.6, yaw: Math.PI },
-          { id: 'mall_3f', name: 'Mall 3F Tech & Salon', title: 'Galerie Royale 3F Tech Flagship, Sports & Beauty Salon', spotId: 'mall_tech', x: 100.8, y: 7.74, z: 39.4, yaw: -Math.PI * 0.5 },
-          { id: 'mall_4f', name: 'Mall 4F Food & Cinema', title: 'Galerie Royale 4F Food Court, Arcade & Cinema', spotId: 'mall_food_court', x: 100.4, y: 11.54, z: 39.4, yaw: -Math.PI * 0.5 },
+          { id: 'mall_2f', name: 'Mall 2F Market & Café', title: 'Galerie Royale 2F Supermarket, Book Rotunda & Coffeehouse', spotId: 'mall_supermarket', x: 108.6, y: 3.94, z: 36.6, yaw: Math.PI },
+          { id: 'mall_3f', name: 'Mall 3F Vinyl & Salon', title: 'Galerie Royale 3F Vinyl Records, Tech, Sports & Wig Salon', spotId: 'mall_vinyl', x: 100.8, y: 7.74, z: 39.4, yaw: -Math.PI * 0.5 },
+          { id: 'mall_4f', name: 'Mall 4F Bistro & Cinema', title: 'Galerie Royale 4F Skyview Bistro, Food Court & Cinema', spotId: 'mall_bistro_terrace', x: 105.9, y: 11.54, z: 42.8, yaw: Math.PI },
           { id: 'club', name: 'Nightclub', title: 'Club Couronne Privé', spotId: 'club_dj', x: 133.6, y: 0, z: 34.5, yaw: Math.PI },
           { id: 'stables', name: 'Horse Stables', title: 'Royal Equestrian Stables', spotId: 'horse_1', x: -131.0, y: 0, z: 9.5, yaw: -Math.PI * 0.5 },
           { id: 'pool', name: 'Swimming Pool', title: 'Villa Azure Resort Pool', spotId: 'azure_pool_swim', x: 79.6, y: 0.24, z: 22.0, yaw: Math.PI },
@@ -3463,56 +3661,57 @@
           clout: 1,
         },
         {
-          id: 'mall-bookseller-anne', role: 'staff', name: 'Barista Bookseller Anne', roleLabel: '2F Librairie Bookstore & Café',
-          x: 113.6, z: 41.6, y: 3.94, mallFloor: 2, patrolR: 1.0, dressHex: '#5c3c28', trimHex: '#f4dfae', hairStyle: 'french-braid',
+          id: 'mall-bookseller-anne', role: 'staff', name: 'Barista Bookseller Anne', roleLabel: '2F Books & Coffeehouse Barista',
+          x: 114.1, z: 43.45, y: 3.94, mallFloor: 2, patrolR: 1.0, dressHex: '#1c4d3a', trimHex: '#f4dfae', hairStyle: 'french-braid',
           walkSpeed: 1.1,
           waypoints: [
-            { x: 113.6, z: 41.6, pause: 4.0, workPose: 'serve', faceYaw: 0 },
-            { x: 114.6, z: 39.2, pause: 3.6, workPose: 'read', faceYaw: Math.PI * 0.5 },
-            { x: 112.0, z: 42.0, pause: 1.0 },
-            { x: 108.6, z: 42.1, pause: 3.4, workPose: 'work_station', faceYaw: 0 },
-            { x: 112.0, z: 42.0, pause: 0.6 },
+            { x: 114.1, z: 43.45, pause: 4.5, workPose: 'serve', faceYaw: Math.PI },
+            { x: 112.1, z: 43.3, pause: 0.4 },
+            { x: 112.1, z: 41.6, pause: 1.4, workPose: 'converse', faceYaw: 0 },
+            { x: 113.0, z: 38.4, pause: 3.6, workPose: 'browse_shelf', faceYaw: Math.PI * 0.5 },
+            { x: 112.1, z: 41.6, pause: 0.5 },
+            { x: 112.1, z: 43.3, pause: 0.4 },
           ],
-          prompt: 'Browse Books & Coffee with Anne (2F)',
-          msg: 'Art monographs, fountain pens, iced oat lattes, and pastel macarons await across the 2F gallery!',
-          duty: 'I pull espresso shots at Librairie Café, curate bestsellers, and check on the 2F florist kiosk.',
-          gossip: 'Crown University professors sneak over here every afternoon for quiet espresso and rare editions.',
-          flirt: 'Shall I save the emerald reading armchair and a warm latte for you?',
+          prompt: 'Order Espresso or Books from Anne (2F)',
+          msg: 'Iced caramel macchiatos, warm butter croissants, and hardcover editions from our Book Rotunda await right here on 2F!',
+          duty: 'I pull fresh double-shot espressos at Couronne Coffeehouse and curate the 2F Circular Book Rotunda.',
+          gossip: 'Everyone stops by the outdoor 1F umbrella patio and 2F coffeehouse before heading up to 3F Vinyl & Records!',
+          flirt: 'Shall I save the emerald reading armchair and an iced oat latte for you?',
           clout: 1,
         },
         {
-          id: 'mall-tech-adam', role: 'staff', name: 'Tech Specialist Adam', roleLabel: '3F Aether Tech & Sneaker Advisor',
+          id: 'mall-tech-adam', role: 'staff', name: 'Tech & Vinyl Advisor Adam', roleLabel: '3F Aether Tech & Vinyl Host',
           x: 99.2, z: 36.2, y: 7.74, mallFloor: 3, patrolR: 1.0, dressHex: '#1f2937', trimHex: '#7ce7ff', hairStyle: 'slick-gala', outfitId: 'equestrian-tailored',
           walkSpeed: 1.18,
           waypoints: [
             { x: 99.2, z: 36.2, pause: 4.2, workPose: 'work_station', faceYaw: Math.PI },
             { x: 100.8, z: 39.7, pause: 3.4, workPose: 'serve', faceYaw: -Math.PI * 0.5 },
-            { x: 102.6, z: 39.7, pause: 3.2, workPose: 'work_station', faceYaw: 0 },
+            { x: 102.6, z: 40.4, pause: 3.4, workPose: 'browse_shelf', faceYaw: 0 },
             { x: 100.8, z: 36.4, pause: 0.6 },
           ],
-          prompt: 'Demo Gadgets with Adam (3F Aether Tech)',
-          msg: 'Step up to the oak tables to test the new Aether Pro smartphones, studio laptops, and spatial audio!',
-          duty: 'I run the 3F Aether Genius Bar and showcase flagship smartphones and OLED displays.',
-          gossip: 'Crown Dispatch editors practically live on Aether Pro phones for breaking palace scoops!',
-          flirt: 'Want a private VIP unboxing at the Genius Bar?',
+          prompt: 'Demo Gadgets & Vinyl with Adam (3F)',
+          msg: 'Check out the new Aether Pro displays or dig through gold-pressing LPs in our 3F Vinyl & Records lounge!',
+          duty: 'I run the 3F Aether Genius Bar and curate the Hi-Fi turntable listening booth.',
+          gossip: 'The turquoise Riviera pressing in our Vinyl & Records crate just came back in stock!',
+          flirt: 'Want a private VIP listening session in the Vinyl lounge?',
           clout: 2, male: true,
         },
         {
-          id: 'mall-stylist-nadia', role: 'staff', name: 'Beauty Stylist Nadia', roleLabel: '3F Lumina Salon & Sport Wing',
-          x: 114.2, z: 41.2, y: 7.74, mallFloor: 3, patrolR: 1.0, dressHex: '#873d5e', trimHex: '#f6d8ae', hairStyle: 'regal-waves',
+          id: 'mall-stylist-nadia', role: 'staff', name: 'Beauty Stylist Nadia', roleLabel: '3F Lumina Hair & Wig Salon',
+          x: 113.6, z: 40.4, y: 7.74, mallFloor: 3, patrolR: 1.0, dressHex: '#873d5e', trimHex: '#f6d8ae', hairStyle: 'regal-waves',
           walkSpeed: 1.14,
           waypoints: [
-            { x: 114.2, z: 41.2, pause: 4.2, workPose: 'serve', faceYaw: Math.PI * 0.5 },
-            { x: 112.0, z: 41.2, pause: 2.8, workPose: 'work_station', faceYaw: Math.PI * 0.5 },
-            { x: 112.0, z: 37.6, pause: 3.2, workPose: 'converse', faceYaw: Math.PI * 0.5 },
-            { x: 115.0, z: 37.6, pause: 3.0, faceYaw: Math.PI * 0.5 },
+            { x: 113.6, z: 40.4, pause: 4.0, workPose: 'serve', faceYaw: Math.PI * 0.5 },
+            { x: 114.3, z: 42.85, pause: 3.6, workPose: 'browse_shelf', faceYaw: 0 },
+            { x: 112.0, z: 40.6, pause: 1.4, workPose: 'work_station', faceYaw: Math.PI * 0.5 },
+            { x: 112.0, z: 37.6, pause: 3.0, workPose: 'converse', faceYaw: Math.PI * 0.5 },
+            { x: 115.0, z: 37.6, pause: 3.0, workPose: 'browse_shelf', faceYaw: Math.PI * 0.5 },
             { x: 112.0, z: 37.6, pause: 0.5 },
-            { x: 112.0, z: 41.2, pause: 0.5 },
           ],
-          prompt: 'Book Hair & Nails with Nadia (3F)',
-          msg: 'Ready for a glossy blowout and French manicure at Lumina Salon, or checking out the 3F Sneaker Wall?',
-          duty: 'I style hair blowouts, run the 3F nail bar, and coordinate athleisure looks next door.',
-          gossip: 'Every single limited-edition pink Riviera sneaker on 3F has been flying off the display wall!',
+          prompt: 'Book Hair, Wigs & Nails with Nadia (3F)',
+          msg: 'Step into Lumina Salon for a silk wig install, glossy blowout, and French manicure — or browse the 3F Sneaker Wall next door!',
+          duty: 'I style bespoke wigs along our backlit hair display wall, run the 3F nail bar, and coordinate athleisure looks.',
+          gossip: 'Every single custom lace-front wig on the 3F wall has been turning heads across town!',
           flirt: 'You already glow, Princess — let me add a touch of Riviera gloss!',
           clout: 2,
         },
@@ -3531,6 +3730,23 @@
           duty: 'I oversee all four gourmet kitchens and skyview dining tables in the 4F Food Court.',
           gossip: 'Movie-goers pack the food court right after the 4F Boutique Cinema credits roll!',
           flirt: 'Extra truffle fries and pistachio gelato on the house for Your Highness.',
+          clout: 1, male: true,
+        },
+        {
+          id: 'mall-waiter-henri', role: 'staff', name: 'Bistro Waiter Henri', roleLabel: '4F Le Jardin Skyview Bistro Server',
+          x: 105.9, z: 42.8, y: 11.54, mallFloor: 4, patrolR: 1.0, dressHex: '#1f2937', trimHex: '#f8fafc', hairStyle: 'slick-gala', outfitId: 'equestrian-tailored',
+          walkSpeed: 1.16,
+          waypoints: [
+            { x: 105.9, z: 42.8, pause: 3.6, workPose: 'serve', faceYaw: 0 },
+            { x: 103.5, z: 43.35, pause: 3.2, workPose: 'serve', faceYaw: -Math.PI * 0.5 },
+            { x: 108.4, z: 42.7, pause: 3.2, workPose: 'converse', faceYaw: -Math.PI * 0.5 },
+            { x: 101.8, z: 40.2, pause: 2.2, workPose: 'work_station', faceYaw: -Math.PI * 0.5 },
+          ],
+          prompt: 'Order Bistro Table Service from Henri (4F)',
+          msg: 'Welcome to Le Jardin Skyview Terrace! Candlelit white-tablecloth dining beneath the bistro lights.',
+          duty: 'I serve steak frites, chilled rosé, and crème brûlée along the 4F Skyview Bistro Balcony.',
+          gossip: 'Dates at Le Jardin under the string lights are the hottest dinner reservation in town!',
+          flirt: 'Your usual balcony table by the olive planters is always ready.',
           clout: 1, male: true,
         },
         {
@@ -4179,11 +4395,11 @@
           walkSpeed: 1.28,
           waypoints: [
             { x: 136.3, z: 28.0, pause: 4.8, workPose: 'eat', yOverride: 0.12, rigOffsetY: -0.45, faceYaw: Math.PI },
-            { x: 138.5, z: 20.5, pause: 1.0 },
-            { x: 120.5, z: 20.5, pause: 1.0 },
+            { x: 138.5, z: 21.85, pause: 1.0 },
+            { x: 120.5, z: 21.85, pause: 1.0 },
             { x: 109.5, z: 26.0, pause: 3.8, workPose: 'converse', faceYaw: -0.72 },
-            { x: 120.5, z: 20.5, pause: 0.8 },
-            { x: 138.5, z: 20.5, pause: 0.8 },
+            { x: 120.5, z: 21.85, pause: 0.8 },
+            { x: 138.5, z: 21.85, pause: 0.8 },
           ],
           prompt: 'Talk with Théo (Architecture Student)',
           msg: 'Have you seen the parabolic stone vaults in the Cathedral Library?! And THE ICON Bistro paninis keep our whole studio alive!',
@@ -4244,6 +4460,96 @@
           flirt: 'Play a duet with me on the Concert Grand later?',
           clout: 2,
         },
+        {
+          id: 'hs-student-matteo', role: 'friend', name: 'Mattéo (HS Varsity Captain)', roleLabel: 'High School Senior',
+          x: 79.0, z: 10.95, y: 0.12, patrolR: 1.1, dressHex: '#233b5c', trimHex: '#f1d592', hairStyle: 'male-curl-fringe',
+          outfitId: 'chore-jacket-widejeans', walkSpeed: 1.32, male: true,
+          waypoints: [
+            { x: 79.0, z: 10.95, pause: 5.2, workPose: 'sit_read', yOverride: 0.12, rigOffsetY: -0.45, faceYaw: Math.PI },
+            { x: 74.2, z: 16.9, pause: 2.2, faceYaw: 0 },
+          ],
+          prompt: 'Chat with Mattéo (High School)',
+          msg: 'Grabbing my backpack off the Route 12 school bus just in time for AP Physics — ready for afternoon varsity scrimmage!',
+          duty: 'Attending Académie Couronne High School classes, riding Bus Route 12, and leading varsity sports.',
+          gossip: 'Everyone says Celeste has the entire AP History exam memorized already!',
+          flirt: 'Walk down Riviera Boulevard with me after the 3 PM bell?',
+          clout: 2,
+        },
+        {
+          id: 'hs-student-clara', role: 'friend', name: 'Clara (Yearbook Editor)', roleLabel: 'High School Junior',
+          x: 82.0, z: 10.95, y: 0.12, patrolR: 1.1, dressHex: '#7c3452', trimHex: '#fae8d4', hairStyle: 'boho-half-tendrils',
+          outfitId: 'argyle-mini-bolero', walkSpeed: 1.26,
+          waypoints: [
+            { x: 82.0, z: 10.95, pause: 5.0, workPose: 'sit_read', yOverride: 0.12, rigOffsetY: -0.45, faceYaw: Math.PI },
+            { x: 85.0, z: 8.3, pause: 3.4, workPose: 'paint', faceYaw: Math.PI * 0.5 },
+          ],
+          prompt: 'Talk with Clara (High School)',
+          msg: 'Snapping candids outside Locker #7 and painting in the afternoon fine-arts block keeps Académie Couronne lively!',
+          duty: 'Attending High School honors classes, painting at the easel, and editing the school yearbook.',
+          gossip: 'Émilie’s landscape canvas almost won first ribbon before lunchtime!',
+          flirt: 'Let me get a quick portrait of you for the yearbook cover!',
+          clout: 2,
+        },
+        {
+          id: 'uni-student-camille', role: 'friend', isUniversityStudent: true, name: 'Camille D. (Poli-Sci Junior)', roleLabel: 'University Poli-Sci Scholar',
+          x: 108.39, z: -41.3, y: 0.68, patrolR: 1.3, dressHex: '#4b644a', trimHex: '#f5e7c9', hairStyle: 'sleek-tucked-bob',
+          outfitId: 'parisian-trench-chic', walkSpeed: 1.28,
+          waypoints: [
+            { x: 108.39, z: -41.3, pause: 5.5, workPose: 'sit_read', yOverride: 0.68, rigOffsetY: -0.45, faceYaw: -Math.PI * 0.5 },
+            { x: 103.5, z: 26.0, pause: 3.6, workPose: 'converse', faceYaw: 0 },
+          ],
+          prompt: 'Discuss Politics with Camille D.',
+          msg: 'Eight o’clock lectures in Amphithéâtre Royal followed by iced lattes under the cherry blossoms — peak campus routine!',
+          duty: 'Attending Amphithéâtre Royal lectures, debating policy, and studying at the Cathedral Library.',
+          gossip: 'Dean Beaumont asked three honors fellows to co-present in Classroom 201 tomorrow!',
+          flirt: 'Save me a spot beside you at THE ICON Bistro at 11:30?',
+          clout: 2,
+        },
+        {
+          id: 'uni-student-lucas', role: 'friend', isUniversityStudent: true, name: 'Lucas V. (Astrophysics Senior)', roleLabel: 'University Science Scholar',
+          x: 108.39, z: -38.5, y: 0.68, patrolR: 1.3, dressHex: '#2c588e', trimHex: '#e6effa', hairStyle: 'male-curl-fringe',
+          outfitId: 'equestrian-tailored', walkSpeed: 1.30, male: true,
+          waypoints: [
+            { x: 108.39, z: -38.5, pause: 5.5, workPose: 'sit_read', yOverride: 0.68, rigOffsetY: -0.45, faceYaw: -Math.PI * 0.5 },
+            { x: 102.5, z: 10.9, pause: 4.5, workPose: 'sit_read', yOverride: 7.12, rigOffsetY: -0.45, faceYaw: Math.PI },
+          ],
+          prompt: 'Chat with Lucas V. (Sciences)',
+          msg: 'From Prof. Morel’s morning lecture to Dr. Duval’s 3F Science Lab experiments after lunch — my backpack never leaves my shoulders on Campus Ave!',
+          duty: 'Attending morning lectures, 3F Science Lab experiments, and late Cathedral Library study sessions.',
+          gossip: 'Every seat on the 4F Student Union terrace fills up right at noon!',
+          flirt: 'Meet me on the 4F Sky Bistro balcony to watch the Riviera bay?',
+          clout: 2,
+        },
+        {
+          id: 'uni-student-sarah', role: 'friend', isUniversityStudent: true, name: 'Sarah (Fine Arts Sophomore)', roleLabel: 'University Fine Arts Student',
+          x: 106.55, z: 11.9, y: 3.62, patrolR: 1.2, dressHex: '#7c3452', trimHex: '#fff0dc', hairStyle: 'glossy-spiral-curls',
+          outfitId: 'cobalt-floral-sundress', walkSpeed: 1.24,
+          waypoints: [
+            { x: 106.55, z: 11.9, pause: 5.2, workPose: 'sit_read', yOverride: 3.62, rigOffsetY: -0.45, faceYaw: -Math.PI * 0.5 },
+            { x: 109.2, z: 29.0, pause: 3.6, workPose: 'converse', faceYaw: 0 },
+          ],
+          prompt: 'Chat with Sarah (Fine Arts)',
+          msg: 'Classroom 202 gets the loveliest sunlight upstairs before everyone rushes down to the Sakura fountain at lunchtime!',
+          duty: 'Attending 2F University seminars, sketching the Cherry Blossom Quad, and drinking bistro espresso.',
+          gossip: 'Inès promised an impromptu Concert Grand recital in the library at 4 PM!',
+          flirt: 'Your style belongs right inside a Riviera gallery exhibition!',
+          clout: 2,
+        },
+        {
+          id: 'uni-student-nina', role: 'friend', isUniversityStudent: true, name: 'Nina (Dorm Pre-Med Scholar)', roleLabel: '6C Honors Dorm Resident',
+          x: 106.55, z: 13.9, y: 3.62, patrolR: 1.2, dressHex: '#2d6a62', trimHex: '#f6ead4', hairStyle: 'twin-buns-curled',
+          outfitId: 'plaid-tiecrop-widejeans', walkSpeed: 1.26,
+          waypoints: [
+            { x: 106.55, z: 13.9, pause: 5.2, workPose: 'sit_read', yOverride: 3.62, rigOffsetY: -0.45, faceYaw: -Math.PI * 0.5 },
+            { x: 106.5, z: -23.0, pause: 3.8, workPose: 'read', faceYaw: 0 },
+          ],
+          prompt: 'Speak with Nina (6C Dorms & Pre-Med)',
+          msg: 'Living in 6C Honors Dorms means rolling out of bed at 6:45 AM with my backpack, walking across Campus Ave for morning class, and crashing in Dorm Room #2 after 9 PM!',
+          duty: 'Attending 2F Classroom 202, 3F Science Lab, and sleeping in 6C Honors Dorm Room #2.',
+          gossip: 'Seojun always brews fresh green tea in the dorm kitchen before our 8 AM classes!',
+          flirt: 'Study partners in the 1F Cathedral Library later?',
+          clout: 2,
+        },
         // CORE ROYAL FAMILY MEMBERS (Attending both Royal Palace & Crown University + Town!)
         existingRosterNames['henri'] ? null : {
           id: 'royal-king-henri', role: 'friend', isRoyalFamily: true, name: 'King Henri IV', roleLabel: 'Sovereign of Riviera',
@@ -4269,11 +4575,11 @@
           walkSpeed: 1.12,
           waypoints: [
             { x: 109.2, z: 29.0, pause: 4.4, workPose: 'converse', faceYaw: -0.72 },
-            { x: 120.5, z: 20.5, pause: 0.8 },
-            { x: 138.5, z: 20.5, pause: 0.8 },
+            { x: 120.5, z: 21.85, pause: 0.8 },
+            { x: 138.5, z: 21.85, pause: 0.8 },
             { x: 140.7, z: 26.2, pause: 4.5, workPose: 'eat', yOverride: 0.12, rigOffsetY: -0.45, faceYaw: 0 },
-            { x: 138.5, z: 20.5, pause: 0.8 },
-            { x: 120.5, z: 20.5, pause: 0.8 },
+            { x: 138.5, z: 21.85, pause: 0.8 },
+            { x: 120.5, z: 21.85, pause: 0.8 },
           ],
           prompt: 'Greet Queen Mother Célestine',
           msg: 'Darling! I came down to admire the Cherry Blossom Quad and sample Simone’s pastries at THE ICON Bistro — walk with me!',
@@ -4291,9 +4597,9 @@
             { x: 105.94, z: -33.0, pause: 0.6 },
             { x: 98.2, z: -33.0, pause: 0.8 },
             { x: 96.2, z: -38.5, pause: 0.8 },
-            { x: 94.0, z: -38.5, pause: 1.0 },
-            { x: 94.0, z: -19.2, pause: 2.8, faceYaw: Math.PI },
-            { x: 94.0, z: -38.5, pause: 0.8 },
+            { x: 95.2, z: -38.5, pause: 1.0 },
+            { x: 95.2, z: -19.2, pause: 2.8, faceYaw: Math.PI },
+            { x: 95.2, z: -38.5, pause: 0.8 },
             { x: 98.2, z: -33.0, pause: 0.8 },
             { x: 105.94, z: -33.0, pause: 0.6 },
           ],
@@ -4325,13 +4631,15 @@
         // ROAD & BOULEVARD PEDESTRIANS (Walking sidewalks, greeting & talking to each other!)
         {
           id: 'ped-boulevard-camille', role: 'citizen', name: 'Camille (Boulevard Walker)', roleLabel: 'Capital Pedestrian',
-          x: -22.0, z: 2.7, y: 0.0, patrolR: 2.0, dressHex: '#4f6d8a', trimHex: '#f6ebd9', hairStyle: 'riviera-bob',
+          x: 47.0, z: 2.7, y: 0.0, patrolR: 2.0, dressHex: '#4f6d8a', trimHex: '#f6ebd9', hairStyle: 'riviera-bob',
           walkSpeed: 1.28,
           waypoints: [
-            { x: -22.0, z: 2.7, pause: 2.0 },
-            { x: 18.0, z: 2.7, pause: 2.2 },
-            { x: 56.0, z: 2.7, pause: 2.4 },
-            { x: 18.0, z: 2.7, pause: 1.6 },
+            { x: 47.0, z: 2.7, pause: 2.0 },
+            { x: 64.5, z: 2.7, pause: 1.6 },
+            { x: 92.5, z: 2.7, pause: 2.2 },
+            { x: 117.5, z: 2.7, pause: 2.4 },
+            { x: 92.5, z: 2.7, pause: 1.6 },
+            { x: 64.5, z: 2.7, pause: 1.6 },
           ],
           prompt: 'Chat with Pedestrian Camille',
           msg: 'What a gorgeous walk along Royal Boulevard! So many friends out strolling and catching up on the sidewalks today.',
@@ -4342,13 +4650,15 @@
         },
         {
           id: 'ped-boulevard-marc', role: 'citizen', name: 'Marc (Campus Avenue Walker)', roleLabel: 'Campus Pedestrian',
-          x: 90.0, z: 16.6, y: 0.0, patrolR: 2.0, dressHex: '#5c4d3c', trimHex: '#e6d7c1', hairStyle: 'slick-gala',
+          x: 88.0, z: 16.55, y: 0.0, patrolR: 2.0, dressHex: '#5c4d3c', trimHex: '#e6d7c1', hairStyle: 'slick-gala',
           walkSpeed: 1.32,
           waypoints: [
-            { x: 90.0, z: 16.6, pause: 2.0 },
-            { x: 122.0, z: 16.6, pause: 2.2 },
-            { x: 122.0, z: 21.8, pause: 2.0 },
-            { x: 90.0, z: 21.8, pause: 2.0 },
+            { x: 88.0, z: 16.55, pause: 2.0 },
+            { x: 106.5, z: 16.55, pause: 0.4 },
+            { x: 133.6, z: 16.55, pause: 2.2 },
+            { x: 133.6, z: 21.85, pause: 2.0 },
+            { x: 106.5, z: 21.85, pause: 2.0 },
+            { x: 106.5, z: 16.55, pause: 0.4 },
           ],
           prompt: 'Chat with Pedestrian Marc',
           msg: 'Campus Avenue is always lively — students heading between THE ICON Bistro, High School, and the Sakura Quad!',
@@ -4359,13 +4669,15 @@
         },
         {
           id: 'ped-west-sophie', role: 'citizen', name: 'Sophie (Elmwood Stroller)', roleLabel: 'Suburban Pedestrian',
-          x: -67.0, z: 16.6, y: 0.0, patrolR: 2.0, dressHex: '#94546e', trimHex: '#f9eedf', hairStyle: 'regal-waves',
+          x: -70.0, z: 16.55, y: 0.0, patrolR: 2.0, dressHex: '#94546e', trimHex: '#f9eedf', hairStyle: 'regal-waves',
           walkSpeed: 1.24,
           waypoints: [
-            { x: -67.0, z: 16.6, pause: 2.2 },
-            { x: -116.0, z: 16.6, pause: 2.4 },
-            { x: -116.0, z: 21.8, pause: 2.0 },
-            { x: -67.0, z: 21.8, pause: 2.0 },
+            { x: -70.0, z: 16.55, pause: 2.2 },
+            { x: -83.0, z: 16.55, pause: 0.4 },
+            { x: -111.0, z: 16.55, pause: 2.4 },
+            { x: -111.0, z: 21.85, pause: 2.0 },
+            { x: -83.0, z: 21.85, pause: 2.0 },
+            { x: -83.0, z: 16.55, pause: 0.4 },
           ],
           prompt: 'Greet Sophie on Willow Creek Road',
           msg: 'Just out for an afternoon walk toward Wallflour Bakery — stop by if you smell fresh croissants!',
@@ -4393,13 +4705,20 @@
         },
         {
           id: 'ped-civic-elise', role: 'citizen', name: 'Élise (Civic Plaza Walker)', roleLabel: 'West District Pedestrian',
-          x: -156.0, z: 16.6, y: 0.0, patrolR: 2.0, dressHex: '#4b6e56', trimHex: '#f5ebd8', hairStyle: 'romantic-bun',
+          x: -160.0, z: 16.55, y: 0.0, patrolR: 2.0, dressHex: '#4b6e56', trimHex: '#f5ebd8', hairStyle: 'romantic-bun',
           walkSpeed: 1.25,
           waypoints: [
-            { x: -156.0, z: 16.6, pause: 2.2 },
-            { x: -198.0, z: 16.6, pause: 2.4 },
-            { x: -198.0, z: 21.8, pause: 2.0 },
-            { x: -156.0, z: 21.8, pause: 2.0 },
+            { x: -160.0, z: 16.55, pause: 2.2 },
+            { x: -179.5, z: 16.55, pause: 0.4 },
+            { x: -186.0, z: 13.0, pause: 0.4 },
+            { x: -192.5, z: 16.55, pause: 0.4 },
+            { x: -214.5, z: 16.55, pause: 2.4 },
+            { x: -214.5, z: 21.75, pause: 2.0 },
+            { x: -192.5, z: 21.75, pause: 0.4 },
+            { x: -186.0, z: 25.3, pause: 0.4 },
+            { x: -179.5, z: 21.75, pause: 0.4 },
+            { x: -160.0, z: 21.75, pause: 2.0 },
+            { x: -160.0, z: 16.55, pause: 0.4 },
           ],
           prompt: 'Chat with Élise near the Roundabouts',
           msg: 'Between Crown Bank, Lumina Salon, and the Public Library, this plaza always has friends catching up!',
@@ -4410,13 +4729,15 @@
         },
         {
           id: 'ped-east-damien', role: 'citizen', name: 'Damien (Montieri Walk)', roleLabel: 'East Boulevard Walker',
-          x: 122.0, z: 16.6, y: 0.0, patrolR: 2.0, dressHex: '#3f3d56', trimHex: '#e6c67c', hairStyle: 'marie-updo',
+          x: 133.6, z: 16.55, y: 0.0, patrolR: 2.0, dressHex: '#3f3d56', trimHex: '#e6c67c', hairStyle: 'marie-updo',
           walkSpeed: 1.28,
           waypoints: [
-            { x: 122.0, z: 16.6, pause: 2.2 },
-            { x: 173.5, z: 16.6, pause: 2.4 },
-            { x: 173.5, z: 21.8, pause: 2.2 },
-            { x: 122.0, z: 21.8, pause: 2.0 },
+            { x: 133.6, z: 16.55, pause: 2.2 },
+            { x: 156.5, z: 16.55, pause: 0.4 },
+            { x: 173.5, z: 16.55, pause: 2.4 },
+            { x: 173.5, z: 21.75, pause: 2.2 },
+            { x: 156.5, z: 21.75, pause: 0.4 },
+            { x: 133.6, z: 21.75, pause: 2.0 },
           ],
           prompt: 'Chat with Damien outside Montieri',
           msg: 'Walking past Grand Hôtel Montieri and heading toward Riviera Grand Cinema for the evening show!',
@@ -4551,39 +4872,122 @@
         },
         {
           id: 'patron-boutique-serena', role: 'citizen', name: 'Serena (Mall Fashionista)', roleLabel: 'Galerie Royale 1F Shopper',
-          x: 103.2, z: 39.8, y: 0.14, mallFloor: 1, patrolR: 1.2, dressHex: '#7d3b5c', trimHex: '#f4d482', hairStyle: 'regal-waves',
+          x: 104.2, z: 39.2, y: 0.14, mallFloor: 1, patrolR: 1.2, dressHex: '#7d3b5c', trimHex: '#f4d482', hairStyle: 'regal-waves',
+          carryProp: 'shoppingBag',
           walkSpeed: 1.12,
           waypoints: [
-            { x: 103.2, z: 39.8, pause: 3.4, faceYaw: Math.PI * 0.5 },
-            { x: 106.8, z: 40.5, pause: 2.8, workPose: 'converse', faceYaw: -Math.PI * 0.5 },
-            { x: 110.2, z: 40.5, pause: 0.6 },
-            { x: 112.4, z: 40.5, pause: 3.2, workPose: 'powder', faceYaw: Math.PI * 0.5 },
-            { x: 110.2, z: 40.5, pause: 0.6 },
-            { x: 106.8, z: 40.5, pause: 0.6 },
+            { x: 104.2, z: 39.2, pause: 3.4, workPose: 'browse_shelf', faceYaw: -Math.PI * 0.5 },
+            { x: 107.1, z: 39.6, pause: 3.2, workPose: 'selfie', faceYaw: 0.35 },
+            { x: 110.2, z: 41.7, pause: 0.5 },
+            { x: 112.4, z: 41.7, pause: 3.4, workPose: 'admire_mirror', faceYaw: Math.PI * 0.5 },
+            { x: 110.2, z: 41.7, pause: 0.5 },
+            { x: 106.8, z: 39.8, pause: 0.6 },
           ],
           prompt: 'Chat with Serena (1F Galerie Royale)',
-          msg: 'This 4-storey mall has everything — 1F designer gowns & jewelry, 2F gourmet market, 3F salon, and 4F boba & cinema!',
-          duty: 'Shopping handbags at Maison Royale and sampling rose oud perfume at Aura Cosmetics.',
-          gossip: 'Watch the panoramic glass elevator rise up to the 4F Skylight Food Court!',
-          flirt: 'Let us hit the 4F neon photo booth together after browsing 1F jewelry!',
+          msg: 'Look at our shopping haul! 1F has couture, Lumière gems & Sephora testers, 2F has Books & Coffee, 3F has Vinyl & Wigs, and 4F has the Bistro Terrace!',
+          duty: 'Shopping handbags at Maison Royale, taking atrium selfies, and sampling perfume testers at Aura.',
+          gossip: 'Check out the new umbrella coffee patio right outside the glass entrance doors!',
+          flirt: 'Come take a flip-phone selfie by the olive trees with us!',
           clout: 1, isCitizen: true,
         },
         {
-          id: 'mall-shopper-chloe', role: 'citizen', name: 'Chloé (Arcade & Cinema Fan)', roleLabel: '4F Mall Entertainment Guest',
+          id: 'mall-friend-tiffany', role: 'citizen', name: 'Tiffany (Y2K Trendsetter)', roleLabel: 'Galerie Royale Shopper',
+          x: 107.6, z: 38.4, y: 0.14, mallFloor: 1, patrolR: 1.1, dressHex: '#e27aa6', trimHex: '#f8e6f0', hairStyle: 'ponytail-ribbon',
+          carryProp: 'shoppingBag',
+          walkSpeed: 1.14,
+          waypoints: [
+            { x: 107.6, z: 38.4, pause: 4.0, workPose: 'selfie', faceYaw: -0.45 },
+            { x: 108.6, z: 37.58, pause: 4.5, workPose: 'sit', yOverride: 0.14, rigOffsetY: -0.45, faceYaw: 0 },
+            { x: 108.6, z: 43.2, pause: 0.5 },
+            { x: 108.6, z: 44.8, pause: 3.2, workPose: 'converse', yOverride: 0.08, faceYaw: 0.2 },
+            { x: 114.78, z: 44.95, pause: 4.6, workPose: 'drink_sip', holdProp: 'icedCoffee', yOverride: 0.08, rigOffsetY: -0.46, faceYaw: -Math.PI * 0.5 },
+            { x: 108.6, z: 44.8, pause: 0.5 },
+            { x: 108.6, z: 43.2, pause: 0.5 },
+          ],
+          prompt: 'Hang Out with Tiffany (1F & Coffee Patio)',
+          msg: 'Just picked up a pink bag from Maison Royale and grabbed iced matcha under the mall patio umbrellas!',
+          duty: 'Snapping Y2K selfies by the courtyard olive trees and lounging with iced lattes outdoors.',
+          gossip: 'Every boutique now has a checkered marble floor or striped portal inside Galerie Royale!',
+          flirt: 'Let us pose together outside the butterfly glass entrance!',
+          clout: 2, isCitizen: true,
+        },
+        {
+          id: 'mall-friend-yasmin', role: 'citizen', name: 'Yasmin (Beauty & Coffee Bestie)', roleLabel: 'Galerie Royale Shopper',
+          x: 114.8, z: 41.7, y: 0.14, mallFloor: 1, patrolR: 1.0, dressHex: '#7e3f98', trimHex: '#e9d5ff', hairStyle: 'afro-puffs',
+          carryProp: 'icedCoffee',
+          walkSpeed: 1.12,
+          waypoints: [
+            { x: 114.8, z: 41.7, pause: 3.6, workPose: 'browse_shelf', faceYaw: Math.PI * 0.5 },
+            { x: 111.0, z: 41.7, pause: 0.5 },
+            { x: 107.9, z: 38.8, pause: 3.6, workPose: 'converse', faceYaw: -0.6 },
+            { x: 104.2, z: 39.2, pause: 0.5 },
+            { x: 103.05, z: 40.05, pause: 4.8, workPose: 'sofa', yOverride: 0.14, rigOffsetY: -0.46, faceYaw: 0 },
+            { x: 105.0, z: 39.5, pause: 0.5 },
+          ],
+          prompt: 'Chat with Yasmin (Sephora & Ottoman Lounge)',
+          msg: 'Aura Sephora smells heavenly! And sitting on the tufted pink velvet ottoman under the chandelier feels straight out of 2005.',
+          duty: 'Testing botanical perfume flacons in Sephora and catching up with friends in Maison Royale.',
+          gossip: 'They added an iced caramel latte stand right upstairs at 2F Books & Coffee too!',
+          flirt: 'You have total main-character energy in this mall!',
+          clout: 2, isCitizen: true,
+        },
+        {
+          id: 'mall-patron-maya', role: 'citizen', name: 'Maya (Coffeehouse & Book Lover)', roleLabel: '2F Mall Reader & Café Guest',
+          x: 113.0, z: 37.8, y: 3.94, mallFloor: 2, patrolR: 1.0, dressHex: '#2f6b55', trimHex: '#fde68a', hairStyle: 'bob-sleek',
+          carryProp: 'icedCoffee',
+          walkSpeed: 1.1,
+          waypoints: [
+            { x: 113.0, z: 37.8, pause: 4.0, workPose: 'browse_shelf', faceYaw: Math.PI * 0.5 },
+            { x: 113.5, z: 41.5, pause: 2.8, workPose: 'converse', faceYaw: 0 },
+            { x: 111.75, z: 41.0, pause: 5.0, workPose: 'drink_sip', yOverride: 3.94, rigOffsetY: -0.45, faceYaw: Math.PI * 0.5 },
+            { x: 111.6, z: 39.4, pause: 0.5 },
+          ],
+          prompt: 'Chat with Maya (2F Books & Coffee)',
+          msg: 'I love flipping through hardcovers on the round oak table before grabbing an iced coffee at Couronne Roasters!',
+          duty: 'Reading art monographs at Books & Coffee and enjoying quiet espresso breaks on 2F.',
+          gossip: 'Have you seen the 3F Vinyl & Records spinning turntable yet?',
+          flirt: 'Join me at the 2F bistro table anytime!',
+          clout: 1, isCitizen: true,
+        },
+        {
+          id: 'mall-patron-zoe', role: 'citizen', name: 'Zoë (Vinyl & Wig Enthusiast)', roleLabel: '3F Music & Salon Regular',
+          x: 103.4, z: 41.6, y: 7.74, mallFloor: 3, patrolR: 1.1, dressHex: '#b83254', trimHex: '#fde047', hairStyle: 'curly-crown',
+          carryProp: 'shoppingBag',
+          walkSpeed: 1.14,
+          waypoints: [
+            { x: 103.4, z: 41.6, pause: 4.2, workPose: 'browse_shelf', faceYaw: 0 },
+            { x: 103.5, z: 39.2, pause: 3.2, workPose: 'dance', faceYaw: Math.PI },
+            { x: 100.8, z: 40.4, pause: 0.5 },
+            { x: 100.8, z: 36.8, pause: 0.5 },
+            { x: 111.8, z: 36.8, pause: 0.5 },
+            { x: 114.8, z: 36.8, pause: 3.2, workPose: 'browse_shelf', faceYaw: Math.PI * 0.5 },
+            { x: 111.8, z: 36.8, pause: 0.5 },
+            { x: 100.8, z: 36.8, pause: 0.5 },
+          ],
+          prompt: 'Chat with Zoë (3F Vinyl & Sneaker Wall)',
+          msg: 'Crate-digging LPs on the Hi-Fi turntable and picking a new lace-front wig across the hall at Lumina Salon is my favorite afternoon!',
+          duty: 'Searching rare vinyl pressings and scouting limited-edition sneakers on 3F.',
+          gossip: 'The 4F Skyview Bistro just put up warm outdoor-style café string lights!',
+          flirt: 'Come pick a record for the turntable with me!',
+          clout: 1, isCitizen: true,
+        },
+        {
+          id: 'mall-shopper-chloe', role: 'citizen', name: 'Chloé (Arcade & Bistro Regular)', roleLabel: '4F Mall Entertainment Guest',
           x: 112.75, z: 35.6, y: 11.54, mallFloor: 4, patrolR: 1.1, dressHex: '#5e2366', trimHex: '#7ce7ff', hairStyle: 'french-braid',
           walkSpeed: 1.16,
           waypoints: [
             { x: 112.75, z: 35.6, pause: 4.0, workPose: 'work_station', faceYaw: Math.PI },
-            { x: 114.2, z: 37.6, pause: 3.0, workPose: 'stargaze', faceYaw: Math.PI * 0.5 },
+            { x: 114.2, z: 37.6, pause: 3.0, workPose: 'selfie', faceYaw: Math.PI * 0.5 },
             { x: 112.0, z: 37.6, pause: 0.5 },
             { x: 112.3, z: 42.6, pause: 0.4 },
             { x: 113.5, z: 42.6, pause: 4.5, workPose: 'sofa', yOverride: 11.54, rigOffsetY: -0.50, faceYaw: Math.PI * 0.5 },
             { x: 112.3, z: 42.6, pause: 0.4 },
+            { x: 106.88, z: 42.6, pause: 4.8, workPose: 'eat', yOverride: 11.54, rigOffsetY: -0.45, faceYaw: Math.PI * 0.5 },
             { x: 112.0, z: 37.6, pause: 0.5 },
           ],
-          prompt: 'Hang Out with Chloé (4F Arcade & Cinema)',
-          msg: 'I just beat the high score at Starlight Arcade and grabbed caramel butter popcorn outside the Boutique Cinema!',
-          duty: 'Playing retro arcade cabinets, snapping neon photo strips, and catching matinees on 4F.',
+          prompt: 'Hang Out with Chloé (4F Arcade, Cinema & Bistro)',
+          msg: 'I just beat the high score at Starlight Arcade, snapped neon photo strips, and grabbed dinner under the Le Jardin Bistro string lights!',
+          duty: 'Playing retro arcade cabinets, catching matinees on 4F, and dining at Le Jardin Skyview Bistro.',
           gossip: 'The 4F Food Court brown sugar boba pairs dangerously well with cinema popcorn!',
           flirt: 'Player Two slot is open anytime, Your Highness!',
           clout: 1, isCitizen: true,
@@ -4633,7 +5037,689 @@
           flirt: 'Join me up on the 3F Sky Bar terrace later for sunset!',
           clout: 2, isCitizen: true,
         },
+        // TARGET SUPERSTORE & WALMART SUPERCENTER STAFF + SHOPPERS (Two Separate West Retail Stores)
+        {
+          id: 'target-clerk-chloe', role: 'staff', name: 'Target Associate Chloe', roleLabel: 'Target Cashier & Guest Services',
+          x: -274.5, z: 17.3, y: 0.14, patrolR: 1.0, dressHex: '#cc0000', trimHex: '#ffffff', hairStyle: 'riviera-bob',
+          walkSpeed: 1.16,
+          waypoints: [
+            { x: -274.5, z: 17.3, pause: 4.4, workPose: 'work_station', faceYaw: 0 },
+            { x: -277.6, z: 17.3, pause: 3.4, workPose: 'serve', faceYaw: 0 },
+            { x: -280.6, z: 17.6, pause: 0.4 },
+            { x: -284.5, z: 19.4, pause: 0.4 },
+            { x: -287.2, z: 19.4, pause: 3.6, workPose: 'work_station', faceYaw: 0 },
+            { x: -284.5, z: 19.4, pause: 0.4 },
+            { x: -280.6, z: 17.6, pause: 0.4 },
+          ],
+          prompt: 'Shop with Associate Chloe (Target)',
+          msg: 'Welcome to Target! Drive-Up pickup, Bullseye Dollar Spot, Ulta Beauty, and Starbucks Café are all open right inside!',
+          duty: 'Ringing up Target RedCard checkouts and handing out Drive-Up orders at Guest Services.',
+          gossip: 'Everyone’s obsessed with the new pastel mugs in Bullseye’s Playground today!',
+          flirt: 'Red shirts and bright smiles — let me know if I can ring up your basket!',
+          clout: 1,
+        },
+        {
+          id: 'target-barista-mateo', role: 'staff', name: 'Barista Mateo (Target Starbucks)', roleLabel: 'Target Café Barista',
+          x: -287.8, z: 15.8, y: 0.14, patrolR: 0.8, dressHex: '#1e5b3f', trimHex: '#fff6ea', hairStyle: 'wavy-curtain-shag',
+          walkSpeed: 1.08,
+          waypoints: [
+            { x: -287.8, z: 15.8, pause: 4.8, workPose: 'work_station', faceYaw: -Math.PI * 0.5 },
+            { x: -287.8, z: 14.3, pause: 3.6, workPose: 'serve', faceYaw: Math.PI * 0.5 },
+            { x: -287.8, z: 17.2, pause: 3.4, workPose: 'serve', faceYaw: Math.PI * 0.5 },
+          ],
+          prompt: 'Order Espresso with Barista Mateo (Target Café)',
+          msg: 'Grab an Iced Pink Berry Refresher or caramel macchiato here at Target Café before browsing the aisles!',
+          duty: 'Pulling espresso shots and blending iced refreshers at the Target Starbucks bar.',
+          gossip: 'Shoppers keep stopping by the Beauty bar right across the store with iced cups in hand!',
+          flirt: 'Got your usual iced pink refresher ready behind the counter!',
+          clout: 1, male: true,
+        },
+        {
+          id: 'target-shopper-hannah', role: 'citizen', name: 'Hannah (Target Run Regular)', roleLabel: 'Target Circle Shopper',
+          x: -263.4, z: 15.2, y: 0.14, patrolR: 1.2, dressHex: '#d66886', trimHex: '#fff5ee', hairStyle: 'ponytail-ribbon',
+          carryProp: 'shoppingBag',
+          walkSpeed: 1.20,
+          waypoints: [
+            { x: -263.4, z: 15.2, pause: 3.8, workPose: 'browse_shelf', faceYaw: Math.PI * 0.5 },
+            { x: -263.4, z: 8.2, pause: 3.6, workPose: 'browse_shelf', faceYaw: -Math.PI * 0.5 },
+            { x: -267.4, z: 8.2, pause: 0.4 },
+            { x: -274.5, z: 7.0, pause: 3.4, workPose: 'browse_shelf', faceYaw: Math.PI },
+            { x: -274.5, z: 16.5, pause: 0.4 },
+            { x: -274.5, z: 19.7, pause: 3.2, workPose: 'work_station', faceYaw: Math.PI },
+            { x: -270.5, z: 21.8, pause: 0.4 },
+            { x: -270.5, z: 25.6, pause: 2.2, yOverride: 0.08, faceYaw: 0 },
+            { x: -262.0, z: 26.0, pause: 3.2, yOverride: 0.08, workPose: 'converse', faceYaw: -Math.PI * 0.5 },
+            { x: -270.5, z: 25.6, pause: 0.4, yOverride: 0.08 },
+            { x: -270.5, z: 21.8, pause: 0.4 },
+            { x: -269.6, z: 16.6, pause: 0.4 },
+          ],
+          prompt: 'Chat with Hannah (Target Shopper)',
+          msg: 'Just did a classic Target run — iced coffee, Dollar Spot seasonal mugs, Ulta lip gloss testers, and electronics!',
+          duty: 'Browsing Ulta Beauty at Target, checking out self-checkout, and strolling Drive-Up.',
+          gossip: 'Love having standalone Target on the south block and Walmart Supercenter right across the avenue!',
+          flirt: 'You never leave Target with just the one thing you came in for!',
+          clout: 1, isCitizen: true,
+        },
+        {
+          id: 'walmart-greeter-sam', role: 'staff', name: 'Associate Sam (Walmart)', roleLabel: 'Walmart Greeter & Scan & Go Host',
+          x: -274.5, z: -23.6, y: 0.14, patrolR: 1.0, dressHex: '#0071ce', trimHex: '#ffc220', hairStyle: 'slick-gala',
+          walkSpeed: 1.15,
+          waypoints: [
+            { x: -274.5, z: -23.6, pause: 4.0, workPose: 'work_station', faceYaw: 0 },
+            { x: -283.5, z: -23.4, pause: 3.4, workPose: 'converse', faceYaw: 0 },
+            { x: -289.2, z: -24.1, pause: 3.4, workPose: 'work_station', faceYaw: Math.PI },
+            { x: -283.5, z: -23.4, pause: 0.4 },
+            { x: -265.5, z: -23.4, pause: 3.4, workPose: 'converse', faceYaw: 0 },
+          ],
+          prompt: 'Greet Associate Sam (Walmart)',
+          msg: 'Welcome to Walmart Supercenter! Grocery entrance is on the west side, Pharmacy & Home are on the east side, and Rollback deals fill the center alley!',
+          duty: 'Greeting shoppers at both Walmart entrances and helping guests at Scan & Go.',
+          gossip: 'Fresh rotisserie bread just hit the Produce & Bakery tables and Curbside Pickup bays are humming!',
+          flirt: 'Everyday low prices and a warm Riviera welcome at the door!',
+          clout: 1, male: true,
+        },
+        {
+          id: 'walmart-assoc-priya', role: 'staff', name: 'Priya (Walmart Pharmacy & Rollback)', roleLabel: 'Walmart Department Specialist',
+          x: -261.4, z: -26.8, y: 0.14, patrolR: 1.0, dressHex: '#0056a3', trimHex: '#ffd147', hairStyle: 'french-braid',
+          walkSpeed: 1.18,
+          waypoints: [
+            { x: -261.4, z: -26.8, pause: 4.4, workPose: 'work_station', faceYaw: Math.PI * 0.5 },
+            { x: -266.8, z: -28.0, pause: 0.4 },
+            { x: -266.8, z: -33.2, pause: 3.4, workPose: 'browse_shelf', faceYaw: -Math.PI * 0.5 },
+            { x: -274.5, z: -39.2, pause: 3.6, workPose: 'work_station', faceYaw: Math.PI },
+            { x: -274.5, z: -28.5, pause: 3.2, workPose: 'serve', faceYaw: 0 },
+            { x: -266.8, z: -28.0, pause: 0.4 },
+          ],
+          prompt: 'Talk with Priya (Walmart Pharmacy & Deals)',
+          msg: 'Need wellness essentials from the Pharmacy or Rollback deals in Electronics and Action Alley? Everything is freshly stocked!',
+          duty: 'Managing Walmart Pharmacy scripts and restocking Yellow Rollback display aisles.',
+          gossip: 'Wait until you check out the 4K gaming TVs along the north wall!',
+          flirt: 'You always find the best Rollback treasures in the whole Supercenter!',
+          clout: 1,
+        },
+        {
+          id: 'walmart-shopper-darius', role: 'citizen', name: 'Darius (Walmart Curbside & Grocery)', roleLabel: 'Walmart Supercenter Shopper',
+          x: -283.8, z: -31.8, y: 0.14, patrolR: 1.2, dressHex: '#2f5d80', trimHex: '#f6ebd5', hairStyle: 'male-curl-fringe',
+          carryProp: 'shoppingBag', male: true,
+          walkSpeed: 1.22,
+          waypoints: [
+            { x: -283.8, z: -31.8, pause: 3.8, workPose: 'browse_shelf', faceYaw: -Math.PI * 0.5 },
+            { x: -283.5, z: -37.2, pause: 3.6, workPose: 'browse_shelf', faceYaw: -Math.PI * 0.5 },
+            { x: -274.5, z: -37.2, pause: 0.4 },
+            { x: -274.5, z: -26.8, pause: 3.4, workPose: 'work_station', faceYaw: 0 },
+            { x: -265.5, z: -23.6, pause: 0.4 },
+            { x: -265.5, z: -20.2, pause: 2.2, yOverride: 0.08, faceYaw: 0 },
+            { x: -262.0, z: -19.6, pause: 3.2, yOverride: 0.08, workPose: 'converse', faceYaw: Math.PI },
+            { x: -283.5, z: -20.2, pause: 0.4, yOverride: 0.08 },
+            { x: -283.5, z: -23.6, pause: 0.4 },
+          ],
+          prompt: 'Chat with Darius (Walmart Shopper)',
+          msg: 'Grabbing fresh produce, frozen groceries, and checking out with Scan & Go — Walmart Curbside Pickup right outside makes weekly runs effortless!',
+          duty: 'Shopping Walmart Bakery & Grocery aisles and picking up curbside orders.',
+          gossip: 'That silver pickup truck in Curbside Pickup looks ready to load up half the Supercenter!',
+          flirt: 'See you over by the Produce bins or Target across the boulevard!',
+          clout: 1, isCitizen: true,
+        },
       ].filter(Boolean).forEach(function (npc, idx) {
+        function buildScheduleConfig(n) {
+          const priIds = ['hh1-kid-leo', 'hh2-kid-chloemarie', 'hh3-kid-lucasjr', 'patron-primary-mila', 'kid-noah', 'hhf-kid-tom'];
+          const hsIds = ['classmate-celeste', 'patron-school-emilie', 'hs-student-matteo', 'hs-student-clara'];
+          const uniIds = [
+            'uni-student-amelie', 'uni-student-theo', 'uni-student-zoe', 'uni-student-raphael',
+            'uni-student-ines', 'uni-dorm-student', 'royal-prince-sebastian', 'royal-princess-aurelia',
+            'b5-med-student-1', 'b5-med-student-2', 'uni-student-camille', 'uni-student-lucas',
+            'uni-student-sarah', 'uni-student-nina',
+          ];
+          const priSlot = priIds.indexOf(n.id);
+          if (priSlot !== -1) {
+            const bpColors = ['#2c588e', '#9c4c86', '#3d6f56', '#c96f8b', '#c45b3b', '#6c8544'];
+            const kidHomes = [
+              { x: -69.5, z: 8.6, stopX: -71.8, stopZ: 16.55, pre: [{ x: -69.5, z: 16.55 }], sleep: { x: -87.455, z: 13.5, pause: 6.0, workPose: 'sleep', yOverride: 0.70, rigOffsetY: 0.09, faceYaw: Math.PI * 0.5, lockSpotId: 'mid_house_1_bed_3' } },
+              { x: -69.5, z: 27.2, stopX: -71.8, stopZ: 16.55, pre: [{ x: -69.5, z: 21.85 }, { x: -71.8, z: 21.85 }], sleep: { x: -87.455, z: 32.2, pause: 6.0, workPose: 'sleep', yOverride: 0.70, rigOffsetY: 0.09, faceYaw: Math.PI * 0.5, lockSpotId: 'mid_house_2_bed_3' } },
+              { x: -97.5, z: 8.6, stopX: -114.0, stopZ: 16.55, pre: [{ x: -97.5, z: 16.55 }], sleep: { x: -115.455, z: 13.5, pause: 6.0, workPose: 'sleep', yOverride: 0.70, rigOffsetY: 0.09, faceYaw: Math.PI * 0.5, lockSpotId: 'mid_house_3_bed_3' } },
+              { x: -75.0, z: 16.55, stopX: -71.8, stopZ: 16.55, pre: [], sleep: null },
+              { x: -118.0, z: 16.55, stopX: -114.0, stopZ: 16.55, pre: [], sleep: null },
+              { x: -141.5, z: -28.0, stopX: -114.0, stopZ: 16.55, pre: [{ x: -150.6, z: -28.0 }, { x: -150.6, z: 16.55 }, { x: -123.5, z: 16.55 }], sleep: null },
+            ];
+            const hInf = kidHomes[priSlot];
+            const priDesks = [
+              { x: -235.25, z: 29.8, pause: 6.4, workPose: 'sit_read', yOverride: 0.20, rigOffsetY: -0.45, faceYaw: -Math.PI * 0.5 },
+              { x: -235.25, z: 33.4, pause: 6.4, workPose: 'sit_read', yOverride: 0.20, rigOffsetY: -0.45, faceYaw: -Math.PI * 0.5 },
+              { x: -231.85, z: 29.8, pause: 6.4, workPose: 'sit_read', yOverride: 0.20, rigOffsetY: -0.45, faceYaw: -Math.PI * 0.5 },
+              { x: -231.85, z: 33.4, pause: 6.4, workPose: 'sit_read', yOverride: 0.20, rigOffsetY: -0.45, faceYaw: -Math.PI * 0.5 },
+              { x: -236.5, z: 35.1, pause: 6.0, workPose: 'sit_read', yOverride: 0.12, rigOffsetY: -0.45, faceYaw: Math.PI },
+              { x: -235.0, z: 35.6, pause: 6.0, workPose: 'sit_read', yOverride: 0.12, rigOffsetY: -0.45, faceYaw: Math.PI },
+            ];
+            const recessSpots = [
+              { x: -231.0, z: 9.5, pause: 3.4, workPose: 'play_kid', faceYaw: Math.PI * 0.5 },
+              { x: -229.0, z: 12.0, pause: 3.6, workPose: 'play_kid', faceYaw: 0 },
+              { x: -235.5, z: 11.5, pause: 3.4, workPose: 'play_kid', faceYaw: -Math.PI * 0.5 },
+              { x: -234.0, z: 7.2, pause: 3.2, workPose: 'play_kid', faceYaw: Math.PI },
+              { x: -230.0, z: 7.2, pause: 3.2, workPose: 'play_kid', faceYaw: 0 },
+              { x: -228.5, z: 9.5, pause: 3.5, workPose: 'play_kid', faceYaw: -Math.PI * 0.5 },
+            ];
+            const deskSpot = priDesks[priSlot];
+            const pmSpot = priDesks[(priSlot + 3) % priDesks.length];
+            const recSpot = recessSpots[priSlot];
+            const recAlt = recessSpots[(priSlot + 2) % recessSpots.length];
+            const homeEveningWps = (Array.isArray(n.waypoints) && n.waypoints.length >= 2)
+              ? n.waypoints
+              : [recSpot, recAlt];
+            const preWps = hInf.pre.map(function (pt) { return { x: pt.x, z: pt.z, pause: 0.2 }; });
+            const postWps = hInf.pre.slice().reverse().map(function (pt) { return { x: pt.x, z: pt.z, pause: 0.2 }; });
+            return {
+              group: 'primary_kid',
+              backpackHex: bpColors[priSlot],
+              baseSleepWp: hInf.sleep,
+              routes: {
+                commute_am: {
+                  backpack: true,
+                  y: 0.0,
+                  waypoints: [
+                    { x: hInf.x, z: hInf.z, pause: 1.0 },
+                  ].concat(preWps, [
+                    { x: hInf.stopX, z: hInf.stopZ, pause: 4.5, workPose: 'idle', faceYaw: 0 },
+                    { x: -160.0, z: 16.55, pause: 0.2 },
+                    { x: -179.5, z: 16.55, pause: 0.2 },
+                    { x: -186.0, z: 13.0, pause: 0.2 },
+                    { x: -192.5, z: 16.55, pause: 0.2 },
+                    { x: -215.2, z: 16.55, pause: 0.2 },
+                    { x: -215.2, z: 32.0, pause: 0.3 },
+                    { x: -220.6, z: 32.0, pause: 2.5, faceYaw: -Math.PI * 0.5 },
+                    { x: -225.0, z: 32.0, pause: 1.5, faceYaw: -Math.PI * 0.5 },
+                  ]),
+                },
+                class_am: {
+                  backpack: false,
+                  y: 0.12,
+                  waypoints: [
+                    deskSpot,
+                    { x: deskSpot.x, z: deskSpot.z, pause: 5.5, workPose: 'read', yOverride: deskSpot.yOverride, rigOffsetY: deskSpot.rigOffsetY, faceYaw: deskSpot.faceYaw },
+                  ],
+                },
+                recess_lunch: {
+                  backpack: false,
+                  y: 0.08,
+                  waypoints: [
+                    recSpot,
+                    recAlt,
+                  ],
+                },
+                class_pm: {
+                  backpack: false,
+                  y: 0.12,
+                  waypoints: [
+                    pmSpot,
+                    { x: -236.2, z: 35.4, pause: 4.4, workPose: 'sit_read', yOverride: 0.12, rigOffsetY: -0.45, faceYaw: Math.PI },
+                  ],
+                },
+                dismissal: {
+                  backpack: true,
+                  y: 0.0,
+                  waypoints: [
+                    { x: -225.0, z: 32.0, pause: 1.2, faceYaw: Math.PI * 0.5 },
+                    { x: -220.6, z: 32.0, pause: 3.0, workPose: 'idle', faceYaw: Math.PI * 0.5 },
+                    { x: -215.2, z: 32.0, pause: 0.2 },
+                    { x: -215.2, z: 16.55, pause: 0.2 },
+                    { x: -192.5, z: 16.55, pause: 0.2 },
+                    { x: -186.0, z: 13.0, pause: 0.2 },
+                    { x: -179.5, z: 16.55, pause: 0.2 },
+                    { x: -160.0, z: 16.55, pause: 0.2 },
+                    { x: hInf.stopX, z: hInf.stopZ, pause: 2.5, faceYaw: Math.PI },
+                  ].concat(postWps, [
+                    { x: hInf.x, z: hInf.z, pause: 2.6, workPose: 'play_kid' },
+                  ]),
+                },
+                evening: {
+                  backpack: false,
+                  y: n.y,
+                  waypoints: homeEveningWps,
+                  sleepWp: hInf.sleep,
+                },
+                night: {
+                  backpack: false,
+                  y: n.y,
+                  waypoints: hInf.sleep ? [hInf.sleep, homeEveningWps[0]] : homeEveningWps,
+                  sleepWp: hInf.sleep,
+                },
+                weekend: {
+                  backpack: false,
+                  y: n.y,
+                  waypoints: homeEveningWps,
+                  sleepWp: hInf.sleep,
+                },
+              },
+            };
+          }
+
+          if (n.id === 'teacher-beatrice') {
+            return {
+              group: 'primary_teacher',
+              backpackHex: '#5c4b8a',
+              routes: {
+                commute_am: {
+                  backpack: false,
+                  y: 0.12,
+                  waypoints: [
+                    { x: -220.8, z: 35.4, pause: 3.0, faceYaw: -Math.PI * 0.5 },
+                    { x: -225.0, z: 32.0, pause: 0.8 },
+                    { x: -238.2, z: 30.8, pause: 4.5, workPose: 'converse', faceYaw: Math.PI * 0.5 },
+                  ],
+                },
+                class_am: {
+                  backpack: false,
+                  y: 0.12,
+                  waypoints: [
+                    { x: -238.2, z: 30.8, pause: 5.5, workPose: 'converse', faceYaw: Math.PI * 0.5 },
+                    { x: -233.6, z: 31.6, pause: 3.6, workPose: 'read', faceYaw: -Math.PI * 0.5 },
+                  ],
+                },
+                recess_lunch: {
+                  backpack: false,
+                  y: 0.08,
+                  waypoints: [
+                    { x: -226.4, z: 11.2, pause: 5.0, workPose: 'toddler_watch', faceYaw: -Math.PI * 0.5 },
+                    { x: -226.4, z: 8.6, pause: 4.2, workPose: 'converse', faceYaw: -Math.PI * 0.5 },
+                  ],
+                },
+                class_pm: {
+                  backpack: false,
+                  y: 0.12,
+                  waypoints: [
+                    { x: -236.4, z: 33.6, pause: 5.0, workPose: 'read', faceYaw: 0 },
+                    { x: -238.2, z: 30.8, pause: 4.5, workPose: 'converse', faceYaw: Math.PI * 0.5 },
+                  ],
+                },
+                dismissal: {
+                  backpack: false,
+                  y: 0.0,
+                  waypoints: [
+                    { x: -225.0, z: 32.0, pause: 2.8, workPose: 'toddler_watch', faceYaw: Math.PI * 0.5 },
+                    { x: -221.2, z: 34.8, pause: 5.2, faceYaw: Math.PI * 0.5 },
+                  ],
+                },
+                evening: { backpack: false, y: 0.12, waypoints: n.waypoints },
+                night: { backpack: false, y: 0.12, waypoints: n.waypoints },
+                weekend: { backpack: false, y: 0.12, waypoints: n.waypoints },
+              },
+            };
+          }
+
+          const hsSlot = hsIds.indexOf(n.id);
+          if (hsSlot !== -1) {
+            const hsBp = ['#8c3b55', '#314f75', '#233b5c', '#6b3e73'][hsSlot];
+            const hsDesks = [
+              { x: 79.0, z: 8.55, pause: 6.2, workPose: 'sit_read', yOverride: 0.12, rigOffsetY: -0.45, faceYaw: Math.PI },
+              { x: 82.0, z: 8.55, pause: 6.2, workPose: 'sit_read', yOverride: 0.12, rigOffsetY: -0.45, faceYaw: Math.PI },
+              { x: 79.0, z: 10.95, pause: 6.2, workPose: 'sit_read', yOverride: 0.12, rigOffsetY: -0.45, faceYaw: Math.PI },
+              { x: 82.0, z: 10.95, pause: 6.2, workPose: 'sit_read', yOverride: 0.12, rigOffsetY: -0.45, faceYaw: Math.PI },
+            ];
+            const hsLunchRoutes = [
+              [{ x: 144.18, z: 27.1, pause: 5.0, workPose: 'eat', yOverride: 0.12, rigOffsetY: -0.45, faceYaw: Math.PI * 0.5 }, { x: 138.5, z: 24.5, pause: 3.4, workPose: 'converse', faceYaw: Math.PI }],
+              [{ x: 146.02, z: 27.1, pause: 5.0, workPose: 'eat', yOverride: 0.12, rigOffsetY: -0.45, faceYaw: -Math.PI * 0.5 }, { x: 138.5, z: 24.5, pause: 3.4, workPose: 'converse', faceYaw: Math.PI }],
+              [{ x: 73.8, z: 6.2, pause: 3.6, workPose: 'converse', faceYaw: Math.PI }, { x: 79.6, z: 13.4, pause: 0.4 }, { x: 79.6, z: 16.0, pause: 4.0, workPose: 'converse', faceYaw: 0 }, { x: 79.6, z: 13.4, pause: 0.4 }],
+              [{ x: 79.6, z: 16.0, pause: 4.0, workPose: 'converse', faceYaw: 0 }, { x: 74.2, z: 16.55, pause: 3.6, workPose: 'converse', faceYaw: Math.PI * 0.5 }],
+            ];
+            const startWalk = [
+              { x: 47.0, z: 16.55 },
+              { x: 58.0, z: 16.55 },
+              { x: 64.0, z: 16.55 },
+              { x: 70.0, z: 16.55 },
+            ][hsSlot];
+            const dS = hsDesks[hsSlot];
+            const pmS = hsSlot === 1 || hsSlot === 3
+              ? { x: 85.0, z: 8.3, pause: 5.2, workPose: 'paint', faceYaw: Math.PI * 0.5 }
+              : hsDesks[(hsSlot + 1) % hsDesks.length];
+            return {
+              group: 'hs_student',
+              backpackHex: hsBp,
+              routes: {
+                commute_am: {
+                  backpack: true,
+                  y: 0.0,
+                  waypoints: [
+                    { x: startWalk.x, z: startWalk.z, pause: 0.8 },
+                    { x: 74.2, z: 16.55, pause: 4.5, faceYaw: 0 },
+                    { x: 79.6, z: 16.55, pause: 0.3 },
+                    { x: 79.6, z: 15.1, pause: 1.5, faceYaw: Math.PI },
+                  ],
+                },
+                class_am: {
+                  backpack: false,
+                  y: 0.12,
+                  waypoints: [
+                    dS,
+                    { x: dS.x, z: dS.z, pause: 5.4, workPose: 'read', yOverride: dS.yOverride, rigOffsetY: dS.rigOffsetY, faceYaw: dS.faceYaw },
+                  ],
+                },
+                recess_lunch: {
+                  backpack: false,
+                  y: 0.12,
+                  waypoints: hsLunchRoutes[hsSlot],
+                },
+                class_pm: {
+                  backpack: false,
+                  y: 0.12,
+                  waypoints: [
+                    pmS,
+                    dS,
+                  ],
+                },
+                dismissal: {
+                  backpack: true,
+                  y: 0.0,
+                  waypoints: [
+                    { x: 79.6, z: 15.1, pause: 1.4, faceYaw: 0 },
+                    { x: 79.6, z: 16.55, pause: 0.3 },
+                    { x: 74.2, z: 16.55, pause: 4.6, faceYaw: -Math.PI * 0.5 },
+                    { x: startWalk.x, z: startWalk.z, pause: 2.0 },
+                  ],
+                },
+                evening: {
+                  backpack: false,
+                  y: 0.08,
+                  waypoints: [
+                    { x: 103.5 + (hsSlot % 2) * 5.8, z: 26.2 + Math.floor(hsSlot / 2) * 2.8, pause: 4.2, workPose: 'converse' },
+                    { x: 112.0, z: 24.0, pause: 3.4 },
+                  ],
+                },
+                night: { backpack: false, y: 0.12, waypoints: n.waypoints },
+                weekend: {
+                  backpack: false,
+                  y: 0.08,
+                  waypoints: [
+                    { x: 103.5 + (hsSlot % 2) * 5.8, z: 26.2 + Math.floor(hsSlot / 2) * 2.8, pause: 4.4, workPose: 'converse' },
+                    { x: 120.5, z: 21.85, pause: 0.4 },
+                    { x: 138.5, z: 21.85, pause: 0.4 },
+                    { x: 138.0, z: 25.0, pause: 3.8, workPose: 'eat', faceYaw: Math.PI },
+                    { x: 138.5, z: 21.85, pause: 0.4 },
+                    { x: 120.5, z: 21.85, pause: 0.4 },
+                  ],
+                },
+              },
+            };
+          }
+
+          if (n.id === 'headmistress-laurent') {
+            return {
+              group: 'hs_teacher',
+              backpackHex: '#23324b',
+              routes: {
+                commute_am: {
+                  backpack: false,
+                  y: 0.04,
+                  waypoints: [
+                    { x: 79.6, z: 16.4, pause: 4.6, workPose: 'work_station', faceYaw: 0 },
+                    { x: 79.6, z: 13.0, pause: 2.0, faceYaw: Math.PI },
+                  ],
+                },
+                class_am: {
+                  backpack: false,
+                  y: 0.12,
+                  waypoints: [
+                    { x: 80.8, z: 6.2, pause: 6.0, workPose: 'converse', faceYaw: 0 },
+                    { x: 80.5, z: 12.6, pause: 3.6, workPose: 'read', faceYaw: Math.PI },
+                  ],
+                },
+                recess_lunch: {
+                  backpack: false,
+                  y: 0.12,
+                  waypoints: [
+                    { x: 74.0, z: 6.2, pause: 4.0, workPose: 'work_station', faceYaw: Math.PI },
+                    { x: 79.6, z: 16.0, pause: 4.2, workPose: 'converse', faceYaw: 0 },
+                  ],
+                },
+                class_pm: {
+                  backpack: false,
+                  y: 0.12,
+                  waypoints: [
+                    { x: 80.8, z: 6.2, pause: 5.5, workPose: 'converse', faceYaw: 0 },
+                    { x: 84.5, z: 9.2, pause: 3.6, workPose: 'read', faceYaw: Math.PI * 0.5 },
+                  ],
+                },
+                dismissal: {
+                  backpack: false,
+                  y: 0.04,
+                  waypoints: [
+                    { x: 79.6, z: 16.4, pause: 4.2, workPose: 'work_station', faceYaw: 0 },
+                    { x: 75.8, z: 16.5, pause: 4.6, faceYaw: 0 },
+                  ],
+                },
+                evening: { backpack: false, y: 0.12, waypoints: n.waypoints },
+                night: { backpack: false, y: 0.12, waypoints: n.waypoints },
+                weekend: { backpack: false, y: 0.12, waypoints: n.waypoints },
+              },
+            };
+          }
+
+          const uSlot = uniIds.indexOf(n.id);
+          if (uSlot !== -1) {
+            const uniBpPool = ['#4c2638', '#25394f', '#63437a', '#284a40', '#8c3b55', '#2c588e', '#1f2d4a', '#a34868', '#2f4b6e', '#2f4b6e', '#4b644a', '#2c588e', '#7c3452', '#2d6a62'];
+            const lecSeats = [
+              { x: 105.94, z: -41.3, y: 0.40 },
+              { x: 105.94, z: -38.5, y: 0.40 },
+              { x: 105.94, z: -35.7, y: 0.40 },
+              { x: 108.39, z: -41.3, y: 0.68 },
+              { x: 108.39, z: -38.5, y: 0.68 },
+              { x: 108.39, z: -35.7, y: 0.68 },
+              { x: 110.84, z: -41.3, y: 0.96 },
+              { x: 110.84, z: -35.7, y: 0.96 },
+            ];
+            const uni2FSeats = [
+              { x: 102.9, z: 9.35, y: 3.62, yaw: Math.PI },
+              { x: 105.7, z: 9.35, y: 3.62, yaw: Math.PI },
+              { x: 104.35, z: 11.9, y: 3.62, yaw: -Math.PI * 0.5 },
+              { x: 104.35, z: 13.9, y: 3.62, yaw: -Math.PI * 0.5 },
+              { x: 106.55, z: 11.9, y: 3.62, yaw: -Math.PI * 0.5 },
+              { x: 106.55, z: 13.9, y: 3.62, yaw: -Math.PI * 0.5 },
+            ];
+            const bistroSeats = [
+              { x: 135.38, z: 27.1, y: 0.12, yaw: Math.PI * 0.5 },
+              { x: 137.22, z: 27.1, y: 0.12, yaw: -Math.PI * 0.5 },
+              { x: 139.78, z: 27.1, y: 0.12, yaw: Math.PI * 0.5 },
+              { x: 141.62, z: 27.1, y: 0.12, yaw: -Math.PI * 0.5 },
+              { x: 129.18, z: 31.05, y: 3.52, yaw: Math.PI * 0.5 },
+              { x: 131.02, z: 31.05, y: 3.52, yaw: -Math.PI * 0.5 },
+              { x: 133.18, z: 31.05, y: 3.52, yaw: Math.PI * 0.5 },
+              { x: 135.02, z: 31.05, y: 3.52, yaw: -Math.PI * 0.5 },
+              { x: 101.98, z: 10.1, y: 10.62, yaw: Math.PI * 0.5 },
+              { x: 103.82, z: 10.1, y: 10.62, yaw: -Math.PI * 0.5 },
+              { x: 108.78, z: 10.1, y: 10.62, yaw: Math.PI * 0.5 },
+              { x: 110.62, z: 10.1, y: 10.62, yaw: -Math.PI * 0.5 },
+              { x: 112.58, z: 10.1, y: 10.62, yaw: Math.PI * 0.5 },
+              { x: 114.42, z: 10.1, y: 10.62, yaw: -Math.PI * 0.5 },
+            ];
+            const libSeats = [
+              { x: 101.65, z: 9.79, y: 0.12, yaw: 0 },
+              { x: 102.55, z: 11.51, y: 0.12, yaw: Math.PI },
+              { x: 104.95, z: 9.79, y: 0.12, yaw: 0 },
+              { x: 105.85, z: 11.51, y: 0.12, yaw: Math.PI },
+              { x: 108.45, z: 9.79, y: 0.12, yaw: 0 },
+              { x: 109.35, z: 11.51, y: 0.12, yaw: Math.PI },
+            ];
+            const amDest = uSlot < 8
+              ? {
+                  y: lecSeats[uSlot].y,
+                  wps: [{ x: lecSeats[uSlot].x, z: lecSeats[uSlot].z, pause: 6.4, workPose: 'sit_read', yOverride: lecSeats[uSlot].y, rigOffsetY: -0.45, faceYaw: -Math.PI * 0.5 }],
+                }
+              : {
+                  y: 3.62,
+                  wps: [{ x: uni2FSeats[uSlot - 8].x, z: uni2FSeats[uSlot - 8].z, pause: 6.4, workPose: 'sit_read', yOverride: 3.62, rigOffsetY: -0.45, faceYaw: uni2FSeats[uSlot - 8].yaw }],
+                };
+            const lSeat = bistroSeats[uSlot % bistroSeats.length];
+            const quadSpot = { x: 103.5 + (uSlot % 3) * 3.0, z: 26.2 + (uSlot % 2) * 2.8, pause: 3.8, workPose: 'converse' };
+            let pmDest;
+            if (n.id === 'b5-med-student-1' || n.id === 'b5-med-student-2') {
+              pmDest = { y: 0.12, wps: n.waypoints };
+            } else if (uSlot % 3 === 0) {
+              const ls = libSeats[uSlot % libSeats.length];
+              pmDest = { y: 0.12, wps: [{ x: ls.x, z: ls.z, pause: 5.8, workPose: 'sit_read', yOverride: 0.12, rigOffsetY: -0.45, faceYaw: ls.yaw }] };
+            } else if (uSlot % 3 === 1) {
+              const labX = uSlot % 2 === 0 ? 102.5 : 105.3;
+              pmDest = { y: 7.12, wps: [{ x: labX, z: 10.9, pause: 5.8, workPose: 'sit_read', yOverride: 7.12, rigOffsetY: -0.45, faceYaw: Math.PI }] };
+            } else {
+              const lsAlt = lecSeats[(uSlot + 2) % lecSeats.length];
+              pmDest = { y: lsAlt.y, wps: [{ x: lsAlt.x, z: lsAlt.z, pause: 5.8, workPose: 'sit_read', yOverride: lsAlt.y, rigOffsetY: -0.45, faceYaw: -Math.PI * 0.5 }] };
+            }
+            const dormSleepWp = n.id === 'uni-dorm-student'
+              ? { x: 100.645, z: -26.4, pause: 6.0, workPose: 'sleep', yOverride: 0.70, rigOffsetY: 0.09, faceYaw: Math.PI * 0.5, lockSpotId: 'uni_dorm_bed_1' }
+              : n.id === 'uni-student-nina'
+                ? { x: 100.645, z: -19.6, pause: 6.0, workPose: 'sleep', yOverride: 0.70, rigOffsetY: 0.09, faceYaw: Math.PI * 0.5, lockSpotId: 'uni_dorm_bed_2' }
+                : null;
+            const origWps = (Array.isArray(n.waypoints) && n.waypoints.length >= 2) ? n.waypoints : [quadSpot, { x: 106.5, z: 16.5, pause: 2.0 }];
+            const amCommuteWps = uSlot < 8
+              ? [
+                  { x: 95.2, z: -20.5 + (uSlot % 3) * 3.0, pause: 1.0 },
+                  { x: 95.2, z: -38.5, pause: 0.4 },
+                  { x: 96.4, z: -38.5, pause: 2.8, faceYaw: Math.PI * 0.5 },
+                ]
+              : [
+                  { x: 118.0 - (uSlot % 3) * 3.5, z: 21.85, pause: 1.0 },
+                  { x: 106.5, z: 21.85, pause: 0.4 },
+                  { x: 106.5, z: 16.4, pause: 2.8, faceYaw: Math.PI },
+                ];
+            const lunchWps = uSlot % 2 === 0
+              ? [
+                  { x: lSeat.x, z: lSeat.z, pause: 5.5, workPose: 'eat', yOverride: lSeat.y, rigOffsetY: -0.45, faceYaw: lSeat.yaw },
+                  { x: lSeat.x, z: lSeat.z, pause: 4.5, workPose: 'converse', yOverride: lSeat.y, rigOffsetY: -0.45, faceYaw: lSeat.yaw },
+                ]
+              : [
+                  quadSpot,
+                  { x: 106.5, z: 23.0, pause: 3.8, workPose: 'converse' },
+                ];
+            return {
+              group: 'uni_student',
+              backpackHex: uniBpPool[uSlot],
+              baseSleepWp: dormSleepWp,
+              routes: {
+                commute_am: {
+                  backpack: true,
+                  y: 0.08,
+                  waypoints: amCommuteWps,
+                },
+                class_am: {
+                  backpack: false,
+                  y: amDest.y,
+                  waypoints: amDest.wps,
+                },
+                recess_lunch: {
+                  backpack: false,
+                  y: uSlot % 2 === 0 ? lSeat.y : 0.08,
+                  waypoints: lunchWps,
+                },
+                class_pm: {
+                  backpack: false,
+                  y: pmDest.y,
+                  waypoints: pmDest.wps,
+                },
+                dismissal: {
+                  backpack: true,
+                  y: 0.08,
+                  waypoints: [
+                    quadSpot,
+                    { x: 106.5, z: 21.85, pause: 0.4 },
+                    { x: 95.2, z: 21.85, pause: 0.4 },
+                    { x: 95.2, z: 2.7, pause: 0.4 },
+                    { x: 95.2, z: -20.5 + (uSlot % 3) * 4.0, pause: 2.8 },
+                    { x: 95.2, z: 2.7, pause: 0.4 },
+                    { x: 95.2, z: 21.85, pause: 0.4 },
+                    { x: 106.5, z: 21.85, pause: 0.4 },
+                  ],
+                },
+                evening: {
+                  backpack: false,
+                  y: n.y,
+                  waypoints: origWps,
+                  sleepWp: dormSleepWp,
+                },
+                night: {
+                  backpack: false,
+                  y: n.y,
+                  waypoints: dormSleepWp ? [dormSleepWp, origWps[0]] : origWps,
+                  sleepWp: dormSleepWp,
+                },
+                weekend: {
+                  backpack: false,
+                  y: 0.08,
+                  waypoints: [
+                    quadSpot,
+                    { x: 120.5, z: 21.85, pause: 0.4 },
+                    { x: 138.5, z: 21.85, pause: 0.4 },
+                    { x: 138.0 + (uSlot % 3) * 2.0, z: 25.0, pause: 3.8, workPose: 'eat' },
+                    { x: 138.5, z: 21.85, pause: 0.4 },
+                    { x: 120.5, z: 21.85, pause: 0.4 },
+                  ],
+                  sleepWp: dormSleepWp,
+                },
+              },
+            };
+          }
+
+          if (n.id === 'prof-beaumont') {
+            return {
+              group: 'uni_faculty',
+              routes: {
+                commute_am: { backpack: false, y: 0.08, waypoints: [{ x: 106.5, z: 23.6, pause: 3.4, workPose: 'converse' }, { x: 106.5, z: 16.5, pause: 1.5 }] },
+                class_am: { backpack: false, y: 3.62, waypoints: [{ x: 104.3, z: 7.3, pause: 6.2, yOverride: 3.62, workPose: 'converse', faceYaw: 0 }, { x: 104.3, z: 8.6, pause: 3.0, yOverride: 3.62, workPose: 'read', faceYaw: 0 }] },
+                recess_lunch: { backpack: false, y: 10.62, waypoints: [{ x: 109.7, z: 10.1, pause: 4.5, yOverride: 10.62, workPose: 'converse', faceYaw: 0 }, { x: 106.5, z: 23.6, pause: 3.5 }] },
+                class_pm: { backpack: false, y: 0.12, waypoints: [{ x: 102.1, z: 6.8, pause: 5.0, workPose: 'read', faceYaw: Math.PI }, { x: 106.5, z: 12.6, pause: 3.0 }] },
+                dismissal: { backpack: false, y: 0.08, waypoints: n.waypoints },
+                evening: { backpack: false, y: 0.12, waypoints: n.waypoints },
+                night: { backpack: false, y: 0.12, waypoints: n.waypoints },
+                weekend: { backpack: false, y: 0.12, waypoints: n.waypoints },
+              },
+            };
+          }
+
+          if (n.id === 'lecturer-morel') {
+            return {
+              group: 'uni_faculty',
+              routes: {
+                commute_am: { backpack: false, y: 0.40, waypoints: [{ x: 96.2, z: -38.5, pause: 2.0 }, { x: 101.8, z: -38.5, pause: 4.5, yOverride: 0.40, workPose: 'converse', faceYaw: Math.PI * 0.5 }] },
+                class_am: { backpack: false, y: 0.40, waypoints: [{ x: 101.8, z: -38.5, pause: 6.4, yOverride: 0.40, workPose: 'converse', faceYaw: Math.PI * 0.5 }, { x: 101.8, z: -36.5, pause: 3.4, yOverride: 0.40, workPose: 'read', faceYaw: Math.PI * 0.5 }] },
+                recess_lunch: { backpack: false, y: 0.12, waypoints: [{ x: 135.38, z: 27.1, pause: 5.0, workPose: 'eat', yOverride: 0.12, rigOffsetY: -0.45, faceYaw: Math.PI * 0.5 }, { x: 138.0, z: 25.0, pause: 3.2 }] },
+                class_pm: { backpack: false, y: 0.40, waypoints: [{ x: 101.8, z: -38.5, pause: 6.0, yOverride: 0.40, workPose: 'converse', faceYaw: Math.PI * 0.5 }, { x: 101.2, z: -33.2, pause: 2.5, yOverride: 0.40 }] },
+                dismissal: { backpack: false, y: 0.08, waypoints: n.waypoints },
+                evening: { backpack: false, y: 0.40, waypoints: n.waypoints },
+                night: { backpack: false, y: 0.40, waypoints: n.waypoints },
+                weekend: { backpack: false, y: 0.40, waypoints: n.waypoints },
+              },
+            };
+          }
+
+          if (n.id === 'lecturer-duval') {
+            return {
+              group: 'uni_faculty',
+              routes: {
+                commute_am: { backpack: false, y: 0.12, waypoints: n.waypoints },
+                class_am: { backpack: false, y: 3.62, waypoints: [{ x: 102.3, z: 12.9, pause: 6.0, yOverride: 3.62, workPose: 'converse', faceYaw: Math.PI * 0.5 }, { x: 103.5, z: 12.9, pause: 3.0, yOverride: 3.62, workPose: 'read', faceYaw: Math.PI * 0.5 }] },
+                recess_lunch: { backpack: false, y: 0.08, waypoints: [{ x: 110.2, z: 23.6, pause: 4.5, workPose: 'converse' }, { x: 106.5, z: 16.8, pause: 2.5 }] },
+                class_pm: { backpack: false, y: 7.12, waypoints: [{ x: 103.9, z: 8.6, pause: 6.0, yOverride: 7.12, workPose: 'converse', faceYaw: 0 }, { x: 106.2, z: 9.2, pause: 3.5, yOverride: 7.12, workPose: 'work_station', faceYaw: Math.PI }] },
+                dismissal: { backpack: false, y: 0.12, waypoints: n.waypoints },
+                evening: { backpack: false, y: 0.12, waypoints: n.waypoints },
+                night: { backpack: false, y: 0.12, waypoints: n.waypoints },
+                weekend: { backpack: false, y: 0.12, waypoints: n.waypoints },
+              },
+            };
+          }
+
+          return null;
+        }
+
+        const schedCfg = buildScheduleConfig(npc);
+        const initDay = Math.max(1, Math.floor(Number((g.world && g.world.day) || 1)));
+        const initIsWknd = ((initDay - 1) % 7) >= 5;
+        const initPhase = getTownSchedulePhase((g.world && g.world.hour) || 10.5, initIsWknd);
+        const initRoute = schedCfg && schedCfg.routes ? (schedCfg.routes[initPhase] || null) : null;
+        const initWps = (initRoute && Array.isArray(initRoute.waypoints) && initRoute.waypoints.length >= 1)
+          ? initRoute.waypoints
+          : (Array.isArray(npc.waypoints) && npc.waypoints.length >= 2 ? npc.waypoints : null);
+        const initY = initRoute && typeof initRoute.y === 'number' ? initRoute.y : npc.y;
+        const startWp0 = initRoute && initWps && initWps[0] ? initWps[0] : null;
+        const startX = startWp0 ? startWp0.x : npc.x;
+        const startY = startWp0 && typeof startWp0.yOverride === 'number' ? startWp0.yOverride : initY;
+        const startZ = startWp0 ? startWp0.z : npc.z;
+
         const isMaleNpc = Boolean(npc.male);
         const ageGrp = npc.ageGroup || 'adult';
         const npcRole = npc.role || 'staff';
@@ -4697,13 +5783,20 @@
             dressHex: isCasualAuto ? undefined : npc.dressHex,
             trimHex: isCasualAuto ? undefined : npc.trimHex,
             showPlumbob: false,
+            backpackHex: schedCfg ? schedCfg.backpackHex : undefined,
+            hasBackpack: Boolean(initRoute && initRoute.backpack),
           }
         );
-        mesh.root.position.set(npc.x, npc.y, npc.z);
-        if (typeof npc.stationaryYaw === 'number') {
+        mesh.root.position.set(startX, startY, startZ);
+        if (startWp0 && typeof startWp0.faceYaw === 'number') {
+          mesh.root.rotation.y = startWp0.faceYaw;
+        } else if (typeof npc.stationaryYaw === 'number') {
           mesh.root.rotation.y = npc.stationaryYaw;
         } else if (Array.isArray(npc.waypoints) && npc.waypoints[0] && typeof npc.waypoints[0].faceYaw === 'number') {
           mesh.root.rotation.y = npc.waypoints[0].faceYaw;
+        }
+        if (npc.carryProp) {
+          mesh.carriedItem = npc.carryProp;
         }
         tagActorMesh(mesh.root, npc.id);
         scene.add(mesh.root);
@@ -4717,7 +5810,7 @@
         );
         const isCit = Boolean(npc.isCitizen || npc.role === 'citizen');
         const actCat = npc.role === 'friend' ? 'friend' : isMed ? 'medical' : isCit ? 'citizen' : 'staff';
-        const firstWp = Array.isArray(npc.waypoints) && npc.waypoints.length >= 2 ? npc.waypoints[0] : null;
+        const firstWp = Array.isArray(initWps) && initWps.length >= 2 ? initWps[0] : null;
         actors.push({
           id: npc.id,
           role: npc.role || 'staff',
@@ -4726,7 +5819,7 @@
           name: npc.name,
           roleLabel: npc.roleLabel || 'Riviera Resident',
           homeX: npc.x,
-          homeY: npc.y,
+          homeY: initY,
           origHomeY: npc.y,
           homeZ: npc.z,
           patrolR: npc.patrolR,
@@ -4734,9 +5827,11 @@
           stationaryPose: npc.stationaryPose || null,
           stationaryYaw: typeof npc.stationaryYaw === 'number' ? npc.stationaryYaw : 0,
           rigOffsetY: npc.rigOffsetY,
+          defaultCarryProp: npc.carryProp || null,
+          carriedItem: npc.carryProp || null,
           occupiesSpotId: npc.occupiesSpotId || null,
           vacatePos: npc.vacatePos || null,
-          waypoints: Array.isArray(npc.waypoints) && npc.waypoints.length >= 2 ? npc.waypoints : null,
+          waypoints: Array.isArray(initWps) && initWps.length >= 2 ? initWps : (Array.isArray(initWps) && initWps.length === 1 ? [initWps[0], initWps[0]] : null),
           wpIndex: firstWp ? 1 : 0,
           pauseTimer: firstWp && firstWp.workPose ? (firstWp.pause || 4.0) : (0.4 + (idx % 5) * 0.55),
           stuckTimer: 0,
@@ -4758,6 +5853,12 @@
           isLunchLady: Boolean(npc.isLunchLady),
           isUniversityStudent: Boolean(npc.isUniversityStudent),
           isRoyalFamily: Boolean(npc.isRoyalFamily),
+          scheduleGroup: schedCfg ? schedCfg.group : null,
+          scheduleRoutes: schedCfg ? schedCfg.routes : null,
+          schedulePhase: schedCfg ? initPhase : null,
+          backpackHex: schedCfg ? schedCfg.backpackHex : null,
+          baseSleepWp: schedCfg && schedCfg.baseSleepWp ? schedCfg.baseSleepWp : null,
+          sleepWp: (initRoute && initRoute.sleepWp) ? initRoute.sleepWp : (schedCfg && schedCfg.baseSleepWp ? schedCfg.baseSleepWp : null),
           chatCooldown: (idx % 5) * 2.0,
           chatTimer: 0,
           chatPartner: null,
@@ -4794,7 +5895,7 @@
         camCtrl.resetCamera(playerCtrl.actor.root.rotation.y);
         g.toast('Focused on Princess');
       });
-      camCtrl.update(0.016, playerCtrl.actor.root.position, castle.groundHeightAt, true);
+      camCtrl.update(0.016, playerCtrl.actor.root.position, castle.groundHeightAt, true, null, castle.clipCameraPos);
       castle.updateCutaway(playerCtrl.actor.root.position, floorMode, camera.position);
 
       if (window.CrownNeeds) {
@@ -4821,15 +5922,66 @@
       clockPill.appendChild(timeSpan);
       clockPill.appendChild(document.createTextNode(' · '));
       clockPill.appendChild(moneySpan);
-      clockPill.addEventListener('click', function () {
+      function openTownScheduleSheet() {
         const dNum = g.world.day || 1;
         const wkNum = window.CrownSave && typeof window.CrownSave.getWeekNumber === 'function'
           ? window.CrownSave.getWeekNumber(dNum)
           : Math.floor((dNum - 1) / 7) + 1;
         const wkDay = formatWeekday(dNum);
         const isWknd = ((dNum - 1) % 7) >= 5;
-        g.toast('Week ' + wkNum + ' · ' + wkDay + ' · ' + formatClock(g.world.hour || 10.5) + (isWknd ? ' (Weekend · Leisure & 24/7 Hospital)' : ' (Weekday · Schools, Uni & Hospital Active)'));
-      });
+        const curHr = typeof g.world.hour === 'number' ? g.world.hour : 10.5;
+        const curPhase = getTownSchedulePhase(curHr, isWknd);
+        const busesActive = !isWknd && ((curHr >= 6.75 && curHr <= 8.15) || (curHr >= 14.95 && curHr <= 16.5));
+        actionTitle.textContent = wkDay + ' · Week ' + wkNum + ' · ' + formatClock(curHr) + (isWknd ? ' (Weekend)' : '');
+        actionList.innerHTML = '';
+
+        const statusCard = document.createElement('div');
+        statusCard.className = 'world-action-item s4-card s4-cat-activity';
+        statusCard.style.cursor = 'default';
+        const stStrong = document.createElement('strong');
+        stStrong.textContent = isWknd
+          ? 'Weekend Schedule · No School & Buses Parked'
+          : (busesActive ? 'Active: School Buses Running Route 07 & 12!' : 'Active: ' + ((TOWN_SCHEDULE_PERIODS.find(function (p) { return p.id === curPhase; }) || {}).label || 'School Day'));
+        const stSpan = document.createElement('span');
+        stSpan.textContent = isWknd
+          ? 'Kids enjoy Willow Creek yards & Junior Playground; Uni scholars relax at Quad & THE ICON Bistro. 24/7 Hospital open.'
+          : 'Tap any time block below to jump there right away and watch backpacks, buses, full classrooms, recess, or dismissal!';
+        statusCard.appendChild(stStrong);
+        statusCard.appendChild(stSpan);
+        actionList.appendChild(statusCard);
+
+        TOWN_SCHEDULE_PERIODS.forEach(function (per) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isActive = !isWknd && curPhase === per.id;
+          btn.className = 'world-action-item s4-card ' + (isActive ? 's4-cat-romantic' : 's4-cat-friendly');
+          const tEl = document.createElement('strong');
+          tEl.textContent = (isActive ? '[LIVE NOW] ' : 'Jump → ') + per.label;
+          const hEl = document.createElement('span');
+          hEl.textContent = per.desc;
+          btn.appendChild(tEl);
+          btn.appendChild(hEl);
+          btn.addEventListener('click', function () {
+            if (isWknd) {
+              g.world.day = dNum + (7 - ((dNum - 1) % 7));
+            }
+            g.world.hour = per.jump;
+            g._lastBellPhase = per.id;
+            g._snapAllSchedulesNextTick = true;
+            lastSkyHr = -999;
+            closeActionSheet();
+            syncHud(playerCtrl.actor.root.position);
+            if (window.CrownAudio && typeof window.CrownAudio.playSchoolBell === 'function' && (per.id === 'class_am' || per.id === 'recess_lunch' || per.id === 'class_pm' || per.id === 'dismissal')) {
+              window.CrownAudio.playSchoolBell();
+            }
+            g.toast('Time jumped to ' + formatWeekday(g.world.day) + ' ' + formatClock(per.jump) + '!');
+          });
+          actionList.appendChild(btn);
+        });
+        actionOverlay.classList.add('open');
+      }
+
+      clockPill.addEventListener('click', openTownScheduleSheet);
 
       const zonePill = document.createElement('div');
       zonePill.className = 'world-pill world-zone-pill';
@@ -4843,37 +5995,19 @@
 
       const topActions = document.createElement('div');
       topActions.className = 'world-top-actions';
-      const btnCareer = document.createElement('button');
-      btnCareer.type = 'button';
-      btnCareer.className = 'world-btn-sm';
-      btnCareer.textContent = 'Career';
-
-      const btnSave = document.createElement('button');
-      btnSave.type = 'button';
-      btnSave.className = 'world-btn-sm';
-      btnSave.textContent = 'Save';
-      btnSave.addEventListener('click', function () {
-        if (window.CrownSave) window.CrownSave.save(false);
-      });
-
-      const btnCommands = document.createElement('button');
-      btnCommands.type = 'button';
-      btnCommands.className = 'world-btn-sm';
-      btnCommands.textContent = 'Call & Cmds';
-
-      const btnMenu = document.createElement('button');
-      btnMenu.type = 'button';
-      btnMenu.className = 'world-btn-sm';
-      btnMenu.textContent = 'Menu';
-      btnMenu.addEventListener('click', function () {
-        if (window.CrownSave) window.CrownSave.save(true);
-        window.CrownMenu.go('menu');
-      });
-
-      topActions.appendChild(btnCareer);
-      topActions.appendChild(btnCommands);
-      topActions.appendChild(btnSave);
-      topActions.appendChild(btnMenu);
+      const btnMapHud = document.createElement('button');
+      btnMapHud.type = 'button';
+      btnMapHud.className = 'world-btn-sm';
+      btnMapHud.textContent = '🗺 Map';
+      topActions.appendChild(btnMapHud);
+      const btnFolder = document.createElement('button');
+      btnFolder.type = 'button';
+      btnFolder.className = 'world-btn-sm';
+      const folderNeedDot = document.createElement('span');
+      folderNeedDot.className = 'world-folder-alert';
+      btnFolder.appendChild(document.createTextNode('📁 Menu'));
+      btnFolder.appendChild(folderNeedDot);
+      topActions.appendChild(btnFolder);
       topBar.appendChild(hudLeft);
       topBar.appendChild(topActions);
       shell.appendChild(topBar);
@@ -4981,30 +6115,28 @@
       eventHudEl.appendChild(eventFootEl);
       shell.appendChild(eventHudEl);
 
-      // Single Collapsible Bottom Dock
-      const dockWrap = document.createElement('div');
-      dockWrap.className = 'world-dock-wrap';
-
-      const dockToggle = document.createElement('button');
-      dockToggle.type = 'button';
-      dockToggle.className = 'world-dock-toggle';
-      dockToggle.textContent = '▾ Hide Controls (H)';
-      dockToggle.addEventListener('click', function () {
-        const collapsed = dockWrap.classList.toggle('collapsed');
-        dockToggle.textContent = collapsed ? '▴ Show Controls (H)' : '▾ Hide Controls (H)';
-        joyZone.style.display = collapsed ? 'none' : 'flex';
-      });
-
-      const dock = document.createElement('div');
-      dock.className = 'world-dock';
-
-      const rowTop = document.createElement('div');
-      rowTop.className = 'world-dock-row';
-
+      // Compact Contextual Bottom-Right Action Button + Unified Folder Drawer
       const interactBtn = document.createElement('button');
       interactBtn.type = 'button';
-      interactBtn.className = 'world-interact-btn';
+      interactBtn.className = 'world-interact-btn world-interact-standalone';
       interactBtn.disabled = true;
+      shell.appendChild(interactBtn);
+
+      const folderOverlay = document.createElement('div');
+      folderOverlay.className = 'world-folder-overlay';
+      const folderSheet = document.createElement('div');
+      folderSheet.className = 'world-folder-sheet';
+      const folderHead = document.createElement('div');
+      folderHead.className = 'world-folder-head';
+      const folderTitle = document.createElement('div');
+      folderTitle.className = 'world-folder-title';
+      folderTitle.textContent = 'Kingdom Folder & Controls';
+      const folderCloseBtn = document.createElement('button');
+      folderCloseBtn.type = 'button';
+      folderCloseBtn.className = 'world-btn-sm';
+      folderCloseBtn.textContent = 'Close';
+      folderHead.appendChild(folderTitle);
+      folderHead.appendChild(folderCloseBtn);
 
       const needsRow = document.createElement('div');
       needsRow.className = 'world-needs';
@@ -5027,8 +6159,28 @@
       needsRow.appendChild(chipPoise);
       needsRow.appendChild(chipMood);
 
-      rowTop.appendChild(interactBtn);
-      rowTop.appendChild(needsRow);
+      const folderTabs = document.createElement('div');
+      folderTabs.className = 'world-folder-tabs';
+      const folderBody = document.createElement('div');
+      folderBody.className = 'world-folder-body';
+      const folderGrid = document.createElement('div');
+      folderGrid.className = 'world-folder-grid';
+      folderBody.appendChild(folderGrid);
+
+      folderSheet.appendChild(folderHead);
+      folderSheet.appendChild(needsRow);
+      folderSheet.appendChild(folderTabs);
+      folderSheet.appendChild(folderBody);
+      folderOverlay.appendChild(folderSheet);
+      shell.appendChild(folderOverlay);
+
+      function closeFolderDrawer() {
+        folderOverlay.classList.remove('open');
+      }
+      folderCloseBtn.addEventListener('click', closeFolderDrawer);
+      folderOverlay.addEventListener('click', function (ev) {
+        if (ev.target === folderOverlay) closeFolderDrawer();
+      });
 
       // Active Activity / Transport Floating Banner ("Driving Roadster... [Doors] [Honk] [Exit Car]")
       const activityBanner = document.createElement('div');
@@ -5769,6 +6921,42 @@
           });
         }
 
+        if (act.ageGroup !== 'toddler' && interactMgr && interactMgr.shopping) {
+          const pBagCount = Array.isArray(g.shoppingBags) ? g.shoppingBags.length : 0;
+          const npcBagCount = Array.isArray(act.heldBags) ? act.heldBags.length : 0;
+          if (pBagCount > 0) {
+            const carrierTag = act.role === 'guard'
+              ? ' (Royal Guard)'
+              : (act.role === 'chauffeur' ? ' (Chauffeur)' : '');
+            makeBtn(
+              'Hand Shopping Bags to ' + (act.name || 'Escort') + carrierTag + ' (' + pBagCount + ')',
+              'activity',
+              function () {
+                if (interactMgr.shopping.handBagsToNpc(act)) {
+                  if (act.role === 'guard' || act.role === 'butler' || act.role === 'maid' || act.role === 'staff' || !act.stationaryPose) {
+                    act.isCompanion = true;
+                    royalCommands.summonActorToPlayer(act, { follow: true, announce: false });
+                  }
+                  activeConversation.turn += 1;
+                  appendConversationTurn('you', 'You', 'Could you hold my ' + pBagCount + ' shopping ' + (pBagCount === 1 ? 'bag' : 'bags') + ' and help carry them home?');
+                  appendConversationTurn('npc', act.name || 'Escort', 'Gladly! I have your shopping bags safely in hand — take them back anytime or unpack once you get home!');
+                  renderConversationChoices();
+                }
+              }
+            );
+          }
+          if (npcBagCount > 0) {
+            makeBtn('Take My Shopping Bags Back (' + npcBagCount + ')', 'activity', function () {
+              if (interactMgr.shopping.takeBagsFromNpc(act)) {
+                activeConversation.turn += 1;
+                appendConversationTurn('you', 'You', 'I will take my ' + npcBagCount + ' shopping ' + (npcBagCount === 1 ? 'bag' : 'bags') + ' back now.');
+                appendConversationTurn('npc', act.name || 'Escort', 'Here you go — everything is packed cleanly for you!');
+                renderConversationChoices();
+              }
+            });
+          }
+        }
+
         if (act.id === 'captain-henri') {
           makeBtn('Sail Yacht w/ Captain Henri', 'activity', function () {
             closeNpcConversation();
@@ -5966,7 +7154,12 @@
         if (m.rightArm) m.rightArm.rotation.set(0, 0, 0);
         if (m.headGroup) m.headGroup.rotation.set(0, 0, 0);
         if (m.contactShadow) m.contactShadow.visible = true;
-        if (!keepProp) {
+        const hasHeldBags = Boolean(actObj && Array.isArray(actObj.heldBags) && actObj.heldBags.length);
+        if (hasHeldBags) {
+          actObj.carriedItem = 'shoppingBag';
+          if (m) m.carriedItem = 'shoppingBag';
+          setActorPropVisible(actObj, 'shoppingBag');
+        } else if (!keepProp) {
           if (actObj) actObj.carriedItem = null;
           if (m) m.carriedItem = null;
           setActorPropVisible(actObj, null);
@@ -6160,6 +7353,8 @@
         }
       }
 
+      let activeBedRealism = { bedId: null, autoPajamas: false, startedAt: 0, tucked: false };
+
       const interactMgr = window.CrownInteract
         ? window.CrownInteract.createManager({
             game: g,
@@ -6167,11 +7362,49 @@
             castle: castle,
             actors: actors,
             toast: g.toast,
+            onActivityStop: function (prevAct, stopInfo) {
+              if (!prevAct) return;
+              const nextPose = stopInfo && stopInfo.nextSpec ? stopInfo.nextSpec.pose : null;
+              const stayingInBed = Boolean(
+                stopInfo && stopInfo.replacing &&
+                (nextPose === 'sleep' || nextPose === 'nap' || nextPose === 'eat_in_bed' || nextPose === 'bed_pain')
+              );
+              if ((prevAct.pose === 'sleep' || prevAct.pose === 'nap' || prevAct.pose === 'bed_pain' || prevAct.pose === 'eat_in_bed') && !stayingInBed) {
+                const bId = prevAct.bedId || activeBedRealism.bedId;
+                if (bId && castle && typeof castle.setBedCoverState === 'function') {
+                  castle.setBedCoverState(bId, 'unmade');
+                }
+                if (activeBedRealism.autoPajamas && typeof playerCtrl.setPajamasPreferred === 'function') {
+                  playerCtrl.setPajamasPreferred(false);
+                  if (window.CrownAudio && typeof window.CrownAudio.playClosetWhoosh === 'function') {
+                    window.CrownAudio.playClosetWhoosh();
+                  }
+                }
+                activeBedRealism = { bedId: null, autoPajamas: false, startedAt: 0, tucked: false };
+              }
+              if (prevAct.pose === 'shower' || prevAct.pose === 'bath') {
+                if (typeof playerCtrl.setTowelWrapPreferred === 'function' && (!stopInfo || !stopInfo.replacing || (nextPose !== 'shower' && nextPose !== 'bath'))) {
+                  playerCtrl.setTowelWrapPreferred(false);
+                  if (window.CrownAudio && typeof window.CrownAudio.playClosetWhoosh === 'function') {
+                    window.CrownAudio.playClosetWhoosh();
+                  }
+                }
+              }
+              if (prevAct.pose === 'toilet') {
+                if (window.CrownAudio && typeof window.CrownAudio.playFlush === 'function') {
+                  window.CrownAudio.playFlush();
+                }
+              } else if (prevAct.pose === 'wash') {
+                if (window.CrownAudio && typeof window.CrownAudio.playSplash === 'function') {
+                  window.CrownAudio.playSplash();
+                }
+              }
+            },
             onStateChange: function () {
               const curAct = interactMgr ? interactMgr.getActiveActivity() : null;
               if (curAct) {
                 const pStr = String(curAct.pose || '') + ' ' + String(curAct.id || '');
-                if (/drink_toast|champagne|cocktail|cocoa/.test(pStr)) {
+                if (/drink_toast|champagne|cocktail|cocoa|drink_sip/.test(pStr)) {
                   recordEventGoal('drink', 1);
                   recordEventGoal('dine', 1);
                 } else if (/eat|tea|espresso|meal|pastry/.test(pStr)) {
@@ -6182,8 +7415,43 @@
                 } else if (/admire_mirror|pray_chapel|bow_court|write_quill/.test(pStr)) {
                   recordEventGoal('social', 1);
                 }
+
+                if (curAct.pose === 'sleep' || curAct.pose === 'nap' || curAct.pose === 'bed_pain') {
+                  const bId = curAct.bedId || null;
+                  if (bId && castle && typeof castle.setBedCoverState === 'function') {
+                    castle.setBedCoverState(bId, 'opening');
+                  }
+                  const sameBed = Boolean(bId && activeBedRealism.bedId === bId);
+                  activeBedRealism.bedId = bId;
+                  activeBedRealism.startedAt = performance.now() * 0.001;
+                  activeBedRealism.tucked = false;
+                  if (!sameBed && typeof playerCtrl.isInPajamas === 'function' && typeof playerCtrl.setPajamasPreferred === 'function' && !playerCtrl.isInPajamas()) {
+                    playerCtrl.setPajamasPreferred(true);
+                    activeBedRealism.autoPajamas = true;
+                    if (window.CrownAudio && typeof window.CrownAudio.playClosetWhoosh === 'function') {
+                      window.CrownAudio.playClosetWhoosh();
+                    }
+                  }
+                } else if (curAct.pose === 'eat_in_bed') {
+                  const bId = curAct.bedId || activeBedRealism.bedId || null;
+                  activeBedRealism.bedId = bId;
+                  activeBedRealism.tucked = true;
+                  if (bId && castle && typeof castle.setBedCoverState === 'function') {
+                    castle.setBedCoverState(bId, 'tucked');
+                  }
+                } else if (curAct.pose === 'shower' || curAct.pose === 'bath') {
+                  if (typeof playerCtrl.setTowelWrapPreferred === 'function' && typeof playerCtrl.isInTowelWrap === 'function' && !playerCtrl.isInTowelWrap()) {
+                    playerCtrl.setTowelWrapPreferred(true);
+                    if (window.CrownAudio && typeof window.CrownAudio.playClosetWhoosh === 'function') {
+                      window.CrownAudio.playClosetWhoosh();
+                    }
+                  }
+                  if (curAct.pose === 'bath' && window.CrownAudio && typeof window.CrownAudio.playSplash === 'function') {
+                    window.CrownAudio.playSplash();
+                  }
+                }
               }
-              if (curAct && curAct.pose === 'eat' && (curAct.seats || curAct.partnerAnchor)) {
+              if (curAct && (curAct.pose === 'eat' || curAct.pose === 'eat_meal') && (curAct.seats || curAct.partnerAnchor)) {
                 const comps = getActiveCompanions();
                 if (comps.length) {
                   const seatsList = curAct.seats || [curAct.partnerAnchor];
@@ -6202,6 +7470,127 @@
             },
           })
         : null;
+
+      if (interactMgr && interactMgr.shopping && typeof interactMgr.shopping.syncPlayerProps === 'function') {
+        interactMgr.shopping.syncPlayerProps();
+      }
+
+      // Pooled 3D Counter Unpack Display (zero allocations after init)
+      const homeUnpackDisplayGroup = new THREE.Group();
+      homeUnpackDisplayGroup.visible = false;
+      homeUnpackDisplayGroup.userData.interactId = 'home_unpacked_groceries';
+      const huBagMatA = new THREE.MeshStandardMaterial({ color: 0xcc0000, roughness: 0.62 });
+      const huBagMatB = new THREE.MeshStandardMaterial({ color: 0x0071ce, roughness: 0.62 });
+      const huCuffMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.45 });
+      const huBasketMat = new THREE.MeshStandardMaterial({ color: 0xc28e5c, roughness: 0.78 });
+      const huBreadMat = new THREE.MeshStandardMaterial({ color: 0xd99b43, roughness: 0.68 });
+      const huAppleMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.42 });
+      const huGiftMat = new THREE.MeshStandardMaterial({ color: 0xf472b6, roughness: 0.35 });
+      const huRibMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, roughness: 0.25, metalness: 0.2 });
+
+      function makeUnpackedCounterBag(mat, pxOff, pzOff, ry) {
+        const bg = new THREE.Group();
+        bg.position.set(pxOff, 0, pzOff);
+        bg.rotation.y = ry;
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.24, 0.11), mat);
+        body.position.y = 0.12;
+        bg.add(body);
+        const cuff = new THREE.Mesh(new THREE.BoxGeometry(0.185, 0.04, 0.115), huCuffMat);
+        cuff.position.y = 0.23;
+        bg.add(cuff);
+        const handleF = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.007, 6, 10, Math.PI), huCuffMat);
+        handleF.position.set(0, 0.25, 0.032);
+        bg.add(handleF);
+        return bg;
+      }
+      homeUnpackDisplayGroup.add(makeUnpackedCounterBag(huBagMatA, -0.18, 0.04, 0.18));
+      homeUnpackDisplayGroup.add(makeUnpackedCounterBag(huBagMatB, 0.02, -0.05, -0.22));
+      const huBsk = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.10, 0.09, 10), huBasketMat);
+      huBsk.position.set(0.22, 0.045, 0.04);
+      homeUnpackDisplayGroup.add(huBsk);
+      const huBaguette = new THREE.Mesh(new THREE.CapsuleGeometry(0.024, 0.14, 4, 8), huBreadMat);
+      huBaguette.rotation.set(0.45, 0.2, 0.3);
+      huBaguette.position.set(0.21, 0.12, 0.03);
+      homeUnpackDisplayGroup.add(huBaguette);
+      const huApple1 = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), huAppleMat);
+      huApple1.position.set(0.17, 0.095, 0.06);
+      homeUnpackDisplayGroup.add(huApple1);
+      const huApple2 = new THREE.Mesh(new THREE.SphereGeometry(0.030, 8, 8), huAppleMat);
+      huApple2.position.set(0.25, 0.095, 0.07);
+      homeUnpackDisplayGroup.add(huApple2);
+      const huGift = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.10, 0.13), huGiftMat);
+      huGift.position.set(-0.02, 0.05, 0.11);
+      homeUnpackDisplayGroup.add(huGift);
+      const huRib = new THREE.Mesh(new THREE.BoxGeometry(0.136, 0.104, 0.025), huRibMat);
+      huRib.position.set(-0.02, 0.05, 0.11);
+      homeUnpackDisplayGroup.add(huRib);
+      homeUnpackDisplayGroup.traverse(function (ch) {
+        ch.userData.interactId = 'home_unpacked_groceries';
+      });
+      scene.add(homeUnpackDisplayGroup);
+      if (castle && Array.isArray(castle.interactiveMeshes)) {
+        castle.interactiveMeshes.push(homeUnpackDisplayGroup);
+      }
+
+      window.CrownShoppingHomeDisplay = function (spotId, mode, bags) {
+        if (mode === 'put_away') {
+          homeUnpackDisplayGroup.visible = false;
+          if (interactMgr && typeof interactMgr.removeDynamicSpot === 'function') {
+            interactMgr.removeDynamicSpot('home_unpacked_groceries');
+          }
+          return;
+        }
+        const sp = castle && castle.spots ? castle.spots[spotId] : null;
+        const pFallback = playerCtrl && playerCtrl.actor ? playerCtrl.actor.root.position : { x: 0, y: 0.08, z: -26 };
+        const dx = sp && typeof sp.x === 'number' ? sp.x : pFallback.x;
+        const dz = sp && typeof sp.z === 'number' ? sp.z : pFallback.z;
+        const baseFloorY = sp && typeof sp.y === 'number' ? sp.y : (pFallback.y || 0.08);
+        const isHighCounter = /fridge|stove|kitchen|counter|island|table|breakfast|dining/i.test(String(spotId || ''));
+        const surfaceY = baseFloorY + (isHighCounter ? 0.88 : 0.78);
+        if (Array.isArray(bags) && bags.length) {
+          if (bags[0] && typeof bags[0].brandHex === 'number') huBagMatA.color.setHex(bags[0].brandHex);
+          const second = bags[1] || bags[0];
+          if (second && typeof second.brandHex === 'number') huBagMatB.color.setHex(second.brandHex);
+        }
+        homeUnpackDisplayGroup.position.set(dx + 0.16, surfaceY, dz + 0.08);
+        homeUnpackDisplayGroup.visible = true;
+        if (interactMgr && typeof interactMgr.upsertDynamicSpot === 'function') {
+          interactMgr.upsertDynamicSpot({
+            id: 'home_unpacked_groceries',
+            title: 'Unpacked Shopping Bags & Groceries',
+            x: dx + 0.16,
+            y: baseFloorY,
+            z: dz + 0.08,
+            radius: 3.0,
+            isDynamicEventSpot: true,
+            actions: [
+              {
+                id: 'snack_unpacked_groceries',
+                label: 'Enjoy Fresh Snack & Pastry From Unpacked Bags',
+                hint: '+24 Food & +10 Fun',
+                instant: true,
+                onInstant: function (actCtx) {
+                  if (window.CrownNeeds) window.CrownNeeds.applyBoost({ hunger: 24, fun: 10 });
+                  if (window.CrownAudio && typeof window.CrownAudio.playMealChime === 'function') window.CrownAudio.playMealChime();
+                  actCtx.toast('Enjoyed fresh fruit & artisan bread from your shopping haul! (+24 Food)');
+                },
+              },
+              {
+                id: 'tidy_unpacked_groceries',
+                label: 'Put Unpacked Groceries & Goods Away',
+                hint: 'Clear counter cleanly & organize home (+12 Poise, +8 Fun)',
+                instant: true,
+                onInstant: function (actCtx) {
+                  homeUnpackDisplayGroup.visible = false;
+                  interactMgr.removeDynamicSpot('home_unpacked_groceries');
+                  if (window.CrownNeeds) window.CrownNeeds.applyBoost({ composure: 12, fun: 8 });
+                  actCtx.toast('Put all unpacked shopping goods away cleanly! (+12 Poise)');
+                },
+              },
+            ],
+          });
+        }
+      };
 
       const eventMgr = window.CrownEvents
         ? window.CrownEvents.createManager({
@@ -6252,12 +7641,19 @@
       function setActorPropVisible(act, propName) {
         if (!act || !act.mesh || !act.mesh.heldProps) return;
         const hp = act.mesh.heldProps;
+        const hasNpcBags = Boolean(Array.isArray(act.heldBags) && act.heldBags.length);
+        const effProp = propName || (hasNpcBags ? 'shoppingBag' : null);
+        if (effProp === 'shoppingBag' && hasNpcBags && typeof act.mesh.setShoppingBags === 'function') {
+          act.mesh.setShoppingBags(act.heldBags);
+        }
         Object.keys(hp).forEach(function (k) {
           if (!hp[k]) return;
-          if (propName === 'give_meds') {
+          if (effProp === 'give_meds') {
             hp[k].visible = k === 'medicineCup' || k === 'chart';
+          } else if (effProp === 'shoppingBag') {
+            hp[k].visible = k === 'shoppingBag' || (k === 'shoppingBagR' && Boolean(act.mesh && act.mesh.hasSecondBag));
           } else {
-            hp[k].visible = k === propName;
+            hp[k].visible = k === effProp;
           }
         });
       }
@@ -6401,6 +7797,7 @@
             id: 'royal_meal_in_bed',
             label: 'Enjoy Royal Breakfast & Tea in Bed',
             pose: 'eat_in_bed',
+            bedId: targetSleep.bedId || (targetSpot && targetSpot.id) || null,
             anchor: targetSleep.anchor,
             rates: { hunger: 28, energy: 22, composure: 16, fun: 12 },
             statusText: 'Enjoying silver platter breakfast & rose tea inside bed!',
@@ -7097,6 +8494,10 @@
       // ---- CHAUFFEUR DRIVE & CAR PASSENGERS ----
       const CHAUFFEUR_DESTINATIONS = [
         { id: 'palace', title: 'Grand Château Portico', x: 0, z: 5.5, yaw: Math.PI * 0.5 },
+        { id: 'target', title: 'Target Superstore & Drive-Up Lot', x: -274.5, z: 36.0, yaw: Math.PI },
+        { id: 'walmart', title: 'Walmart Supercenter & Curbside Lot', x: -274.5, z: -10.5, yaw: 0 },
+        { id: 'supermarket', title: 'Marché Royale Supermarket', x: -111.0, z: 48.0, yaw: -Math.PI * 0.5 },
+        { id: 'mall', title: 'Galerie Royale 4-Storey Shopping Mall', x: 106.5, z: 48.0, yaw: Math.PI * 0.5 },
         { id: 'hotel', title: 'Grand Hôtel Montieri & Valet Lot', x: 125.0, z: 9.8, yaw: Math.PI * 0.5 },
         { id: 'bakery', title: 'Wallflour & Maison Brioche Bakery', x: -84.0, z: 48.0, yaw: -Math.PI * 0.5 },
         { id: 'hospital', title: 'Seoul Royal University Medical Centre', x: 79.6, z: -54.0, yaw: Math.PI * 0.5 },
@@ -7222,6 +8623,18 @@
         linkIfClean(206.0, 48.0, 190.0, 48.0);
         linkIfClean(206.0, 19.2, 194.85, 19.2);
         linkIfClean(206.0, 19.2, 222.0, 19.2);
+
+        // West Retail Parkway (-250), Target Superstore (-274.5, 36), Walmart Supercenter (-274.5, -10.5), Marché & Mall stops
+        connectAxis([-274.5, -250.0, -218.0], [0.0, 48.0]);
+        connectAxis([-250.0], [-42.0, -10.5, 0.0, 19.2, 36.0, 48.0]);
+        connectAxis([-274.5, -250.0], [-10.5]);
+        connectAxis([-274.5, -250.0], [36.0]);
+        linkIfClean(-274.5, 36.0, -274.5, 48.0);
+        linkIfClean(-274.5, -10.5, -274.5, 0.0);
+        linkIfClean(-111.0, 48.0, -123.5, 48.0);
+        linkIfClean(-111.0, 48.0, -95.0, 48.0);
+        linkIfClean(106.5, 48.0, 92.5, 48.0);
+        linkIfClean(106.5, 48.0, 120.5, 48.0);
 
         roadGraphCache = { nodes: nodes, edges: edges, isEdgeClean: isEdgeClean };
         return roadGraphCache;
@@ -9284,7 +10697,6 @@
         });
         actionOverlay.classList.add('open');
       }
-      btnCareer.addEventListener('click', openCareerPanel);
 
       const royalCommands = {
         summonActorToPlayer: summonActorToPlayer,
@@ -9460,8 +10872,11 @@
           const activeAct = interactMgr ? interactMgr.getActiveActivity() : null;
           if (activeAct && (activeAct.pose === 'sleep' || activeAct.pose === 'nap')) {
             serveMealInBed(null, activeAct);
-          } else if (activeAct && (activeAct.pose === 'eat' || activeAct.pose === 'eat_meal') && (activeAct.partnerAnchor || activeAct.seats)) {
+          } else if (activeAct && (activeAct.pose === 'eat' || activeAct.pose === 'eat_meal' || activeAct.pose === 'sit') && (activeAct.partnerAnchor || activeAct.seats)) {
             openDiningPartnerSheet();
+          } else if (!activeAct && g.carriedFood && g.carriedFood.mode === 'drink' && interactMgr && typeof interactMgr.drinkSipHere === 'function') {
+            interactMgr.drinkSipHere({ game: g, playerCtrl: playerCtrl, toast: g.toast });
+            syncHud(playerCtrl.actor.root.position);
           }
         }
       });
@@ -9492,9 +10907,25 @@
           g.toast('Cleared meal tray.');
           syncHud(playerCtrl.actor.root.position);
         } else if (g.carriedItem) {
-          g.carriedItem = null;
-          if (typeof playerCtrl.setCarriedItem === 'function') playerCtrl.setCarriedItem(null);
-          g.toast('Put down medical item.');
+          const prevProp = g.carriedItem.prop;
+          if (prevProp === 'shoppingBasket' || prevProp === 'shoppingCart') {
+            g.shoppingBasket = null;
+            g.carriedItem = null;
+            if (typeof playerCtrl.setCarriedItem === 'function') playerCtrl.setCarriedItem(null);
+            g.toast(prevProp === 'shoppingCart' ? 'Returned shopping trolley.' : 'Returned shopping basket.');
+          } else if (prevProp === 'shoppingBag') {
+            g.shoppingBags = [];
+            g.carriedItem = null;
+            if (playerCtrl.actor && typeof playerCtrl.actor.setShoppingBags === 'function') {
+              playerCtrl.actor.setShoppingBags([]);
+            }
+            if (typeof playerCtrl.setCarriedItem === 'function') playerCtrl.setCarriedItem(null);
+            g.toast('Put down shopping bags.');
+          } else {
+            g.carriedItem = null;
+            if (typeof playerCtrl.setCarriedItem === 'function') playerCtrl.setCarriedItem(null);
+            g.toast('Put down medical item.');
+          }
           syncHud(playerCtrl.actor.root.position);
         }
       });
@@ -9541,8 +10972,13 @@
         }
 
         const primaryAct = target.actions && target.actions[0];
-        if (target.object && primaryAct && primaryAct.anchor) {
-          const anc = primaryAct.anchor;
+        const pCur = playerCtrl && playerCtrl.actor ? playerCtrl.actor.root.position : null;
+        const hasWalkCoord = target.object && typeof target.object.x === 'number' && typeof target.object.z === 'number';
+        const farFromObj = hasWalkCoord && pCur
+          ? (Math.hypot(pCur.x - target.object.x, pCur.z - target.object.z) > 2.8 || Math.abs((pCur.y || 0) - (target.object.y || 0)) > 1.4)
+          : false;
+        if ((target.object && primaryAct && primaryAct.anchor) || farFromObj) {
+          const anc = (primaryAct && primaryAct.anchor) || null;
           const walkBtn = document.createElement('button');
           walkBtn.type = 'button';
           walkBtn.className = 'world-action-item s4-card s4-cat-activity';
@@ -9557,15 +10993,79 @@
             floorMode = 'auto';
             btnFloorCutaway.textContent = 'Cutaway: Auto';
             btnFloorCutaway.classList.remove('active');
-            const tx = typeof anc.exitX === 'number' ? anc.exitX : target.object.x;
-            const tz = typeof anc.exitZ === 'number' ? anc.exitZ : target.object.z + 1.2;
-            const ty = typeof anc.floorY === 'number' ? anc.floorY : (target.object.y || 0);
-            const tyaw = typeof anc.exitYaw === 'number' ? anc.exitYaw : 0;
+            let tx, tz, ty, tyaw;
+            if (anc) {
+              tx = typeof anc.exitX === 'number' ? anc.exitX : target.object.x;
+              tz = typeof anc.exitZ === 'number' ? anc.exitZ : target.object.z + 1.2;
+              ty = typeof anc.floorY === 'number' ? anc.floorY : (target.object.y || 0);
+              tyaw = typeof anc.exitYaw === 'number' ? anc.exitYaw : 0;
+            } else {
+              const ox = target.object.x;
+              const oz = target.object.z;
+              const dxW = pCur ? (pCur.x - ox) : 0;
+              const dzW = pCur ? (pCur.z - oz) : 1.8;
+              const lenW = Math.hypot(dxW, dzW) || 1;
+              tx = ox + (dxW / lenW) * 1.85;
+              tz = oz + (dzW / lenW) * 1.85;
+              ty = typeof target.object.y === 'number' ? target.object.y : 0.08;
+              tyaw = Math.atan2(ox - tx, oz - tz);
+            }
             playerCtrl.teleport(tx, tz, tyaw, ty);
             camCtrl.resetCamera(tyaw);
             syncHud(playerCtrl.actor.root.position);
           });
           actionList.appendChild(walkBtn);
+        }
+
+        const bktNow = g.shoppingBasket;
+        const targetIdStr = String(target.id || '');
+        const isShoppingSpot = /^(target_|walmart_|market_|mall_supermarket|mall_|bakery_)/.test(targetIdStr);
+        if ((bktNow && Array.isArray(bktNow.items)) || isShoppingSpot) {
+          const bar = document.createElement('div');
+          bar.className = 'world-basket-bar';
+          const barHead = document.createElement('div');
+          barHead.className = 'world-basket-bar-head';
+          const barSub = document.createElement('div');
+          barSub.className = 'world-basket-bar-sub';
+          if (bktNow && Array.isArray(bktNow.items)) {
+            const vesselLabel = bktNow.mode === 'cart' ? 'Shopping Trolley' : 'Shopping Basket';
+            const totalSum = bktNow.items.reduce(function (s, it) { return s + Number(it.price || 0); }, 0);
+            barHead.textContent = (bktNow.storeName || 'Store') + ' ' + vesselLabel + ' · ' + bktNow.items.length + (bktNow.items.length === 1 ? ' item' : ' items') + (totalSum > 0 ? ' (₡' + totalSum + ')' : '');
+            barSub.textContent = bktNow.items.length
+              ? ('In ' + (bktNow.mode === 'cart' ? 'trolley: ' : 'basket: ') + bktNow.items.slice(-4).map(function (it) { return it.name; }).join(' · '))
+              : ('Empty — tap items below to load multiple goods into your ' + (bktNow.mode === 'cart' ? 'trolley.' : 'basket.'));
+          } else {
+            barHead.textContent = 'Multi-Item Shopping';
+            barSub.textContent = 'Grab a trolley/basket or tap any item below — add as many items as you like before checking out!';
+          }
+          bar.appendChild(barHead);
+          bar.appendChild(barSub);
+          const barBtns = document.createElement('div');
+          barBtns.className = 'world-dir-tabs';
+          if (bktNow && Array.isArray(bktNow.items) && bktNow.items.length > 0 && interactMgr && interactMgr.shopping) {
+            const undoBtn = document.createElement('button');
+            undoBtn.type = 'button';
+            undoBtn.className = 'world-dir-tab';
+            undoBtn.textContent = 'Remove Last Item';
+            undoBtn.addEventListener('click', function () {
+              interactMgr.shopping.removeLastBasketItem();
+              syncHud(playerCtrl.actor.root.position);
+              openObjectSheet(interactMgr.getById(target.id) || target, backCategory);
+            });
+            barBtns.appendChild(undoBtn);
+          }
+          if (bktNow) {
+            const doneBtn = document.createElement('button');
+            doneBtn.type = 'button';
+            doneBtn.className = 'world-dir-tab active';
+            doneBtn.textContent = 'Done Adding';
+            doneBtn.addEventListener('click', function () {
+              closeActionSheet();
+            });
+            barBtns.appendChild(doneBtn);
+          }
+          if (barBtns.childNodes.length) bar.appendChild(barBtns);
+          actionList.appendChild(bar);
         }
 
         const gridBox = document.createElement('div');
@@ -9591,6 +11091,15 @@
           btn.appendChild(hintEl);
           btn.appendChild(tagRow);
           btn.addEventListener('click', function () {
+            const actKey = ((act.id || '') + ' ' + (act.label || '')).toLowerCase();
+            const isCloseAction = /(cart_bay|grab_cart|grab_basket|pick_basket|checkout|scan_and_go|pickup_order|curbside|pay_basket)/.test(actKey);
+            const keepOpenForMultiAdd = Boolean(act.keepSheetOpen) || (!isCloseAction && /basket|trolley|_add|_good|put .* in /.test(actKey));
+            if (keepOpenForMultiAdd) {
+              interactMgr.runAction(act);
+              syncHud(playerCtrl.actor.root.position);
+              openObjectSheet(interactMgr.getById(target.id) || target, backCategory);
+              return;
+            }
             closeActionSheet();
             floorMode = 'auto';
             btnFloorCutaway.textContent = 'Cutaway: Auto';
@@ -10110,215 +11619,6 @@
         actionOverlay.classList.add('open');
       }
 
-      btnCommands.addEventListener('click', function () {
-        openCallAndCommandsSheet('commands');
-      });
-
-      const rowActions = document.createElement('div');
-      rowActions.className = 'world-dock-actions';
-
-      const btnDockCareer = document.createElement('button');
-      btnDockCareer.type = 'button';
-      btnDockCareer.className = 'world-dock-btn active';
-      btnDockCareer.textContent = 'Career & Shifts (J)';
-      btnDockCareer.addEventListener('click', openCareerPanel);
-
-      const btnPalaceMenu = document.createElement('button');
-      btnPalaceMenu.type = 'button';
-      btnPalaceMenu.className = 'world-dock-btn active';
-      btnPalaceMenu.textContent = 'Town Services & 7F';
-      btnPalaceMenu.addEventListener('click', function () {
-        openPalaceDirectory('services');
-      });
-
-      const btnDockCommands = document.createElement('button');
-      btnDockCommands.type = 'button';
-      btnDockCommands.className = 'world-dock-btn active';
-      btnDockCommands.textContent = 'Call & Cmds (C)';
-      btnDockCommands.addEventListener('click', function () {
-        openCallAndCommandsSheet('commands');
-      });
-
-      const btnDispatch = document.createElement('button');
-      btnDispatch.type = 'button';
-      btnDispatch.className = 'world-dock-btn';
-      btnDispatch.textContent = 'Crown Dispatch';
-      btnDispatch.addEventListener('click', function () {
-        openPalaceDirectory('dispatch');
-      });
-
-      const btnCas = document.createElement('button');
-      btnCas.type = 'button';
-      btnCas.className = 'world-dock-btn';
-      btnCas.textContent = 'Atelier (CAS)';
-      btnCas.addEventListener('click', function () {
-        if (window.CrownSave) window.CrownSave.save(true);
-        window.CrownMenu.go('creator');
-      });
-
-      const btnGardens = document.createElement('button');
-      btnGardens.type = 'button';
-      btnGardens.className = 'world-dock-btn';
-      btnGardens.textContent = 'Gardens';
-      btnGardens.addEventListener('click', function () {
-        playerCtrl.teleport(2.8, 18, Math.PI, 0);
-        floorMode = 'auto';
-        btnFloorCutaway.textContent = 'Cutaway: Auto';
-        btnFloorCutaway.classList.remove('active');
-        camCtrl.resetCamera(0);
-      });
-
-      const btnEnterHall = document.createElement('button');
-      btnEnterHall.type = 'button';
-      btnEnterHall.className = 'world-dock-btn';
-      btnEnterHall.textContent = '1F Palace';
-      btnEnterHall.addEventListener('click', function () {
-        playerCtrl.teleport(0, -20.5, Math.PI, 0.65);
-        floorMode = 'auto';
-        btnFloorCutaway.textContent = 'Cutaway: Auto';
-        btnFloorCutaway.classList.remove('active');
-        camCtrl.resetCamera(0);
-      });
-
-      const btnGo4F = document.createElement('button');
-      btnGo4F.type = 'button';
-      btnGo4F.className = 'world-dock-btn';
-      btnGo4F.textContent = '4F Treasury';
-      btnGo4F.addEventListener('click', function () {
-        playerCtrl.teleport(0, -21.2, Math.PI, 15.65);
-        floorMode = 'auto';
-        btnFloorCutaway.textContent = 'Cutaway: Auto';
-        btnFloorCutaway.classList.remove('active');
-        camCtrl.resetCamera(0);
-      });
-
-      const btnGo7F = document.createElement('button');
-      btnGo7F.type = 'button';
-      btnGo7F.className = 'world-dock-btn';
-      btnGo7F.textContent = '7F Penthouse';
-      btnGo7F.addEventListener('click', function () {
-        playerCtrl.teleport(0, -21.2, Math.PI, 30.65);
-        floorMode = 'auto';
-        btnFloorCutaway.textContent = 'Cutaway: Auto';
-        btnFloorCutaway.classList.remove('active');
-        camCtrl.resetCamera(0);
-      });
-
-      const btnGoWestTown = document.createElement('button');
-      btnGoWestTown.type = 'button';
-      btnGoWestTown.className = 'world-dock-btn';
-      btnGoWestTown.textContent = '3BR Houses & Stables';
-      btnGoWestTown.addEventListener('click', function () {
-        playerCtrl.teleport(-72.0, 19.2, -Math.PI * 0.5, 0);
-        floorMode = 'auto';
-        btnFloorCutaway.textContent = 'Cutaway: Auto';
-        btnFloorCutaway.classList.remove('active');
-        camCtrl.resetCamera(-Math.PI * 0.5);
-      });
-
-      const btnGoMansionettes = document.createElement('button');
-      btnGoMansionettes.type = 'button';
-      btnGoMansionettes.className = 'world-dock-btn';
-      btnGoMansionettes.textContent = 'Mansionettes';
-      btnGoMansionettes.addEventListener('click', function () {
-        playerCtrl.teleport(-95.5, -12.5, Math.PI, 0);
-        floorMode = 'auto';
-        btnFloorCutaway.textContent = 'Cutaway: Auto';
-        btnFloorCutaway.classList.remove('active');
-        camCtrl.resetCamera(Math.PI);
-      });
-
-      const btnGoFarm = document.createElement('button');
-      btnGoFarm.type = 'button';
-      btnGoFarm.className = 'world-dock-btn';
-      btnGoFarm.textContent = 'Farm';
-      btnGoFarm.addEventListener('click', function () {
-        playerCtrl.teleport(-122.0, -30.5, Math.PI, 0);
-        floorMode = 'auto';
-        btnFloorCutaway.textContent = 'Cutaway: Auto';
-        btnFloorCutaway.classList.remove('active');
-        camCtrl.resetCamera(Math.PI);
-      });
-
-      const btnGoHospital = document.createElement('button');
-      btnGoHospital.type = 'button';
-      btnGoHospital.className = 'world-dock-btn';
-      btnGoHospital.textContent = 'Hospital';
-      btnGoHospital.addEventListener('click', function () {
-        if (castle.hospital && typeof castle.hospital.setActiveFloor === 'function') {
-          castle.hospital.setActiveFloor('GF');
-        }
-        playerCtrl.teleport(84.0, -63.5, Math.PI, 0.12);
-        floorMode = 'auto';
-        btnFloorCutaway.textContent = 'Cutaway: Auto';
-        btnFloorCutaway.classList.remove('active');
-        camCtrl.resetCamera(Math.PI);
-        syncHud(playerCtrl.actor.root.position);
-      });
-
-      const btnHospitalNav = document.createElement('button');
-      btnHospitalNav.type = 'button';
-      btnHospitalNav.className = 'world-dock-btn';
-      btnHospitalNav.textContent = 'Hospital B3–15F';
-      btnHospitalNav.addEventListener('click', function () {
-        floorMode = 'auto';
-        btnFloorCutaway.textContent = 'Cutaway: Auto';
-        btnFloorCutaway.classList.remove('active');
-        if (castle.hospital && typeof castle.hospital.openNavigator === 'function') {
-          castle.hospital.openNavigator({ playerCtrl: playerCtrl }, castle.hospital.getActiveFloorKey());
-        } else {
-          openPalaceDirectory('services');
-        }
-      });
-
-      const btnGoCars = document.createElement('button');
-      btnGoCars.type = 'button';
-      btnGoCars.className = 'world-dock-btn';
-      btnGoCars.textContent = 'Royal Cars';
-      btnGoCars.addEventListener('click', function () {
-        playerCtrl.teleport(-34.0, -22.5, -Math.PI * 0.5, 0);
-        floorMode = 'auto';
-        btnFloorCutaway.textContent = 'Cutaway: Auto';
-        btnFloorCutaway.classList.remove('active');
-        camCtrl.resetCamera(-Math.PI * 0.5);
-      });
-
-      const btnGoSchools = document.createElement('button');
-      btnGoSchools.type = 'button';
-      btnGoSchools.className = 'world-dock-btn';
-      btnGoSchools.textContent = 'Schools & Uni';
-      btnGoSchools.addEventListener('click', function () {
-        playerCtrl.teleport(106.5, 19.2, Math.PI, 0);
-        floorMode = 'auto';
-        btnFloorCutaway.textContent = 'Cutaway: Auto';
-        btnFloorCutaway.classList.remove('active');
-        camCtrl.resetCamera(Math.PI);
-      });
-
-      const btnGoEastTown = document.createElement('button');
-      btnGoEastTown.type = 'button';
-      btnGoEastTown.className = 'world-dock-btn';
-      btnGoEastTown.textContent = 'Pool, Hotel & Club';
-      btnGoEastTown.addEventListener('click', function () {
-        playerCtrl.teleport(79.6, 34.5, Math.PI, 0);
-        floorMode = 'auto';
-        btnFloorCutaway.textContent = 'Cutaway: Auto';
-        btnFloorCutaway.classList.remove('active');
-        camCtrl.resetCamera(Math.PI);
-      });
-
-      const btnGoJet = document.createElement('button');
-      btnGoJet.type = 'button';
-      btnGoJet.className = 'world-dock-btn';
-      btnGoJet.textContent = 'Private Jet';
-      btnGoJet.addEventListener('click', function () {
-        playerCtrl.teleport(271.5, 29.0, -Math.PI * 0.5, 0.04);
-        floorMode = 'auto';
-        btnFloorCutaway.textContent = 'Cutaway: Auto';
-        btnFloorCutaway.classList.remove('active');
-        camCtrl.resetCamera(-Math.PI * 0.5);
-      });
-
       const btnFloorCutaway = document.createElement('button');
       btnFloorCutaway.type = 'button';
       btnFloorCutaway.className = 'world-dock-btn';
@@ -10356,30 +11656,6 @@
         btnCamMode.classList.toggle('active', nextCam !== 'follow');
       });
 
-      const btnGoBeach = document.createElement('button');
-      btnGoBeach.type = 'button';
-      btnGoBeach.className = 'world-dock-btn';
-      btnGoBeach.textContent = 'Riviera Yacht & Beach';
-      btnGoBeach.addEventListener('click', function () {
-        playerCtrl.teleport(-10.5, 58.6, 0, 0.26);
-        floorMode = 'auto';
-        btnFloorCutaway.textContent = 'Cutaway: Auto';
-        btnFloorCutaway.classList.remove('active');
-        camCtrl.resetCamera(0);
-      });
-
-      const btnGoIsland = document.createElement('button');
-      btnGoIsland.type = 'button';
-      btnGoIsland.className = 'world-dock-btn';
-      btnGoIsland.textContent = 'Île d’Or Island';
-      btnGoIsland.addEventListener('click', function () {
-        playerCtrl.teleport(62.0, 152.5, 0, 0.37);
-        floorMode = 'auto';
-        btnFloorCutaway.textContent = 'Cutaway: Auto';
-        btnFloorCutaway.classList.remove('active');
-        camCtrl.resetCamera(0);
-      });
-
       const btnWeather = document.createElement('button');
       btnWeather.type = 'button';
       btnWeather.className = 'world-dock-btn';
@@ -10410,44 +11686,491 @@
         g.toast(nextFw ? 'Sims-4 Free Will enabled (Princess acts naturally when idle).' : 'Free Will paused (Full manual control).');
       });
 
-      rowActions.appendChild(btnDockCareer);
-      rowActions.appendChild(btnPalaceMenu);
-      rowActions.appendChild(btnDockCommands);
-      rowActions.appendChild(btnDispatch);
-      rowActions.appendChild(btnCas);
-      rowActions.appendChild(btnGardens);
-      rowActions.appendChild(btnGoBeach);
-      rowActions.appendChild(btnGoIsland);
-      rowActions.appendChild(btnWeather);
-      rowActions.appendChild(btnEnterHall);
-      rowActions.appendChild(btnGo4F);
-      rowActions.appendChild(btnGo7F);
-      rowActions.appendChild(btnGoCars);
-      rowActions.appendChild(btnGoWestTown);
-      rowActions.appendChild(btnGoMansionettes);
-      rowActions.appendChild(btnGoFarm);
-      rowActions.appendChild(btnGoHospital);
-      rowActions.appendChild(btnHospitalNav);
-      rowActions.appendChild(btnGoSchools);
-      rowActions.appendChild(btnGoEastTown);
-      rowActions.appendChild(btnGoJet);
-      rowActions.appendChild(btnFloorCutaway);
-      rowActions.appendChild(btnCamMode);
-      rowActions.appendChild(btnSpeed);
-      rowActions.appendChild(btnFreeWill);
+      let joyVisible = true;
+      const btnJoyToggle = document.createElement('button');
+      btnJoyToggle.type = 'button';
+      btnJoyToggle.className = 'world-dock-btn active';
+      btnJoyToggle.textContent = 'Joystick: Shown';
+      btnJoyToggle.addEventListener('click', function () {
+        joyVisible = !joyVisible;
+        joyZone.style.display = joyVisible ? 'flex' : 'none';
+        btnJoyToggle.textContent = joyVisible ? 'Joystick: Shown' : 'Joystick: Hidden';
+        btnJoyToggle.classList.toggle('active', joyVisible);
+      });
 
-      dock.appendChild(rowTop);
-      dock.appendChild(rowActions);
-      dockWrap.appendChild(dockToggle);
-      dockWrap.appendChild(dock);
-      shell.appendChild(dockWrap);
+      function makeFolderBtn(label, active, fn) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'world-dock-btn' + (active ? ' active' : '');
+        b.textContent = label;
+        b.addEventListener('click', fn);
+        return b;
+      }
 
-      // Direct 3D Tap Raycasting on Furniture (tap bed, tub, shower, chairs, thrones, mirror, benches, fountains!)
+      function resetAutoCutaway() {
+        floorMode = 'auto';
+        btnFloorCutaway.textContent = 'Cutaway: Auto';
+        btnFloorCutaway.classList.remove('active');
+      }
+
+      // ---- VISUAL INTERACTIVE 2D TOWN MAP OVERLAY ----
+      const mapOverlay = document.createElement('div');
+      mapOverlay.className = 'world-map-overlay';
+      const mapSheet = document.createElement('div');
+      mapSheet.className = 'world-map-sheet';
+      const mapHead = document.createElement('div');
+      mapHead.className = 'world-folder-head';
+      const mapTitle = document.createElement('h3');
+      mapTitle.className = 'world-folder-title';
+      mapTitle.style.margin = '0';
+      mapTitle.textContent = 'Riviera Kingdom · Interactive Town Map';
+      const mapCloseBtn = document.createElement('button');
+      mapCloseBtn.type = 'button';
+      mapCloseBtn.className = 'world-btn-sm';
+      mapCloseBtn.textContent = 'Close';
+      mapHead.appendChild(mapTitle);
+      mapHead.appendChild(mapCloseBtn);
+
+      const mapBody = document.createElement('div');
+      mapBody.className = 'world-map-body';
+      const mapCanvas = document.createElement('canvas');
+      mapCanvas.className = 'world-map-canvas';
+      const mapChips = document.createElement('div');
+      mapChips.className = 'world-map-chips';
+
+      const mapDetail = document.createElement('div');
+      mapDetail.className = 'world-map-detail';
+      const mapInfoCol = document.createElement('div');
+      mapInfoCol.style.flex = '1 1 220px';
+      const mapPinTitle = document.createElement('div');
+      mapPinTitle.style.fontWeight = '800';
+      mapPinTitle.style.fontSize = '13px';
+      mapPinTitle.style.color = 'var(--ink-primary)';
+      const mapPinSub = document.createElement('div');
+      mapPinSub.style.fontSize = '11px';
+      mapPinSub.style.color = 'var(--ink-muted)';
+      mapInfoCol.appendChild(mapPinTitle);
+      mapInfoCol.appendChild(mapPinSub);
+
+      const mapBtns = document.createElement('div');
+      mapBtns.style.display = 'flex';
+      mapBtns.style.gap = '6px';
+      mapBtns.style.flexWrap = 'wrap';
+      const mapDriveBtn = document.createElement('button');
+      mapDriveBtn.type = 'button';
+      mapDriveBtn.className = 'world-interact-btn';
+      mapDriveBtn.style.minHeight = '34px';
+      mapDriveBtn.textContent = '🚘 Chauffeur Drive';
+      const mapVisitBtn = document.createElement('button');
+      mapVisitBtn.type = 'button';
+      mapVisitBtn.className = 'world-btn-sm';
+      mapVisitBtn.textContent = '✨ Visit Now';
+      mapBtns.appendChild(mapDriveBtn);
+      mapBtns.appendChild(mapVisitBtn);
+      mapDetail.appendChild(mapInfoCol);
+      mapDetail.appendChild(mapBtns);
+
+      mapBody.appendChild(mapCanvas);
+      mapBody.appendChild(mapChips);
+      mapBody.appendChild(mapDetail);
+      mapSheet.appendChild(mapHead);
+      mapSheet.appendChild(mapBody);
+      mapOverlay.appendChild(mapSheet);
+      shell.appendChild(mapOverlay);
+
+      const MAP_LANDMARKS = [
+        { id: 'target', label: 'Target', title: 'Target Superstore', desc: 'West Retail Blvd · Drive-Up Lot, Cafe, Apparel & Grocery', cat: 'shop', color: '#cc0000', x: -274.5, z: 14.0, w: 34, d: 20, driveX: -274.5, driveZ: 36.0, driveYaw: Math.PI, tpX: -274.5, tpZ: 28.5, tpYaw: Math.PI },
+        { id: 'walmart', label: 'Walmart', title: 'Walmart Supercenter', desc: 'West Retail Pkwy · Curbside Pickup, Bakery, Tech & Grocery', cat: 'shop', color: '#0071ce', x: -274.5, z: -32.0, w: 36, d: 20, driveX: -274.5, driveZ: -10.5, driveYaw: 0, tpX: -274.5, tpZ: -16.8, tpYaw: Math.PI },
+        { id: 'supermarket', label: 'Marché', title: 'Marché Royale Supermarket', desc: 'Waterfront Blvd · Fresh Produce, Coolers & Checkout', cat: 'shop', color: '#25523b', x: -111.0, z: 40.0, w: 13.6, d: 8.6, driveX: -111.0, driveZ: 48.0, driveYaw: -Math.PI * 0.5, tpX: -111.0, tpZ: 46.2, tpYaw: Math.PI },
+        { id: 'mall', label: 'The Mall', title: 'Galerie Royale 4F Mall', desc: 'East Blvd · Maison Royale, Sephora, Lumière, Coffee & Food Court', cat: 'shop', color: '#db2777', x: 106.5, z: 39.0, w: 22, d: 13, driveX: 106.5, driveZ: 48.0, driveYaw: Math.PI * 0.5, tpX: 106.5, tpZ: 46.0, tpYaw: Math.PI },
+        { id: 'bakery', label: 'Bakery', title: 'Maison Brioche Bakery', desc: 'Waterfront Blvd · Croissants, Cakes & Espresso', cat: 'shop', color: '#b45309', x: -84.0, z: 40.0, w: 12, d: 8.5, driveX: -84.0, driveZ: 48.0, driveYaw: -Math.PI * 0.5, tpX: -84.0, tpZ: 46.0, tpYaw: Math.PI },
+        { id: 'pizza', label: 'Napoli', title: 'Palazzo Napoli Pizzeria', desc: 'Waterfront Blvd · Wood-Fired Pizza & Booths', cat: 'shop', color: '#8d2f23', x: -139.0, z: 40.0, w: 12, d: 8.6, driveX: -139.0, driveZ: 48.0, driveYaw: -Math.PI * 0.5, tpX: -139.0, tpZ: 46.0, tpYaw: Math.PI },
+        { id: 'palace', label: 'Château', title: 'Grand Château & Gardens', desc: 'Center Royal Estate · 7 Storeys, Courtyard & Garage', cat: 'home', color: '#9e7326', x: 0.0, z: -26.0, w: 46, d: 28, driveX: 0.0, driveZ: 5.5, driveYaw: Math.PI * 0.5, tpX: 0.0, tpZ: 16.0, tpYaw: Math.PI },
+        { id: 'elmwood', label: 'Houses', title: 'Elmwood 3BR Houses', desc: 'Willow Creek · Family Homes & Royal Stables', cat: 'home', color: '#7c5111', x: -83.0, z: 19.2, w: 28, d: 24, driveX: -83.0, driveZ: 0.0, driveYaw: -Math.PI * 0.5, tpX: -72.0, tpZ: 19.2, tpYaw: -Math.PI * 0.5 },
+        { id: 'farm', label: 'Farm', title: 'Greenfields Royal Farm', desc: 'Northwest Countryside · Farmhouse, Barn & Crops', cat: 'home', color: '#4d7c0f', x: -140.0, z: -32.0, w: 30, d: 22, driveX: -153.5, driveZ: -32.0, driveYaw: -Math.PI * 0.5, tpX: -122.0, tpZ: -30.5, tpYaw: Math.PI },
+        { id: 'hotel', label: 'Hôtel', title: 'Grand Hôtel Montieri', desc: 'Valet Courtyard, Suites, Spa & Ballroom', cat: 'town', color: '#4f46e5', x: 136.0, z: 9.8, w: 22, d: 14, driveX: 125.0, driveZ: 9.8, driveYaw: Math.PI * 0.5, tpX: 124.0, tpZ: 12.0, tpYaw: Math.PI * 0.5 },
+        { id: 'hospital', label: 'Hospital', title: 'Seoul Royal Medical Centre', desc: 'B3–15F Hospital · ER, Labs, Wards & Helipad', cat: 'town', color: '#dc2626', x: 84.0, z: -78.0, w: 34, d: 28, driveX: 79.6, driveZ: -54.0, driveYaw: Math.PI * 0.5, tpX: 84.0, tpZ: -63.5, tpYaw: Math.PI },
+        { id: 'university', label: 'Schools', title: 'Crown University & High School', desc: 'East Campus · Lecture Hall, Bistro & Library', cat: 'town', color: '#0284c7', x: 106.5, z: -18.0, w: 30, d: 22, driveX: 106.5, driveZ: 0.0, driveYaw: Math.PI * 0.5, tpX: 106.5, tpZ: 19.2, tpYaw: Math.PI },
+        { id: 'primary_school', label: 'Primary', title: 'Royal Primary Academy', desc: 'West District · Classrooms & Junior Playground', cat: 'town', color: '#ea580c', x: -218.0, z: 18.0, w: 22, d: 18, driveX: -218.0, driveZ: 32.0, driveYaw: -Math.PI * 0.5, tpX: -218.0, tpZ: 34.0, tpYaw: Math.PI },
+        { id: 'bank_salon', label: 'Bank/Salon', title: 'Royal Bank & Lumina Salon', desc: 'West Blvd · Vault, Vault Cards & Beauty', cat: 'town', color: '#6d28d9', x: -194.0, z: -12.0, w: 24, d: 14, driveX: -194.0, driveZ: 0.0, driveYaw: -Math.PI * 0.5, tpX: -194.0, tpZ: 2.0, tpYaw: Math.PI },
+        { id: 'airfield', label: 'Airfield', title: 'Royal Airfield & Private Jet', desc: 'East Runway · Flyable Gulfstream Royal Jet', cat: 'town', color: '#334155', x: 266.0, z: 22.0, w: 34, d: 24, driveX: 253.0, driveZ: 34.0, driveYaw: Math.PI * 0.5, tpX: 271.5, tpZ: 29.0, tpYaw: -Math.PI * 0.5 },
+        { id: 'yacht', label: 'Yacht', title: 'Riviera Yacht & Île d’Or', desc: 'Mediterranean Pier · Superyacht & Private Island', cat: 'town', color: '#0891b2', x: 10.0, z: 96.0, w: 30, d: 18, driveX: 0.0, driveZ: 48.0, driveYaw: Math.PI * 0.5, tpX: -10.5, tpZ: 58.6, tpYaw: 0 },
+      ];
+      let selectedMapLandmark = MAP_LANDMARKS[0];
+      let mapHitZones = [];
+
+      function updateMapDetail(lm) {
+        selectedMapLandmark = lm || MAP_LANDMARKS[0];
+        mapPinTitle.textContent = selectedMapLandmark.title;
+        mapPinSub.textContent = selectedMapLandmark.desc;
+        Array.prototype.forEach.call(mapChips.children, function (c) {
+          c.classList.toggle('active', c.dataset.id === selectedMapLandmark.id);
+        });
+      }
+
+      MAP_LANDMARKS.forEach(function (lm) {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'world-map-chip';
+        chip.dataset.id = lm.id;
+        chip.textContent = lm.label;
+        chip.addEventListener('click', function () {
+          updateMapDetail(lm);
+          renderTownMapCanvas();
+        });
+        mapChips.appendChild(chip);
+      });
+
+      function renderTownMapCanvas() {
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const cssW = Math.max(280, mapCanvas.clientWidth || 620);
+        const cssH = Math.max(220, mapCanvas.clientHeight || 290);
+        mapCanvas.width = Math.round(cssW * dpr);
+        mapCanvas.height = Math.round(cssH * dpr);
+        const ctx = mapCanvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const minX = -305, maxX = 305, minZ = -115, maxZ = 165;
+        function toPx(wx, wz) {
+          return {
+            x: ((wx - minX) / (maxX - minX)) * cssW,
+            y: ((wz - minZ) / (maxZ - minZ)) * cssH,
+          };
+        }
+        function toRect(wx, wz, ww, wd) {
+          const tl = toPx(wx - ww * 0.5, wz - wd * 0.5);
+          const br = toPx(wx + ww * 0.5, wz + wd * 0.5);
+          return { x: tl.x, y: tl.y, w: Math.max(4, br.x - tl.x), h: Math.max(4, br.y - tl.y) };
+        }
+
+        // Land & Countryside
+        ctx.fillStyle = '#dce8c8';
+        ctx.fillRect(0, 0, cssW, cssH);
+
+        // Sandy Beach + Ocean
+        const beachY = toPx(0, 50.5).y;
+        const oceanY = toPx(0, 56.0).y;
+        ctx.fillStyle = '#f2deb0';
+        ctx.fillRect(0, beachY, cssW, oceanY - beachY + 2);
+        ctx.fillStyle = '#49a6c8';
+        ctx.fillRect(0, oceanY, cssW, cssH - oceanY);
+
+        // Île d'Or Island
+        const isl = toRect(65, 148, 42, 26);
+        ctx.fillStyle = '#a8cf82';
+        ctx.beginPath();
+        ctx.ellipse(isl.x + isl.w * 0.5, isl.y + isl.h * 0.5, isl.w * 0.5, isl.h * 0.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Asphalt Roads & Boulevards
+        ctx.strokeStyle = '#4a4a52';
+        ctx.lineCap = 'round';
+        function drawRoad(x0, z0, x1, z1, widthM) {
+          const p0 = toPx(x0, z0);
+          const p1 = toPx(x1, z1);
+          ctx.lineWidth = Math.max(2.5, (widthM / (maxX - minX)) * cssW);
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.stroke();
+        }
+        drawRoad(-296, 48.0, 260, 48.0, 5.8); // Waterfront Blvd
+        drawRoad(-296, 0.0, 255, 0.0, 5.2);   // North Blvd
+        drawRoad(-250, 19.2, 255, 19.2, 4.6); // Mid Avenue
+        drawRoad(-154, -10.5, 156, -10.5, 4.6); // Inner Crossroad
+        [-274.5, -250.0, -218.0, -186.0, -153.5, -123.5, -95.0, -67.0, -44.0, 44.0, 67.0, 92.5, 120.5, 156.5, 190.0, 222.0, 253.0].forEach(function (rx) {
+          const zStart = rx === -274.5 ? -18.5 : (rx === -250.0 ? -44 : -38);
+          drawRoad(rx, zStart, rx, 48.0, 4.6);
+        });
+        drawRoad(79.6, -54.0, 79.6, -10.5, 4.6); // Hospital Ave
+
+        // Target & Walmart Parking Lot Aprons
+        const tLot = toRect(-274.5, 36.0, 38, 17.6);
+        const wLot = toRect(-274.5, -10.2, 38, 17.6);
+        ctx.fillStyle = '#5c5d66';
+        ctx.fillRect(tLot.x, tLot.y, tLot.w, tLot.h);
+        ctx.fillRect(wLot.x, wLot.y, wLot.w, wLot.h);
+
+        // Landmarks & Interactive Pins
+        mapHitZones = [];
+        MAP_LANDMARKS.forEach(function (lm) {
+          const r = toRect(lm.x, lm.z, lm.w, lm.d);
+          const isSel = selectedMapLandmark && selectedMapLandmark.id === lm.id;
+          ctx.fillStyle = lm.color;
+          ctx.globalAlpha = isSel ? 0.95 : 0.78;
+          ctx.fillRect(r.x, r.y, r.w, r.h);
+          ctx.globalAlpha = 1;
+          if (isSel) {
+            ctx.strokeStyle = '#fff5c0';
+            ctx.lineWidth = 2.5;
+            ctx.strokeRect(r.x - 1.5, r.y - 1.5, r.w + 3, r.h + 3);
+          }
+          const cx = r.x + r.w * 0.5;
+          const cy = r.y + r.h * 0.5;
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = '#1d1418';
+          ctx.lineWidth = 2.5;
+          ctx.font = 'bold 10px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.strokeText(lm.label, cx, cy);
+          ctx.fillText(lm.label, cx, cy);
+          mapHitZones.push({ lm: lm, cx: cx, cy: cy, r: r });
+        });
+
+        // Player Live Position Marker
+        const pp = playerCtrl.actor.root.position;
+        const pPx = toPx(pp.x, pp.z);
+        ctx.fillStyle = '#facc15';
+        ctx.strokeStyle = '#1b1116';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(pPx.x, pPx.y, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#1b1116';
+        ctx.font = 'bold 9.5px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('YOU', pPx.x, pPx.y - 10);
+      }
+
+      mapCanvas.addEventListener('click', function (ev) {
+        const rect = mapCanvas.getBoundingClientRect();
+        const lx = ev.clientX - rect.left;
+        const ly = ev.clientY - rect.top;
+        let best = null;
+        let bestD = Infinity;
+        mapHitZones.forEach(function (hz) {
+          const d = Math.hypot(lx - hz.cx, ly - hz.cy);
+          if (d < bestD) { bestD = d; best = hz.lm; }
+        });
+        if (best) {
+          updateMapDetail(best);
+          renderTownMapCanvas();
+        }
+      });
+
+      mapDriveBtn.addEventListener('click', function () {
+        if (!selectedMapLandmark) return;
+        const lm = selectedMapLandmark;
+        const carDef = resolveTargetVehicle(null);
+        const lucien = getActorById('chauffeur-lucien');
+        if (!carDef || !lucien) {
+          g.toast('No chauffeur vehicle available right now.');
+          return;
+        }
+        mapOverlay.classList.remove('open');
+        const wps = buildCarRoadWaypoints(carDef.x, carDef.z, lm.driveX, lm.driveZ, lm.driveYaw);
+        playerCtrl.setChauffeurRide(carDef, lucien, wps, lm.title, function (arrivedTitle) {
+          g.toast('Chauffeur Lucien pulled up at ' + arrivedTitle + '!');
+        });
+        g.toast('Chauffeur Lucien is driving you to ' + lm.title + '!');
+        syncHud(playerCtrl.actor.root.position);
+      });
+
+      mapVisitBtn.addEventListener('click', function () {
+        if (!selectedMapLandmark) return;
+        const lm = selectedMapLandmark;
+        mapOverlay.classList.remove('open');
+        playerCtrl.teleport(lm.tpX, lm.tpZ, lm.tpYaw, 0);
+        resetAutoCutaway();
+        camCtrl.resetCamera(lm.tpYaw);
+        syncHud(playerCtrl.actor.root.position);
+        g.toast('Arrived at ' + lm.title + '!');
+      });
+
+      function openTownMapOverlay() {
+        closeFolderDrawer();
+        updateMapDetail(selectedMapLandmark);
+        mapOverlay.classList.add('open');
+        requestAnimationFrame(renderTownMapCanvas);
+      }
+      mapCloseBtn.addEventListener('click', function () { mapOverlay.classList.remove('open'); });
+      mapOverlay.addEventListener('click', function (ev) { if (ev.target === mapOverlay) mapOverlay.classList.remove('open'); });
+      btnMapHud.addEventListener('click', openTownMapOverlay);
+
+      const folderTravelItems = [
+        makeFolderBtn('🗺 Town Map', true, openTownMapOverlay),
+        makeFolderBtn('Target Superstore', false, function () { closeFolderDrawer(); playerCtrl.teleport(-274.5, 28.5, Math.PI, 0); resetAutoCutaway(); camCtrl.resetCamera(Math.PI); }),
+        makeFolderBtn('Walmart Supercenter', false, function () { closeFolderDrawer(); playerCtrl.teleport(-274.5, -16.8, Math.PI, 0); resetAutoCutaway(); camCtrl.resetCamera(Math.PI); }),
+        makeFolderBtn('Marché Supermarket', false, function () { closeFolderDrawer(); playerCtrl.teleport(-111.0, 46.2, Math.PI, 0); resetAutoCutaway(); camCtrl.resetCamera(Math.PI); }),
+        makeFolderBtn('Galerie Royale Mall', false, function () { closeFolderDrawer(); playerCtrl.teleport(106.5, 46.0, Math.PI, 0); resetAutoCutaway(); camCtrl.resetCamera(Math.PI); }),
+        makeFolderBtn('Gardens', false, function () { closeFolderDrawer(); playerCtrl.teleport(2.8, 18, Math.PI, 0); resetAutoCutaway(); camCtrl.resetCamera(0); }),
+        makeFolderBtn('1F Palace', false, function () { closeFolderDrawer(); playerCtrl.teleport(0, -20.5, Math.PI, 0.65); resetAutoCutaway(); camCtrl.resetCamera(0); }),
+        makeFolderBtn('4F Treasury', false, function () { closeFolderDrawer(); playerCtrl.teleport(0, -21.2, Math.PI, 15.65); resetAutoCutaway(); camCtrl.resetCamera(0); }),
+        makeFolderBtn('7F Penthouse', false, function () { closeFolderDrawer(); playerCtrl.teleport(0, -21.2, Math.PI, 30.65); resetAutoCutaway(); camCtrl.resetCamera(0); }),
+        makeFolderBtn('Riviera Yacht & Beach', false, function () { closeFolderDrawer(); playerCtrl.teleport(-10.5, 58.6, 0, 0.26); resetAutoCutaway(); camCtrl.resetCamera(0); }),
+        makeFolderBtn('Île d’Or Island', false, function () { closeFolderDrawer(); playerCtrl.teleport(62.0, 152.5, 0, 0.37); resetAutoCutaway(); camCtrl.resetCamera(0); }),
+        makeFolderBtn('Royal Cars', false, function () { closeFolderDrawer(); playerCtrl.teleport(-34.0, -22.5, -Math.PI * 0.5, 0); resetAutoCutaway(); camCtrl.resetCamera(-Math.PI * 0.5); }),
+        makeFolderBtn('3BR Houses & Stables', false, function () { closeFolderDrawer(); playerCtrl.teleport(-72.0, 19.2, -Math.PI * 0.5, 0); resetAutoCutaway(); camCtrl.resetCamera(-Math.PI * 0.5); }),
+        makeFolderBtn('Mansionettes', false, function () { closeFolderDrawer(); playerCtrl.teleport(-95.5, -12.5, Math.PI, 0); resetAutoCutaway(); camCtrl.resetCamera(Math.PI); }),
+        makeFolderBtn('Farm', false, function () { closeFolderDrawer(); playerCtrl.teleport(-122.0, -30.5, Math.PI, 0); resetAutoCutaway(); camCtrl.resetCamera(Math.PI); }),
+        makeFolderBtn('Hospital', false, function () {
+          closeFolderDrawer();
+          if (castle.hospital && typeof castle.hospital.setActiveFloor === 'function') castle.hospital.setActiveFloor('GF');
+          playerCtrl.teleport(84.0, -63.5, Math.PI, 0.12);
+          resetAutoCutaway();
+          camCtrl.resetCamera(Math.PI);
+          syncHud(playerCtrl.actor.root.position);
+        }),
+        makeFolderBtn('Hospital B3–15F', false, function () {
+          closeFolderDrawer();
+          resetAutoCutaway();
+          if (castle.hospital && typeof castle.hospital.openNavigator === 'function') {
+            castle.hospital.openNavigator({ playerCtrl: playerCtrl }, castle.hospital.getActiveFloorKey());
+          } else {
+            openPalaceDirectory('services');
+          }
+        }),
+        makeFolderBtn('Schools & Uni', false, function () { closeFolderDrawer(); playerCtrl.teleport(106.5, 19.2, Math.PI, 0); resetAutoCutaway(); camCtrl.resetCamera(Math.PI); }),
+        makeFolderBtn('Pool, Hotel & Club', false, function () { closeFolderDrawer(); playerCtrl.teleport(79.6, 34.5, Math.PI, 0); resetAutoCutaway(); camCtrl.resetCamera(Math.PI); }),
+        makeFolderBtn('Private Jet', false, function () { closeFolderDrawer(); playerCtrl.teleport(271.5, 29.0, -Math.PI * 0.5, 0.04); resetAutoCutaway(); camCtrl.resetCamera(-Math.PI * 0.5); }),
+      ];
+
+      const folderSocialItems = [
+        makeFolderBtn('Career & Shifts (J)', true, function () { closeFolderDrawer(); openCareerPanel(); }),
+        makeFolderBtn('Call & Cmds (C)', true, function () { closeFolderDrawer(); openCallAndCommandsSheet('commands'); }),
+        makeFolderBtn('Town Services & 7F', true, function () { closeFolderDrawer(); openPalaceDirectory('services'); }),
+        makeFolderBtn('Crown Dispatch', false, function () { closeFolderDrawer(); openPalaceDirectory('dispatch'); }),
+        makeFolderBtn('Schedule & Bells', false, function () { closeFolderDrawer(); openTownScheduleSheet(); }),
+      ];
+
+      const folderControlItems = [
+        btnFloorCutaway,
+        btnCamMode,
+        btnWeather,
+        btnSpeed,
+        btnFreeWill,
+        btnJoyToggle,
+      ];
+
+      const folderSystemItems = [
+        makeFolderBtn('Atelier (CAS)', false, function () {
+          closeFolderDrawer();
+          if (window.CrownSave) window.CrownSave.save(true);
+          window.CrownMenu.go('creator');
+        }),
+        makeFolderBtn('Save Game', false, function () {
+          if (window.CrownSave) window.CrownSave.save(false);
+        }),
+        makeFolderBtn('Main Menu', false, function () {
+          closeFolderDrawer();
+          if (window.CrownSave) window.CrownSave.save(true);
+          window.CrownMenu.go('menu');
+        }),
+      ];
+
+      const folderTabDefs = [
+        { id: 'travel', label: 'Travel', items: folderTravelItems },
+        { id: 'social', label: 'Social & Work', items: folderSocialItems },
+        { id: 'controls', label: 'Controls', items: folderControlItems },
+        { id: 'system', label: 'Atelier & System', items: folderSystemItems },
+      ];
+      let activeFolderTab = 'travel';
+      const folderTabBtns = [];
+
+      function renderFolderTab(tabId) {
+        activeFolderTab = tabId || 'travel';
+        folderTabBtns.forEach(function (entry) {
+          entry.btn.classList.toggle('active', entry.id === activeFolderTab);
+        });
+        folderGrid.innerHTML = '';
+        const def = folderTabDefs.find(function (t) { return t.id === activeFolderTab; }) || folderTabDefs[0];
+        def.items.forEach(function (itemBtn) {
+          folderGrid.appendChild(itemBtn);
+        });
+      }
+
+      folderTabDefs.forEach(function (def) {
+        const tb = document.createElement('button');
+        tb.type = 'button';
+        tb.className = 'world-folder-tab';
+        tb.textContent = def.label;
+        tb.addEventListener('click', function () {
+          renderFolderTab(def.id);
+        });
+        folderTabBtns.push({ id: def.id, btn: tb });
+        folderTabs.appendChild(tb);
+      });
+      renderFolderTab('travel');
+
+      function openFolderDrawer(tabId) {
+        if (tabId) renderFolderTab(tabId);
+        folderOverlay.classList.add('open');
+      }
+
+      btnFolder.addEventListener('click', function () {
+        if (folderOverlay.classList.contains('open')) {
+          closeFolderDrawer();
+        } else {
+          openFolderDrawer();
+        }
+      });
+
+      // Direct 3D Tap Raycasting on Furniture, Store Merchandise, Signs, Vehicles & All Scene Objects
       const raycaster = new THREE.Raycaster();
       const tapNdc = new THREE.Vector2();
+      const tmpTapBox = new THREE.Box3();
+      const tmpTapSize = new THREE.Vector3();
       let tapDownX = 0;
       let tapDownY = 0;
       let tapDownTime = 0;
+
+      function isHiddenOrAncestorHidden(obj) {
+        let cur = obj;
+        while (cur) {
+          if (cur.visible === false) return true;
+          cur = cur.parent;
+        }
+        return false;
+      }
+
+      function isDescendantOf(obj, root) {
+        if (!root) return false;
+        let cur = obj;
+        while (cur) {
+          if (cur === root) return true;
+          cur = cur.parent;
+        }
+        return false;
+      }
+
+      function inferScenePropTitle(hitObj, hitPt, zoneLabel) {
+        let cur = hitObj;
+        while (cur) {
+          if (cur.userData && cur.userData.propTitle) return cur.userData.propTitle;
+          if (cur.name && cur.name.length > 2 && cur.name !== 'Mesh' && cur.name !== 'Group') {
+            return cur.name.replace(/[_-]+/g, ' ');
+          }
+          cur = cur.parent;
+        }
+        tmpTapBox.setFromObject(hitObj);
+        tmpTapBox.getSize(tmpTapSize);
+        const mat = Array.isArray(hitObj.material) ? hitObj.material[0] : hitObj.material;
+        const maxDim = Math.max(tmpTapSize.x, tmpTapSize.y, tmpTapSize.z);
+        const zoneHead = (zoneLabel || 'Riviera Estate').split('·')[0].trim();
+
+        if (mat && mat.transparent && mat.opacity < 0.75) {
+          return zoneHead + ' · Crystal Display Window';
+        }
+        if (mat && mat.emissive && (mat.emissive.r + mat.emissive.g + mat.emissive.b) > 0.25) {
+          return zoneHead + ' · Illuminated Sign & Lighting';
+        }
+        if (mat && mat.color) {
+          const r = mat.color.r, gr = mat.color.g, b = mat.color.b;
+          if (gr > r * 1.15 && gr > b * 1.1 && tmpTapSize.y >= 0.4) {
+            return zoneHead + ' · Sculpted Botanicals & Tree';
+          }
+          if (mat.metalness > 0.55 && maxDim < 2.2) {
+            return zoneHead + ' · Chrome & Gilded Fixture';
+          }
+        }
+        if (maxDim < 0.85) return zoneHead + ' · Boutique Display Item';
+        if (tmpTapSize.y > 2.6 && Math.max(tmpTapSize.x, tmpTapSize.z) > 2.5) {
+          return zoneHead + ' · Building Facade & Architecture';
+        }
+        return zoneHead + ' · Interactive Fixture';
+      }
 
       function onCanvasPointerDown(ev) {
         if (ev.target !== renderer.domElement) return;
@@ -10469,42 +12192,185 @@
         }
         const dist = Math.hypot(ev.clientX - tapDownX, ev.clientY - tapDownY);
         const dtMs = performance.now() - tapDownTime;
-        if (dist > 18 || dtMs > 450 || !interactMgr || !raycastTargets.length) return;
+        if (dist > 18 || dtMs > 450 || !interactMgr) return;
 
         const rect = renderer.domElement.getBoundingClientRect();
         tapNdc.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
         tapNdc.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
         raycaster.setFromCamera(tapNdc, camera);
-        const hits = raycaster.intersectObjects(raycastTargets, true);
-        for (let i = 0; i < hits.length; i++) {
-          const hitObj = hits[i].object;
-          if (!hitObj.visible) continue;
-          let cur = hitObj;
-          let foundId = null;
-          while (cur) {
-            if (cur.userData && cur.userData.interactId) {
-              foundId = cur.userData.interactId;
-              break;
-            }
-            cur = cur.parent;
-          }
-          if (foundId) {
-            if (typeof playerCtrl.markManualInput === 'function') playerCtrl.markManualInput();
-            cancelAutonomy();
-            if (foundId.indexOf('door_') === 0 && typeof castle.toggleDoor === 'function') {
-              const toggled = castle.toggleDoor(foundId);
-              if (toggled) {
-                if (window.CrownAudio) window.CrownAudio.playSelect();
-                g.toast((toggled.title || 'Doors') + (toggled.manualOpen ? ' held open' : ' returned to auto'));
+
+        // Pass 1: Direct tagged interactive objects, doors & NPCs
+        if (raycastTargets.length) {
+          const hits = raycaster.intersectObjects(raycastTargets, true);
+          for (let i = 0; i < hits.length; i++) {
+            const hitObj = hits[i].object;
+            if (isHiddenOrAncestorHidden(hitObj)) continue;
+            let cur = hitObj;
+            let foundId = null;
+            while (cur) {
+              if (cur.userData && cur.userData.interactId) {
+                foundId = cur.userData.interactId;
                 break;
               }
+              cur = cur.parent;
             }
-            const resolvedTarget = interactMgr.getById(foundId);
-            if (resolvedTarget) {
-              openObjectSheet(resolvedTarget);
-              break;
+            if (foundId) {
+              if (typeof playerCtrl.markManualInput === 'function') playerCtrl.markManualInput();
+              cancelAutonomy();
+              if (foundId.indexOf('door_') === 0 && typeof castle.toggleDoor === 'function') {
+                const toggled = castle.toggleDoor(foundId);
+                if (toggled) {
+                  if (window.CrownAudio) window.CrownAudio.playSelect();
+                  g.toast((toggled.title || 'Doors') + (toggled.manualOpen ? ' held open' : ' returned to auto'));
+                  return;
+                }
+              }
+              const resolvedTarget = interactMgr.getById(foundId);
+              if (resolvedTarget) {
+                if (window.CrownAudio) window.CrownAudio.playSelect();
+                openObjectSheet(resolvedTarget);
+                return;
+              }
             }
           }
+        }
+
+        // Pass 2: Optimized Universal scene fallback (scoped distance + excludes sky/sprites/player)
+        const playerRoot = playerCtrl && playerCtrl.actor ? playerCtrl.actor.root : null;
+        if (onCanvasPointerUp._lastSceneLen !== scene.children.length) {
+          onCanvasPointerUp._lastSceneLen = scene.children.length;
+          onCanvasPointerUp._pass2Targets = scene.children.filter(function (ch) {
+            return ch && ch !== playerRoot && ch.type !== 'Sprite' && !ch.isLight && !(ch.userData && ch.userData.noTapRaycast);
+          });
+        }
+        raycaster.far = 75;
+        const sceneHits = raycaster.intersectObjects(onCanvasPointerUp._pass2Targets || [], true);
+        raycaster.far = Infinity;
+        for (let si = 0; si < sceneHits.length; si++) {
+          const sh = sceneHits[si];
+          const hitObj = sh.object;
+          if (!hitObj || !hitObj.isMesh || hitObj.type === 'Sprite' || (hitObj.userData && hitObj.userData.noTapRaycast) || isHiddenOrAncestorHidden(hitObj)) continue;
+          if (isDescendantOf(hitObj, playerRoot)) continue;
+
+          if (hitObj.geometry) {
+            if (!hitObj.geometry.boundingBox) hitObj.geometry.computeBoundingBox();
+            if (hitObj.geometry.boundingBox) {
+              hitObj.geometry.boundingBox.getSize(tmpTapSize);
+              tmpTapSize.multiply(hitObj.scale);
+            } else {
+              tmpTapBox.setFromObject(hitObj);
+              tmpTapBox.getSize(tmpTapSize);
+            }
+          } else {
+            tmpTapBox.setFromObject(hitObj);
+            tmpTapBox.getSize(tmpTapSize);
+          }
+          // Skip giant terrain/water/asphalt planes & sky dome so only actual 3D objects trigger
+          if (tmpTapSize.x > 40 && tmpTapSize.z > 40 && tmpTapSize.y < 1.8) continue;
+          if (tmpTapSize.x > 160 && tmpTapSize.y > 160) continue;
+
+          // Check if an ancestor actually has an interactId not yet synced
+          let ancCur = hitObj;
+          let dynId = null;
+          while (ancCur) {
+            if (ancCur.userData && ancCur.userData.interactId) {
+              dynId = ancCur.userData.interactId;
+              break;
+            }
+            ancCur = ancCur.parent;
+          }
+          if (dynId) {
+            const dynResolved = interactMgr.getById(dynId);
+            if (dynResolved) {
+              if (typeof playerCtrl.markManualInput === 'function') playerCtrl.markManualInput();
+              cancelAutonomy();
+              if (window.CrownAudio) window.CrownAudio.playSelect();
+              openObjectSheet(dynResolved);
+              return;
+            }
+          }
+
+          const hitPt = sh.point;
+          if (typeof playerCtrl.markManualInput === 'function') playerCtrl.markManualInput();
+          cancelAutonomy();
+
+          // Match nearest registered spot on the same floor within 5.5m
+          const spotsMap = (castle && castle.spots) || {};
+          const spotKeys = Object.keys(spotsMap);
+          let nearestSpot = null;
+          let nearestDist = 5.5;
+          for (let ki = 0; ki < spotKeys.length; ki++) {
+            const sp = spotsMap[spotKeys[ki]];
+            if (!sp || sp.isDirectoryOnly || typeof sp.x !== 'number' || typeof sp.z !== 'number') continue;
+            if (Math.abs((sp.y || 0) - hitPt.y) > 3.6) continue;
+            const dSpot = Math.hypot(sp.x - hitPt.x, sp.z - hitPt.z);
+            if (dSpot < nearestDist) {
+              nearestDist = dSpot;
+              nearestSpot = sp;
+            }
+          }
+          if (nearestSpot) {
+            const nearResolved = interactMgr.getById(nearestSpot.id);
+            if (nearResolved) {
+              if (window.CrownAudio) window.CrownAudio.playSelect();
+              openObjectSheet(nearResolved);
+              return;
+            }
+          }
+
+          // Synthesize interactive inspection & walk-to sheet for any architectural or decorative 3D object
+          const zoneLabel = castle && typeof castle.detectZone === 'function' ? castle.detectZone(hitPt) : 'Riviera Estate';
+          const propTitle = inferScenePropTitle(hitObj, hitPt, zoneLabel);
+          const pPos = playerRoot ? playerRoot.position : hitPt;
+          const estFloorY = hitPt.y < 1.3 ? 0.08 : (Math.floor((hitPt.y + 0.4) / 4.0) * 4.0 + 0.14);
+          const dxWalk = pPos.x - hitPt.x;
+          const dzWalk = pPos.z - hitPt.z;
+          const lenWalk = Math.hypot(dxWalk, dzWalk) || 1;
+          const safeX = hitPt.x + (dxWalk / lenWalk) * 1.7;
+          const safeZ = hitPt.z + (dzWalk / lenWalk) * 1.7;
+          const safeYaw = Math.atan2(hitPt.x - safeX, hitPt.z - safeZ);
+
+          if (window.CrownAudio) window.CrownAudio.playSelect();
+          openObjectSheet({
+            kind: 'object',
+            id: 'scene_prop_' + Math.round(hitPt.x) + '_' + Math.round(hitPt.z),
+            title: propTitle,
+            object: { x: hitPt.x, y: estFloorY, z: hitPt.z },
+            actions: [
+              {
+                id: 'inspect_walk_prop',
+                label: 'Walk Over to ' + propTitle,
+                hint: 'Step closer beside this 3D feature',
+                instant: true,
+                onInstant: function () {
+                  playerCtrl.teleport(safeX, safeZ, safeYaw, estFloorY);
+                  camCtrl.resetCamera(safeYaw);
+                  syncHud(playerCtrl.actor.root.position);
+                  g.toast('Walked over to ' + propTitle + '.');
+                },
+              },
+              {
+                id: 'admire_snap_prop',
+                label: 'Admire Detail & Snap Lookbook Photo',
+                hint: '+10 Fun & +6 Poise',
+                instant: true,
+                onInstant: function () {
+                  if (window.CrownNeeds) window.CrownNeeds.applyBoost({ fun: 10, composure: 6 });
+                  g.toast('Captured lookbook detail of ' + propTitle + '! (+10 Fun, +6 Poise)');
+                },
+              },
+              {
+                id: 'open_nearby_directory',
+                label: 'Open Town & Venue Directory',
+                hint: 'Browse all shops, stores & estate hotspots',
+                instant: true,
+                onInstant: function () {
+                  openPalaceDirectory('town');
+                },
+              },
+            ],
+          });
+          return;
         }
       }
       renderer.domElement.addEventListener('pointerdown', onCanvasPointerDown);
@@ -10599,8 +12465,9 @@
         } else if (ev.code === 'KeyJ') {
           openCareerPanel();
         } else if (ev.code === 'KeyH') {
-          dockToggle.click();
+          btnFolder.click();
         } else if (ev.code === 'Escape') {
+          closeFolderDrawer();
           closeNpcConversation();
           closeActionSheet();
           if (playerCtrl.getTransport()) {
@@ -10669,6 +12536,17 @@
         setTextCached(chipFun, 'fun', 'Fun ' + Math.round(g.needs.fun || 100) + '%');
         setTextCached(chipPoise, 'poise', 'Poise ' + Math.round(g.needs.composure) + '%');
         setTextCached(chipMood, 'mood', 'Mood: ' + (g.needs.mood || 'Poised'));
+        const lowE = g.needs.energy < 25;
+        const lowH = g.needs.hunger < 25;
+        const lowB = g.needs.hygiene < 25;
+        const lowF = (g.needs.fun || 100) < 25;
+        const lowP = g.needs.composure < 25;
+        chipEnergy.classList.toggle('low', lowE);
+        chipHunger.classList.toggle('low', lowH);
+        chipHygiene.classList.toggle('low', lowB);
+        chipFun.classList.toggle('low', lowF);
+        chipPoise.classList.toggle('low', lowP);
+        folderNeedDot.classList.toggle('on', lowE || lowH || lowB || lowF || lowP);
 
         const tr = playerCtrl.getTransport();
         const activeAct = interactMgr ? interactMgr.getActiveActivity() : null;
@@ -10741,7 +12619,7 @@
         setJetFlightBtnsDisplay('none', 'none');
         if (activeAct) {
           const isInBed = activeAct.pose === 'sleep' || activeAct.pose === 'nap';
-          const canDinePartner = (activeAct.pose === 'eat' || activeAct.pose === 'eat_meal') && Boolean(activeAct.partnerAnchor || activeAct.seats);
+          const canDinePartner = (activeAct.pose === 'eat' || activeAct.pose === 'eat_meal' || activeAct.pose === 'sit') && Boolean(activeAct.partnerAnchor || activeAct.seats);
           setExtraBtnDisplay(isInBed || canDinePartner ? 'inline-block' : 'none');
           if (isInBed) {
             setTextCached(activityExtraBtn, 'extraText', 'Meal in Bed');
@@ -10806,17 +12684,38 @@
           setTextCached(activityText, 'actText', 'Aboard 39m Royal Superyacht — Take Helm, Captain Sail or Suites');
           setBannerVisible(true);
         } else if (g.carriedFood) {
+          const carryingDrink = g.carriedFood.mode === 'drink';
           setDoorBtnDisplay('inline-block');
-          setExtraBtnDisplay('none');
-          setTextCached(activityDoorBtn, 'doorText', 'Sit & Eat at Table');
-          setTextCached(activityStopBtn, 'stopText', 'Drop Tray');
-          setTextCached(activityText, 'actText', 'Carrying: ' + (g.carriedFood.name || 'Cafeteria Meal') + ' — walk to any table or tap Sit & Eat!');
+          setExtraBtnDisplay(carryingDrink ? 'inline-block' : 'none');
+          setTextCached(activityDoorBtn, 'doorText', carryingDrink ? 'Sit & Sip at Table' : 'Sit & Eat at Table');
+          if (carryingDrink) {
+            setTextCached(activityExtraBtn, 'extraText', 'Sip Drink Here');
+          }
+          setTextCached(activityStopBtn, 'stopText', carryingDrink ? 'Drop Drink' : 'Drop Tray');
+          setTextCached(
+            activityText,
+            'actText',
+            'Carrying: ' +
+              (g.carriedFood.name || (carryingDrink ? 'Drink' : 'Cafeteria Meal')) +
+              (carryingDrink ? ' — tap Sip Drink Here or sit at any table!' : ' — walk to any table or tap Sit & Eat!')
+          );
           setBannerVisible(true);
         } else if (g.carriedItem) {
           setDoorBtnDisplay('none');
           setExtraBtnDisplay('none');
-          setTextCached(activityStopBtn, 'stopText', 'Drop Item');
-          setTextCached(activityText, 'actText', 'Carrying: ' + (g.carriedItem.label || 'Hospital Supply') + ' — visible in your hand!');
+          const ciProp = g.carriedItem.prop;
+          const stopTxt = ciProp === 'shoppingCart'
+            ? 'Return Trolley'
+            : (ciProp === 'shoppingBasket' ? 'Return Basket' : (ciProp === 'shoppingBag' ? 'Put Bags Down' : 'Drop Item'));
+          const actTip = ciProp === 'shoppingCart'
+            ? ('Pushing: ' + (g.carriedItem.label || 'Shopping Trolley') + ' — tap shelves to load items, then pay at Checkout!')
+            : (ciProp === 'shoppingBasket'
+              ? ('Carrying: ' + (g.carriedItem.label || 'Shopping Basket') + ' — tap shelves to fill, then pay at Checkout!')
+              : (ciProp === 'shoppingBag'
+                ? ('Carrying: ' + (g.carriedItem.label || 'Shopping Bags') + ' — hand to Chauffeur/Guard or unpack at home!')
+                : ('Carrying: ' + (g.carriedItem.label || 'Hospital Supply') + ' — visible in your hand!')));
+          setTextCached(activityStopBtn, 'stopText', stopTxt);
+          setTextCached(activityText, 'actText', actTip);
           setBannerVisible(true);
         } else {
           setExtraBtnDisplay('none');
@@ -11096,7 +12995,7 @@
         npcFrameCount = (npcFrameCount + 1) & 1023;
 
         const pInfo = playerCtrl.update(delta, camCtrl.state.yaw, elapsed);
-        camCtrl.update(delta, pInfo.position, castle.groundHeightAt, false, pInfo.transport && pInfo.transport.kind);
+        camCtrl.update(delta, pInfo.position, castle.groundHeightAt, false, pInfo.transport && pInfo.transport.kind, castle.clipCameraPos);
         const px = pInfo.position.x;
         const py = pInfo.position.y;
         const pz = pInfo.position.z;
@@ -11153,6 +13052,30 @@
         }
 
         const hr = g.world.hour;
+        const isCurWeekend = (((Math.max(1, Math.floor(Number(g.world.day || 1))) - 1) % 7) >= 5);
+        const curBellPhase = getTownSchedulePhase(hr, isCurWeekend);
+        if (typeof g._lastBellPhase !== 'string') {
+          g._lastBellPhase = curBellPhase;
+        } else if (g._lastBellPhase !== curBellPhase) {
+          g._lastBellPhase = curBellPhase;
+          if (!isCurWeekend) {
+            if (curBellPhase === 'commute_am') {
+              g.toast('06:45 AM · Morning School Walk & Bus Routes 07/12 Active!');
+            } else if (curBellPhase === 'class_am') {
+              if (window.CrownAudio && typeof window.CrownAudio.playSchoolBell === 'function') window.CrownAudio.playSchoolBell();
+              g.toast('08:00 AM Bell · Morning Classes & University Lectures Started!');
+            } else if (curBellPhase === 'recess_lunch') {
+              if (window.CrownAudio && typeof window.CrownAudio.playSchoolBell === 'function') window.CrownAudio.playSchoolBell();
+              g.toast('11:30 AM Bell · School Recess & Bistro Lunch Break!');
+            } else if (curBellPhase === 'class_pm') {
+              if (window.CrownAudio && typeof window.CrownAudio.playSchoolBell === 'function') window.CrownAudio.playSchoolBell();
+              g.toast('01:00 PM Bell · Afternoon Classes, Story Circle & Labs!');
+            } else if (curBellPhase === 'dismissal') {
+              if (window.CrownAudio && typeof window.CrownAudio.playSchoolBell === 'function') window.CrownAudio.playSchoolBell();
+              g.toast('03:00 PM Dismissal Bell · Backpacks On & School Buses Departing!');
+            }
+          }
+        }
         const curSeason = getCurrentSeason();
         const wState = (castle.ocean && castle.ocean.weatherState) || { mode: 'clear', stormDark: 0, sunsetMix: 0 };
         if (Math.abs(hr - lastSkyHr) > 0.003 || hr < lastSkyHr) {
@@ -11272,26 +13195,72 @@
           triggerNpcInvite();
         }
 
-        // Sims-4 Princess Free Will Autonomy Engine + Seated Human Eating Completion
+        // Sims-4 Princess Free Will Autonomy Engine + Realism VFX + Bed Cover Tuck + Bite-by-Bite Meal Consumption
         const idleSec = typeof playerCtrl.getIdleDurationSec === 'function' ? playerCtrl.getIdleDurationSec() : 0;
         const curAutoAct = interactMgr ? interactMgr.getActiveActivity() : null;
-        if (curAutoAct && curAutoAct.isMealConsumption && curAutoAct.pose === 'eat_meal') {
+        if (
+          curAutoAct &&
+          (curAutoAct.pose === 'sleep' || curAutoAct.pose === 'nap' || curAutoAct.pose === 'bed_pain') &&
+          activeBedRealism.bedId &&
+          !activeBedRealism.tucked &&
+          (nowSecWorld - activeBedRealism.startedAt) >= 0.95
+        ) {
+          activeBedRealism.tucked = true;
+          if (castle && typeof castle.setBedCoverState === 'function') {
+            castle.setBedCoverState(activeBedRealism.bedId, 'tucked');
+          }
+        }
+        if (castle && typeof castle.setLifeVfxState === 'function') {
+          castle.setLifeVfxState(
+            curAutoAct ? curAutoAct.pose : null,
+            playerCtrl.actor.root.position,
+            playerCtrl.actor.root.rotation.y
+          );
+        }
+        if (curAutoAct && curAutoAct.isMealConsumption && (curAutoAct.pose === 'eat_meal' || curAutoAct.pose === 'drink_sip')) {
           mealEatElapsed += delta;
-          if (mealEatElapsed >= (curAutoAct.mealDuration || 10)) {
+          const mealDur = curAutoAct.mealDuration || 10;
+          const mealProg = Math.min(1, mealEatElapsed / mealDur);
+          if (typeof playerCtrl.setMealProgress === 'function') {
+            playerCtrl.setMealProgress(mealProg, curAutoAct.mealMode);
+          }
+          if (mealEatElapsed >= mealDur) {
             mealEatElapsed = 0;
             const eaten = g.carriedFood;
-            const dishTitle = (eaten && eaten.name) || 'Cafeteria Meal';
+            const wasStandingSip = curAutoAct.pose === 'drink_sip';
+            const dishTitle = (eaten && eaten.name) || (wasStandingSip ? 'Drink' : 'Meal');
+            const prevAnchor = curAutoAct.anchor;
+            const prevSpotId = curAutoAct.spotId;
+            const prevSeats = curAutoAct.seats;
+            const prevPartner = curAutoAct.partnerAnchor;
             if (window.CrownNeeds && eaten) {
               window.CrownNeeds.applyBoost({
-                hunger: Number(eaten.nutrition || 48),
+                hunger: Number(eaten.nutrition || (wasStandingSip ? 18 : 48)),
                 fun: Number(eaten.fun || 14),
                 composure: 8,
               });
             }
             g.carriedFood = null;
             if (typeof playerCtrl.setCarryingFood === 'function') playerCtrl.setCarryingFood(null);
-            if (interactMgr) interactMgr.stopActivity(false);
-            g.toast('Finished eating ' + dishTitle + '! Feeling nourished.');
+            if (window.CrownAudio && typeof window.CrownAudio.playMealChime === 'function') {
+              window.CrownAudio.playMealChime();
+            }
+            if (interactMgr && !wasStandingSip && prevAnchor && typeof interactMgr.startPose === 'function') {
+              interactMgr.startPose({
+                id: (prevSpotId || 'dining') + '_after_meal_sit',
+                label: 'Seated at Table',
+                pose: 'sit',
+                statusText: 'Finished ' + dishTitle + ' — relaxing comfortably at the table',
+                anchor: prevAnchor,
+                spotId: prevSpotId,
+                seats: prevSeats,
+                partnerAnchor: prevPartner,
+                rates: { energy: 4, composure: 5, fun: 4 },
+              });
+            } else if (interactMgr) {
+              interactMgr.stopActivity(false);
+            }
+            g.toast((wasStandingSip ? 'Finished sipping ' : 'Finished eating ') + dishTitle + '!');
             if (window.CrownSave) window.CrownSave.save(true);
           }
         } else {
@@ -11633,14 +13602,17 @@
           const sum = act.summon;
           const isSummoned = Boolean(sum && sum.active);
 
-          const maxNpcCullSq = (isMobileDevice || g.settings.quality === 'low') ? 1024 : 1681;
+          const maxNpcCullSq = isMobileDevice
+            ? (g.settings.quality === 'low' ? 400 : 576)
+            : (g.settings.quality === 'low' ? 784 : 1681);
           let npcDt = delta;
           let npcDistSq = 0;
-          const isBedtimeHours = hr >= 21 || hr < 6;
+          const isBedtimeHours = hr >= 21 || hr < 6.75;
           const isWeekendDay = (((Math.max(1, Math.floor(Number(g.world.day || 1))) - 1) % 7) >= 5);
+          const curSchedPhase = getTownSchedulePhase(hr, isWeekendDay);
           if (!act._checkedSleepWp) {
             act._checkedSleepWp = true;
-            if (Array.isArray(act.waypoints)) {
+            if (!act.sleepWp && Array.isArray(act.waypoints)) {
               for (let wi = 0; wi < act.waypoints.length; wi++) {
                 if (act.waypoints[wi] && act.waypoints[wi].workPose === 'sleep') {
                   act.sleepWp = act.waypoints[wi];
@@ -11657,6 +13629,42 @@
             const dzP = posNow.z - pz;
             const distSqP = dxP * dxP + dzP * dzP;
             npcDistSq = distSqP;
+
+            if (act.scheduleRoutes && (act.schedulePhase !== curSchedPhase || g._snapAllSchedulesNextTick)) {
+              const prevSchedPhase = act.schedulePhase;
+              act.schedulePhase = curSchedPhase;
+              const nextRoute = act.scheduleRoutes[curSchedPhase];
+              if (nextRoute && Array.isArray(nextRoute.waypoints) && nextRoute.waypoints.length >= 1) {
+                const routeWps = nextRoute.waypoints.length === 1 ? [nextRoute.waypoints[0], nextRoute.waypoints[0]] : nextRoute.waypoints;
+                act.waypoints = routeWps;
+                const nextHomeY = typeof nextRoute.y === 'number' ? nextRoute.y : act.origHomeY;
+                const floorJump = Math.abs((posNow.y || 0) - nextHomeY) > 1.6;
+                const wp0 = routeWps[0];
+                const farFromPlayer = distSqP > 1444 || !rootObj.visible;
+                act.homeY = nextHomeY;
+                act.sleepWp = nextRoute.sleepWp || act.baseSleepWp || null;
+                act.wpIndex = routeWps.length >= 2 ? 1 : 0;
+                act.pauseTimer = (wp0 && wp0.workPose) ? (wp0.pause || 4.0) : 0.6;
+                act.stuckTimer = 0;
+                act.curSpeed = 0;
+                if (typeof act.mesh.setBackpack === 'function') {
+                  act.mesh.setBackpack(Boolean(nextRoute.backpack), act.backpackHex);
+                }
+                const blockedSwitch = typeof castle.hasBlockedSegment === 'function'
+                  ? castle.hasBlockedSegment(posNow.x, posNow.z, wp0.x, wp0.z, 0.24, nextHomeY, true)
+                  : false;
+                if (g._snapAllSchedulesNextTick || farFromPlayer || floorJump || blockedSwitch || prevSchedPhase === 'night' || curSchedPhase === 'night') {
+                  if (act.wasInPose) {
+                    resetNpcToUpright(act, false);
+                    act.wasInPose = false;
+                  }
+                  const snapY = typeof wp0.yOverride === 'number' ? wp0.yOverride : nextHomeY;
+                  posNow.set(wp0.x, snapY, wp0.z);
+                  if (typeof wp0.faceYaw === 'number') rootObj.rotation.y = wp0.faceYaw;
+                }
+              }
+            }
+
             const isNightActive = Boolean(
               act.isMedicalStaff || act.hospitalFloor || act.isCompanion ||
               act.role === 'doctor' || act.role === 'er_doctor' || act.role === 'surgeon' ||
@@ -11669,7 +13677,7 @@
             const hiddenByBedtime = Boolean(isBedtimeHours && !isNightActive && !act.sleepWp && act.stationaryPose !== 'sleep' && act.stationaryPose !== 'bed_pain');
             const hiddenByWeekendSchool = Boolean(
               isWeekendDay && !act.hospitalFloor && !act.isCompanion &&
-              (act.isUniversityFaculty || act.role === 'teacher' || act.id === 'teacher-beatrice' || act.id === 'headmistress-laurent' || act.id === 'kid-noah' || act.id === 'patron-school-emilie' || act.id === 'patron-primary-mila')
+              (act.isUniversityFaculty || act.role === 'teacher' || act.id === 'teacher-beatrice' || act.id === 'headmistress-laurent')
             );
             const actorInPalace = Math.abs(posNow.x) <= 30.8 && posNow.z <= -17.2 && posNow.z >= -38.8;
             const hiddenByCutaway = actorInPalace && getPalaceFloorFromY(typeof act.homeY === 'number' ? act.homeY : posNow.y) > visiblePalaceMaxFloor;
@@ -11681,6 +13689,15 @@
             const hiddenByMallCutaway = typeof act.mallFloor === 'number' && insideMallNow && (
               (act.mallFloor >= 4 && py < 9.8) || (act.mallFloor >= 3 && py < 6.1) || (act.mallFloor >= 2 && py < 2.3)
             );
+            const insideUniNow = px >= 95.5 && px <= 117.5 && pz >= 2.8 && pz <= 16.2;
+            const actorInUniNow = posNow.x >= 95.5 && posNow.x <= 117.5 && posNow.z >= 2.8 && posNow.z <= 16.2;
+            const hiddenByUniCutaway = Boolean(
+              actorInUniNow && floorMode !== 'all' && (
+                (posNow.y >= 9.6 && (!insideUniNow || py < 9.6)) ||
+                (posNow.y >= 6.0 && (!insideUniNow || py < 6.0)) ||
+                (posNow.y >= 2.5 && (!insideUniNow || py < 2.5))
+              )
+            );
             const activeHospFloor = (castle.hospital && typeof castle.hospital.getActiveFloorKey === 'function')
               ? castle.hospital.getActiveFloorKey()
               : 'GF';
@@ -11688,7 +13705,7 @@
             const hiddenByHospitalCutaway = Boolean(
               actorInHospitalB1 && act.hospitalFloor && activeHospFloor && act.hospitalFloor !== activeHospFloor
             );
-            const showActor = !hiddenByBedtime && !hiddenByWeekendSchool && !hiddenByCutaway && !hiddenByHotelCutaway && !hiddenByMallCutaway && !hiddenByHospitalCutaway && distSqP <= maxNpcCullSq;
+            const showActor = !hiddenByBedtime && !hiddenByWeekendSchool && !hiddenByCutaway && !hiddenByHotelCutaway && !hiddenByMallCutaway && !hiddenByUniCutaway && !hiddenByHospitalCutaway && distSqP <= maxNpcCullSq;
             if (rootObj.visible !== showActor) rootObj.visible = showActor;
             if (!showActor) continue;
             // Distant NPC cadence throttling so mobile & laptops stay smooth
@@ -11709,6 +13726,11 @@
             if (!(swp.lockSpotId && curActBedStr.indexOf(swp.lockSpotId) === 0)) {
               posNow.set(swp.x, typeof swp.yOverride === 'number' ? swp.yOverride : (act.homeY || 0), swp.z);
               rootObj.rotation.y = swp.faceYaw || 0;
+              if (swp.lockSpotId && castle && typeof castle.setBedCoverState === 'function' && typeof castle.getBedCoverState === 'function') {
+                if (castle.getBedCoverState(swp.lockSpotId) === 'closed') {
+                  castle.setBedCoverState(swp.lockSpotId, 'tucked', true);
+                }
+              }
               if (window.CrownAnim) {
                 _npcWpPoseOpts.rigOffsetY = swp.rigOffsetY;
                 window.CrownAnim.applyPose(act.mesh, 'sleep', delta, elapsed + act.phase, _npcWpPoseOpts);
@@ -11982,9 +14004,10 @@
                     } else if (/ball|club|party|wedding/i.test(zStr)) {
                       vPose = fIdx % 4 === 0 ? 'club_dance' : (fIdx % 4 === 1 ? 'dance' : (fIdx % 4 === 2 ? 'drink_toast' : 'stargaze'));
                       vProp = vPose === 'drink_toast' ? evDrinkProp : null;
-                    } else if (/mall|galerie|supermarket|tech|salon|arcade|cinema|food court/i.test(zStr)) {
-                      vPose = fIdx % 4 === 0 ? 'eat' : (fIdx % 4 === 1 ? 'converse' : (fIdx % 4 === 2 ? 'read' : 'converse'));
-                      vProp = vPose === 'eat' ? 'teacup' : (vPose === 'read' ? 'book' : null);
+                    } else if (/mall|galerie|supermarket|tech|salon|arcade|cinema|food court|vinyl|bistro|coffee|books|jewelry|sephora/i.test(zStr)) {
+                      const mallPoses = ['selfie', 'browse_shelf', 'drink_sip', 'converse'];
+                      vPose = mallPoses[fIdx % mallPoses.length];
+                      vProp = vPose === 'selfie' ? 'smartphone' : (vPose === 'drink_sip' ? 'icedCoffee' : 'shoppingBag');
                     } else if (/dinner|dining|bakery|cafe|bistro|pizz/i.test(zStr)) {
                       vPose = fIdx % 3 === 0 ? 'eat' : 'converse';
                       vProp = 'teacup';
@@ -12025,13 +14048,16 @@
                 sum.targetX = px + Math.sin(fAng) * fDist;
                 sum.targetZ = pz + Math.cos(fAng) * fDist;
                 sum.targetY = py;
+                const npcBagProp = (Array.isArray(act.heldBags) && act.heldBags.length) ? 'shoppingBag' : null;
                 sum.pose = 'converse';
-                sum.holdProp = null;
+                sum.holdProp = npcBagProp;
                 sum.rigOffsetY = undefined;
                 sum.faceYaw = null;
                 sum.yOverride = null;
                 sum.waypoints = null;
-                setActorPropVisible(act, null);
+                act.carriedItem = npcBagProp;
+                if (act.mesh) act.mesh.carriedItem = npcBagProp;
+                setActorPropVisible(act, npcBagProp);
                 if (Math.hypot(sum.targetX - posNow.x, sum.targetZ - posNow.z) > 18 || Math.abs(posNow.y - py) > 2.2) {
                   let fx = sum.targetX;
                   let fz = sum.targetZ;
@@ -12051,13 +14077,14 @@
               if (sum.timer <= 0) {
                 if (sum.isStretcherArrival && erGurneyMesh) erGurneyMesh.visible = false;
                 act.summon = null;
-                act.carriedItem = null;
-                if (act.mesh) act.mesh.carriedItem = null;
+                const keepBagProp = (Array.isArray(act.heldBags) && act.heldBags.length) ? 'shoppingBag' : null;
+                act.carriedItem = keepBagProp;
+                if (act.mesh) act.mesh.carriedItem = keepBagProp;
                 if (act.wasInPose) {
-                  resetNpcToUpright(act, false);
+                  resetNpcToUpright(act, Boolean(keepBagProp));
                   act.wasInPose = false;
                 } else {
-                  setActorPropVisible(act, null);
+                  setActorPropVisible(act, keepBagProp);
                 }
                 posNow.y = castle.groundHeightAt(posNow.x, posNow.z, typeof act.homeY === 'number' ? act.homeY : 0);
                 continue;
@@ -12398,6 +14425,8 @@
             act.mesh.rightArm.rotation.z = 0;
             act.mesh.leftArm.rotation.x = 0;
             act.mesh.rightArm.rotation.x = 0;
+            if (act.mesh.leftElbow) act.mesh.leftElbow.rotation.set(0, 0, 0);
+            if (act.mesh.rightElbow) act.mesh.rightElbow.rotation.set(0, 0, 0);
             act.mesh.leftLeg.rotation.x = 0;
             act.mesh.rightLeg.rotation.x = 0;
             act.mesh.headGroup.rotation.y = Math.sin(elapsed * 0.85 + act.phase) * 0.12;
@@ -12423,8 +14452,14 @@
               if (typeof prevWp.yOverride === 'number') {
                 posNow.set(prevWp.x, prevWp.yOverride, prevWp.z);
               }
+              const wpProp = prevWp.holdProp || act.defaultCarryProp || null;
+              act.carriedItem = prevWp.holdProp || act.defaultCarryProp || null;
+              if (act.mesh) act.mesh.carriedItem = act.carriedItem;
               _npcWpPoseOpts.rigOffsetY = prevWp.rigOffsetY;
               window.CrownAnim.applyPose(act.mesh, prevWp.workPose, delta, elapsed + act.phase, _npcWpPoseOpts);
+              if (wpProp && !/^(selfie|browse_shelf|drink_sip|converse|powder|admire_mirror|eat|read|sit|sofa)$/.test(prevWp.workPose)) {
+                setActorPropVisible(act, wpProp);
+              }
               act.wasInPose = true;
               if ((prevWp.workPose === 'sleep' || prevWp.workPose === 'nap') && nearDetail && sleepZIdx < sleepZPool.length) {
                 const zSpW = sleepZPool[sleepZIdx++].sprite;
@@ -12451,11 +14486,25 @@
                 resetNpcToUpright(act, false);
                 act.wasInPose = false;
               } else {
-                setActorPropVisible(act, null);
+                act.carriedItem = act.defaultCarryProp || null;
+                if (act.mesh) act.mesh.carriedItem = act.carriedItem;
+                setActorPropVisible(act, act.defaultCarryProp || null);
               }
               act.mesh.headGroup.rotation.x = Math.sin(elapsed * 1.1 + act.phase) * 0.04;
               act.mesh.headGroup.rotation.y = Math.sin(elapsed * 0.8 + act.phase) * 0.16;
             }
+          } else if (prevWp && targetWp && prevWp.workPose && targetWp.workPose && Math.hypot(targetWp.x - prevWp.x, targetWp.z - prevWp.z) < 0.24) {
+            act.wpIndex = (act.wpIndex + 1) % act.waypoints.length;
+            act.pauseTimer = targetWp.pause || 5.5;
+            if (window.CrownAnim) {
+              _npcWpPoseOpts.rigOffsetY = targetWp.rigOffsetY;
+              window.CrownAnim.applyPose(act.mesh, targetWp.workPose, delta, elapsed + act.phase, _npcWpPoseOpts);
+              act.wasInPose = true;
+            }
+            if (nearDetail && updateSkinFn) {
+              updateSkinFn(act.mesh, elapsed + act.phase, null, false, 0);
+            }
+            continue;
           } else {
             if (act.wasInPose) {
               resetNpcToUpright(act, false);
@@ -12464,7 +14513,9 @@
             } else if (prevWp && typeof prevWp.yOverride === 'number') {
               posNow.y = castle.groundHeightAt(posNow.x, posNow.z, baseY);
             }
-            setActorPropVisible(act, null);
+            act.carriedItem = act.defaultCarryProp || null;
+            if (act.mesh) act.mesh.carriedItem = act.carriedItem;
+            setActorPropVisible(act, act.defaultCarryProp || null);
             const dx = targetWp.x - posNow.x;
             const dz = targetWp.z - posNow.z;
             const dist = Math.hypot(dx, dz);
@@ -12481,20 +14532,62 @@
               const moveStep = Math.min(dist, act.curSpeed * npcDt);
               const dirX = dx / dist;
               const dirZ = dz / dist;
+              const baseAng = Math.atan2(dirX, dirZ);
               let nx = posNow.x + dirX * moveStep;
               let nz = posNow.z + dirZ * moveStep;
+              let chosenHeadingAng = baseAng;
 
               const nearFurnitureTarget =
                 (typeof targetWp.yOverride === 'number' && dist < 1.55) ||
                 (prevWp && typeof prevWp.yOverride === 'number' && Math.hypot(posNow.x - prevWp.x, posNow.z - prevWp.z) < 1.55);
 
-              if (nearDetail && typeof castle.resolveCollision === 'function') {
+              if (typeof castle.resolveCollision === 'function') {
+                const wallsOnlyCheck = !nearDetail || nearFurnitureTarget;
                 _npcColOpts.prevX = posNow.x;
                 _npcColOpts.prevZ = posNow.z;
-                _npcColOpts.wallsOnly = nearFurnitureTarget;
+                _npcColOpts.wallsOnly = wallsOnlyCheck;
                 const resolved = castle.resolveCollision(nx, nz, 0.26, baseY, _npcColOpts);
                 nx = resolved.x;
                 nz = resolved.z;
+
+                const lookDist = Math.min(dist, Math.max(0.85, act.curSpeed * 0.72));
+                const aheadBlocked = !nearFurnitureTarget && dist > 0.45 && typeof castle.hasBlockedSegment === 'function'
+                  ? castle.hasBlockedSegment(posNow.x, posNow.z, posNow.x + dirX * lookDist, posNow.z + dirZ * lookDist, 0.24, baseY, wallsOnlyCheck)
+                  : false;
+                let directMove = Math.hypot(nx - posNow.x, nz - posNow.z);
+
+                if (!nearFurnitureTarget && (aheadBlocked || directMove < moveStep * 0.48)) {
+                  const side = act._steerSide || ((actIdx % 2 === 0) ? 1 : -1);
+                  const steerOffsets = [
+                    0.55 * side, -0.55 * side,
+                    1.05 * side, -1.05 * side,
+                    1.55 * side, -1.55 * side,
+                    2.15 * side, -2.15 * side,
+                  ];
+                  let bestScore = directMove * 0.55;
+                  for (let si = 0; si < steerOffsets.length; si++) {
+                    const ang = baseAng + steerOffsets[si];
+                    const sdx = Math.sin(ang);
+                    const sdz = Math.cos(ang);
+                    const sr = castle.resolveCollision(posNow.x + sdx * moveStep, posNow.z + sdz * moveStep, 0.26, baseY, _npcColOpts);
+                    const mDist = Math.hypot(sr.x - posNow.x, sr.z - posNow.z);
+                    if (mDist < moveStep * 0.4) continue;
+                    const clearAhead = typeof castle.hasBlockedSegment === 'function'
+                      ? !castle.hasBlockedSegment(posNow.x, posNow.z, posNow.x + sdx * lookDist, posNow.z + sdz * lookDist, 0.24, baseY, wallsOnlyCheck)
+                      : true;
+                    const score = mDist + (clearAhead ? 1.5 : 0) - Math.abs(steerOffsets[si]) * 0.08;
+                    if (score > bestScore) {
+                      bestScore = score;
+                      nx = sr.x;
+                      nz = sr.z;
+                      chosenHeadingAng = ang;
+                      act._steerSide = steerOffsets[si] >= 0 ? 1 : -1;
+                      if (clearAhead) break;
+                    }
+                  }
+                } else if (directMove > 0.002) {
+                  chosenHeadingAng = Math.atan2(nx - posNow.x, nz - posNow.z);
+                }
               }
 
               const movedDist = Math.hypot(nx - posNow.x, nz - posNow.z);
@@ -12511,8 +14604,8 @@
                 act.stuckTimer = 0;
               }
 
-              // Smooth natural human yaw turn toward travel heading
-              const targetYaw = Math.atan2(dirX, dirZ);
+              // Smooth natural human yaw turn toward actual travel heading
+              const targetYaw = chosenHeadingAng;
               let yawDiff = ((targetYaw - rootObj.rotation.y + Math.PI) % (Math.PI * 2)) - Math.PI;
               if (yawDiff < -Math.PI) yawDiff += Math.PI * 2;
               rootObj.rotation.y += yawDiff * Math.min(1, npcDt * 7.5);
@@ -12561,6 +14654,7 @@
             act.mesh.bodyGroup.rotation.z *= 0.82;
           }
         }
+        if (g._snapAllSchedulesNextTick) g._snapAllSchedulesNextTick = false;
 
         hudTickAccum += delta;
         if (hudTickAccum >= 0.18) {
@@ -12568,6 +14662,10 @@
           syncHud(pInfo.position);
         }
 
+        if (throttleShadows && renderer.shadowMap.enabled) {
+          mobileShadowSkip = (mobileShadowSkip + 1) & 1;
+          if (mobileShadowSkip === 0) renderer.shadowMap.needsUpdate = true;
+        }
         renderer.render(scene, camera);
 
         if (isSoftwareGl) {

@@ -1301,8 +1301,8 @@
 
     const scl = ctx.createRadialGradient(cx, cy, size * 0.14, cx, cy, size * 0.52);
     scl.addColorStop(0, '#ffffff');
-    scl.addColorStop(0.75, '#fcf7f4');
-    scl.addColorStop(1, '#e6dad5');
+    scl.addColorStop(0.75, '#fbf5f2');
+    scl.addColorStop(1, '#ded0cc');
     ctx.fillStyle = scl;
     ctx.fillRect(0, 0, size, size);
 
@@ -1311,7 +1311,7 @@
     // SphereGeometry wraps U over 360deg and V over 180deg (2:1 UV ratio at equator!)
     ctx.scale(0.5, 1.0);
 
-    const irisR = 44;
+    const irisR = 50;
     const ig = ctx.createRadialGradient(0, 2, 4, 0, 0, irisR);
     ig.addColorStop(0, eyeHex || '#3b6ca8');
     ig.addColorStop(0.62, eyeHex || '#3b6ca8');
@@ -1366,9 +1366,9 @@
     ctx.fill();
 
     // Soft upper lid ambient shadow band
-    const lidShadow = ctx.createLinearGradient(0, -irisR * 1.15, 0, -irisR * 0.08);
-    lidShadow.addColorStop(0, 'rgba(18, 10, 18, 0.24)');
-    lidShadow.addColorStop(0.65, 'rgba(18, 10, 18, 0.06)');
+    const lidShadow = ctx.createLinearGradient(0, -irisR * 1.15, 0, -irisR * 0.04);
+    lidShadow.addColorStop(0, 'rgba(18, 10, 18, 0.34)');
+    lidShadow.addColorStop(0.65, 'rgba(18, 10, 18, 0.08)');
     lidShadow.addColorStop(1, 'rgba(18, 10, 18, 0)');
     ctx.fillStyle = lidShadow;
     ctx.beginPath();
@@ -5087,17 +5087,17 @@
               : 0.06;
     const alphaCenterUpper =
       eyeShape === 'doe'
-        ? 0.45
+        ? 0.39
         : eyeShape === 'royal-wide'
-          ? 0.43
+          ? 0.38
           : eyeShape === 'hooded'
-            ? 0.31
+            ? 0.28
             : eyeShape === 'cat-eye'
-              ? 0.36
-              : 0.39;
+              ? 0.33
+              : 0.35;
     const arch = Math.pow(Math.max(0, 1 - Math.pow((t - 0.04) / 1.04, 2)), 0.72);
     const alphaUpper = innerAlpha * (1 - u01) + outerLift * u01 + alphaCenterUpper * arch;
-    const lowerDrop = eyeShape === 'doe' ? -0.43 : eyeShape === 'cat-eye' ? -0.35 : -0.39;
+    const lowerDrop = eyeShape === 'doe' ? -0.37 : eyeShape === 'cat-eye' ? -0.32 : -0.35;
     const lowCurve = Math.pow(Math.max(0, 1 - t * t), 0.78);
     const alphaLower = innerAlpha * (1 - u01) + outerLift * u01 + lowerDrop * lowCurve;
     return {
@@ -5462,8 +5462,8 @@
         const b = a + 1;
         const c = a + rowStride;
         const d = c + 1;
-        indices.push(a, c, b);
-        indices.push(b, c, d);
+        indices.push(a, b, c);
+        indices.push(b, d, c);
       }
     }
 
@@ -5526,21 +5526,21 @@
           [0.265, 0.118 * wa * ribMult * fatMult, 0.086 * wa * ribMult * fatMult, 0.003],
           [0.345, 0.126 * bu * ribMult * muscChest, 0.090 * bu * ribMult * muscChest, 0.005],
           [0.425, 0.130 * bu * ribUpper * muscChest, 0.092 * bu * ribUpper * muscChest, 0.006],
-          [0.500, 0.132 * sh * muscChest, 0.084 * muscChest, 0.003],
-          [0.558, 0.096 * sh, 0.068, 0.0],
-          [0.600, 0.046 * neckW, 0.046 * neckW, 0.0],
+          [0.500, 0.134 * sh * muscChest, 0.084 * muscChest, 0.003],
+          [0.556, 0.094 * sh, 0.068, 0.0],
+          [0.572, 0.036 * neckW, 0.036 * neckW, 0.001],
         ]
       : [
-          [-0.035, 0.128 * hi * fatMult, 0.094 * hi * fatMult, 0.0],
-          [0.040, 0.150 * hi * fatMult, 0.104 * hi * fatMult, -0.005],
-          [0.115, 0.138 * hh * fatMult, 0.098 * hh * fatMult, -0.003],
-          [0.195, 0.114 * wa * fatMult, 0.084 * wa * fatMult, 0.002],
-          [0.265, 0.116 * (wa * 0.55 + 0.45) * ribMult * fatMult, 0.084 * (wa * 0.55 + 0.45) * ribMult * fatMult, 0.004],
-          [0.345, 0.138 * bu * ribMult * muscChest, 0.098 * bu * ribMult * muscChest, 0.012],
-          [0.425, 0.146 * bu * ribUpper * muscChest, 0.106 * bu * ribUpper * muscChest, 0.018],
-          [0.500, 0.144 * sh * muscChest, 0.088 * muscChest, 0.004],
-          [0.558, 0.100 * sh, 0.070, 0.0],
-          [0.600, 0.047 * neckW, 0.047 * neckW, 0.0],
+          [-0.035, 0.123 * hi * fatMult, 0.091 * hi * fatMult, 0.0],
+          [0.042, 0.139 * hi * fatMult, 0.098 * hi * fatMult, -0.003],
+          [0.118, 0.131 * (hh * 0.58 + hi * 0.42) * fatMult, 0.093 * (hh * 0.58 + hi * 0.42) * fatMult, -0.001],
+          [0.195, 0.114 * (wa * 0.88 + hh * 0.12) * fatMult, 0.085 * (wa * 0.88 + hh * 0.12) * fatMult, 0.002],
+          [0.270, 0.119 * (wa * 0.45 + 0.55) * ribMult * fatMult, 0.087 * (wa * 0.45 + 0.55) * ribMult * fatMult, 0.004],
+          [0.348, 0.140 * bu * ribMult * muscChest, 0.099 * bu * ribMult * muscChest, 0.012],
+          [0.425, 0.150 * bu * ribUpper * muscChest, 0.106 * bu * ribUpper * muscChest, 0.017],
+          [0.502, 0.154 * sh * muscChest, 0.090 * muscChest, 0.003],
+          [0.556, 0.096 * sh, 0.068, 0.0],
+          [0.574, 0.037 * neckW, 0.036 * neckW, 0.001],
         ];
 
     return {
@@ -5561,89 +5561,74 @@
 
     let bustLift = 0;
     if ((r === 5 || r === 6) && p.chestScale > 0) {
-      const frontFactor = Math.max(0, cosT);
+      const frontFactor = sstep01(Math.max(0, cosT));
       const moundDome = Math.sin(Math.min(1, absSin / 0.85) * Math.PI);
       const dualCurve = 0.72 + 0.28 * moundDome * moundDome;
       const teardropW = r === 5 ? 0.96 : 1.02;
-      const sternumCleft = (cosT > 0.72 && absSin < 0.22 && p.bu > 0.90)
-        ? -(1 - absSin / 0.22) * (cosT - 0.72) / 0.28 * (0.0045 + p.toneFactor * 0.0035)
-        : 0;
-      bustLift = frontFactor * frontFactor * dualCurve * 0.044 * p.bu * p.chestScale * teardropW + sternumCleft;
+      const cleftF = sstep01((cosT - 0.72) / 0.28) * sstep01(1 - absSin / 0.24);
+      const sternumCleft = p.bu > 0.90 ? -cleftF * (0.0042 + p.toneFactor * 0.0032) : 0;
+      bustLift = frontFactor * dualCurve * 0.044 * p.bu * p.chestScale * teardropW + sternumCleft;
     } else if ((r === 5 || r === 6) && p.isMale) {
       const frontFactor = Math.max(0, cosT);
       const pecPlate = frontFactor * Math.sin(Math.min(1, absSin / 0.88) * Math.PI * 0.5 + 0.35);
-      const pecCleft = (cosT > 0.76 && absSin < 0.18)
-        ? -(1 - absSin / 0.18) * ((cosT - 0.76) / 0.24) * (0.0028 + p.toneFactor * 0.0025)
-        : 0;
+      const pecCleft = -sstep01((cosT - 0.76) / 0.24) * sstep01(1 - absSin / 0.20) * (0.0028 + p.toneFactor * 0.0025);
       bustLift = pecPlate * (r === 5 ? 0.014 : 0.013) * p.muscChest + pecCleft;
     }
 
     let bellyLift = 0;
     if (r === 2 || r === 3 || r === 4) {
-      const frontBell = Math.max(0, cosT);
+      const frontBell = sstep01(Math.max(0, cosT));
       const bellWeight = r === 3 ? 1.0 : 0.65;
       bellyLift = frontBell * bellWeight * (p.belly - 1.0) * 0.042;
     }
 
     let torsoFrontSculpt = 0;
     if (!p.isChild && cosT > 0.35 && (r === 3 || r === 4 || r === 5)) {
+      const frontEase = sstep01((cosT - 0.35) / 0.45);
       if (r === 4 || r === 5) {
-        if (cosT > 0.68 && absSin < 0.22) {
-          torsoFrontSculpt -= ((cosT - 0.68) / 0.32) * (1 - absSin / 0.22) * (r === 4 ? 0.0028 : 0.0020) * p.toneFactor;
-        } else if (absSin >= 0.30 && absSin <= 0.62) {
-          torsoFrontSculpt += Math.sin(((absSin - 0.30) / 0.32) * Math.PI) * 0.0018 * p.toneFactor;
-        }
+        torsoFrontSculpt -= frontEase * sstep01(1 - absSin / 0.24) * (r === 4 ? 0.0024 : 0.0018) * p.toneFactor;
+        torsoFrontSculpt += frontEase * Math.sin(Math.min(1, Math.max(0, (absSin - 0.28) / 0.36)) * Math.PI) * 0.0014 * p.toneFactor;
       }
       if (r === 3 || r === 4) {
-        if (absSin > 0.26 && absSin < 0.54) {
-          torsoFrontSculpt -= Math.sin(((absSin - 0.26) / 0.28) * Math.PI) * 0.0018 * p.toneFactor;
-        }
-        if (r === 3 && cosT > 0.98) {
-          torsoFrontSculpt -= 0.0014;
+        torsoFrontSculpt -= frontEase * Math.sin(Math.min(1, Math.max(0, (absSin - 0.26) / 0.28)) * Math.PI) * 0.0015 * p.toneFactor;
+        if (r === 3) {
+          torsoFrontSculpt -= sstep01((cosT - 0.94) / 0.06) * 0.0012;
         }
       }
     }
 
     let hipLift = 0;
-    if (r === 0 || r === 1 || r === 2) {
-      const backFactor = Math.max(0, -cosT);
-      hipLift = -backFactor * 0.018 * p.hi * p.glutes * (p.isMale || p.isChild ? 0.42 : 1.0);
+    if (r >= 0 && r <= 3) {
+      const backFactor = sstep01(Math.max(0, -cosT));
+      const gluteDome = 0.72 + 0.28 * Math.sin(Math.min(1, absSin / 0.88) * Math.PI);
+      const rGluteW = r === 0 ? 0.0075 : r === 1 ? 0.0125 * gluteDome : r === 2 ? 0.0082 * gluteDome : 0.0030;
+      hipLift = -backFactor * rGluteW * p.hi * p.glutes * (p.isMale || p.isChild ? 0.42 : 1.0);
     }
 
     let clavSculpt = 0;
     if (r === 8) {
-      if (cosT > 0.76) {
-        clavSculpt = -((cosT - 0.76) / 0.24) * (0.0018 + p.clavDef * 0.0022);
-      } else if (cosT > 0.25 && absSin > 0.28) {
-        clavSculpt = Math.sin(Math.min(1, (absSin - 0.28) / 0.62) * Math.PI) * (0.0015 + p.clavDef * 0.0026);
-      } else if (cosT < -0.58) {
-        clavSculpt = -((cosT + 0.58) / -0.42) * 0.0022;
-      }
+      clavSculpt -= sstep01((cosT - 0.76) / 0.24) * (0.0018 + p.clavDef * 0.0020);
+      clavSculpt += sstep01((cosT - 0.25) / 0.55) * Math.sin(Math.min(1, Math.max(0, (absSin - 0.28) / 0.62)) * Math.PI) * (0.0014 + p.clavDef * 0.0022);
+      clavSculpt -= sstep01((-cosT - 0.58) / 0.42) * 0.0020;
     }
 
     let backSculpt = 0;
-    if (!p.isChild && cosT < -0.22 && r >= 1 && r <= 7) {
-      const backW = Math.min(1, (-cosT - 0.22) / 0.78);
+    if (!p.isChild && cosT < -0.18 && r >= 1 && r <= 7) {
+      const backW = sstep01((-cosT - 0.18) / 0.78);
       const lumbarArch = (r === 2 || r === 3)
-        ? backW * (r === 3 ? 0.0075 : 0.0045) * (1.0 - p.postureDelta * 1.4)
-        : (r === 6 || r === 7 ? -backW * 0.0032 * (1.0 + p.postureDelta * 0.8) : 0);
-      let spineGroove = 0;
-      if (cosT < -0.52) {
-        const centerW = (-cosT - 0.52) / 0.48;
-        if (absSin < 0.18) {
-          spineGroove = centerW * (1 - absSin / 0.18) * (0.0024 + p.toneFactor * 0.0022);
-        } else if (absSin < 0.44) {
-          spineGroove = -centerW * Math.sin(((absSin - 0.18) / 0.26) * Math.PI) * (0.0020 + p.toneFactor * 0.0018);
-        }
-      }
-      let scapLift = 0;
-      if ((r === 6 || r === 7) && absSin > 0.28 && absSin < 0.76) {
-        scapLift = -backW * Math.sin(((absSin - 0.28) / 0.48) * Math.PI) * (0.0026 + p.toneFactor * 0.0028);
-      }
-      let venusDimple = 0;
-      if ((r === 1 || r === 2) && absSin > 0.20 && absSin < 0.42 && cosT < -0.60) {
-        venusDimple = Math.sin(((absSin - 0.20) / 0.22) * Math.PI) * 0.0016 * p.toneFactor;
-      }
+        ? backW * (r === 3 ? 0.0040 : 0.0028) * (1.0 - p.postureDelta * 1.1)
+        : (r === 6 || r === 7 ? -backW * 0.0024 * (1.0 + p.postureDelta * 0.8) : 0);
+      const centerW = sstep01((-cosT - 0.48) / 0.52);
+      const spineGroove = centerW * (
+        sstep01(1 - absSin / 0.20) * (0.0018 + p.toneFactor * 0.0018) -
+        Math.sin(Math.min(1, Math.max(0, (absSin - 0.18) / 0.28)) * Math.PI) * (0.0016 + p.toneFactor * 0.0015)
+      );
+      const scapLift = (r === 6 || r === 7)
+        ? -backW * Math.sin(Math.min(1, Math.max(0, (absSin - 0.26) / 0.52)) * Math.PI) * (0.0022 + p.toneFactor * 0.0022)
+        : 0;
+      const venusDimple = (r === 1 || r === 2)
+        ? sstep01((-cosT - 0.56) / 0.44) * Math.sin(Math.min(1, Math.max(0, (absSin - 0.18) / 0.26)) * Math.PI) * 0.0014 * p.toneFactor
+        : 0;
       backSculpt = lumbarArch + spineGroove + scapLift + venusDimple;
     }
 
@@ -5711,8 +5696,8 @@
         const b = a + 1;
         const c = a + rowStride;
         const d = c + 1;
-        indices.push(a, c, b);
-        indices.push(b, c, d);
+        indices.push(a, b, c);
+        indices.push(b, d, c);
       }
     }
 
@@ -5747,25 +5732,33 @@
     const sp = spec || {};
     const rMin = typeof sp.rMin === 'number' ? sp.rMin : 3.2;
     const rMax = typeof sp.rMax === 'number' ? sp.rMax : 8.4;
-    const thickness = typeof sp.thickness === 'number' ? sp.thickness : 0.007;
+    const rawThick = typeof sp.thickness === 'number' ? sp.thickness : 0.009;
+    const thickness = Math.max(rawThick, 0.0112);
     const openFront = typeof sp.openFront === 'number' ? sp.openFront : 0.0;
     const neckCut = sp.neckCut || 'crew';
     const hemFlare = typeof sp.hemFlare === 'number' ? sp.hemFlare : 0.0;
     const isPuffer = Boolean(sp.puffer);
-    const vSteps = isPuffer ? 13 : 10;
-    const radialSegs = 36;
+    const vSteps = isPuffer ? 20 : 18;
+    const radialSegs = 44;
     const thetaStart = openFront > 0.01 ? openFront : 0;
     const thetaEnd = openFront > 0.01 ? (Math.PI * 2 - openFront) : Math.PI * 2;
     const isClosedLoop = openFront <= 0.01;
+    const maxSafeTuck = -(thickness - 0.0040);
+    const rawTopPinch = typeof sp.topLipTuck === 'number' ? sp.topLipTuck : -thickness * 0.45;
+    const rawBotPinch = typeof sp.botLipTuck === 'number' ? sp.botLipTuck : -thickness * 0.45;
+    const topPinch = Math.max(maxSafeTuck, rawTopPinch);
+    const botPinch = Math.max(maxSafeTuck, rawBotPinch);
 
-    // Build rows including optional folded-inward top and bottom hem thickness lip
+    // Strictly monotonic t rows with tucked inner cloth hems that never reverse triangle winding or sink into torso skin
     const rowsData = [];
+    if (sp.hemLip !== false) {
+      rowsData.push({ t: 0.0, lip: botPinch, yShift: 0.0024 });
+    }
     for (let ri = 0; ri <= vSteps; ri++) {
-      rowsData.push({ t: ri / vSteps, lip: 0 });
+      rowsData.push({ t: ri / vSteps, lip: 0, yShift: 0 });
     }
     if (sp.hemLip !== false) {
-      rowsData.unshift({ t: 0.012, lip: -Math.min(thickness * 0.72, 0.0055) });
-      rowsData.push({ t: 0.988, lip: -Math.min(thickness * 0.65, 0.0045) });
+      rowsData.push({ t: 1.0, lip: topPinch, yShift: -0.0024 });
     }
 
     const positions = [];
@@ -5775,6 +5768,7 @@
     for (let ri = 0; ri < rowsData.length; ri++) {
       const vt = rowsData[ri].t;
       const lipShift = rowsData[ri].lip;
+      const yBias = rowsData[ri].yShift || 0;
       for (let s = 0; s <= radialSegs; s++) {
         const uFrac = s / radialSegs;
         const theta = thetaStart + uFrac * (thetaEnd - thetaStart);
@@ -5782,44 +5776,46 @@
         const cosT = Math.cos(theta);
         const absSin = Math.abs(sinT);
 
-        // Compute upper neckline contour rTop(theta)
+        // Compute smooth neckline contour rTop(theta) using sstep01 curves (zero jagged stairs)
         let rTop = rMax;
         if (neckCut === 'sweetheart') {
-          if (cosT > 0.15) {
-            const bustDome = Math.sin(Math.min(1, absSin / 0.52) * Math.PI) * 0.42;
-            const heartDip = absSin < 0.24 ? (1 - absSin / 0.24) * 1.15 : 0;
-            rTop = Math.max(rMin + 0.5, rMax - 0.65 + bustDome - heartDip);
+          if (cosT > 0.05) {
+            const cSmooth = sstep01((cosT - 0.05) / 0.95);
+            const bustDome = Math.sin(Math.min(1, absSin / 0.54) * Math.PI) * 0.40 * cSmooth;
+            const heartDip = absSin < 0.25 ? sstep01(1 - absSin / 0.25) * 1.05 * cSmooth : 0;
+            rTop = Math.max(rMin + 0.5, rMax - 0.55 + bustDome - heartDip);
           } else {
-            rTop = Math.max(rMin + 0.5, rMax - 1.35 * Math.min(1, (-cosT + 0.1) / 0.9));
+            rTop = Math.max(rMin + 0.5, rMax - 1.28 * sstep01(Math.min(1, (-cosT + 0.08) / 0.88)));
           }
         } else if (neckCut === 'strapless' || neckCut === 'corset') {
-          rTop = Math.max(rMin + 0.5, rMax - (cosT < 0 ? 0.55 : 0.25));
+          rTop = Math.max(rMin + 0.5, rMax - (cosT < 0 ? 0.46 * sstep01(-cosT) : 0.20 * sstep01(cosT)));
         } else if (neckCut === 'halter') {
-          if (cosT > 0.2 && absSin < 0.34) {
-            rTop = Math.min(8.85, rMax + (1 - absSin / 0.34) * 0.95);
+          if (cosT > 0.15 && absSin < 0.36) {
+            rTop = Math.min(8.82, rMax + sstep01(1 - absSin / 0.36) * sstep01((cosT - 0.15) / 0.85) * 0.92);
           } else {
-            rTop = Math.max(rMin + 0.6, rMax - 1.45 * Math.min(1, Math.max(0, 1 - cosT * 0.8)));
+            rTop = Math.max(rMin + 0.6, rMax - 1.38 * sstep01(Math.min(1, Math.max(0, 1 - cosT * 0.78))));
           }
         } else if (neckCut === 'vneck') {
-          if (cosT > 0.35 && absSin < 0.46) {
-            rTop = Math.max(rMin + 0.6, rMax - (1 - absSin / 0.46) * ((cosT - 0.35) / 0.65) * 2.15);
+          if (cosT > 0.25 && absSin < 0.48) {
+            const vArch = sstep01(1 - absSin / 0.48) * sstep01((cosT - 0.25) / 0.75);
+            rTop = Math.max(rMin + 0.6, rMax - vArch * 2.05);
           }
         } else if (neckCut === 'scoop' || neckCut === 'cowl') {
-          if (cosT > 0.22) {
-            rTop = Math.max(rMin + 0.6, rMax - ((cosT - 0.22) / 0.78) * 1.45);
-          } else if (cosT < -0.35) {
-            rTop = Math.max(rMin + 0.6, rMax - ((-cosT - 0.35) / 0.65) * 0.75);
+          if (cosT > 0.15) {
+            rTop = Math.max(rMin + 0.6, rMax - sstep01((cosT - 0.15) / 0.85) * 1.42);
+          } else if (cosT < -0.32) {
+            rTop = Math.max(rMin + 0.6, rMax - sstep01((-cosT - 0.32) / 0.68) * 0.72);
           }
         } else if (neckCut === 'offshoulder') {
-          rTop = Math.max(rMin + 0.6, rMax - 0.25);
+          rTop = Math.max(rMin + 0.6, rMax - 0.12);
         }
 
         const rFloat = rMin + vt * (rTop - rMin);
         const puffBump = isPuffer ? Math.sin(vt * Math.PI * 5) * 0.0085 + 0.006 : 0;
         const flareAmt = hemFlare * Math.pow(1 - vt, 1.4);
-        // Slightly ease openFront lapel outward near front opening so it hovers crisply over inner top
+        const midCrownRelief = Math.sin(vt * Math.PI) * 0.0022;
         const frontEdgeBoost = openFront > 0.01 && (uFrac < 0.14 || uFrac > 0.86) ? 0.003 : 0;
-        const totalOff = thickness + puffBump + flareAmt + frontEdgeBoost + lipShift;
+        const totalOff = thickness + puffBump + flareAmt + midCrownRelief + frontEdgeBoost + lipShift;
 
         let pt;
         if (neckCut === 'turtleneck' && rFloat > 8.65 && vt > 0.84) {
@@ -5830,7 +5826,7 @@
           pt = evalTorsoContinuousPoint(p, rFloat, theta, totalOff);
         }
 
-        positions.push(pt[0], pt[1], pt[2]);
+        positions.push(pt[0], pt[1] + yBias, pt[2]);
         uvs.push(theta / (Math.PI * 2), vt);
       }
     }
@@ -5842,8 +5838,8 @@
         const b = a + 1;
         const c = a + rowStride;
         const d = c + 1;
-        indices.push(a, c, b);
-        indices.push(b, c, d);
+        indices.push(a, b, c);
+        indices.push(b, d, c);
       }
     }
 
@@ -5929,62 +5925,47 @@
   }
 
   /**
-   * Elevated 3D outer thigh trouser/shorts shell worn over bare thigh skin (zero painted-on look).
+   * Closed anatomical pelvis/crotch inseam saddle closing the bottom of pelvis shorts/pants
+   * so camera angles from above or below never see hollow garment interiors.
    */
-  function buildTrouserThighShellGeometry(side, thighR, thighLen, style) {
+  function buildPelvisCrotchBridgeGeometry(scales, hipScale, thighR, isMale, isChild) {
     const THREE = window.THREE;
-    const radSegs = 22;
-    const isShort = style === 'shorts';
-    const isBermuda = style === 'bermuda';
-    const isWide = style === 'wide' || style === 'cargo';
-    const isSkinny = style === 'skinny';
-    const addTop = isWide ? 0.017 : isSkinny ? 0.0065 : 0.011;
-    const addKnee = isWide ? 0.024 : isSkinny ? 0.0065 : style === 'flare' ? 0.0085 : 0.013;
-
-    const rings = isShort
-      ? [
-          [-thighLen * 0.44, thighR * 0.94 + addTop + 0.004, thighR * 0.90 + addTop + 0.004, 0.002],
-          [-thighLen * 0.30, thighR * 0.98 + addTop, thighR * 0.94 + addTop, 0.002],
-          [-thighLen * 0.14, thighR * 1.05 + addTop, thighR * 0.99 + addTop, 0.0],
-          [0.032, thighR * 0.99 + addTop, thighR * 0.95 + addTop, -0.002],
-        ]
-      : isBermuda
-        ? [
-            [-thighLen * 0.92, thighR * 0.72 + addKnee, thighR * 0.70 + addKnee, 0.004],
-            [-thighLen * 0.64, thighR * 0.85 + addTop, thighR * 0.82 + addTop, 0.005],
-            [-thighLen * 0.34, thighR * 0.98 + addTop, thighR * 0.94 + addTop, 0.002],
-            [-thighLen * 0.12, thighR * 1.05 + addTop, thighR * 0.99 + addTop, 0.0],
-            [0.032, thighR * 0.99 + addTop, thighR * 0.95 + addTop, -0.002],
-          ]
-        : [
-            [-thighLen - 0.022, thighR * 0.62 + addKnee, thighR * 0.61 + addKnee, 0.002],
-            [-thighLen * 0.74, thighR * 0.75 + (addTop + addKnee) * 0.5, thighR * 0.73 + (addTop + addKnee) * 0.5, 0.005],
-            [-thighLen * 0.42, thighR * 0.94 + addTop, thighR * 0.90 + addTop, 0.004],
-            [-thighLen * 0.14, thighR * 1.05 + addTop, thighR * 0.99 + addTop, 0.0],
-            [0.032, thighR * 0.99 + addTop, thighR * 0.95 + addTop, -0.002],
-          ];
-
+    const p = getTorsoProfileParams(scales, isMale, isChild);
+    const hipX = 0.082 * (0.62 + hipScale * 0.38);
+    const halfW = hipX + thighR * 0.56;
+    const xSegs = 12;
+    const zSegs = 12;
     const pos = [];
     const uvs = [];
     const idx = [];
-    for (let r = 0; r < rings.length; r++) {
-      const ring = rings[r];
-      const v = r / (rings.length - 1);
-      for (let s = 0; s <= radSegs; s++) {
-        const rawU = s / radSegs;
-        const uTex = side > 0 ? rawU : 1.0 - rawU;
-        const th = rawU * Math.PI * 2;
-        pos.push(Math.sin(th) * ring[1], ring[0], Math.cos(th) * ring[2] + ring[3]);
-        uvs.push(uTex, v);
+    const r0 = p.rings[0];
+    const rzBase = (r0 ? r0[2] : 0.092) + 0.010;
+
+    for (let xi = 0; xi <= xSegs; xi++) {
+      const u = xi / xSegs;
+      const xNorm = u * 2 - 1; // -1 .. +1
+      const x = xNorm * halfW;
+      // Gently rise toward outer hip sockets while cradling center inseam at y = -0.046
+      const centerDip = Math.max(0, 1 - Math.abs(xNorm) * 1.15);
+      const yBase = -0.022 - centerDip * 0.026;
+      const zSpan = rzBase * (0.58 + 0.42 * (1 - xNorm * xNorm * 0.65));
+      for (let zi = 0; zi <= zSegs; zi++) {
+        const v = zi / zSegs;
+        const zNorm = v * 2 - 1; // -1 back .. +1 front
+        const z = zNorm * zSpan - 0.004;
+        const cup = (1 - zNorm * zNorm) * centerDip * 0.006;
+        pos.push(x, yBase - cup, z);
+        uvs.push(u, v);
       }
     }
-    const stride = radSegs + 1;
-    for (let r = 0; r < rings.length - 1; r++) {
-      for (let s = 0; s < radSegs; s++) {
-        const a = r * stride + s;
+    const stride = zSegs + 1;
+    for (let xi = 0; xi < xSegs; xi++) {
+      for (let zi = 0; zi < zSegs; zi++) {
+        const a = xi * stride + zi;
         const b = a + 1;
         const c = a + stride;
         const d = c + 1;
+        // Outward downward-facing winding ((c-a) cross (b-a) = +X cross +Z = -Y outward)
         idx.push(a, c, b);
         idx.push(b, c, d);
       }
@@ -5998,56 +5979,254 @@
   }
 
   /**
-   * Elevated 3D outer lower-leg trouser / flare / wide / cargo / leg-warmer shell over shin skin.
+   * Body-contoured waist/hip belt/sash/obi strip hugging the exact anatomical torso curve.
    */
-  function buildTrouserShinShellGeometry(side, thighR, shinLen, style, calfScale) {
+  function buildContouredBeltGeometry(scales, isMale, isChild, rCenter, radialOut, halfHeight) {
+    const THREE = window.THREE;
+    const p = getTorsoProfileParams(scales, isMale, isChild);
+    const radSegs = 40;
+    const rStep = Math.min(0.32, Math.max(0.055, halfHeight * 5.2));
+    const rows = [
+      { r: Math.max(0.1, rCenter - rStep), off: radialOut - 0.0012 },
+      { r: Math.max(0.1, rCenter - rStep * 0.45), off: radialOut },
+      { r: Math.min(8.6, rCenter + rStep * 0.45), off: radialOut },
+      { r: Math.min(8.6, rCenter + rStep), off: radialOut - 0.0012 },
+    ];
+    const pos = [];
+    const uvs = [];
+    const idx = [];
+    for (let ri = 0; ri < rows.length; ri++) {
+      const vt = ri / (rows.length - 1);
+      for (let s = 0; s <= radSegs; s++) {
+        const u = s / radSegs;
+        const theta = u * Math.PI * 2;
+        const pt = evalTorsoContinuousPoint(p, rows[ri].r, theta, rows[ri].off);
+        pos.push(pt[0], pt[1], pt[2]);
+        uvs.push(u, vt);
+      }
+    }
+    const stride = radSegs + 1;
+    for (let ri = 0; ri < rows.length - 1; ri++) {
+      for (let s = 0; s < radSegs; s++) {
+        const a = ri * stride + s;
+        const b = a + 1;
+        const c = a + stride;
+        const d = c + 1;
+        idx.push(a, b, c);
+        idx.push(b, d, c);
+      }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    geo.setIndex(idx);
+    geo.computeVertexNormals();
+    const nAttr = geo.getAttribute('normal');
+    for (let ri = 0; ri < rows.length; ri++) {
+      const i0 = ri * stride;
+      const i1 = ri * stride + radSegs;
+      const nx = (nAttr.getX(i0) + nAttr.getX(i1)) * 0.5;
+      const ny = (nAttr.getY(i0) + nAttr.getY(i1)) * 0.5;
+      const nz = (nAttr.getZ(i0) + nAttr.getZ(i1)) * 0.5;
+      const nl = Math.hypot(nx, ny, nz) || 1;
+      nAttr.setXYZ(i0, nx / nl, ny / nl, nz / nl);
+      nAttr.setXYZ(i1, nx / nl, ny / nl, nz / nl);
+    }
+    nAttr.needsUpdate = true;
+    return geo;
+  }
+
+  /**
+   * Calf-contoured boot shaft geometry hugging ankle & calf with folded collar lip.
+   */
+  function buildBootShaftGeometry(side, thighR, shinLen, calfScale, style) {
     const THREE = window.THREE;
     const radSegs = 22;
     const cSc = typeof calfScale === 'number' ? calfScale : 0.96;
+    const isAnkle = style === 'ankle';
+    const isThigh = style === 'thigh';
+    const cMid = 0.72 + cSc * 0.28;
+    const rings = isAnkle
+      ? [
+          [-shinLen + 0.016, thighR * 0.52, thighR * 0.54, 0.0],
+          [-shinLen * 0.76, thighR * 0.54, thighR * 0.56, -0.001],
+          [-shinLen * 0.58, thighR * 0.62 * cMid, thighR * 0.64 * cMid, -0.003],
+          [-shinLen * 0.60, thighR * 0.50 * cMid, thighR * 0.52 * cMid, -0.003],
+        ]
+      : [
+          [-shinLen + 0.016, thighR * 0.52, thighR * 0.54, 0.0],
+          [-shinLen * 0.74, thighR * 0.56 * cMid, thighR * 0.58 * cMid, -0.002],
+          [-shinLen * 0.42, thighR * 0.76 * cMid, thighR * 0.78 * cMid, -0.007],
+          [-shinLen * (isThigh ? 0.02 : 0.16), thighR * (isThigh ? 0.72 : 0.69 * cMid), thighR * (isThigh ? 0.73 : 0.70 * cMid), isThigh ? 0.002 : -0.001],
+          [-shinLen * (isThigh ? 0.04 : 0.18), thighR * (isThigh ? 0.60 : 0.57 * cMid), thighR * (isThigh ? 0.61 : 0.58 * cMid), isThigh ? 0.002 : -0.001],
+        ];
+    const pos = [];
+    const uvs = [];
+    const idx = [];
+    for (let r = 0; r < rings.length; r++) {
+      const ring = rings[r];
+      const v = r / (rings.length - 1);
+      for (let s = 0; s <= radSegs; s++) {
+        const rawU = s / radSegs;
+        const uTex = side > 0 ? rawU : 1.0 - rawU;
+        const th = rawU * Math.PI * 2;
+        pos.push(Math.sin(th) * ring[1], ring[0], Math.cos(th) * ring[2] + ring[3]);
+        uvs.push(uTex, v);
+      }
+    }
+    const stride = radSegs + 1;
+    for (let r = 0; r < rings.length - 1; r++) {
+      for (let s = 0; s < radSegs; s++) {
+        const a = r * stride + s;
+        const b = a + 1;
+        const c = a + stride;
+        const d = c + 1;
+        idx.push(a, b, c);
+        idx.push(b, d, c);
+      }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    geo.setIndex(idx);
+    geo.computeVertexNormals();
+    return geo;
+  }
+
+  /**
+   * Elevated 3D outer thigh trouser/shorts shell worn over bare thigh skin with folded cloth hem cuff.
+   */
+  function buildTrouserThighShellGeometry(side, thighR, thighLen, style, muscScale) {
+    const THREE = window.THREE;
+    const radSegs = 24;
+    const mSc = typeof muscScale === 'number' ? muscScale : 1.0;
+    const mExtra = Math.max(0, mSc - 1.0) * 0.005;
+    const isShort = style === 'shorts';
+    const isBermuda = style === 'bermuda';
+    const isWide = style === 'wide' || style === 'cargo';
+    const isSkinny = style === 'skinny';
+    const addTop = (isWide ? 0.019 : isSkinny ? 0.0095 : 0.0125) + mExtra;
+    const addKnee = (isWide ? 0.025 : isSkinny ? 0.0085 : style === 'flare' ? 0.0105 : 0.0135) + mExtra;
+
+    const rings = isShort
+      ? [
+          [-thighLen * 0.40 + 0.012, thighR * 0.90, thighR * 0.88, 0.002],
+          [-thighLen * 0.42, thighR * 0.98 + addTop * 0.90, thighR * 0.94 + addTop * 0.90, 0.002],
+          [-thighLen * 0.27, thighR * 1.02 + addTop * 0.85, thighR * 0.97 + addTop * 0.85, 0.002],
+          [-thighLen * 0.12, thighR * 1.04 + addTop * 0.72, thighR * 0.99 + addTop * 0.72, 0.0],
+          [0.038, thighR * 0.98 + addTop * 0.45, thighR * 0.95 + addTop * 0.45, -0.002],
+        ]
+      : isBermuda
+        ? [
+            [-thighLen * 0.90 + 0.014, thighR * 0.68, thighR * 0.67, 0.004],
+            [-thighLen * 0.92, thighR * 0.75 + addKnee, thighR * 0.73 + addKnee, 0.004],
+            [-thighLen * 0.64, thighR * 0.87 + addTop, thighR * 0.84 + addTop, 0.005],
+            [-thighLen * 0.34, thighR * 0.99 + addTop * 0.90, thighR * 0.95 + addTop * 0.90, 0.002],
+            [-thighLen * 0.12, thighR * 1.04 + addTop * 0.72, thighR * 0.99 + addTop * 0.72, 0.0],
+            [0.038, thighR * 0.98 + addTop * 0.45, thighR * 0.95 + addTop * 0.45, -0.002],
+          ]
+        : [
+            [-thighLen - 0.022, thighR * 0.63 + addKnee, thighR * 0.62 + addKnee, 0.002],
+            [-thighLen * 0.74, thighR * 0.76 + (addTop + addKnee) * 0.55, thighR * 0.74 + (addTop + addKnee) * 0.55, 0.005],
+            [-thighLen * 0.42, thighR * 0.95 + addTop * 0.90, thighR * 0.92 + addTop * 0.90, 0.004],
+            [-thighLen * 0.14, thighR * 1.04 + addTop * 0.72, thighR * 0.99 + addTop * 0.72, 0.0],
+            [0.038, thighR * 0.98 + addTop * 0.45, thighR * 0.95 + addTop * 0.45, -0.002],
+          ];
+
+    const pos = [];
+    const uvs = [];
+    const idx = [];
+    for (let r = 0; r < rings.length; r++) {
+      const ring = rings[r];
+      const v = r / (rings.length - 1);
+      const isTopJoin = r >= rings.length - 2;
+      for (let s = 0; s <= radSegs; s++) {
+        const rawU = s / radSegs;
+        const uTex = side > 0 ? rawU : 1.0 - rawU;
+        const th = rawU * Math.PI * 2;
+        const sinT = Math.sin(th);
+        const medial = Math.max(0, -sinT * side);
+        const xInseamShift = isTopJoin ? (-side * thighR * 0.12 * medial) : 0;
+        pos.push(sinT * ring[1] + xInseamShift, ring[0], Math.cos(th) * ring[2] + ring[3]);
+        uvs.push(uTex, v);
+      }
+    }
+    const stride = radSegs + 1;
+    for (let r = 0; r < rings.length - 1; r++) {
+      for (let s = 0; s < radSegs; s++) {
+        const a = r * stride + s;
+        const b = a + 1;
+        const c = a + stride;
+        const d = c + 1;
+        idx.push(a, b, c);
+        idx.push(b, d, c);
+      }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    geo.setIndex(idx);
+    geo.computeVertexNormals();
+    return geo;
+  }
+
+  /**
+   * Elevated 3D outer lower-leg trouser / flare / wide / cargo / leg-warmer shell over shin skin.
+   */
+  function buildTrouserShinShellGeometry(side, thighR, shinLen, style, calfScale, muscScale) {
+    const THREE = window.THREE;
+    const radSegs = 24;
+    const cSc = typeof calfScale === 'number' ? calfScale : 0.96;
+    const mSc = Math.max(1.0, typeof muscScale === 'number' ? muscScale : 1.0);
     const isLegWarmer = style === 'legwarmer';
     let rings;
 
     if (isLegWarmer) {
       rings = [
-        [-shinLen + 0.022, thighR * 0.56, thighR * 0.57, 0.002],
-        [-shinLen * 0.84, thighR * 0.62, thighR * 0.63, 0.0],
-        [-shinLen * 0.72, thighR * 0.68, thighR * 0.69, -0.002],
-        [-shinLen * 0.60, thighR * 0.66, thighR * 0.67, -0.003],
-        [-shinLen * 0.48, thighR * 0.68 * (0.72 + cSc * 0.28), thighR * 0.69 * (0.72 + cSc * 0.28), -0.004],
+        [-shinLen + 0.036, thighR * 0.44, thighR * 0.45, 0.002],
+        [-shinLen + 0.022, thighR * 0.58, thighR * 0.59, 0.002],
+        [-shinLen * 0.84, thighR * 0.64, thighR * 0.65, 0.0],
+        [-shinLen * 0.72, thighR * 0.70, thighR * 0.71, -0.002],
+        [-shinLen * 0.60, thighR * 0.69 * mSc, thighR * 0.70 * mSc, -0.003],
+        [-shinLen * 0.48, thighR * 0.72 * (0.72 + cSc * 0.28) * mSc, thighR * 0.73 * (0.72 + cSc * 0.28) * mSc, -0.004],
       ];
     } else if (style === 'flare') {
       rings = [
+        [-shinLen + 0.036, thighR * 0.88, thighR * 0.88, 0.0],
         [-shinLen + 0.022, thighR * 1.18, thighR * 1.18, 0.0],
-        [-shinLen * 0.65, thighR * 0.95, thighR * 0.95, 0.0],
-        [-shinLen * 0.28, thighR * 0.68 * (0.65 + cSc * 0.35), thighR * 0.68 * (0.65 + cSc * 0.35), 0.0],
-        [-shinLen * 0.04, thighR * 0.63, thighR * 0.63, 0.0],
-        [0.036, thighR * 0.64, thighR * 0.64, 0.0],
+        [-shinLen * 0.65, thighR * 0.96, thighR * 0.96, 0.0],
+        [-shinLen * 0.28, thighR * 0.74 * (0.68 + cSc * 0.32) * mSc, thighR * 0.75 * (0.68 + cSc * 0.32) * mSc, -0.002],
+        [-shinLen * 0.04, thighR * 0.68, thighR * 0.69, 0.002],
+        [0.036, thighR * 0.68, thighR * 0.69, 0.001],
       ];
     } else if (style === 'wide' || style === 'cargo') {
       const anklePinch = style === 'cargo' ? 0.92 : 1.24;
       rings = [
+        [-shinLen + 0.038, thighR * (anklePinch * 0.78), thighR * (anklePinch * 0.78), 0.0],
         [-shinLen + 0.024, thighR * anklePinch, thighR * anklePinch, 0.0],
         [-shinLen * 0.68, thighR * 1.18, thighR * 1.18, 0.0],
-        [-shinLen * 0.34, thighR * 1.08, thighR * 1.08, 0.0],
-        [-shinLen * 0.04, thighR * 0.95, thighR * 0.95, 0.0],
-        [0.036, thighR * 0.89, thighR * 0.89, 0.0],
+        [-shinLen * 0.34, thighR * 1.09 * Math.max(1.0, mSc * 0.94), thighR * 1.09 * Math.max(1.0, mSc * 0.94), 0.0],
+        [-shinLen * 0.04, thighR * 0.96, thighR * 0.96, 0.0],
+        [0.036, thighR * 0.90, thighR * 0.90, 0.0],
       ];
     } else if (style === 'skinny') {
       rings = [
-        [-shinLen + 0.028, thighR * 0.44, thighR * 0.46, 0.0],
-        [-shinLen * 0.72, thighR * 0.51 * (0.75 + cSc * 0.25), thighR * 0.53 * (0.75 + cSc * 0.25), -0.003],
-        [-shinLen * 0.39, thighR * 0.73 * (0.62 + cSc * 0.38), thighR * 0.76 * (0.62 + cSc * 0.38), -0.008],
-        [-shinLen * 0.08, thighR * 0.62, thighR * 0.64, 0.003],
-        [0.036, thighR * 0.61, thighR * 0.62, 0.002],
+        [-shinLen + 0.036, thighR * 0.41, thighR * 0.43, 0.0],
+        [-shinLen + 0.028, thighR * 0.48, thighR * 0.50, 0.0],
+        [-shinLen * 0.72, thighR * 0.55 * (0.75 + cSc * 0.25) * mSc, thighR * 0.57 * (0.75 + cSc * 0.25) * mSc, -0.003],
+        [-shinLen * 0.39, thighR * 0.76 * (0.62 + cSc * 0.38) * mSc, thighR * 0.79 * (0.62 + cSc * 0.38) * mSc, -0.008],
+        [-shinLen * 0.08, thighR * 0.67, thighR * 0.69, 0.003],
+        [0.036, thighR * 0.66, thighR * 0.67, 0.002],
       ];
     } else {
-      // tailored straight trouser leg
+      // tailored straight trouser leg with folded inward ankle cuff
       rings = [
+        [-shinLen + 0.038, thighR * 0.60, thighR * 0.60, 0.0],
         [-shinLen + 0.024, thighR * 0.76, thighR * 0.76, 0.0],
-        [-shinLen * 0.66, thighR * 0.78, thighR * 0.78, -0.002],
-        [-shinLen * 0.34, thighR * 0.81 * (0.72 + cSc * 0.28), thighR * 0.82 * (0.72 + cSc * 0.28), -0.004],
-        [-shinLen * 0.04, thighR * 0.74, thighR * 0.74, 0.002],
-        [0.036, thighR * 0.72, thighR * 0.72, 0.002],
+        [-shinLen * 0.66, thighR * 0.79, thighR * 0.79, -0.002],
+        [-shinLen * 0.34, thighR * 0.83 * (0.72 + cSc * 0.28) * mSc, thighR * 0.84 * (0.72 + cSc * 0.28) * mSc, -0.004],
+        [-shinLen * 0.04, thighR * 0.75, thighR * 0.75, 0.002],
+        [0.036, thighR * 0.73, thighR * 0.73, 0.002],
       ];
     }
 
@@ -6072,8 +6251,8 @@
         const b = a + 1;
         const c = a + stride;
         const d = c + 1;
-        idx.push(a, c, b);
-        idx.push(b, c, d);
+        idx.push(a, b, c);
+        idx.push(b, d, c);
       }
     }
     const geo = new THREE.BufferGeometry();
@@ -6088,92 +6267,94 @@
    * Seamless continuous lofted arm with sculpted deltoid shoulder cap, bicep/tricep swell,
    * antecubital elbow crease / olecranon contour, brachioradialis forearm, wrist bone & welded seam normals.
    */
-  function buildContinuousArmGeometry(side, armR, muscScale, armLenScale, armDef) {
+  function buildArmSegmentGeometries(side, armR, muscScale, armLenScale, armDef) {
     const THREE = window.THREE;
     const segs = 20;
     const armLen = typeof armLenScale === 'number' ? armLenScale : 1.0;
     const aDef = typeof armDef === 'number' ? armDef : 0.56;
     const muscCap = 0.98 + ((typeof muscScale === 'number' ? muscScale : 1.0) - 1.0) * 0.22;
     const muscSwell = 1.0 + ((typeof muscScale === 'number' ? muscScale : 1.0) - 1.0) * 0.16;
-    // [xCenter, yCenter, zCenter, rx, rz] overlapping shoulder socket cleanly -> wrist socket inside hand
-    const rings = [
-      [-side * 0.024, 0.022, 0.0, armR * 0.94, armR * 0.90], // seated cleanly inside torso deltoid pocket
-      [side * 0.011, -0.028 * armLen, -0.001, armR * 1.05 * muscCap, armR * 0.98 * muscCap], // contoured deltoid shoulder cap
-      [side * 0.018, -0.095 * armLen, -0.003, armR * 0.93 * muscSwell, armR * 0.92 * muscSwell], // upper bicep / tricep
-      [side * 0.026, -0.168 * armLen, -0.003, armR * 0.85 * muscSwell, armR * 0.85 * muscSwell], // mid-upper arm
-      [side * 0.033, -0.226 * armLen, 0.003, armR * 0.75, armR * 0.74], // supracondylar taper above elbow
-      [side * 0.036, -0.254 * armLen, 0.006, armR * 0.76, armR * 0.74], // sculpted elbow (cubital / olecranon)
-      [side * 0.041, -0.320 * armLen, 0.017, armR * 0.75 * muscSwell, armR * 0.72 * muscSwell], // brachioradialis upper forearm swell
-      [side * 0.045, -0.395 * armLen, 0.030, armR * 0.62, armR * 0.55], // tapered lower forearm
-      [side * 0.047, -0.468 * armLen, 0.042, armR * 0.54, armR * 0.40], // flattened anatomical wrist joint
-      [side * 0.047, -0.486 * armLen, 0.044, armR * 0.46, armR * 0.35], // overlaps inside palm top (zero gap!)
+    const elbX = side * 0.036;
+    const elbY = -0.254 * armLen;
+    const elbZ = 0.006;
+
+    function buildMeshFromRings(rings, sculptElbowIdx, sculptWristIdx, vOffset, vSpan) {
+      const positions = [];
+      const uvs = [];
+      const indices = [];
+      for (let r = 0; r < rings.length; r++) {
+        const ring = rings[r];
+        for (let s = 0; s <= segs; s++) {
+          const u = s / segs;
+          const theta = u * Math.PI * 2;
+          const sinT = Math.sin(theta);
+          const cosT = Math.cos(theta);
+          let zSculpt = 0;
+          let xSculpt = 0;
+          if (r === sculptElbowIdx) {
+            if (cosT > 0.35) zSculpt -= ((cosT - 0.35) / 0.65) * armR * (0.04 + aDef * 0.04);
+            else if (cosT < -0.55) zSculpt -= ((-cosT - 0.55) / 0.45) * armR * (0.05 + aDef * 0.05);
+          }
+          if (r === sculptWristIdx && sinT * side > 0.4 && cosT < 0.2) {
+            xSculpt += side * armR * (0.035 + aDef * 0.035);
+          }
+          positions.push(ring[0] + sinT * ring[3] + xSculpt, ring[1], ring[2] + cosT * ring[4] + zSculpt);
+          uvs.push(u, vOffset + (r / Math.max(1, rings.length - 1)) * vSpan);
+        }
+      }
+      const stride = segs + 1;
+      for (let r = 0; r < rings.length - 1; r++) {
+        for (let s = 0; s < segs; s++) {
+          const a = r * stride + s;
+          const b = a + 1;
+          const c = a + stride;
+          const d = c + 1;
+          indices.push(a, c, b);
+          indices.push(b, c, d);
+        }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      const nAttr = geo.getAttribute('normal');
+      for (let r = 0; r < rings.length; r++) {
+        const i0 = r * stride;
+        const i1 = r * stride + segs;
+        const nx = (nAttr.getX(i0) + nAttr.getX(i1)) * 0.5;
+        const ny = (nAttr.getY(i0) + nAttr.getY(i1)) * 0.5;
+        const nz = (nAttr.getZ(i0) + nAttr.getZ(i1)) * 0.5;
+        const nl = Math.hypot(nx, ny, nz) || 1;
+        nAttr.setXYZ(i0, nx / nl, ny / nl, nz / nl);
+        nAttr.setXYZ(i1, nx / nl, ny / nl, nz / nl);
+      }
+      nAttr.needsUpdate = true;
+      return geo;
+    }
+
+    const upperRings = [
+      [-side * 0.028, 0.022, 0.0, armR * 0.96, armR * 0.92],
+      [side * 0.011, -0.028 * armLen, -0.001, armR * 1.05 * muscCap, armR * 0.98 * muscCap],
+      [side * 0.018, -0.095 * armLen, -0.003, armR * 0.93 * muscSwell, armR * 0.92 * muscSwell],
+      [side * 0.026, -0.168 * armLen, -0.003, armR * 0.85 * muscSwell, armR * 0.85 * muscSwell],
+      [side * 0.033, -0.226 * armLen, 0.003, armR * 0.75, armR * 0.74],
+      [elbX, elbY, elbZ, armR * 0.76, armR * 0.74],
+      [elbX, elbY - 0.020 * armLen, elbZ, armR * 0.58, armR * 0.56],
+    ];
+    const forearmRings = [
+      [0, 0.022 * armLen, 0, armR * 0.58, armR * 0.56],
+      [0, 0, 0, armR * 0.76, armR * 0.74],
+      [side * 0.041 - elbX, -0.320 * armLen - elbY, 0.017 - elbZ, armR * 0.75 * muscSwell, armR * 0.72 * muscSwell],
+      [side * 0.045 - elbX, -0.395 * armLen - elbY, 0.030 - elbZ, armR * 0.62, armR * 0.55],
+      [side * 0.047 - elbX, -0.468 * armLen - elbY, 0.042 - elbZ, armR * 0.54, armR * 0.40],
+      [side * 0.047 - elbX, -0.486 * armLen - elbY, 0.044 - elbZ, armR * 0.46, armR * 0.35],
     ];
 
-    const positions = [];
-    const uvs = [];
-    const indices = [];
-
-    for (let r = 0; r < rings.length; r++) {
-      const ring = rings[r];
-      for (let s = 0; s <= segs; s++) {
-        const u = s / segs;
-        const theta = u * Math.PI * 2;
-        const sinT = Math.sin(theta);
-        const cosT = Math.cos(theta);
-        let zSculpt = 0;
-        let xSculpt = 0;
-        // Sculpted elbow cubital fossa (front +Z hollow) & olecranon tip (back -Z bump) on r === 5
-        if (r === 5) {
-          if (cosT > 0.35) {
-            zSculpt -= ((cosT - 0.35) / 0.65) * armR * (0.04 + aDef * 0.04);
-          } else if (cosT < -0.55) {
-            zSculpt -= ((-cosT - 0.55) / 0.45) * armR * (0.05 + aDef * 0.05);
-          }
-        }
-        // Subtle dorsal wrist ulnar styloid bone contour on r === 8
-        if (r === 8 && sinT * side > 0.4 && cosT < 0.2) {
-          xSculpt += side * armR * (0.035 + aDef * 0.035);
-        }
-        positions.push(
-          ring[0] + sinT * ring[3] + xSculpt,
-          ring[1],
-          ring[2] + cosT * ring[4] + zSculpt
-        );
-        uvs.push(u, r / (rings.length - 1));
-      }
-    }
-
-    const stride = segs + 1;
-    for (let r = 0; r < rings.length - 1; r++) {
-      for (let s = 0; s < segs; s++) {
-        const a = r * stride + s;
-        const b = a + 1;
-        const c = a + stride;
-        const d = c + 1;
-        indices.push(a, c, b);
-        indices.push(b, c, d);
-      }
-    }
-
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-    geo.setIndex(indices);
-    geo.computeVertexNormals();
-    // Weld seam normals at s = 0 and s = segs
-    const nAttr = geo.getAttribute('normal');
-    for (let r = 0; r < rings.length; r++) {
-      const i0 = r * stride;
-      const i1 = r * stride + segs;
-      const nx = (nAttr.getX(i0) + nAttr.getX(i1)) * 0.5;
-      const ny = (nAttr.getY(i0) + nAttr.getY(i1)) * 0.5;
-      const nz = (nAttr.getZ(i0) + nAttr.getZ(i1)) * 0.5;
-      const nl = Math.hypot(nx, ny, nz) || 1;
-      nAttr.setXYZ(i0, nx / nl, ny / nl, nz / nl);
-      nAttr.setXYZ(i1, nx / nl, ny / nl, nz / nl);
-    }
-    nAttr.needsUpdate = true;
-    return geo;
+    return {
+      upperGeo: buildMeshFromRings(upperRings, 5, -1, 0, 0.55),
+      forearmGeo: buildMeshFromRings(forearmRings, 1, 4, 0.52, 0.48),
+    };
   }
 
   /**
@@ -6296,8 +6477,8 @@
         const b = a + 1;
         const c = a + stride;
         const d = c + 1;
-        idx.push(a, c, b);
-        idx.push(b, c, d);
+        idx.push(a, b, c);
+        idx.push(b, d, c);
       }
     }
     const geo = new THREE.BufferGeometry();
@@ -6322,7 +6503,7 @@
 
   function buildSculptedShinGeometry(side, thighR, shinLen, flareStyle, calfScale, legDef, muscScale) {
     const THREE = window.THREE;
-    const radSegs = 24;
+    const radSegs = 28;
     const cSc = typeof calfScale === 'number' ? calfScale : 0.96;
     const lDef = typeof legDef === 'number' ? legDef : 0.56;
     const mSc = typeof muscScale === 'number' ? muscScale : 1.0;
@@ -6382,32 +6563,35 @@
         let dx = 0;
         let dz = 0;
         if (!isPant) {
-          // Kneecap patella bulge (+Z front at top rings) & popliteal crease hollow (-Z back at knee)
-          if (r >= 7 && r <= 8 && cosT > 0.35) {
-            const pW = (r === 8 ? 1.0 : 0.65) * ((cosT - 0.35) / 0.65);
-            dz += pW * pW * (0.0032 + lDef * 0.0022);
+          // Smooth C1 anatomical leg contours (zero vertical highlight creases)
+          if (r >= 7 && r <= 8) {
+            const kneeW = sstep01((cosT - 0.28) / 0.72);
+            dz += kneeW * (r === 8 ? 0.0016 : 0.0010);
           }
-          if (r === 8 && cosT < -0.45) {
-            dz += (cosT + 0.45) / -0.55 * (0.0022 + lDef * 0.0014); // inward popliteal fossa
+          if (r === 8) {
+            const fossaW = sstep01((-cosT - 0.38) / 0.62);
+            dz += fossaW * 0.0016;
           }
-          // Twin gastrocnemius calf muscle bellies (medial lower, lateral slightly higher) + Achilles cord
-          if (r >= 3 && r <= 5 && cosT < -0.1) {
-            const backW = Math.abs(cosT + 0.1) / 0.9;
-            const medGain = (lat < -0.15 && r <= 4) ? Math.abs(lat) * 0.0035 * cSc * mSc : 0;
-            const latGain = (lat > 0.15 && r >= 4) ? lat * 0.0030 * cSc * mSc : 0;
-            const centerCleft = Math.abs(sinT) < 0.22 && r === 4 ? -(1 - Math.abs(sinT) / 0.22) * (0.0014 + lDef * 0.0014) : 0;
-            dz -= (backW * 0.0028 * cSc + medGain + latGain + centerCleft);
-            dx += (medGain - latGain) * side * 0.45;
+          if (r >= 3 && r <= 5) {
+            const backW = sstep01((-cosT - 0.06) / 0.94);
+            const medGain = (r <= 4) ? sstep01((-lat - 0.10) / 0.85) * 0.0018 * cSc * mSc : 0;
+            const latGain = (r >= 4) ? sstep01((lat - 0.10) / 0.85) * 0.0015 * cSc * mSc : 0;
+            const centerCleft = (r === 4) ? -sstep01(1 - Math.abs(sinT) / 0.26) * (0.0007 + lDef * 0.0007) : 0;
+            dz -= backW * (0.0020 * cSc + medGain + latGain + centerCleft);
+            dx += backW * (medGain - latGain) * side * 0.32;
           }
-          // Anterior tibia (shinbone crest) & Achilles tendon cord + lateral/medial ankle malleolus bone bumps
-          if (r >= 2 && r <= 6 && cosT > 0.72) {
-            dz += ((cosT - 0.72) / 0.28) * (0.0014 + lDef * 0.0014);
+          if (r >= 2 && r <= 6) {
+            const shinW = sstep01((cosT - 0.60) / 0.40);
+            dz += shinW * (0.0008 + lDef * 0.0008);
           }
-          if (r >= 1 && r <= 2 && cosT < -0.65) {
-            dz -= ((Math.abs(cosT) - 0.65) / 0.35) * (0.0018 + lDef * 0.0016);
+          if (r >= 1 && r <= 2) {
+            const achillesW = sstep01((-cosT - 0.56) / 0.44);
+            dz -= achillesW * (0.0011 + lDef * 0.0010);
           }
-          if ((r === 0 && lat > 0.65) || (r === 1 && lat < -0.65)) {
-            dx += Math.sign(sinT) * (0.0022 + lDef * 0.0018);
+          if (r === 0) {
+            dx += sstep01((lat - 0.55) / 0.45) * side * 0.0014;
+          } else if (r === 1) {
+            dx -= sstep01((-lat - 0.55) / 0.45) * side * 0.0014;
           }
         }
 
@@ -6422,8 +6606,8 @@
         const b = a + 1;
         const c = a + stride;
         const d = c + 1;
-        idx.push(a, c, b);
-        idx.push(b, c, d);
+        idx.push(a, b, c);
+        idx.push(b, d, c);
       }
     }
     const geo = new THREE.BufferGeometry();
@@ -6447,46 +6631,90 @@
   }
 
   /**
-   * Smooth anatomical lofted 3D foot or shoe with left/right medial arch & dorsal/plantar UVs.
+   * Smooth anatomical lofted 3D foot or Sims 4-style sculpted shoe upper.
+   * Bottom rests cleanly at -heelLift (world y = 0) regardless of heel/platform/sole height!
    */
-  function buildSculptedFootGeometry(side, isBarefoot, isFlatShoe) {
+  function buildSculptedFootGeometry(side, footStyle, heelLift) {
     const THREE = window.THREE;
-    const radSegs = 20;
+    const radSegs = 22;
     const sgn = side === -1 ? -1 : 1;
+    const style = footStyle === true ? 'barefoot' : footStyle === false ? 'heel' : (footStyle || 'flat');
+    const hl = typeof heelLift === 'number' ? heelLift : (style === 'heel' || style === 'sandalFootbed' ? 0.048 : style === 'platform' ? 0.056 : style === 'barefoot' ? 0.0 : 0.018);
+
     // [zCenter, yMid, rxWidth, ryHeight, flatBottomY, xCenterOff]
-    const sections = isBarefoot
-      ? [
-          [-0.032, 0.018, 0.008, 0.012, 0.004, 0.0],
-          [-0.018, 0.020, 0.023, 0.020, 0.001, 0.0],
-          [0.002, 0.022, 0.025, 0.022, 0.002, -sgn * 0.001],
-          [0.028, 0.019, 0.024, 0.016, 0.005, -sgn * 0.0015],
-          [0.058, 0.013, 0.027, 0.012, 0.0015, 0.0],
-          [0.084, 0.010, 0.026, 0.009, 0.001, 0.0],
-          [0.098, 0.008, 0.019, 0.007, 0.001, -sgn * 0.001],
-        ]
-      : isFlatShoe
-        ? [
-            [-0.038, 0.024, 0.010, 0.016, 0.005, 0.0],
-            [-0.022, 0.026, 0.030, 0.025, 0.001, 0.0],
-            [0.004, 0.026, 0.032, 0.025, 0.001, 0.0],
-            [0.036, 0.021, 0.030, 0.019, 0.001, 0.0],
-            [0.072, 0.016, 0.032, 0.015, 0.001, 0.0],
-            [0.102, 0.012, 0.024, 0.011, 0.001, 0.0],
-            [0.116, 0.008, 0.010, 0.006, 0.002, 0.0],
-          ]
-        : [
-            [-0.034, 0.036, 0.008, 0.016, 0.004, 0.0],
-            [-0.016, 0.036, 0.025, 0.028, 0.008, 0.0],
-            [0.006, 0.034, 0.026, 0.024, 0.014, 0.0],
-            [0.038, 0.026, 0.025, 0.017, 0.012, 0.0],
-            [0.074, 0.014, 0.027, 0.012, 0.002, 0.0],
-            [0.104, 0.008, 0.018, 0.008, 0.001, 0.0],
-            [0.120, 0.005, 0.006, 0.004, 0.001, 0.0],
-          ];
+    let sections;
+    if (style === 'barefoot') {
+      sections = [
+        [-0.032, 0.018, 0.008, 0.012, 0.004, 0.0],
+        [-0.018, 0.020, 0.023, 0.020, 0.0, 0.0],
+        [0.002, 0.022, 0.025, 0.022, 0.0015, -sgn * 0.001],
+        [0.028, 0.019, 0.024, 0.016, 0.0045, -sgn * 0.0015],
+        [0.058, 0.013, 0.027, 0.012, 0.0005, 0.0],
+        [0.084, 0.009, 0.026, 0.009, 0.0, 0.0],
+        [0.098, 0.007, 0.019, 0.007, 0.0005, -sgn * 0.001],
+      ];
+    } else if (style === 'sandalFootbed') {
+      const fDrop = Math.max(0.006, hl - 0.010);
+      sections = [
+        [-0.030, 0.024, 0.009, 0.012, 0.006, 0.0],
+        [-0.016, 0.024, 0.023, 0.020, 0.004, 0.0],
+        [0.004, 0.020, 0.024, 0.020, -fDrop * 0.10, -sgn * 0.001],
+        [0.032, 0.008 - fDrop * 0.38, 0.023, 0.015, -fDrop * 0.42, -sgn * 0.001],
+        [0.064, -fDrop + 0.012, 0.026, 0.011, -fDrop, 0.0],
+        [0.088, -fDrop + 0.009, 0.025, 0.009, -fDrop, 0.0],
+        [0.100, -fDrop + 0.007, 0.018, 0.007, -fDrop + 0.001, -sgn * 0.001],
+      ];
+    } else if (style === 'heel') {
+      const toeY = -hl;
+      sections = [
+        [-0.033, 0.034, 0.009, 0.017, 0.006, 0.0],
+        [-0.016, 0.032, 0.025, 0.026, 0.002, 0.0],
+        [0.006, 0.025, 0.026, 0.021, toeY * 0.16, 0.0],
+        [0.038, 0.006 + toeY * 0.52, 0.025, 0.015, toeY * 0.56, 0.0],
+        [0.074, toeY + 0.014, 0.027, 0.013, toeY, 0.0],
+        [0.104, toeY + 0.010, 0.019, 0.009, toeY, 0.0],
+        [0.122, toeY + 0.006, 0.007, 0.005, toeY + 0.001, 0.0],
+      ];
+    } else if (style === 'platform') {
+      const toeY = -hl + 0.018; // sits cleanly atop contoured 18mm platform sole extending down to -hl
+      sections = [
+        [-0.033, 0.034, 0.010, 0.017, 0.006, 0.0],
+        [-0.016, 0.032, 0.026, 0.026, 0.003, 0.0],
+        [0.008, 0.026, 0.026, 0.021, toeY * 0.15, 0.0],
+        [0.040, 0.008 + toeY * 0.55, 0.026, 0.016, toeY * 0.58, 0.0],
+        [0.074, toeY + 0.014, 0.028, 0.013, toeY, 0.0],
+        [0.104, toeY + 0.010, 0.022, 0.010, toeY, 0.0],
+        [0.118, toeY + 0.007, 0.010, 0.006, toeY + 0.001, 0.0],
+      ];
+    } else if (style === 'sneaker') {
+      const sOff = -hl + 0.010;
+      sections = [
+        [-0.038, 0.022 + sOff * 0.4, 0.011, 0.018, -hl + 0.006, 0.0],
+        [-0.022, 0.022 + sOff * 0.5, 0.030, 0.027, -hl + 0.004, 0.0],
+        [0.004, 0.022 + sOff * 0.6, 0.032, 0.027, -hl + 0.004, 0.0],
+        [0.038, 0.017 + sOff * 0.7, 0.031, 0.021, -hl + 0.004, 0.0],
+        [0.074, 0.011 + sOff * 0.8, 0.032, 0.016, -hl + 0.004, 0.0],
+        [0.104, 0.007 + sOff * 0.9, 0.026, 0.011, -hl + 0.005, 0.0],
+        [0.118, 0.004 + sOff * 0.9, 0.013, 0.007, -hl + 0.006, 0.0],
+      ];
+    } else {
+      // flat / loafer / mary-jane / ballet flat
+      const base = -hl;
+      sections = [
+        [-0.036, 0.020 + base * 0.3, 0.010, 0.016, base + 0.004, 0.0],
+        [-0.020, 0.020 + base * 0.4, 0.028, 0.024, base + 0.002, 0.0],
+        [0.004, 0.020 + base * 0.5, 0.030, 0.024, base + 0.002, 0.0],
+        [0.036, 0.015 + base * 0.6, 0.029, 0.018, base + 0.002, 0.0],
+        [0.072, 0.009 + base * 0.8, 0.030, 0.014, base + 0.002, 0.0],
+        [0.102, 0.005 + base * 0.9, 0.023, 0.010, base + 0.002, 0.0],
+        [0.116, 0.003 + base * 0.9, 0.010, 0.006, base + 0.003, 0.0],
+      ];
+    }
 
     const pos = [];
     const uvs = [];
     const idx = [];
+    const isBareMesh = style === 'barefoot' || style === 'sandalFootbed';
     for (let r = 0; r < sections.length; r++) {
       const sec = sections[r];
       const zc = sec[0];
@@ -6502,8 +6730,7 @@
         const cosT = Math.cos(th);
         const sinT = Math.sin(th);
         const x = xOff + cosT * rx;
-        // Medial midfoot arch lift when barefoot (-sgn is medial inner edge)
-        const medialArchLift = (isBarefoot && (r === 2 || r === 3) && cosT * (-sgn) > 0.15)
+        const medialArchLift = (isBareMesh && (r === 2 || r === 3) && cosT * (-sgn) > 0.15)
           ? (cosT * (-sgn) - 0.15) * 0.0045
           : 0;
         const rawY = ym + sinT * ry;
@@ -6546,19 +6773,115 @@
   }
 
   /**
-   * True ExtrudeGeometry Stiletto Court Pump (sleek arched heel, pointed toe, zero pancake spheres!)
+   * Contoured extruded/lofted 3D outsole, sneaker midsole, chunky lug sole, wedge, or platform base.
+   * Replaces boxy flat rectangles that poked through shoes.
+   */
+  function buildContouredShoeSoleGeometry(kind, heelLift) {
+    const THREE = window.THREE;
+    const hl = typeof heelLift === 'number' ? heelLift : 0.018;
+    const radSegs = 20;
+    let rings;
+    if (kind === 'platform') {
+      const topY = -hl + 0.020;
+      const botY = -hl;
+      rings = [
+        [0.056, botY, topY, 0.026, 0.002],
+        [0.076, botY, topY, 0.030, 0.002],
+        [0.104, botY, topY, 0.024, 0.002],
+        [0.118, botY + 0.002, topY - 0.001, 0.012, 0.001],
+      ];
+    } else if (kind === 'wedge') {
+      const fDrop = Math.max(0.006, hl - 0.010);
+      rings = [
+        [-0.032, -hl, 0.005, 0.021, 0.002],
+        [-0.008, -hl, 0.002, 0.024, 0.002],
+        [0.032, -hl, -fDrop * 0.40, 0.024, 0.002],
+        [0.072, -hl, -fDrop, 0.028, 0.002],
+        [0.102, -hl + 0.001, -fDrop, 0.025, 0.002],
+        [0.114, -hl + 0.002, -fDrop + 0.001, 0.016, 0.001],
+      ];
+    } else if (kind === 'sandal') {
+      const fDrop = Math.max(0.006, hl - 0.010);
+      rings = [
+        [-0.032, 0.001, 0.008, 0.022, 0.001],
+        [-0.008, -0.004, 0.003, 0.024, 0.001],
+        [0.032, -fDrop * 0.45 - 0.005, -fDrop * 0.42, 0.024, 0.001],
+        [0.072, -hl, -fDrop, 0.028, 0.001],
+        [0.102, -hl, -fDrop, 0.025, 0.001],
+        [0.114, -hl + 0.001, -fDrop + 0.001, 0.016, 0.001],
+      ];
+    } else {
+      // 'sneaker' or 'loafer' contoured curved midsole/lug-sole
+      const isSneak = kind === 'sneaker';
+      const topOff = isSneak ? 0.008 : 0.004;
+      const wScale = isSneak ? 1.04 : 0.98;
+      rings = [
+        [-0.038, -hl + 0.003, -hl + topOff + 0.005, 0.015 * wScale, 0.002],
+        [-0.020, -hl, -hl + topOff + 0.004, 0.032 * wScale, 0.002],
+        [0.006, -hl + 0.001, -hl + topOff + 0.003, 0.033 * wScale, 0.002],
+        [0.038, -hl + 0.001, -hl + topOff + 0.003, 0.032 * wScale, 0.002],
+        [0.074, -hl, -hl + topOff + 0.002, 0.033 * wScale, 0.002],
+        [0.104, -hl + 0.001, -hl + topOff + 0.002, 0.026 * wScale, 0.002],
+        [0.118, -hl + 0.003, -hl + topOff + 0.003, 0.013 * wScale, 0.001],
+      ];
+    }
+
+    const pos = [];
+    const uvs = [];
+    const idx = [];
+    for (let r = 0; r < rings.length; r++) {
+      const sec = rings[r];
+      const zc = sec[0];
+      const yBot = sec[1];
+      const yTop = Math.max(yBot + 0.003, sec[2]);
+      const ym = (yBot + yTop) * 0.5;
+      const ry = (yTop - yBot) * 0.5;
+      const rx = sec[3];
+      const v = r / (rings.length - 1);
+      for (let s = 0; s <= radSegs; s++) {
+        const u = s / radSegs;
+        const th = u * Math.PI * 2;
+        const cosT = Math.cos(th);
+        const sinT = Math.sin(th);
+        // Squircle cross-section for crisp sole sidewall bevel
+        const yRaw = ym + Math.sign(sinT) * Math.pow(Math.abs(sinT), 0.55) * ry;
+        pos.push(cosT * rx, Math.max(yBot, Math.min(yTop, yRaw)), zc);
+        uvs.push(u, v);
+      }
+    }
+    const stride = radSegs + 1;
+    for (let r = 0; r < rings.length - 1; r++) {
+      for (let s = 0; s < radSegs; s++) {
+        const a = r * stride + s;
+        const b = a + 1;
+        const c = a + stride;
+        const d = c + 1;
+        idx.push(a, b, c);
+        idx.push(b, d, c);
+      }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    geo.setIndex(idx);
+    geo.computeVertexNormals();
+    return geo;
+  }
+
+  /**
+   * True Sculpted Stiletto Court Pump Helper (sleek arched heel, pointed toe).
    */
   function buildCouturePumpMesh(shoeMat, isBoot, shinLen) {
     const THREE = window.THREE;
     const footGroup = new THREE.Group();
-    const pumpGeo = buildSculptedFootGeometry(1, false, false);
+    const pumpGeo = buildSculptedFootGeometry(1, 'heel', 0.044);
     const pumpMesh = new THREE.Mesh(pumpGeo, shoeMat);
     pumpMesh.position.y = -shinLen;
     pumpMesh.castShadow = false;
     footGroup.add(pumpMesh);
 
-    const heelStem = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.004, 0.042, 8), shoeMat);
-    heelStem.position.set(0, -shinLen + 0.021, -0.024);
+    const heelStem = new THREE.Mesh(new THREE.CylinderGeometry(0.0055, 0.0032, 0.046, 10), shoeMat);
+    heelStem.position.set(0, -shinLen - 0.021, -0.022);
     heelStem.castShadow = false;
     footGroup.add(heelStem);
 
@@ -6685,6 +7008,8 @@
     }
 
     const isNPC = !opts.showPlumbob;
+    const isMobileGpu = typeof window !== 'undefined' && Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    const useSimpleSkinShader = isNPC || isMobileGpu;
     let faceTex;
     let fabricTex;
     let hairTex;
@@ -6719,7 +7044,7 @@
       const fabKey = 'fab256v4|' + dressHex + '|' + goldHex + '|' + trimHex + '|' + accentHex + '|' + outfitPal.outfitId + '|' + outfitPal.topColor + '|' + outfitPal.bottomColor + '|' + role + '|' + lookInfo.skinHex + '|' + lookInfo.skinFinish + '|' + lookInfo.highlighterId + '|' + qClavTex + '|' + qTorsoTex + '|' + lookInfo.chestHair + '|' + lookInfo.hairRootHex + '|' + lookInfo.tattoo + '|' + lookInfo.scar + '|' + bodyOverlayKey + '|' + (isMaleChar ? 'm' : 'f');
       fabricTex = _sharedTexCache[fabKey] || (_sharedTexCache[fabKey] = markShared(createCoutureFabricTexture(dressHex, goldHex, trimHex, outfitPal.outfitId, role, lookInfo.skinHex, 256, accentHex, lookInfo.chestHair, lookInfo.hairRootHex, lookInfo.tattoo, lookInfo.scar, outfitPal, lookInfo, clavicleDef, isMaleChar, torsoDef, muscleRaw)));
     } else {
-      faceTex = keepTex(createRoyalFaceTexture(lookInfo, 1024));
+      faceTex = keepTex(createRoyalFaceTexture(lookInfo, isMobileGpu ? 512 : 1024));
       fabricTex = keepTex(createCoutureFabricTexture(dressHex, goldHex, trimHex, outfitPal.outfitId, role, lookInfo.skinHex, 512, accentHex, lookInfo.chestHair, lookInfo.hairRootHex, lookInfo.tattoo, lookInfo.scar, outfitPal, lookInfo, clavicleDef, isMaleChar, torsoDef, muscleRaw));
     }
     const isMasculineSwim = isMaleChar;
@@ -6735,7 +7060,7 @@
     const babyHairKey = 'babyHairV1|' + lookInfo.hairRootHex + '|' + (lookInfo.laidEdges || 'soft-baby-hairs');
     const babyHairTex = _sharedTexCache[babyHairKey] || (_sharedTexCache[babyHairKey] = markShared(createBabyHairTexture(lookInfo.hairRootHex, lookInfo.laidEdges)));
     const hairBumpTex = _sharedTexCache['hairBumpV1'] || (_sharedTexCache['hairBumpV1'] = markShared(createHairBumpTexture()));
-    const skinGrainBumpTex = !isNPC
+    const skinGrainBumpTex = !useSimpleSkinShader
       ? (_sharedTexCache['skinGrainBumpV2'] || (_sharedTexCache['skinGrainBumpV2'] = markShared(createSkinGrainBumpTexture())))
       : null;
 
@@ -6751,7 +7076,7 @@
     const bodySheen = Math.min(0.24, 0.06 + bodyGlowFactor * 0.14);
     const bodyEnv = Math.min(0.45, skinEnv + bodyGlowFactor * 0.18);
 
-    const skinMat = isNPC
+    const skinMat = useSimpleSkinShader
       ? getCachedStdMat('skinV5|' + lookInfo.skinHex + '|' + lookInfo.bodyGlow, { color: skinColor, roughness: bodyRough, metalness: 0.01 + bodyGlowFactor * 0.02, envMapIntensity: bodyEnv })
       : new THREE.MeshPhysicalMaterial({
           color: skinColor,
@@ -6772,12 +7097,14 @@
     let handSkinMat = skinMat;
     if (hasArmDetail) {
       const qArmDef = (Math.round(armDef * 10) / 10).toFixed(1);
-      const aSkinKey = 'armSkinV4|' + (isNPC ? '256|' : '512|') + lookInfo.skinHex + '|' + lookInfo.skinFinish + '|' + lookInfo.highlighterId + '|' + qArmDef + '|' + lookInfo.armHair + '|' + lookInfo.hairRootHex + '|' + (lookInfo.tattoo === 'sleeve-floral' ? 'tat' : '') + '|' + bodyOverlayKey;
+      const aSkinKey = 'armSkinV4|' + (useSimpleSkinShader ? '256|' : '512|') + lookInfo.skinHex + '|' + lookInfo.skinFinish + '|' + lookInfo.highlighterId + '|' + qArmDef + '|' + lookInfo.armHair + '|' + lookInfo.hairRootHex + '|' + (lookInfo.tattoo === 'sleeve-floral' ? 'tat' : '') + '|' + bodyOverlayKey;
       const aSkinTex = isNPC
         ? (_sharedTexCache[aSkinKey] || (_sharedTexCache[aSkinKey] = markShared(createLimbSkinTexture(lookInfo.skinHex, lookInfo.armHair, lookInfo.hairRootHex, lookInfo.tattoo, false, 256, lookInfo, armDef))))
-        : keepTex(createLimbSkinTexture(lookInfo.skinHex, lookInfo.armHair, lookInfo.hairRootHex, lookInfo.tattoo, false, 512, lookInfo, armDef));
-      armSkinMat = isNPC
-        ? getCachedStdMat('armSkinMatV6|' + aSkinKey, { map: aSkinTex, roughness: bodyRough, metalness: 0.01, envMapIntensity: bodyEnv })
+        : keepTex(createLimbSkinTexture(lookInfo.skinHex, lookInfo.armHair, lookInfo.hairRootHex, lookInfo.tattoo, false, isMobileGpu ? 256 : 512, lookInfo, armDef));
+      armSkinMat = useSimpleSkinShader
+        ? (isNPC
+            ? getCachedStdMat('armSkinMatV6|' + aSkinKey, { map: aSkinTex, roughness: bodyRough, metalness: 0.01, envMapIntensity: bodyEnv })
+            : new THREE.MeshStandardMaterial({ map: aSkinTex, roughness: bodyRough, metalness: 0.01, envMapIntensity: bodyEnv }))
         : new THREE.MeshPhysicalMaterial({
             map: aSkinTex,
             bumpMap: skinGrainBumpTex,
@@ -6794,19 +7121,21 @@
     }
     if (!isNPC) {
       const hSkinTex = keepTex(createHandSkinTexture(lookInfo.skinHex, armDef, lookInfo, 256));
-      handSkinMat = new THREE.MeshPhysicalMaterial({
-        map: hSkinTex,
-        bumpMap: skinGrainBumpTex,
-        bumpScale: 0.0012,
-        roughness: bodyRough,
-        metalness: 0.01,
-        sheen: bodySheen,
-        sheenRoughness: Math.max(0.32, 0.65 - bodyGlowFactor * 0.22),
-        sheenColor: new THREE.Color(lookInfo.skinHighlightHex),
-        clearcoat: bodyClear,
-        clearcoatRoughness: bodyClearRough,
-        envMapIntensity: bodyEnv,
-      });
+      handSkinMat = useSimpleSkinShader
+        ? new THREE.MeshStandardMaterial({ map: hSkinTex, roughness: bodyRough, metalness: 0.01, envMapIntensity: bodyEnv })
+        : new THREE.MeshPhysicalMaterial({
+            map: hSkinTex,
+            bumpMap: skinGrainBumpTex,
+            bumpScale: 0.0012,
+            roughness: bodyRough,
+            metalness: 0.01,
+            sheen: bodySheen,
+            sheenRoughness: Math.max(0.32, 0.65 - bodyGlowFactor * 0.22),
+            sheenColor: new THREE.Color(lookInfo.skinHighlightHex),
+            clearcoat: bodyClear,
+            clearcoatRoughness: bodyClearRough,
+            envMapIntensity: bodyEnv,
+          });
     }
 
     const hasLegDetail = !isNPC || hasBodyOverlay || lookInfo.legHair !== 'none' || lookInfo.tattoo === 'leg-vine';
@@ -6815,12 +7144,14 @@
     let footSkinMat = skinMat;
     if (hasLegDetail) {
       const qLegDef = (Math.round(legDef * 10) / 10).toFixed(1);
-      const tSkinKey = 'thighSkinV2|' + (isNPC ? '256|' : '512|') + lookInfo.skinHex + '|' + lookInfo.skinFinish + '|' + lookInfo.highlighterId + '|' + qLegDef + '|' + lookInfo.legHair + '|' + lookInfo.hairRootHex + '|' + bodyOverlayKey;
+      const tSkinKey = 'thighSkinV2|' + (useSimpleSkinShader ? '256|' : '512|') + lookInfo.skinHex + '|' + lookInfo.skinFinish + '|' + lookInfo.highlighterId + '|' + qLegDef + '|' + lookInfo.legHair + '|' + lookInfo.hairRootHex + '|' + bodyOverlayKey;
       const tSkinTex = isNPC
         ? (_sharedTexCache[tSkinKey] || (_sharedTexCache[tSkinKey] = markShared(createLimbSkinTexture(lookInfo.skinHex, lookInfo.legHair, lookInfo.hairRootHex, null, 'thigh', 256, lookInfo, legDef))))
-        : keepTex(createLimbSkinTexture(lookInfo.skinHex, lookInfo.legHair, lookInfo.hairRootHex, null, 'thigh', 512, lookInfo, legDef));
-      thighSkinMat = isNPC
-        ? getCachedStdMat('thighSkinMatV2|' + tSkinKey, { map: tSkinTex, roughness: bodyRough, metalness: 0.01, envMapIntensity: bodyEnv })
+        : keepTex(createLimbSkinTexture(lookInfo.skinHex, lookInfo.legHair, lookInfo.hairRootHex, null, 'thigh', isMobileGpu ? 256 : 512, lookInfo, legDef));
+      thighSkinMat = useSimpleSkinShader
+        ? (isNPC
+            ? getCachedStdMat('thighSkinMatV2|' + tSkinKey, { map: tSkinTex, roughness: bodyRough, metalness: 0.01, envMapIntensity: bodyEnv })
+            : new THREE.MeshStandardMaterial({ map: tSkinTex, roughness: bodyRough, metalness: 0.01, envMapIntensity: bodyEnv }))
         : new THREE.MeshPhysicalMaterial({
             map: tSkinTex,
             bumpMap: skinGrainBumpTex,
@@ -6835,12 +7166,14 @@
             envMapIntensity: bodyEnv,
           });
 
-      const sSkinKey = 'shinSkinV2|' + (isNPC ? '256|' : '512|') + lookInfo.skinHex + '|' + lookInfo.skinFinish + '|' + lookInfo.highlighterId + '|' + qLegDef + '|' + lookInfo.legHair + '|' + lookInfo.hairRootHex + '|' + (lookInfo.tattoo === 'leg-vine' ? 'tat' : '') + '|' + bodyOverlayKey;
+      const sSkinKey = 'shinSkinV2|' + (useSimpleSkinShader ? '256|' : '512|') + lookInfo.skinHex + '|' + lookInfo.skinFinish + '|' + lookInfo.highlighterId + '|' + qLegDef + '|' + lookInfo.legHair + '|' + lookInfo.hairRootHex + '|' + (lookInfo.tattoo === 'leg-vine' ? 'tat' : '') + '|' + bodyOverlayKey;
       const sSkinTex = isNPC
         ? (_sharedTexCache[sSkinKey] || (_sharedTexCache[sSkinKey] = markShared(createLimbSkinTexture(lookInfo.skinHex, lookInfo.legHair, lookInfo.hairRootHex, lookInfo.tattoo, 'shin', 256, lookInfo, legDef))))
-        : keepTex(createLimbSkinTexture(lookInfo.skinHex, lookInfo.legHair, lookInfo.hairRootHex, lookInfo.tattoo, 'shin', 512, lookInfo, legDef));
-      shinSkinMat = isNPC
-        ? getCachedStdMat('shinSkinMatV2|' + sSkinKey, { map: sSkinTex, roughness: bodyRough, metalness: 0.01, envMapIntensity: bodyEnv })
+        : keepTex(createLimbSkinTexture(lookInfo.skinHex, lookInfo.legHair, lookInfo.hairRootHex, lookInfo.tattoo, 'shin', isMobileGpu ? 256 : 512, lookInfo, legDef));
+      shinSkinMat = useSimpleSkinShader
+        ? (isNPC
+            ? getCachedStdMat('shinSkinMatV2|' + sSkinKey, { map: sSkinTex, roughness: bodyRough, metalness: 0.01, envMapIntensity: bodyEnv })
+            : new THREE.MeshStandardMaterial({ map: sSkinTex, roughness: bodyRough, metalness: 0.01, envMapIntensity: bodyEnv }))
         : new THREE.MeshPhysicalMaterial({
             map: sSkinTex,
             bumpMap: skinGrainBumpTex,
@@ -6857,24 +7190,28 @@
     }
     if (!isNPC) {
       const fSkinTex = keepTex(createFootSkinTexture(lookInfo.skinHex, legDef, lookInfo, 256));
-      footSkinMat = new THREE.MeshPhysicalMaterial({
-        map: fSkinTex,
-        bumpMap: skinGrainBumpTex,
-        bumpScale: 0.0012,
-        roughness: bodyRough,
-        metalness: 0.01,
-        sheen: bodySheen,
-        sheenRoughness: Math.max(0.32, 0.65 - bodyGlowFactor * 0.22),
-        sheenColor: new THREE.Color(lookInfo.skinHighlightHex),
-        clearcoat: bodyClear,
-        clearcoatRoughness: bodyClearRough,
-        envMapIntensity: bodyEnv,
-      });
+      footSkinMat = useSimpleSkinShader
+        ? new THREE.MeshStandardMaterial({ map: fSkinTex, roughness: bodyRough, metalness: 0.01, envMapIntensity: bodyEnv })
+        : new THREE.MeshPhysicalMaterial({
+            map: fSkinTex,
+            bumpMap: skinGrainBumpTex,
+            bumpScale: 0.0012,
+            roughness: bodyRough,
+            metalness: 0.01,
+            sheen: bodySheen,
+            sheenRoughness: Math.max(0.32, 0.65 - bodyGlowFactor * 0.22),
+            sheenColor: new THREE.Color(lookInfo.skinHighlightHex),
+            clearcoat: bodyClear,
+            clearcoatRoughness: bodyClearRough,
+            envMapIntensity: bodyEnv,
+          });
     }
     const legSkinMat = shinSkinMat;
 
-    const headFaceMat = isNPC
-      ? getCachedStdMat('hfaceV4|' + (faceTex.uuid || lookInfo.skinHex), { map: faceTex, roughness: 0.55, metalness: 0.01, envMapIntensity: 0.16 })
+    const headFaceMat = useSimpleSkinShader
+      ? (isNPC
+          ? getCachedStdMat('hfaceV4|' + (faceTex.uuid || lookInfo.skinHex), { map: faceTex, roughness: 0.55, metalness: 0.01, envMapIntensity: 0.16 })
+          : new THREE.MeshStandardMaterial({ map: faceTex, roughness: skinRough - 0.01, metalness: 0.01, envMapIntensity: skinEnv }))
       : new THREE.MeshPhysicalMaterial({
           map: faceTex,
           bumpMap: skinGrainBumpTex,
@@ -6913,14 +7250,14 @@
       ? (_sharedTexCache['bump|' + fabBumpKind] || (_sharedTexCache['bump|' + fabBumpKind] = markShared(createFabricBumpTexture(fabBumpKind))))
       : null;
 
-    const fabricMat = isNPC
+    const fabricMat = useSimpleSkinShader
       ? getCachedStdMat('fab|' + (fabricTex.uuid || dressHex) + '|' + (fabBumpKind || 'none'), {
           map: fabricTex,
           bumpMap: fabBumpTex || null,
           bumpScale: fabBumpKind === 'ribbed' ? 0.015 : 0.01,
-          roughness: 0.74,
-          metalness: 0.03,
-          envMapIntensity: 0.24,
+          roughness: isGownFab ? 0.46 : 0.74,
+          metalness: isGownFab ? 0.06 : 0.03,
+          envMapIntensity: isGownFab ? 0.34 : 0.24,
           side: THREE.DoubleSide,
         })
       : isGownFab
@@ -6952,15 +7289,17 @@
       const qClavT = (Math.round(clavicleDef * 10) / 10).toFixed(1);
       const qTorsoT = (Math.round(torsoDef * 10) / 10).toFixed(1);
       const bareKey =
-        'bareTorsoV1|' + (isNPC ? '256|' : '512|') + outfitPal.outfitId + '|' +
+        'bareTorsoV1|' + (useSimpleSkinShader ? '256|' : '512|') + outfitPal.outfitId + '|' +
         lookInfo.skinHex + '|' + lookInfo.skinFinish + '|' + lookInfo.highlighterId + '|' +
         qClavT + '|' + qTorsoT + '|' + (isMaleChar ? 'm' : 'f') + '|' +
         lookInfo.chestHair + '|' + lookInfo.hairRootHex + '|' + lookInfo.tattoo + '|' + lookInfo.scar + '|' + bodyOverlayKey;
       const bareTex = isNPC
         ? (_sharedTexCache[bareKey] || (_sharedTexCache[bareKey] = markShared(createTorsoBareSkinTexture(outfitPal.outfitId, dressHex, goldHex, lookInfo.skinHex, 256, lookInfo.chestHair, lookInfo.hairRootHex, lookInfo.tattoo, lookInfo.scar, lookInfo, clavicleDef, isMaleChar, torsoDef, muscleRaw))))
-        : keepTex(createTorsoBareSkinTexture(outfitPal.outfitId, dressHex, goldHex, lookInfo.skinHex, 512, lookInfo.chestHair, lookInfo.hairRootHex, lookInfo.tattoo, lookInfo.scar, lookInfo, clavicleDef, isMaleChar, torsoDef, muscleRaw));
-      torsoBareSkinMat = isNPC
-        ? getCachedStdMat('bareTorsoMatV1|' + bareKey, { map: bareTex, roughness: bodyRough, metalness: 0.01, envMapIntensity: bodyEnv })
+        : keepTex(createTorsoBareSkinTexture(outfitPal.outfitId, dressHex, goldHex, lookInfo.skinHex, isMobileGpu ? 256 : 512, lookInfo.chestHair, lookInfo.hairRootHex, lookInfo.tattoo, lookInfo.scar, lookInfo, clavicleDef, isMaleChar, torsoDef, muscleRaw));
+      torsoBareSkinMat = useSimpleSkinShader
+        ? (isNPC
+            ? getCachedStdMat('bareTorsoMatV1|' + bareKey, { map: bareTex, roughness: bodyRough, metalness: 0.01, envMapIntensity: bodyEnv })
+            : new THREE.MeshStandardMaterial({ map: bareTex, roughness: bodyRough, metalness: 0.01, envMapIntensity: bodyEnv }))
         : new THREE.MeshPhysicalMaterial({
             map: bareTex,
             bumpMap: skinGrainBumpTex,
@@ -6976,9 +7315,9 @@
           });
     }
 
-    function createShellMaterial(pattern, pHex, sHex, aHex, tHex, isTranslucent, opVal) {
+    function createShellMaterial(pattern, pHex, sHex, aHex, tHex, isTranslucent, opVal, useDoubleSide) {
       const pat = pattern || 'solid';
-      const shKey = 'shTexV1|' + (isNPC ? '128|' : '256|') + pat + '|' + (pHex || '') + '|' + (sHex || '') + '|' + (aHex || '') + '|' + (tHex || '');
+      const shKey = 'shTexV2|' + (isNPC ? '128|' : '256|') + pat + '|' + (pHex || '') + '|' + (sHex || '') + '|' + (aHex || '') + '|' + (tHex || '');
       const shTex = _sharedTexCache[shKey] || (_sharedTexCache[shKey] = markShared(createShellGarmentTexture(pat, pHex, sHex, aHex, tHex, isNPC ? 128 : 256)));
       let bKind = null;
       if (pat === 'ribbed') bKind = 'ribbed';
@@ -6991,8 +7330,9 @@
       const bTex = bKind ? (_sharedTexCache['bump|' + bKind] || (_sharedTexCache['bump|' + bKind] = markShared(createFabricBumpTexture(bKind)))) : null;
       const isLeather = pat === 'leather';
       const isSatin = pat === 'satin' || pat === 'brocade' || pat === 'velvet';
-      if (isNPC || isTranslucent) {
-        return getCachedStdMat('shStdV1|' + shKey + (isTranslucent ? '|tr' : ''), {
+      const matSide = useDoubleSide ? THREE.DoubleSide : THREE.FrontSide;
+      if (useSimpleSkinShader || isTranslucent) {
+        return getCachedStdMat('shStdV2|' + shKey + (isTranslucent ? '|tr' : '') + (useDoubleSide ? '|ds' : '|fs'), {
           map: shTex,
           bumpMap: bTex,
           bumpScale: bKind === 'puffer' ? 0.018 : bKind === 'ribbed' ? 0.014 : 0.009,
@@ -7001,7 +7341,7 @@
           transparent: Boolean(isTranslucent),
           opacity: isTranslucent ? (opVal || 0.72) : 1.0,
           envMapIntensity: isLeather ? 0.42 : 0.24,
-          side: THREE.DoubleSide,
+          side: matSide,
         });
       }
       return new THREE.MeshPhysicalMaterial({
@@ -7016,7 +7356,7 @@
         clearcoat: isLeather ? 0.48 : pat === 'puffer' ? 0.18 : 0.0,
         clearcoatRoughness: isLeather ? 0.26 : 0.45,
         envMapIntensity: isLeather ? 0.45 : isSatin ? 0.34 : 0.22,
-        side: THREE.DoubleSide,
+        side: matSide,
       });
     }
 
@@ -7046,7 +7386,7 @@
         const rMinInner = isCrop ? 4.15 : 2.35;
         let innerTop = {
           rMin: rMinInner,
-          rMax: 8.35,
+          rMax: sepTop.neck === 'offshoulder' ? 7.10 : 8.35,
           neckCut: sepTop.neck === 'sweetheart' ? 'sweetheart'
             : sepTop.neck === 'halter' ? 'halter'
             : sepTop.neck === 'offshoulder' ? 'offshoulder'
@@ -7054,7 +7394,7 @@
             : sepTop.neck === 'vneck' ? 'vneck'
             : sepTop.neck === 'scoop' ? 'scoop'
             : 'crew',
-          thickness: 0.0062,
+          thickness: 0.0116,
           hemFlare: 0.0,
           pattern: sepTop.pattern || 'solid',
           color: tc,
@@ -7292,9 +7632,9 @@
       }
       if (oId === 'grunge-stripe-shorts') {
         return {
-          innerTop: { rMin: 3.1, rMax: 7.15, neckCut: 'offshoulder', thickness: 0.0072, hemFlare: 0.0, pattern: 'stripe', color: dressHex, secondary: goldHex, accent: accentHex, trim: trimHex },
+          innerTop: { rMin: 2.95, rMax: 7.35, neckCut: 'offshoulder', thickness: 0.0118, hemFlare: 0.0, pattern: 'stripe', color: dressHex, secondary: goldHex, accent: accentHex, trim: trimHex },
           outerJacket: null,
-          pelvisBottom: { rMin: 0.0, rMax: 2.55, thickness: 0.0085, beltColor: '#8c909c', pattern: 'denim', color: '#1b1a1f', secondary: dressHex, accent: accentHex, trim: trimHex },
+          pelvisBottom: { rMin: 0.0, rMax: 2.68, thickness: 0.0115, beltColor: '#8c909c', pattern: 'denim', color: '#1b1a1f', secondary: dressHex, accent: accentHex, trim: trimHex },
           trouserStyle: 'shorts', isShorts: true, isBermuda: false, isCargo: false, rolledCuff: false, skirtSlit: 0,
           sleeveMode: 'offshoulder', sleevePuffer: false, sleeveSheer: false, sleeveColor: dressHex, sleevePattern: 'stripe',
         };
@@ -7407,7 +7747,31 @@
       };
     }
 
-    const wornSpec = resolveWornOutfitSpec();
+    function normalizeSpecLayers(spec) {
+      if (!spec) return spec;
+      const it = spec.innerTop;
+      const pb = spec.pelvisBottom;
+      const oj = spec.outerJacket;
+      if (it && pb && it.rMin < pb.rMax) {
+        if (pb.rMax >= 2.85) {
+          it.thickness = Math.max(it.thickness || 0.0114, 0.0114);
+          pb.thickness = Math.max(pb.thickness || 0.0148, it.thickness + 0.0034);
+        } else {
+          pb.thickness = Math.max(pb.thickness || 0.0114, 0.0114);
+          it.thickness = Math.max(it.thickness || 0.0148, pb.thickness + 0.0034);
+        }
+      } else {
+        if (it) it.thickness = Math.max(it.thickness || 0.0122, 0.0122);
+        if (pb) pb.thickness = Math.max(pb.thickness || 0.0124, 0.0124);
+      }
+      if (oj) {
+        const baseMax = Math.max(it ? it.thickness : 0.012, pb ? pb.thickness : 0.012);
+        oj.thickness = Math.max(oj.thickness || 0.0185, baseMax + 0.0042, oj.puffer ? 0.022 : 0.0185);
+      }
+      return spec;
+    }
+
+    const wornSpec = normalizeSpecLayers(resolveWornOutfitSpec());
 
     // Dedicated Lower Garment & Skirt Material (keeps denim/fishnet/floral skirts & separates bottoms independent!)
     let lowerKind = null;
@@ -7448,6 +7812,17 @@
         : useLeatherBump
           ? (_sharedTexCache['bump|leather'] || (_sharedTexCache['bump|leather'] = markShared(createFabricBumpTexture('leather'))))
           : null;
+      const isWideLowerOpening =
+        wornSpec.trouserStyle === 'flare' ||
+        wornSpec.trouserStyle === 'wide' ||
+        wornSpec.isShorts ||
+        wornSpec.isBermuda ||
+        Boolean(sepBot && (sepBot.flare || sepBot.kind === 'shorts'));
+      const useSkirtLowerSide = !(isWearableRoyalOutfit && !isSeparatesRoyal && lowerKind !== 'floral-skirt' && lowerKind !== 'argyle-skirt' && lowerKind !== 'boho-skirt' && lowerKind !== 'pleat')
+        || Boolean(sepBot && sepBot.kind === 'skirt')
+        || isWideLowerOpening
+        || lowerKind === 'floral-skirt' || lowerKind === 'argyle-skirt' || lowerKind === 'boho-skirt' || lowerKind === 'pleat';
+      const lowerSide = useSkirtLowerSide ? THREE.DoubleSide : THREE.FrontSide;
       lowerGarmentMat = (!isNPC && (useLeatherBump || lowerKind === 'satin'))
         ? new THREE.MeshPhysicalMaterial({
             map: lTex,
@@ -7461,16 +7836,16 @@
             clearcoat: useLeatherBump ? 0.48 : 0.0,
             clearcoatRoughness: 0.26,
             envMapIntensity: useLeatherBump ? 0.45 : 0.32,
-            side: THREE.DoubleSide,
+            side: lowerSide,
           })
-        : getCachedStdMat('lowMatV2|' + (lTex.uuid || lKey) + (useDenimBump ? '|db' : useLeatherBump ? '|lb' : ''), {
+        : getCachedStdMat('lowMatV3|' + (lTex.uuid || lKey) + (useDenimBump ? '|db' : useLeatherBump ? '|lb' : '') + (lowerSide === THREE.DoubleSide ? '|ds' : '|fs'), {
             map: lTex,
             bumpMap: lowerBumpTex || null,
             bumpScale: useDenimBump || useLeatherBump ? 0.011 : 0,
             roughness: useLeatherBump ? 0.30 : lowerKind === 'satin' ? 0.40 : 0.74,
             metalness: useLeatherBump ? 0.12 : lowerKind === 'satin' ? 0.06 : 0.02,
             envMapIntensity: useLeatherBump ? 0.38 : 0.22,
-            side: THREE.DoubleSide,
+            side: lowerSide,
           });
     }
 
@@ -7670,9 +8045,42 @@
     rig.scale.set(1, heightScale, 1);
     root.add(rig);
 
-    // 7.5-Head Adult Couture vs 5.5-Head Child Proportions
+    // 7.5-Head Adult Couture vs 5.5-Head Child Proportions + True Heel Elevation Grounding
     const legLen = (isChild ? 0.82 : 0.94) * legScale;
-    const pelvisY = legLen;
+    const isFlatShoe =
+      acc.shoes === 'chunky-sneakers' ||
+      acc.shoes === 'retro-runners' ||
+      acc.shoes === 'white-lace-boots' ||
+      acc.shoes === 'chelsea-boots' ||
+      acc.shoes === 'chunky-loafers' ||
+      acc.shoes === 'mary-janes' ||
+      acc.shoes === 'ivory-slippers' ||
+      acc.shoes === 'polka-socks' ||
+      acc.shoes === 'rain-boots' ||
+      ((isMaleChar || isTailoredCoat || role === 'nurse' || role === 'maid' || isChild) &&
+        acc.shoes !== 'strappy-heels' &&
+        acc.shoes !== 'platform-heels' &&
+        acc.shoes !== 'thigh-boots');
+    const isOpenToeSandal = role === 'royal' && acc.shoes !== 'barefoot' && (acc.shoes === 'riviera-sandals' || acc.shoes === 'strappy-heels');
+    const isBoot =
+      role === 'guard' ||
+      role === 'chauffeur' ||
+      acc.shoes === 'riding-boots' ||
+      acc.shoes === 'chelsea-boots' ||
+      acc.shoes === 'white-lace-boots' ||
+      acc.shoes === 'thigh-boots' ||
+      acc.shoes === 'rain-boots';
+    const isThighBoot = acc.shoes === 'thigh-boots';
+    const isAnkleBoot = acc.shoes === 'chelsea-boots' || acc.shoes === 'white-lace-boots';
+    const shoeHeelLift =
+      (isBarefootRoyal || acc.shoes === 'polka-socks') ? 0.0
+        : acc.shoes === 'ivory-slippers' ? 0.006
+          : isFlatShoe ? ((isMaleChar || isTailoredCoat || role === 'nurse' || role === 'maid' || isChild) ? 0.012 : 0.018)
+            : acc.shoes === 'satin-mules' ? 0.032
+              : acc.shoes === 'riviera-sandals' ? 0.040
+                : acc.shoes === 'platform-heels' ? 0.056
+                  : 0.048;
+    const pelvisY = legLen + shoeHeelLift;
 
     // 1. Articulated Sculpted Thigh + Knee Joint + Calf + Lofted 3D Anatomical Feet & Shoes
     const thighR = 0.065 * Math.min(1.24, Math.max(0.84, body.thighs || hipScale));
@@ -7712,44 +8120,24 @@
       : trouserShellStyle === 'flare'
         ? 'flare'
         : 'std';
-    const isBoot =
-      role === 'guard' ||
-      role === 'chauffeur' ||
-      acc.shoes === 'riding-boots' ||
-      acc.shoes === 'chelsea-boots' ||
-      acc.shoes === 'white-lace-boots' ||
-      acc.shoes === 'thigh-boots' ||
-      acc.shoes === 'rain-boots';
-    const isThighBoot = acc.shoes === 'thigh-boots';
     const isFishnet = outfitPal.outfitId === 'grunge-stripe-shorts';
-    const isOpenToeSandal = role === 'royal' && acc.shoes !== 'barefoot' && (acc.shoes === 'riviera-sandals' || acc.shoes === 'strappy-heels');
 
-    const isFlatShoe =
-      acc.shoes === 'chunky-sneakers' ||
-      acc.shoes === 'retro-runners' ||
-      acc.shoes === 'white-lace-boots' ||
-      acc.shoes === 'chelsea-boots' ||
-      acc.shoes === 'chunky-loafers' ||
-      acc.shoes === 'mary-janes' ||
-      acc.shoes === 'ivory-slippers' ||
-      acc.shoes === 'polka-socks' ||
-      acc.shoes === 'rain-boots' ||
-      ((isMaleChar || isTailoredCoat || role === 'nurse' || role === 'maid' || isChild) &&
-        acc.shoes !== 'strappy-heels' &&
-        acc.shoes !== 'platform-heels' &&
-        acc.shoes !== 'thigh-boots');
-    const sharedPumpGeo = getCachedGeo('pumpV4|' + (isFlatShoe ? 'flat' : 'heel'), function () {
-      return buildSculptedFootGeometry(1, false, isFlatShoe);
+    const shoeStyleName = isBarefootRoyal
+      ? 'barefoot'
+      : isOpenToeSandal
+        ? 'sandalFootbed'
+        : acc.shoes === 'platform-heels'
+          ? 'platform'
+          : !isFlatShoe
+            ? 'heel'
+            : (acc.shoes === 'chunky-sneakers' || acc.shoes === 'retro-runners' || acc.shoes === 'white-lace-boots' || acc.shoes === 'chelsea-boots' || acc.shoes === 'rain-boots' || acc.shoes === 'riding-boots')
+              ? 'sneaker'
+              : 'flat';
+    const sharedPumpGeo = getCachedGeo('pumpV5|' + shoeStyleName + '|' + shoeHeelLift.toFixed(3), function () {
+      return buildSculptedFootGeometry(1, shoeStyleName, shoeHeelLift);
     });
-    const isAnkleBoot = acc.shoes === 'chelsea-boots' || acc.shoes === 'white-lace-boots';
-    const sharedBootCuffGeo = isBoot ? getCachedGeo('bootcuffV2|' + shinLen.toFixed(3) + '|' + calfScale.toFixed(2) + (isThighBoot ? '|th' : isAnkleBoot ? '|ak' : ''), function () {
-      const cBoost = 0.72 + calfScale * 0.28;
-      const topR = (isThighBoot ? 0.056 : isAnkleBoot ? 0.047 : 0.052) * cBoost;
-      const h = isThighBoot ? shinLen * 0.94 : isAnkleBoot ? shinLen * 0.44 : shinLen * 0.78;
-      return new THREE.CylinderGeometry(topR, 0.042, h, 14);
-    }) : null;
-    const thighBootGeo = isThighBoot ? getCachedGeo('tbootTop|' + thighR.toFixed(3) + '|' + thighLen.toFixed(3), function () {
-      return new THREE.CylinderGeometry(thighR * 0.84, thighR * 0.64, thighLen * 0.48, 12);
+    const thighBootGeo = isThighBoot ? getCachedGeo('tbootTopV2|' + thighR.toFixed(3) + '|' + thighLen.toFixed(3), function () {
+      return new THREE.CylinderGeometry(thighR * 0.85, thighR * 0.68, thighLen * 0.44, 16);
     }) : null;
 
     const naturalToenailMat = getCachedStdMat('natToenail|' + lookInfo.skinHex, {
@@ -7768,14 +8156,14 @@
       const hipPivot = new THREE.Group();
       hipPivot.position.set(side * 0.082 * (0.62 + hipScale * 0.38), pelvisY, 0);
 
-      const thighGeo = getCachedGeo('thighV2|' + side + '|' + thighR.toFixed(3) + '|' + thighLen.toFixed(3) + '|' + legDef.toFixed(2) + '|' + muscleScale.toFixed(2), function () {
+      const thighGeo = getCachedGeo('thighV3|' + side + '|' + thighR.toFixed(3) + '|' + thighLen.toFixed(3) + '|' + legDef.toFixed(2) + '|' + muscleScale.toFixed(2), function () {
         return buildSculptedThighGeometry(side, thighR, thighLen, legDef, muscleScale);
       });
-      const shinGeo = getCachedGeo('shinV2|' + side + '|' + thighR.toFixed(3) + '|' + shinLen.toFixed(3) + '|' + (isWearableRoyalOutfit ? 'std' : shinFlareStyle) + '|' + calfScale.toFixed(2) + '|' + legDef.toFixed(2) + '|' + muscleScale.toFixed(2), function () {
+      const shinGeo = getCachedGeo('shinV3|' + side + '|' + thighR.toFixed(3) + '|' + shinLen.toFixed(3) + '|' + (isWearableRoyalOutfit ? 'std' : shinFlareStyle) + '|' + calfScale.toFixed(2) + '|' + legDef.toFixed(2) + '|' + muscleScale.toFixed(2), function () {
         return buildSculptedShinGeometry(side, thighR, shinLen, isWearableRoyalOutfit ? 'std' : shinFlareStyle, calfScale, legDef, muscleScale);
       });
-      const barefootGeo = getCachedGeo('barefootGeoV4|' + side, function () {
-        return buildSculptedFootGeometry(side, true, true);
+      const barefootGeo = getCachedGeo('barefootGeoV5|' + side + (isOpenToeSandal ? '|sd|' + shoeHeelLift.toFixed(3) : ''), function () {
+        return buildSculptedFootGeometry(side, isOpenToeSandal ? 'sandalFootbed' : 'barefoot', isOpenToeSandal ? shoeHeelLift : 0.0);
       });
       const activeFootGeo = isBarefootRoyal ? barefootGeo : sharedPumpGeo;
 
@@ -7802,8 +8190,8 @@
       const useWornTrouserShells = isWearableRoyalOutfit && (isTrousers || isShorts || isBermuda);
       if (useWornTrouserShells) {
         const shThStyle = isBermuda ? 'bermuda' : isShorts ? 'shorts' : trouserShellStyle;
-        const tThighGeo = getCachedGeo('trThighV1|' + side + '|' + thighR.toFixed(3) + '|' + thighLen.toFixed(3) + '|' + shThStyle, function () {
-          return buildTrouserThighShellGeometry(side, thighR, thighLen, shThStyle);
+        const tThighGeo = getCachedGeo('trThighV3|' + side + '|' + thighR.toFixed(3) + '|' + thighLen.toFixed(3) + '|' + shThStyle + '|' + muscleScale.toFixed(2), function () {
+          return buildTrouserThighShellGeometry(side, thighR, thighLen, shThStyle, muscleScale);
         });
         const trouserThighMesh = new THREE.Mesh(tThighGeo, lowerGarmentMat);
         trouserThighMesh.castShadow = castCharShadow;
@@ -7853,8 +8241,8 @@
       );
 
       if (useWornTrouserShells && isTrousers && !isShorts && !isBermuda) {
-        const tShinGeo = getCachedGeo('trShinV1|' + side + '|' + thighR.toFixed(3) + '|' + shinLen.toFixed(3) + '|' + trouserShellStyle + '|' + calfScale.toFixed(2), function () {
-          return buildTrouserShinShellGeometry(side, thighR, shinLen, trouserShellStyle, calfScale);
+        const tShinGeo = getCachedGeo('trShinV3|' + side + '|' + thighR.toFixed(3) + '|' + shinLen.toFixed(3) + '|' + trouserShellStyle + '|' + calfScale.toFixed(2) + '|' + muscleScale.toFixed(2), function () {
+          return buildTrouserShinShellGeometry(side, thighR, shinLen, trouserShellStyle, calfScale, muscleScale);
         });
         const trouserShinMesh = new THREE.Mesh(tShinGeo, lowerGarmentMat);
         trouserShinMesh.castShadow = castCharShadow;
@@ -7891,8 +8279,8 @@
         if (acc.socks === 'leg-warmers') {
           const lwMat = getCachedStdMat('sock|legwarmer', { color: 0xf4efe8, roughness: 0.88 });
           const lwMesh = new THREE.Mesh(
-            getCachedGeo('legWarmerV1|' + side + '|' + thighR.toFixed(3) + '|' + shinLen.toFixed(3) + '|' + calfScale.toFixed(2), function () {
-              return buildTrouserShinShellGeometry(side, thighR, shinLen, 'legwarmer', calfScale);
+            getCachedGeo('legWarmerV2|' + side + '|' + thighR.toFixed(3) + '|' + shinLen.toFixed(3) + '|' + calfScale.toFixed(2) + '|' + muscleScale.toFixed(2), function () {
+              return buildTrouserShinShellGeometry(side, thighR, shinLen, 'legwarmer', calfScale, muscleScale);
             }),
             lwMat
           );
@@ -7971,33 +8359,35 @@
 
       if (!isBarefootRoyal && !isOpenToeSandal && !isFlatShoe && (!isBoot || isThighBoot)) {
         const isBlockPlatform = acc.shoes === 'platform-heels';
+        const heelStemH = shoeHeelLift + 0.008;
         const pumpHeelStem = new THREE.Mesh(
-          getCachedGeo('pumpHeelStemV2|' + (isBlockPlatform ? 'blk' : 'st'), function () {
+          getCachedGeo('pumpHeelStemV3|' + (isBlockPlatform ? 'blk|' : 'st|') + shoeHeelLift.toFixed(3), function () {
             return isBlockPlatform
-              ? new THREE.BoxGeometry(0.024, 0.052, 0.028)
-              : new THREE.CylinderGeometry(0.0058, 0.0036, 0.044, 8);
+              ? new THREE.CylinderGeometry(0.014, 0.018, heelStemH, 10)
+              : new THREE.CylinderGeometry(0.0052, 0.0028, heelStemH, 10);
           }),
           shoeMat
         );
         pumpHeelStem.castShadow = false;
-        pumpHeelStem.position.set(0, isBlockPlatform ? 0.026 : 0.022, -0.022);
+        pumpHeelStem.position.set(0, -shoeHeelLift + heelStemH * 0.5, -0.022);
         footGroup.add(pumpHeelStem);
         swimHideMeshes.push(pumpHeelStem);
         if (isBlockPlatform) {
           const platFront = new THREE.Mesh(
-            getCachedGeo('platFrontBlock', function () { return new THREE.BoxGeometry(0.058, 0.020, 0.088); }),
+            getCachedGeo('platFrontConc|' + shoeHeelLift.toFixed(3), function () {
+              return buildContouredShoeSoleGeometry('platform', shoeHeelLift);
+            }),
             shoeMat
           );
           platFront.castShadow = false;
-          platFront.position.set(0, 0.008, 0.064);
           footGroup.add(platFront);
           const platAnkle = new THREE.Mesh(
-            getCachedGeo('platAnkleStrap', function () { return new THREE.TorusGeometry(0.036, 0.0042, 5, 14); }),
+            getCachedGeo('platAnkleStrapV2', function () { return new THREE.TorusGeometry(0.032, 0.0038, 6, 16); }),
             shoeMat
           );
           platAnkle.castShadow = false;
           platAnkle.rotation.x = Math.PI * 0.5;
-          platAnkle.position.set(0, 0.052, 0.002);
+          platAnkle.position.set(0, 0.046, 0.002);
           footGroup.add(platAnkle);
           swimHideMeshes.push(platFront, platAnkle);
         }
@@ -8006,45 +8396,46 @@
       if (!isBarefootRoyal && (acc.shoes === 'ivory-slippers' || acc.shoes === 'satin-mules')) {
         const bowMat = acc.shoes === 'ivory-slippers' ? getCachedStdMat('balletBow', { color: 0xf4c2d0, roughness: 0.36 }) : jewelryGoldMat;
         const shoeBow = new THREE.Mesh(
-          getCachedGeo('shoeVampBow', function () { return new THREE.BoxGeometry(0.028, 0.008, 0.012); }),
+          getCachedGeo('shoeVampBow', function () { return new THREE.BoxGeometry(0.024, 0.007, 0.011); }),
           bowMat
         );
         shoeBow.castShadow = false;
-        shoeBow.position.set(0, 0.026, 0.068);
+        shoeBow.position.set(0, -shoeHeelLift + (acc.shoes === 'satin-mules' ? 0.024 : 0.020), 0.072);
         footGroup.add(shoeBow);
         swimHideMeshes.push(shoeBow);
       } else if (!isBarefootRoyal && (acc.shoes === 'mary-janes' || acc.shoes === 'chunky-loafers')) {
-        const lugSoleMat = getCachedStdMat('lugSoleMat', { color: 0x111014, roughness: 0.62 });
+        const lugSoleMat = getCachedStdMat('lugSoleMat', { color: 0x111014, roughness: 0.58 });
         const lugSole = new THREE.Mesh(
-          getCachedGeo('lugSoleGeo', function () { return new THREE.BoxGeometry(0.064, 0.018, 0.168); }),
+          getCachedGeo('lugSoleCont|' + shoeHeelLift.toFixed(3), function () {
+            return buildContouredShoeSoleGeometry('loafer', shoeHeelLift);
+          }),
           lugSoleMat
         );
         lugSole.castShadow = false;
-        lugSole.position.set(0, 0.007, 0.038);
         footGroup.add(lugSole);
         if (acc.shoes === 'mary-janes') {
           const mjStrap = new THREE.Mesh(
-            getCachedGeo('mjStrapGeo', function () { return new THREE.TorusGeometry(0.032, 0.0045, 5, 12, Math.PI); }),
+            getCachedGeo('mjStrapGeo', function () { return new THREE.TorusGeometry(0.028, 0.0040, 6, 14, Math.PI); }),
             shoeMat
           );
           mjStrap.castShadow = false;
-          mjStrap.position.set(0, 0.024, 0.028);
+          mjStrap.position.set(0, -shoeHeelLift + 0.020, 0.028);
           footGroup.add(mjStrap);
           const mjBuckle = new THREE.Mesh(
-            getCachedGeo('mjBuckleG', function () { return new THREE.BoxGeometry(0.008, 0.009, 0.009); }),
+            getCachedGeo('mjBuckleG', function () { return new THREE.BoxGeometry(0.007, 0.008, 0.008); }),
             jewelryGoldMat
           );
           mjBuckle.castShadow = false;
-          mjBuckle.position.set(side * 0.028, 0.036, 0.028);
+          mjBuckle.position.set(side * 0.025, -shoeHeelLift + 0.030, 0.028);
           footGroup.add(mjBuckle);
           swimHideMeshes.push(mjStrap, mjBuckle);
         } else {
           const snaffle = new THREE.Mesh(
-            getCachedGeo('loaferSnaffle', function () { return new THREE.BoxGeometry(0.034, 0.007, 0.010); }),
+            getCachedGeo('loaferSnaffle', function () { return new THREE.BoxGeometry(0.030, 0.006, 0.009); }),
             jewelryGoldMat
           );
           snaffle.castShadow = false;
-          snaffle.position.set(0, 0.036, 0.056);
+          snaffle.position.set(0, -shoeHeelLift + 0.026, 0.056);
           footGroup.add(snaffle);
           swimHideMeshes.push(snaffle);
         }
@@ -8053,47 +8444,56 @@
 
       if (isOpenToeSandal) {
         const isWedge = acc.shoes === 'riviera-sandals';
-        const soleSandalMat = getCachedStdMat('sandalSole|' + acc.shoes, { color: isWedge ? 0xc29864 : 0x3a261c, roughness: 0.48 });
+        const soleSandalMat = getCachedStdMat('sandalSole|' + acc.shoes, { color: isWedge ? 0xc29864 : 0x3a261c, roughness: 0.44 });
         const strapMat = isWedge ? getCachedStdMat('sandalStrapW', { color: 0xe8c996, roughness: 0.34 }) : jewelryGoldMat;
         const sandalSole = new THREE.Mesh(
-          getCachedGeo('sandalSole|' + (isWedge ? 'w' : 's'), function () {
-            return new THREE.BoxGeometry(0.056, isWedge ? 0.022 : 0.010, 0.148);
+          getCachedGeo('sandalCont|' + (isWedge ? 'w|' : 's|') + shoeHeelLift.toFixed(3), function () {
+            return buildContouredShoeSoleGeometry(isWedge ? 'wedge' : 'sandal', shoeHeelLift);
           }),
           soleSandalMat
         );
         sandalSole.castShadow = false;
-        sandalSole.position.set(0, isWedge ? 0.011 : 0.005, 0.036);
         footGroup.add(sandalSole);
-        const heelStem = new THREE.Mesh(
-          getCachedGeo('sandalHeel|' + (isWedge ? 'w' : 's'), function () {
-            return new THREE.CylinderGeometry(isWedge ? 0.018 : 0.006, isWedge ? 0.016 : 0.0045, isWedge ? 0.044 : 0.058, 8);
-          }),
-          soleSandalMat
-        );
-        heelStem.castShadow = false;
-        heelStem.position.set(0, isWedge ? 0.022 : 0.028, -0.028);
-        footGroup.add(heelStem);
+        if (!isWedge) {
+          const sHeelH = shoeHeelLift + 0.008;
+          const heelStem = new THREE.Mesh(
+            getCachedGeo('sandalHeelV2|' + shoeHeelLift.toFixed(3), function () {
+              return new THREE.CylinderGeometry(0.0052, 0.0028, sHeelH, 10);
+            }),
+            soleSandalMat
+          );
+          heelStem.castShadow = false;
+          heelStem.position.set(0, -shoeHeelLift + sHeelH * 0.5, -0.022);
+          footGroup.add(heelStem);
+          swimHideMeshes.push(heelStem);
+        }
+        const fDrop = Math.max(0.006, shoeHeelLift - 0.010);
         const toeStrap = new THREE.Mesh(
-          getCachedGeo('sandalToeStrap', function () { return new THREE.TorusGeometry(0.027, 0.0042, 5, 12, Math.PI); }),
+          getCachedGeo('sandalToeStrapV2', function () { return new THREE.TorusGeometry(0.025, 0.0038, 6, 14, Math.PI); }),
           strapMat
         );
         toeStrap.castShadow = false;
-        toeStrap.position.set(0, 0.012, 0.072);
+        toeStrap.position.set(0, -fDrop + 0.006, 0.072);
         footGroup.add(toeStrap);
         const ankleStrap = new THREE.Mesh(
-          getCachedGeo('sandalAnkStrap', function () { return new THREE.TorusGeometry(0.034, 0.0038, 5, 14); }),
+          getCachedGeo('sandalAnkStrapV2', function () { return new THREE.TorusGeometry(0.030, 0.0034, 6, 16); }),
           strapMat
         );
         ankleStrap.castShadow = false;
         ankleStrap.rotation.x = Math.PI * 0.5;
-        ankleStrap.position.set(0, 0.048, 0.004);
+        ankleStrap.position.set(0, 0.044, 0.002);
         footGroup.add(ankleStrap);
-        swimHideMeshes.push(sandalSole, heelStem, toeStrap, ankleStrap);
+        swimHideMeshes.push(sandalSole, toeStrap, ankleStrap);
       }
 
       let toeGroup = null;
       if (isBarefootRoyal || isOpenToeSandal || opts.showPlumbob) {
         toeGroup = new THREE.Group();
+        if (isOpenToeSandal) {
+          const fDrop = Math.max(0.006, shoeHeelLift - 0.010);
+          toeGroup.position.set(0, -fDrop + 0.0015, 0.003);
+          toeGroup.scale.set(0.92, 0.90, 0.92);
+        }
         const toeProxGeo = getCachedGeo('toeProxV3', function () { return new THREE.CapsuleGeometry(0.0036, 0.0052, 4, 6); });
         const toePadGeo = getCachedGeo('toeTipGeoV3', function () { return new THREE.SphereGeometry(0.0046, 6, 5); });
         const toeNailGeo = getCachedGeo('toeNailGeoV3', function () { return new THREE.BoxGeometry(0.0056, 0.0018, 0.0062); });
@@ -8169,51 +8569,56 @@
           swimHideMeshes.push(dot);
         });
       } else if (!isBarefootRoyal && (acc.shoes === 'chunky-sneakers' || acc.shoes === 'retro-runners' || acc.shoes === 'white-lace-boots')) {
-        const sneakerSoleMat = getCachedStdMat('sneakSole|' + acc.shoes, { color: acc.shoes === 'retro-runners' ? 0xc2935b : 0xfaf7f2, roughness: 0.62 });
+        const sneakerSoleMat = getCachedStdMat('sneakSole|' + acc.shoes, { color: acc.shoes === 'retro-runners' ? 0xc2935b : 0xfaf7f2, roughness: 0.58 });
         const midSole = new THREE.Mesh(
-          getCachedGeo('sneakSoleGeo', function () { return new THREE.BoxGeometry(0.064, 0.016, 0.168); }),
+          getCachedGeo('sneakSoleCont|' + shoeHeelLift.toFixed(3), function () {
+            return buildContouredShoeSoleGeometry('sneaker', shoeHeelLift);
+          }),
           sneakerSoleMat
         );
         midSole.castShadow = false;
-        midSole.position.set(0, 0.007, 0.038);
         footGroup.add(midSole);
         swimHideMeshes.push(midSole);
 
-        const laceBarGeo = getCachedGeo('sneakerLace', function () { return new THREE.BoxGeometry(0.032, 0.006, 0.008); });
+        const laceBarGeo = getCachedGeo('sneakerLace', function () { return new THREE.BoxGeometry(0.028, 0.005, 0.007); });
         for (let lIdx = 0; lIdx < 3; lIdx++) {
           const lace = new THREE.Mesh(laceBarGeo, trimMat);
           lace.castShadow = false;
-          lace.position.set(0, 0.044 - lIdx * 0.006, 0.036 + lIdx * 0.02);
+          lace.position.set(0, -shoeHeelLift + 0.036 - lIdx * 0.005, 0.036 + lIdx * 0.02);
           footGroup.add(lace);
           swimHideMeshes.push(lace);
         }
       }
-      if (!isBarefootRoyal && isBoot && sharedBootCuffGeo) {
-        const cuff = new THREE.Mesh(sharedBootCuffGeo, shoeMat);
+      if (!isBarefootRoyal && isBoot) {
+        const bootShaftStyle = isThighBoot ? 'thigh' : isAnkleBoot ? 'ankle' : 'tall';
+        const bootShaftGeo = getCachedGeo('bootShaftV4|' + side + '|' + thighR.toFixed(3) + '|' + shinLen.toFixed(3) + '|' + calfScale.toFixed(2) + '|' + bootShaftStyle, function () {
+          return buildBootShaftGeometry(side, thighR, shinLen, calfScale, bootShaftStyle);
+        });
+        const cuff = new THREE.Mesh(bootShaftGeo, shoeMat);
         cuff.castShadow = false;
-        cuff.position.set(0, isThighBoot ? shinLen * 0.52 : isAnkleBoot ? shinLen * 0.26 : shinLen * 0.44, 0.004);
-        footGroup.add(cuff);
+        kneePivot.add(cuff);
         swimHideMeshes.push(cuff);
 
-        if (acc.shoes === 'rain-boots' || acc.shoes === 'chelsea-boots') {
+        if (acc.shoes === 'rain-boots' || acc.shoes === 'chelsea-boots' || acc.shoes === 'riding-boots') {
           const soleMat = getCachedStdMat('rainBootSole', { color: 0x16171e, roughness: 0.56 });
           const sole = new THREE.Mesh(
-            getCachedGeo('rainBootSoleGeo', function () { return new THREE.BoxGeometry(0.068, 0.015, 0.168); }),
+            getCachedGeo('bootSoleCont|' + shoeHeelLift.toFixed(3), function () {
+              return buildContouredShoeSoleGeometry('loafer', shoeHeelLift);
+            }),
             soleMat
           );
           sole.castShadow = false;
-          sole.position.set(0, 0.007, 0.038);
           footGroup.add(sole);
           swimHideMeshes.push(sole);
           if (acc.shoes === 'rain-boots') {
             const bootCollar = new THREE.Mesh(
-              getCachedGeo('rainBootCollarGeo|' + calfScale.toFixed(2), function () { return new THREE.TorusGeometry(0.052 * (0.72 + calfScale * 0.28), 0.006, 5, 12); }),
+              getCachedGeo('rainBootCollarGeo|' + calfScale.toFixed(2), function () { return new THREE.TorusGeometry(0.050 * (0.72 + calfScale * 0.28), 0.0055, 5, 14); }),
               soleMat
             );
             bootCollar.castShadow = false;
             bootCollar.rotation.x = Math.PI * 0.5;
-            bootCollar.position.set(0, shinLen * 0.83, 0.004);
-            footGroup.add(bootCollar);
+            bootCollar.position.set(0, -shinLen * 0.17, 0.0);
+            kneePivot.add(bootCollar);
             swimHideMeshes.push(bootCollar);
           }
         }
@@ -8258,7 +8663,7 @@
       posture: postureScale,
     };
     const torsoKey =
-      'torsoV3|' +
+      'torsoV5|' +
       (isChild ? 'c|' : isMaleChar ? 'm|' : 'f|') +
       shoulderScale.toFixed(2) + '|' + shoulderSlope.toFixed(2) + '|' + neckWidthScale.toFixed(2) + '|' + clavicleDef.toFixed(2) + '|' +
       ribcageScale.toFixed(2) + '|' + torsoDef.toFixed(2) + '|' +
@@ -8277,7 +8682,7 @@
     if (isWearableRoyalOutfit) {
       if (wornSpec.pelvisBottom) {
         const pb = wornSpec.pelvisBottom;
-        const pbKey = 'pelvShV1|' + torsoKey + '|' + pb.rMax.toFixed(2) + '|' + pb.thickness.toFixed(4);
+        const pbKey = 'pelvShV4|' + torsoKey + '|' + pb.rMax.toFixed(2) + '|' + pb.thickness.toFixed(4);
         const pbGeo = getCachedGeo(pbKey, function () {
           return buildGarmentTorsoShellGeometry(torsoScales, isMaleChar, isChild, {
             rMin: pb.rMin,
@@ -8287,36 +8692,46 @@
             hemLip: true,
           });
         });
-        const pbMat = createShellMaterial(pb.pattern, pb.color, pb.secondary, pb.accent, pb.trim);
+        const pbMat = createShellMaterial(pb.pattern, pb.color, pb.secondary, pb.accent, pb.trim, false, 1.0, false);
         const pelvMesh = new THREE.Mesh(pbGeo, pbMat);
         pelvMesh.castShadow = castCharShadow;
         pelvMesh.receiveShadow = true;
         bodyGroup.add(pelvMesh);
         swimHideMeshes.push(pelvMesh);
 
-        // Structured 3D waistband trim ring + buckle when bottom calls for belt/waistband
+        // Closed anatomical pelvis crotch saddle eliminating any underside/back gap transparency
+        const crotchGeo = getCachedGeo('pelvCrotchV3|' + torsoKey + '|' + thighR.toFixed(3), function () {
+          return buildPelvisCrotchBridgeGeometry(torsoScales, hipScale, thighR, isMaleChar, isChild);
+        });
+        const crotchMesh = new THREE.Mesh(crotchGeo, pbMat);
+        crotchMesh.castShadow = false;
+        bodyGroup.add(crotchMesh);
+        swimHideMeshes.push(crotchMesh);
+
+        // Body-contoured waistband trim strip + buckle (never floating circular torus!)
         if (pb.beltColor || pb.buckle || pb.cargoBelt) {
-          const wbY = pb.rMax > 2.9 ? 0.198 : 0.128;
-          const wbR = (pb.rMax > 2.9 ? 0.120 * waistScale : 0.136 * highHipScale) * (1.0 + (fatScale - 1.0) * 0.36);
+          const wbRFloat = Math.min(3.15, Math.max(1.85, pb.rMax - 0.14));
+          const wbOff = Math.max(pb.thickness, 0.0112) + 0.0018;
           const wbMat = getCachedStdMat('wbTrim|' + (pb.beltColor || '#201c22'), { color: new THREE.Color(pb.beltColor || '#201c22'), roughness: 0.44, metalness: 0.16 });
           const wbRing = new THREE.Mesh(
-            getCachedGeo('wbRingV1|' + wbR.toFixed(3), function () { return new THREE.TorusGeometry(wbR, 0.0085, 6, 22); }),
+            getCachedGeo('wbContV4|' + torsoKey + '|' + wbRFloat.toFixed(2) + '|' + wbOff.toFixed(4), function () {
+              return buildContouredBeltGeometry(torsoScales, isMaleChar, isChild, wbRFloat, wbOff, 0.014);
+            }),
             wbMat
           );
           wbRing.castShadow = false;
-          wbRing.rotation.x = Math.PI * 0.5;
-          wbRing.scale.set(1.02, 0.78, 1);
-          wbRing.position.set(0, wbY, 0.002);
           bodyGroup.add(wbRing);
           swimHideMeshes.push(wbRing);
 
           if (pb.buckle) {
+            const pBeltProf = getTorsoProfileParams(torsoScales, isMaleChar, isChild);
+            const fPt = evalTorsoContinuousPoint(pBeltProf, wbRFloat, 0, wbOff + 0.004);
             const bklMesh = new THREE.Mesh(
-              getCachedGeo('wbBuckleG', function () { return new THREE.BoxGeometry(0.032, 0.020, 0.012); }),
+              getCachedGeo('wbBuckleG', function () { return new THREE.BoxGeometry(0.032, 0.020, 0.010); }),
               jewelryGoldMat
             );
             bklMesh.castShadow = false;
-            bklMesh.position.set(0, wbY, wbR * 0.79);
+            bklMesh.position.set(0, fPt[1], fPt[2]);
             bodyGroup.add(bklMesh);
             swimHideMeshes.push(bklMesh);
           }
@@ -8325,7 +8740,7 @@
 
       if (wornSpec.innerTop) {
         const it = wornSpec.innerTop;
-        const itKey = 'topShV1|' + torsoKey + '|' + it.rMin.toFixed(2) + '|' + it.rMax.toFixed(2) + '|' + it.neckCut + '|' + it.thickness.toFixed(4) + '|' + (it.hemFlare || 0).toFixed(3);
+        const itKey = 'topShV4|' + torsoKey + '|' + it.rMin.toFixed(2) + '|' + it.rMax.toFixed(2) + '|' + it.neckCut + '|' + it.thickness.toFixed(4) + '|' + (it.hemFlare || 0).toFixed(3);
         const itGeo = getCachedGeo(itKey, function () {
           return buildGarmentTorsoShellGeometry(torsoScales, isMaleChar, isChild, {
             rMin: it.rMin,
@@ -8336,7 +8751,7 @@
             hemLip: true,
           });
         });
-        const itMat = createShellMaterial(it.pattern, it.color, it.secondary, it.accent, it.trim);
+        const itMat = createShellMaterial(it.pattern, it.color, it.secondary, it.accent, it.trim, false, 1.0, false);
         const innerTopMesh = new THREE.Mesh(itGeo, itMat);
         innerTopMesh.castShadow = castCharShadow;
         innerTopMesh.receiveShadow = true;
@@ -8346,7 +8761,7 @@
 
       if (wornSpec.outerJacket) {
         const oj = wornSpec.outerJacket;
-        const ojKey = 'jktShV1|' + torsoKey + '|' + oj.rMin.toFixed(2) + '|' + oj.rMax.toFixed(2) + '|' + oj.neckCut + '|' + oj.openFront.toFixed(2) + '|' + oj.thickness.toFixed(4) + '|' + (oj.hemFlare || 0).toFixed(3) + (oj.puffer ? '|pf' : '');
+        const ojKey = 'jktShV4|' + torsoKey + '|' + oj.rMin.toFixed(2) + '|' + oj.rMax.toFixed(2) + '|' + oj.neckCut + '|' + oj.openFront.toFixed(2) + '|' + oj.thickness.toFixed(4) + '|' + (oj.hemFlare || 0).toFixed(3) + (oj.puffer ? '|pf' : '');
         const ojGeo = getCachedGeo(ojKey, function () {
           return buildGarmentTorsoShellGeometry(torsoScales, isMaleChar, isChild, {
             rMin: oj.rMin,
@@ -8359,7 +8774,7 @@
             hemLip: true,
           });
         });
-        const ojMat = createShellMaterial(oj.pattern, oj.color, oj.secondary, oj.accent, oj.trim);
+        const ojMat = createShellMaterial(oj.pattern, oj.color, oj.secondary, oj.accent, oj.trim, false, 1.0, oj.openFront > 0.01);
         const outerJacketMesh = new THREE.Mesh(ojGeo, ojMat);
         outerJacketMesh.castShadow = castCharShadow;
         outerJacketMesh.receiveShadow = true;
@@ -8430,6 +8845,126 @@
       }
     }
 
+    // Wearable 3D Student Backpack (straps wrap over shoulders + sculpted main pack, front pocket & water bottle)
+    const backpackGroup = new THREE.Group();
+    backpackGroup.name = 'wearable-school-backpack';
+    const bpInitHex = opts.backpackHex || '#2c4f7c';
+    const bpMainMat = getCachedStdMat('bpMain|' + bpInitHex, { color: bpInitHex, roughness: 0.72, metalness: 0.04 });
+    const bpTrimHex = opts.backpackTrimHex || '#f1d592';
+    const bpTrimMat = getCachedStdMat('bpTrim|' + bpTrimHex, { color: bpTrimHex, roughness: 0.62, metalness: 0.08 });
+    const bpStrapMat = getCachedStdMat('bpStrapDark', { color: '#272c36', roughness: 0.78 });
+    const bpMetalMat = getCachedStdMat('bpZipBrass', { color: '#dfb95e', roughness: 0.25, metalness: 0.82 });
+    const bpBottleMat = getCachedStdMat('bpBottleSky', { color: '#7cc9eb', roughness: 0.2, metalness: 0.1 });
+
+    const bpBody = new THREE.Mesh(
+      getCachedGeo('bpBodyG', function () { return new THREE.BoxGeometry(0.22, 0.28, 0.115); }),
+      bpMainMat
+    );
+    bpBody.position.set(0, 0, -0.064);
+    bpBody.castShadow = castCharShadow;
+    backpackGroup.add(bpBody);
+
+    const bpTopDome = new THREE.Mesh(
+      getCachedGeo('bpTopDomeG', function () { return new THREE.CylinderGeometry(0.056, 0.056, 0.215, 10); }),
+      bpMainMat
+    );
+    bpTopDome.rotation.z = Math.PI * 0.5;
+    bpTopDome.position.set(0, 0.14, -0.064);
+    bpTopDome.castShadow = false;
+    backpackGroup.add(bpTopDome);
+
+    const bpPocket = new THREE.Mesh(
+      getCachedGeo('bpPocketG', function () { return new THREE.BoxGeometry(0.17, 0.135, 0.042); }),
+      bpTrimMat
+    );
+    bpPocket.position.set(0, -0.058, -0.134);
+    bpPocket.castShadow = false;
+    backpackGroup.add(bpPocket);
+
+    const bpZipBar = new THREE.Mesh(
+      getCachedGeo('bpZipBarG', function () { return new THREE.BoxGeometry(0.155, 0.012, 0.014); }),
+      bpMetalMat
+    );
+    bpZipBar.position.set(0, 0.008, -0.145);
+    bpZipBar.castShadow = false;
+    backpackGroup.add(bpZipBar);
+
+    const bpBadge = new THREE.Mesh(
+      getCachedGeo('bpBadgeG', function () { return new THREE.BoxGeometry(0.052, 0.028, 0.010); }),
+      bpMetalMat
+    );
+    bpBadge.position.set(0, 0.065, -0.125);
+    bpBadge.castShadow = false;
+    backpackGroup.add(bpBadge);
+
+    const bpHandle = new THREE.Mesh(
+      getCachedGeo('bpHandleG', function () { return new THREE.TorusGeometry(0.032, 0.008, 6, 12, Math.PI); }),
+      bpStrapMat
+    );
+    bpHandle.position.set(0, 0.188, -0.048);
+    bpHandle.castShadow = false;
+    backpackGroup.add(bpHandle);
+
+    const bpSidePouch = new THREE.Mesh(
+      getCachedGeo('bpSidePouchG', function () { return new THREE.CylinderGeometry(0.028, 0.024, 0.095, 8); }),
+      bpStrapMat
+    );
+    bpSidePouch.position.set(0.122, -0.065, -0.062);
+    bpSidePouch.castShadow = false;
+    backpackGroup.add(bpSidePouch);
+
+    const bpBottle = new THREE.Mesh(
+      getCachedGeo('bpBottleG', function () { return new THREE.CylinderGeometry(0.022, 0.022, 0.13, 8); }),
+      bpBottleMat
+    );
+    bpBottle.position.set(0.122, -0.022, -0.062);
+    bpBottle.castShadow = false;
+    backpackGroup.add(bpBottle);
+
+    // Shoulder straps wrapping cleanly over shoulders
+    [-1, 1].forEach(function (side) {
+      const strapTop = new THREE.Mesh(
+        getCachedGeo('bpStrapTopG', function () { return new THREE.TorusGeometry(0.072, 0.013, 6, 12, Math.PI * 0.78); }),
+        bpStrapMat
+      );
+      strapTop.rotation.y = Math.PI * 0.5;
+      strapTop.rotation.z = 0.25;
+      strapTop.position.set(side * 0.086 * shoulderScale, 0.128, 0.034);
+      strapTop.castShadow = false;
+      backpackGroup.add(strapTop);
+
+      const strapFront = new THREE.Mesh(
+        getCachedGeo('bpStrapFrontG', function () { return new THREE.BoxGeometry(0.026, 0.165, 0.014); }),
+        bpStrapMat
+      );
+      strapFront.rotation.x = 0.12;
+      strapFront.position.set(side * 0.086 * shoulderScale, 0.02, 0.106);
+      strapFront.castShadow = false;
+      backpackGroup.add(strapFront);
+    });
+
+    const bpScaleMult = isChild ? 1.08 : 0.96;
+    backpackGroup.scale.set(
+      bpScaleMult * Math.max(0.88, Math.min(1.16, ribcageScale)),
+      bpScaleMult,
+      bpScaleMult
+    );
+    backpackGroup.position.set(0, 0.348, -0.088 * (isMaleChar ? 1.06 : 1.0));
+    backpackGroup.rotation.x = -0.04;
+    let backpackPreferred = Boolean(opts.hasBackpack);
+    backpackGroup.visible = backpackPreferred;
+    bodyGroup.add(backpackGroup);
+
+    function setBackpack(enabled, hexOverride) {
+      backpackPreferred = Boolean(enabled);
+      if (hexOverride) {
+        const nextMat = getCachedStdMat('bpMain|' + hexOverride, { color: hexOverride, roughness: 0.72, metalness: 0.04 });
+        bpBody.material = nextMat;
+        bpTopDome.material = nextMat;
+      }
+      applyDressMode();
+    }
+
     const isBallgown =
       role === 'royal' &&
       !isSeparatesRoyal &&
@@ -8465,7 +9000,7 @@
         return buildPleatedSkirtGeometry(skirtTopW, 0.52 * hipScale, legLen + 0.1, 0.19, 14, wornSpec.skirtSlit || 0);
       });
       const ballSkirtMat = isWearableRoyalOutfit
-        ? createShellMaterial(wornSpec.innerTop ? wornSpec.innerTop.pattern : 'brocade', dressHex, goldHex, accentHex, trimHex)
+        ? createShellMaterial(wornSpec.innerTop ? wornSpec.innerTop.pattern : 'brocade', dressHex, goldHex, accentHex, trimHex, false, 1.0, true)
         : fabricMat;
       skirtMesh = new THREE.Mesh(skirtGeo, ballSkirtMat);
       skirtMesh.castShadow = castCharShadow;
@@ -8556,7 +9091,7 @@
       const skirtGeo = getCachedGeo(cSkirtKey, function () {
         return buildPleatedSkirtGeometry(skirtTopW, flare, skirtLen, skirtTopY, skirtPleats, slitD);
       });
-      const skirtMat = (isSeparatesRoyal || (lowerKind && lowerKind !== 'solid')) ? lowerGarmentMat : createShellMaterial('satin', dressHex, goldHex, accentHex, trimHex);
+      const skirtMat = (isSeparatesRoyal || (lowerKind && lowerKind !== 'solid')) ? lowerGarmentMat : createShellMaterial('satin', dressHex, goldHex, accentHex, trimHex, false, 1.0, true);
       skirtMesh = new THREE.Mesh(skirtGeo, skirtMat);
       skirtMesh.castShadow = castCharShadow;
       bodyGroup.add(skirtMesh);
@@ -8599,37 +9134,44 @@
       }
     }
 
-    // 3D Waist Belts & Chain Sashes (CAS Belts Category + Couture Gown/Trench Belts)
+    // 3D Contoured Waist Belts & Chain Sashes (hugs exact garment waistband with zero floating gaps)
     if (role === 'royal' && acc.belt && acc.belt !== 'none' && !isLingerie) {
       const bId = acc.belt;
-      const bR = (wornSpec.pelvisBottom && wornSpec.pelvisBottom.rMax < 2.9 ? 0.138 * highHipScale : 0.124 * waistScale) * (1.0 + (fatScale - 1.0) * 0.36);
-      const bY = (wornSpec.pelvisBottom && wornSpec.pelvisBottom.rMax < 2.9) ? 0.132 : 0.204;
+      const bRFloat = wornSpec.pelvisBottom ? Math.min(3.15, Math.max(1.85, wornSpec.pelvisBottom.rMax - 0.14)) : 2.95;
+      const underThick = (wornSpec.pelvisBottom && bRFloat <= wornSpec.pelvisBottom.rMax)
+        ? Math.max(wornSpec.pelvisBottom.thickness, 0.0112)
+        : (wornSpec.innerTop ? Math.max(wornSpec.innerTop.thickness, 0.0112) : 0.0112);
+      const bBaseOff = underThick + 0.0020;
+      const bProf = getTorsoProfileParams(torsoScales, isMaleChar, isChild);
+      const bFrontPt = evalTorsoContinuousPoint(bProf, bRFloat, 0, bBaseOff + 0.003);
+      const bFrontZ = bFrontPt[2];
+      const bY = bFrontPt[1];
       if (bId === 'obi-corset') {
         const obiMat = getCachedStdMat('belt|obi', { color: 0x1b1720, roughness: 0.34, metalness: 0.06 });
         const obiMesh = new THREE.Mesh(
-          getCachedGeo('beltObi|' + bR.toFixed(3), function () { return new THREE.CylinderGeometry(bR * 1.06, bR * 1.08, 0.115, 22, 1, true); }),
+          getCachedGeo('beltObiV4|' + torsoKey + '|' + bBaseOff.toFixed(4), function () {
+            return buildContouredBeltGeometry(torsoScales, isMaleChar, isChild, 3.05, bBaseOff + 0.0015, 0.056);
+          }),
           obiMat
         );
         obiMesh.castShadow = false;
-        obiMesh.scale.set(1.03, 1, 0.78);
-        obiMesh.position.set(0, 0.208, 0.004);
         bodyGroup.add(obiMesh);
         swimHideMeshes.push(obiMesh);
       } else if (bId === 'pearl-waist-chain') {
         const wcBand = new THREE.Mesh(
-          getCachedGeo('beltChain|' + bR.toFixed(3), function () { return new THREE.TorusGeometry(bR, 0.0055, 6, 22); }),
+          getCachedGeo('beltChainV4|' + torsoKey + '|' + bRFloat.toFixed(2) + '|' + bBaseOff.toFixed(4), function () {
+            return buildContouredBeltGeometry(torsoScales, isMaleChar, isChild, bRFloat, bBaseOff, 0.007);
+          }),
           jewelryGoldMat
         );
-        wcBand.rotation.x = Math.PI * 0.5;
-        wcBand.scale.set(1.04, 0.80, 1);
-        wcBand.position.set(0, bY, 0.004);
         bodyGroup.add(wcBand);
         const pDropMat = getCachedStdMat('beltPearlMat', { color: 0xfbf5ec, roughness: 0.16, metalness: 0.12 });
-        const pDropGeo = getCachedGeo('beltPearlG', function () { return new THREE.SphereGeometry(0.0075, 6, 5); });
+        const pDropGeo = getCachedGeo('beltPearlG', function () { return new THREE.SphereGeometry(0.0056, 6, 5); });
         for (let pi = -2; pi <= 2; pi++) {
+          const dPt = evalTorsoContinuousPoint(bProf, bRFloat - 0.05, pi * 0.20, bBaseOff + 0.0016);
           const pDrop = new THREE.Mesh(pDropGeo, pDropMat);
           pDrop.castShadow = false;
-          pDrop.position.set(pi * 0.022, bY - 0.015 - (2 - Math.abs(pi)) * 0.005, bR * 0.80);
+          pDrop.position.set(dPt[0], dPt[1] - (2 - Math.abs(pi)) * 0.0032, dPt[2]);
           bodyGroup.add(pDrop);
           swimHideMeshes.push(pDrop);
         }
@@ -8637,25 +9179,24 @@
       } else if (bId === 'ribbon-sash') {
         const ribMat = getCachedStdMat('belt|ribbon|' + dressHex, { color: dressPrimary, roughness: 0.34, metalness: 0.06 });
         const sRing = new THREE.Mesh(
-          getCachedGeo('beltRibRing|' + bR.toFixed(3), function () { return new THREE.TorusGeometry(bR, 0.012, 6, 22); }),
+          getCachedGeo('beltRibV4|' + torsoKey + '|' + bRFloat.toFixed(2) + '|' + bBaseOff.toFixed(4), function () {
+            return buildContouredBeltGeometry(torsoScales, isMaleChar, isChild, bRFloat, bBaseOff + 0.0008, 0.015);
+          }),
           ribMat
         );
-        sRing.rotation.x = Math.PI * 0.5;
-        sRing.scale.set(1.03, 0.79, 1);
-        sRing.position.set(0, bY, 0.004);
         bodyGroup.add(sRing);
         const bowW = new THREE.Mesh(
-          getCachedGeo('beltBowWing', function () { return new THREE.BoxGeometry(0.046, 0.022, 0.012); }),
+          getCachedGeo('beltBowWing', function () { return new THREE.BoxGeometry(0.044, 0.020, 0.011); }),
           ribMat
         );
-        bowW.position.set(-0.042, bY, bR * 0.76);
+        bowW.position.set(-0.040, bY, bFrontZ - 0.004);
         bowW.rotation.z = 0.24;
         bodyGroup.add(bowW);
         const tail = new THREE.Mesh(
-          getCachedGeo('beltBowTail', function () { return new THREE.BoxGeometry(0.014, 0.12, 0.006); }),
+          getCachedGeo('beltBowTail', function () { return new THREE.BoxGeometry(0.014, 0.11, 0.006); }),
           ribMat
         );
-        tail.position.set(-0.044, bY - 0.065, bR * 0.76);
+        tail.position.set(-0.042, bY - 0.060, bFrontZ - 0.004);
         tail.rotation.z = -0.14;
         bodyGroup.add(tail);
         swimHideMeshes.push(sRing, bowW, tail);
@@ -8663,19 +9204,18 @@
         const isStudded = bId === 'studded-grommet';
         const lMat = getCachedStdMat(isStudded ? 'belt|stud' : 'belt|calf', { color: isStudded ? 0x16151a : 0x3a241b, roughness: 0.42, metalness: 0.08 });
         const bStrap = new THREE.Mesh(
-          getCachedGeo('beltStrapV1|' + bR.toFixed(3), function () { return new THREE.TorusGeometry(bR, 0.013, 6, 22); }),
+          getCachedGeo('beltStrapV4|' + torsoKey + '|' + bRFloat.toFixed(2) + '|' + bBaseOff.toFixed(4), function () {
+            return buildContouredBeltGeometry(torsoScales, isMaleChar, isChild, bRFloat, bBaseOff + 0.0008, 0.015);
+          }),
           lMat
         );
-        bStrap.rotation.x = Math.PI * 0.5;
-        bStrap.scale.set(1.03, 0.79, 1);
-        bStrap.position.set(0, bY, 0.004);
         bodyGroup.add(bStrap);
         const buckleMat = isStudded ? getCachedStdMat('beltSilvBkl', { color: 0xd5dce6, roughness: 0.18, metalness: 0.88 }) : jewelryGoldMat;
         const bkl = new THREE.Mesh(
-          getCachedGeo('beltBklG', function () { return new THREE.BoxGeometry(0.036, 0.024, 0.012); }),
+          getCachedGeo('beltBklG', function () { return new THREE.BoxGeometry(0.034, 0.022, 0.010); }),
           buckleMat
         );
-        bkl.position.set(0, bY, bR * 0.80);
+        bkl.position.set(0, bY, bFrontZ);
         bodyGroup.add(bkl);
         swimHideMeshes.push(bStrap, bkl);
       }
@@ -8690,12 +9230,11 @@
       role !== 'nurse'
     ) {
       const belt = new THREE.Mesh(
-        getCachedGeo('belt|' + waistScale.toFixed(2), function () { return new THREE.TorusGeometry(0.122 * waistScale, 0.011, 8, 18); }),
+        getCachedGeo('beltGownV3|' + torsoKey, function () {
+          return buildContouredBeltGeometry(torsoScales, isMaleChar, isChild, 3.0, 0.013, 0.014);
+        }),
         jewelryGoldMat
       );
-      belt.rotation.x = Math.PI / 2;
-      belt.scale.set(1.02, 0.78, 1);
-      belt.position.set(0, 0.2, 0.004);
       bodyGroup.add(belt);
       swimHideMeshes.push(belt);
     }
@@ -8871,7 +9410,7 @@
     // Sculpted Anatomical Neck, SCM Tendons, Throat Notch, Collarbones & Nape Join
     const qClavNeck = (Math.round(clavicleDef * 10) / 10).toFixed(1);
     const neckGeoKey =
-      'neckGeoV6|' +
+      'neckGeoV7|' +
       (isChild ? 'c|' : isMaleChar ? 'm|' : 'f|') +
       neckWidthScale.toFixed(2) + '|' + neckLengthScale.toFixed(2) + '|' +
       shoulderScale.toFixed(2) + '|' + shoulderSlope.toFixed(2) + '|' + qClavNeck + '|' + muscleScale.toFixed(2);
@@ -8930,27 +9469,28 @@
           : isCrystalChoker
             ? getCachedStdMat('neck|silver', { color: 0xe6edf6, roughness: 0.14, metalness: 0.88 })
             : jewelryGoldMat;
-      const isChokerHigh = isBlackChoker || nId === 'pearl-choker' || isCrystalChoker;
+      const isChokerHigh = isBlackChoker || nId === 'pearl-choker' || nId === 'diamond-choker' || nId === 'tennis-choker';
       const collar = new THREE.Mesh(
-        getCachedGeo((isChokerHigh ? 'necklaceChokerHighV2' : isCubanLink ? 'necklaceCubanV1' : 'necklaceCollarV2') + '|' + neckWidthScale.toFixed(2), function () {
-          return new THREE.TorusGeometry((isChokerHigh ? 0.043 : isCubanLink ? 0.056 : 0.054) * neckWidthScale, isCubanLink ? 0.0095 : isChokerHigh ? 0.0065 : 0.0075, 6, 20);
+        getCachedGeo((isChokerHigh ? 'necklaceChokerHighV4' : isCubanLink ? 'necklaceCubanV2' : 'necklaceCollarV3') + '|' + neckWidthScale.toFixed(2), function () {
+          return new THREE.TorusGeometry((isChokerHigh ? 0.0348 : isCubanLink ? 0.049 : 0.047) * neckWidthScale, isCubanLink ? 0.0078 : isChokerHigh ? 0.0032 : 0.0062, 7, 22);
         }),
         neckAccMat
       );
-      collar.rotation.x = Math.PI * (isChokerHigh ? 0.48 : 0.46);
-      collar.position.set(0, (isChokerHigh ? 0.635 + neckLenShiftY * 0.55 : 0.602 + neckLenShiftY * 0.32), isChokerHigh ? 0.002 : 0.008);
+      collar.rotation.x = Math.PI * (isChokerHigh ? 0.49 : 0.46);
+      if (isChokerHigh) collar.scale.set(0.95, 1.04, 1.0);
+      collar.position.set(0, (isChokerHigh ? 0.628 + neckLenShiftY * 0.55 : 0.598 + neckLenShiftY * 0.32), isChokerHigh ? 0.0040 : 0.007);
       bodyGroup.add(collar);
       swimHideMeshes.push(collar);
 
       if (isCrystalChoker) {
         const diaGemMat = getCachedStdMat('neck|diaGem', { color: 0xf4f9ff, roughness: 0.06, metalness: 0.25 });
-        const diaGeo = getCachedGeo('neckDiaGemG', function () { return new THREE.OctahedronGeometry(0.0052, 0); });
+        const diaGeo = getCachedGeo('neckDiaGemG', function () { return new THREE.OctahedronGeometry(0.0042, 0); });
         const count = nId === 'tennis-choker' ? 9 : 7;
         for (let di = 0; di < count; di++) {
           const ang = (di - (count - 1) * 0.5) * 0.24;
           const gem = new THREE.Mesh(diaGeo, diaGemMat);
           gem.castShadow = false;
-          gem.position.set(Math.sin(ang) * 0.044 * neckWidthScale, 0.633 + neckLenShiftY * 0.55, 0.004 + Math.cos(ang) * 0.044 * neckWidthScale);
+          gem.position.set(Math.sin(ang) * 0.0355 * neckWidthScale, 0.627 + neckLenShiftY * 0.55, 0.0042 + Math.cos(ang) * 0.0365 * neckWidthScale);
           bodyGroup.add(gem);
           swimHideMeshes.push(gem);
         }
@@ -8987,9 +9527,9 @@
       }
     }
 
-    // 3. Continuous Seamless Arms + Elevated Worn Sleeves + Connected Hands + Nails + Rings + Watches + Handbags
-    const shoulderSpan = 0.118 * shoulderScale;
-    const armR = 0.0365 * armScale;
+    // 3. Continuous Seamless Arms + Elevated Tailored Worn Sleeves + Connected Hands + Nails
+    const shoulderSpan = 0.128 * shoulderScale;
+    const armR = 0.039 * armScale;
     const oIdArm = outfitPal.outfitId;
     const hasUniformSleeves =
       role === 'guard' ||
@@ -9015,93 +9555,142 @@
           accentHex,
           trimHex,
           Boolean(wornSpec.sleeveSheer),
-          wornSpec.sleeveSheer ? (wornSpec.sleevePattern === 'lace' ? 0.72 : 0.48) : 1.0
+          wornSpec.sleeveSheer ? (wornSpec.sleevePattern === 'lace' ? 0.72 : 0.48) : 1.0,
+          Boolean(wornSpec.sleeveSheer || wornSleeveMode === 'bell')
         )
       : fabricMat;
 
-    function buildSleeveShellGeo(side, rArm, mode, armL, isPuffer) {
-      const segs = 14;
+    function buildSleeveShellPair(side, rArm, mode, armL, isPuffer, muscScale) {
+      const segs = 16;
       const aL = typeof armL === 'number' ? armL : 1.0;
       const puf = isPuffer ? 1.18 : 1.0;
-      let sleeveRings;
+      const mSc = typeof muscScale === 'number' ? muscScale : 1.0;
+      const muscCap = 0.98 + (mSc - 1.0) * 0.22;
+      const muscSwell = 1.0 + (mSc - 1.0) * 0.16;
+      const mPad = 0.0055;
+      const elbX = side * 0.036;
+      const elbY = -0.254 * aL;
+      const elbZ = 0.006;
+
+      function ringsToGeo(ringArr) {
+        const pos = [];
+        const slvUv = [];
+        const idx = [];
+        for (let r = 0; r < ringArr.length; r++) {
+          const ring = ringArr[r];
+          const vCoord = r / Math.max(1, ringArr.length - 1);
+          for (let s = 0; s <= segs; s++) {
+            const th = (s / segs) * Math.PI * 2;
+            pos.push(ring[0] + Math.sin(th) * ring[3], ring[1], ring[2] + Math.cos(th) * ring[4]);
+            slvUv.push(s / segs, vCoord);
+          }
+        }
+        const stride = segs + 1;
+        for (let r = 0; r < ringArr.length - 1; r++) {
+          for (let s = 0; s < segs; s++) {
+            const a = r * stride + s;
+            const b = a + 1;
+            const c = a + stride;
+            const d = c + 1;
+            idx.push(a, c, b);
+            idx.push(b, c, d);
+          }
+        }
+        const gSleeve = new THREE.BufferGeometry();
+        gSleeve.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        gSleeve.setAttribute('uv', new THREE.Float32BufferAttribute(slvUv, 2));
+        gSleeve.setIndex(idx);
+        gSleeve.computeVertexNormals();
+        return gSleeve;
+      }
+
       if (mode === 'short') {
-        sleeveRings = [
-          [-side * 0.016, 0.018, 0.0, rArm * 0.98, rArm * 0.96],
-          [side * 0.012, -0.036 * aL, 0.0, rArm * 1.22, rArm * 1.18],
-          [side * 0.025, -0.145 * aL, -0.004, rArm * 1.16, rArm * 1.12],
-          [side * 0.028, -0.178 * aL, -0.002, rArm * 1.02, rArm * 1.00],
-        ];
+        return {
+          upperGeo: ringsToGeo([
+            [-side * 0.026, 0.022, 0.0, rArm * 0.98 + mPad, rArm * 0.94 + mPad],
+            [side * 0.011, -0.028 * aL, -0.001, rArm * 1.12 * muscCap + mPad, rArm * 1.06 * muscCap + mPad],
+            [side * 0.018, -0.095 * aL, -0.003, rArm * 1.04 * muscSwell + mPad, rArm * 1.02 * muscSwell + mPad],
+            [side * 0.025, -0.155 * aL, -0.003, rArm * 0.98 * muscSwell + mPad, rArm * 0.97 * muscSwell + mPad],
+            [side * 0.025, -0.151 * aL, -0.003, rArm * 0.87, rArm * 0.86],
+          ]),
+          forearmGeo: null,
+        };
       } else if (mode === 'puff') {
-        sleeveRings = [
-          [-side * 0.014, 0.016, 0.0, rArm * 1.02, rArm * 1.00],
-          [side * 0.016, -0.048 * aL, 0.0, rArm * 1.54, rArm * 1.48],
-          [side * 0.024, -0.115 * aL, -0.002, rArm * 1.50, rArm * 1.44],
-          [side * 0.028, -0.175 * aL, -0.003, rArm * 1.06, rArm * 1.04],
-          [side * 0.029, -0.192 * aL, -0.002, rArm * 0.98, rArm * 0.96],
-        ];
+        return {
+          upperGeo: ringsToGeo([
+            [-side * 0.024, 0.020, 0.0, rArm * 1.00 + mPad, rArm * 0.96 + mPad],
+            [side * 0.014, -0.044 * aL, 0.0, rArm * 1.38 * muscCap + mPad, rArm * 1.34 * muscCap + mPad],
+            [side * 0.022, -0.105 * aL, -0.002, rArm * 1.32 * muscSwell + mPad, rArm * 1.28 * muscSwell + mPad],
+            [side * 0.026, -0.165 * aL, -0.003, rArm * 1.00 * muscSwell + mPad, rArm * 0.98 * muscSwell + mPad],
+            [side * 0.026, -0.162 * aL, -0.003, rArm * 0.86, rArm * 0.85],
+          ]),
+          forearmGeo: null,
+        };
       } else if (mode === 'offshoulder') {
-        // Leaves upper shoulder cap & collarbone completely bare!
-        sleeveRings = [
-          [side * 0.016, -0.044 * aL, 0.0, rArm * 1.22, rArm * 1.18],
-          [side * 0.026, -0.140 * aL, -0.004, rArm * 1.14, rArm * 1.10],
-          [side * 0.036, -0.250 * aL, 0.006, rArm * 1.04, rArm * 1.00],
-          [side * 0.044, -0.370 * aL, 0.028, rArm * 0.94, rArm * 0.90],
-          [side * 0.047, -0.455 * aL, 0.043, rArm * 0.82, rArm * 0.78],
-        ];
+        return {
+          upperGeo: ringsToGeo([
+            [side * 0.014, -0.052 * aL, -0.001, rArm * 0.92 * muscSwell, rArm * 0.89 * muscSwell],
+            [side * 0.014, -0.048 * aL, -0.001, rArm * 1.12 * muscSwell + mPad, rArm * 1.08 * muscSwell + mPad],
+            [side * 0.018, -0.095 * aL, -0.003, rArm * 1.04 * muscSwell + mPad, rArm * 1.02 * muscSwell + mPad],
+            [side * 0.026, -0.168 * aL, -0.003, rArm * 0.96 * muscSwell + mPad, rArm * 0.95 * muscSwell + mPad],
+            [elbX, elbY, elbZ, rArm * 0.88 + mPad, rArm * 0.86 + mPad],
+            [elbX, elbY - 0.014 * aL, elbZ, rArm * 0.72, rArm * 0.70],
+          ]),
+          forearmGeo: ringsToGeo([
+            [0, 0.014 * aL, 0, rArm * 0.72, rArm * 0.70],
+            [0, 0, 0, rArm * 0.88 + mPad, rArm * 0.86 + mPad],
+            [side * 0.041 - elbX, -0.320 * aL - elbY, 0.017 - elbZ, rArm * 0.86 * muscSwell + mPad, rArm * 0.83 * muscSwell + mPad],
+            [side * 0.045 - elbX, -0.395 * aL - elbY, 0.030 - elbZ, rArm * 0.74 + mPad, rArm * 0.68 + mPad],
+            [side * 0.047 - elbX, -0.456 * aL - elbY, 0.041 - elbZ, rArm * 0.66 + mPad * 0.7, rArm * 0.56 + mPad * 0.7],
+            [side * 0.047 - elbX, -0.452 * aL - elbY, 0.041 - elbZ, rArm * 0.56, rArm * 0.46],
+          ]),
+        };
       } else if (mode === 'bell') {
-        sleeveRings = [
-          [-side * 0.016, 0.018, 0.0, rArm * 0.98, rArm * 0.96],
-          [side * 0.012, -0.036 * aL, 0.0, rArm * 1.18, rArm * 1.14],
-          [side * 0.025, -0.145 * aL, -0.004, rArm * 1.08, rArm * 1.06],
-          [side * 0.036, -0.255 * aL, 0.006, rArm * 1.04, rArm * 1.02],
-          [side * 0.044, -0.365 * aL, 0.028, rArm * 1.38, rArm * 1.34],
-          [side * 0.047, -0.460 * aL, 0.043, rArm * 1.72, rArm * 1.68],
-        ];
-      } else {
-        // Full long sleeve (jacket, coat, knit, puffer, blazer, hoodie)
-        sleeveRings = [
-          [-side * 0.016, 0.018, 0.0, rArm * 0.98 * puf, rArm * 0.96 * puf],
-          [side * 0.012, -0.036 * aL, 0.0, rArm * 1.20 * puf, rArm * 1.16 * puf],
-          [side * 0.025, -0.140 * aL, -0.004, rArm * 1.12 * puf, rArm * 1.08 * puf],
-          [side * 0.036, -0.250 * aL, 0.006, rArm * 1.04 * puf, rArm * 1.00 * puf],
-          [side * 0.044, -0.370 * aL, 0.028, rArm * 0.95 * puf, rArm * 0.92 * puf],
-          [side * 0.047, -0.455 * aL, 0.043, rArm * 0.84 * (isPuffer ? 1.06 : 1.0), rArm * 0.80 * (isPuffer ? 1.06 : 1.0)],
-        ];
+        return {
+          upperGeo: ringsToGeo([
+            [-side * 0.026, 0.022, 0.0, rArm * 0.98 + mPad, rArm * 0.94 + mPad],
+            [side * 0.011, -0.028 * aL, -0.001, rArm * 1.12 * muscCap + mPad, rArm * 1.06 * muscCap + mPad],
+            [side * 0.022, -0.145 * aL, -0.003, rArm * 1.01 * muscSwell + mPad, rArm * 0.99 * muscSwell + mPad],
+            [elbX, elbY, elbZ, rArm * 0.96 + mPad, rArm * 0.94 + mPad],
+            [elbX, elbY - 0.014 * aL, elbZ, rArm * 0.80, rArm * 0.78],
+          ]),
+          forearmGeo: ringsToGeo([
+            [0, 0.014 * aL, 0, rArm * 0.80, rArm * 0.78],
+            [0, 0, 0, rArm * 0.96 + mPad, rArm * 0.94 + mPad],
+            [side * 0.044 - elbX, -0.365 * aL - elbY, 0.028 - elbZ, rArm * 1.28 * muscSwell + mPad, rArm * 1.24 * muscSwell + mPad],
+            [side * 0.047 - elbX, -0.460 * aL - elbY, 0.043 - elbZ, rArm * 1.60 + mPad, rArm * 1.56 + mPad],
+          ]),
+        };
       }
-      const pos = [];
-      const slvUv = [];
-      const idx = [];
-      for (let r = 0; r < sleeveRings.length; r++) {
-        const ring = sleeveRings[r];
-        const vCoord = r / (sleeveRings.length - 1);
-        for (let s = 0; s <= segs; s++) {
-          const th = (s / segs) * Math.PI * 2;
-          pos.push(ring[0] + Math.sin(th) * ring[3], ring[1], ring[2] + Math.cos(th) * ring[4]);
-          slvUv.push(s / segs, vCoord);
-        }
-      }
-      const stride = segs + 1;
-      for (let r = 0; r < sleeveRings.length - 1; r++) {
-        for (let s = 0; s < segs; s++) {
-          const a = r * stride + s;
-          const b = a + 1;
-          const c = a + stride;
-          const d = c + 1;
-          idx.push(a, c, b);
-          idx.push(b, c, d);
-        }
-      }
-      const gSleeve = new THREE.BufferGeometry();
-      gSleeve.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-      gSleeve.setAttribute('uv', new THREE.Float32BufferAttribute(slvUv, 2));
-      gSleeve.setIndex(idx);
-      gSleeve.computeVertexNormals();
-      return gSleeve;
+      return {
+        upperGeo: ringsToGeo([
+          [-side * 0.026, 0.022, 0.0, rArm * 0.98 * puf + mPad, rArm * 0.94 * puf + mPad],
+          [side * 0.011, -0.028 * aL, -0.001, rArm * 1.12 * muscCap * puf + mPad, rArm * 1.06 * muscCap * puf + mPad],
+          [side * 0.022, -0.140 * aL, -0.003, rArm * 1.03 * muscSwell * puf + mPad, rArm * 1.01 * muscSwell * puf + mPad],
+          [elbX, elbY, elbZ, rArm * 0.91 * puf + mPad, rArm * 0.89 * puf + mPad],
+          [elbX, elbY - 0.014 * aL, elbZ, rArm * 0.75 * puf, rArm * 0.73 * puf],
+        ]),
+        forearmGeo: ringsToGeo([
+          [0, 0.014 * aL, 0, rArm * 0.75 * puf, rArm * 0.73 * puf],
+          [0, 0, 0, rArm * 0.91 * puf + mPad, rArm * 0.89 * puf + mPad],
+          [side * 0.041 - elbX, -0.320 * aL - elbY, 0.017 - elbZ, rArm * 0.88 * muscSwell * puf + mPad, rArm * 0.85 * muscSwell * puf + mPad],
+          [side * 0.045 - elbX, -0.395 * aL - elbY, 0.030 - elbZ, rArm * 0.77 * puf + mPad, rArm * 0.70 * puf + mPad],
+          [side * 0.047 - elbX, -0.456 * aL - elbY, 0.041 - elbZ, rArm * 0.69 * (isPuffer ? 1.05 : 1.0) + mPad * 0.7, rArm * 0.59 * (isPuffer ? 1.05 : 1.0) + mPad * 0.7],
+          [side * 0.047 - elbX, -0.452 * aL - elbY, 0.041 - elbZ, rArm * 0.56, rArm * 0.46],
+        ]),
+      };
     }
 
     function makeArm(side) {
       const armPivot = new THREE.Group();
       armPivot.position.set(side * shoulderSpan, 0.500 - shoulderSlope * 0.14, 0.002);
+
+      const elbX = side * 0.036;
+      const elbY = -0.254 * armLenScale;
+      const elbZ = 0.006;
+      const elbowPivot = new THREE.Group();
+      elbowPivot.position.set(elbX, elbY, elbZ);
+      armPivot.add(elbowPivot);
 
       const isFullGlove = !isLongShellSleeve && (acc.gloves === 'ivory-opera' || acc.gloves === 'noir-satin');
       const isMotoGlove = role === 'royal' && acc.gloves === 'leather-moto';
@@ -9112,19 +9701,25 @@
             ? gloveMat
             : armSkinMat;
 
-      const armMesh = new THREE.Mesh(
-        getCachedGeo('armV4|' + side + '|' + armR.toFixed(3) + '|' + muscleScale.toFixed(2) + '|' + armLenScale.toFixed(2) + '|' + armDef.toFixed(2), function () {
-          return buildContinuousArmGeometry(side, armR, muscleScale, armLenScale, armDef);
-        }),
-        armMat
-      );
+      const armGeoKey = 'armSegV5|' + side + '|' + armR.toFixed(3) + '|' + muscleScale.toFixed(2) + '|' + armLenScale.toFixed(2) + '|' + armDef.toFixed(2);
+      const upperArmGeo = getCachedGeo(armGeoKey + '|up', function () {
+        return buildArmSegmentGeometries(side, armR, muscleScale, armLenScale, armDef).upperGeo;
+      });
+      const forearmGeo = getCachedGeo(armGeoKey + '|lo', function () {
+        return buildArmSegmentGeometries(side, armR, muscleScale, armLenScale, armDef).forearmGeo;
+      });
+      const armMesh = new THREE.Mesh(upperArmGeo, armMat);
       armPivot.add(armMesh);
       swimArmMeshes.push({ mesh: armMesh, origMat: armMat, skinSwimMat: armSkinMat });
 
-      // Connected Hand Group overlapping wrist end seamlessly (-0.486 * armLen forearm end overlaps palm top)
+      const forearmMesh = new THREE.Mesh(forearmGeo, armMat);
+      elbowPivot.add(forearmMesh);
+      swimArmMeshes.push({ mesh: forearmMesh, origMat: armMat, skinSwimMat: armSkinMat });
+
+      // Connected Hand Group on elbowPivot overlapping forearm wrist seamlessly
       const handGroup = new THREE.Group();
-      handGroup.position.set(side * 0.047, -0.468 * armLenScale, 0.042);
-      armPivot.add(handGroup);
+      handGroup.position.set(side * 0.047 - elbX, -0.468 * armLenScale - elbY, 0.042 - elbZ);
+      elbowPivot.add(handGroup);
 
       const handMat = isFullGlove ? gloveMat : handSkinMat;
       const palmMesh = new THREE.Mesh(
@@ -9323,15 +9918,24 @@
       }
 
       if (hasShellSleeves) {
-        const slvKey = 'slvV3|' + side + '|' + armR.toFixed(3) + '|' + armLenScale.toFixed(2) + '|' + wornSleeveMode + '|' + (wornSpec.sleevePuffer ? 1 : 0);
-        const sleeveMesh = new THREE.Mesh(
-          getCachedGeo(slvKey, function () {
-            return buildSleeveShellGeo(side, armR, wornSleeveMode, armLenScale, wornSpec.sleevePuffer);
-          }),
-          jacketArmMat
-        );
+        const slvKey = 'slvSegV5|' + side + '|' + armR.toFixed(3) + '|' + armLenScale.toFixed(2) + '|' + wornSleeveMode + '|' + (wornSpec.sleevePuffer ? 1 : 0) + '|' + muscleScale.toFixed(2);
+        const upperSlvGeo = getCachedGeo(slvKey + '|up', function () {
+          return buildSleeveShellPair(side, armR, wornSleeveMode, armLenScale, wornSpec.sleevePuffer, muscleScale).upperGeo;
+        });
+        const sleeveMesh = new THREE.Mesh(upperSlvGeo, jacketArmMat);
         armPivot.add(sleeveMesh);
         swimHideMeshes.push(sleeveMesh);
+
+        if (isLongShellSleeve) {
+          const foreSlvGeo = getCachedGeo(slvKey + '|lo', function () {
+            return buildSleeveShellPair(side, armR, wornSleeveMode, armLenScale, wornSpec.sleevePuffer, muscleScale).forearmGeo;
+          });
+          if (foreSlvGeo) {
+            const foreSleeveMesh = new THREE.Mesh(foreSlvGeo, jacketArmMat);
+            elbowPivot.add(foreSleeveMesh);
+            swimHideMeshes.push(foreSleeveMesh);
+          }
+        }
 
         if (wornSpec.outerJacket && wornSpec.outerJacket.shearlingCollar) {
           const shearCuff = new THREE.Mesh(
@@ -9339,8 +9943,8 @@
             trimMat
           );
           shearCuff.rotation.x = Math.PI * 0.52;
-          shearCuff.position.set(side * 0.047, -0.448 * armLenScale, 0.041);
-          armPivot.add(shearCuff);
+          shearCuff.position.set(side * 0.047 - elbX, -0.448 * armLenScale - elbY, 0.041 - elbZ);
+          elbowPivot.add(shearCuff);
           swimHideMeshes.push(shearCuff);
         }
       }
@@ -9354,8 +9958,8 @@
               jewelryGoldMat
             );
             bMesh.rotation.x = Math.PI * 0.52;
-            bMesh.position.set(side * (0.046 + bi * 0.001), -0.415 * armLenScale - bi * 0.018, 0.036 + bi * 0.003);
-            armPivot.add(bMesh);
+            bMesh.position.set(side * (0.046 + bi * 0.001) - elbX, -0.415 * armLenScale - bi * 0.018 - elbY, 0.036 + bi * 0.003 - elbZ);
+            elbowPivot.add(bMesh);
             swimHideMeshes.push(bMesh);
           }
         } else if (bId === 'cobalt-silver-cuffs') {
@@ -9367,8 +9971,8 @@
               bi === 0 ? cobMat : silMat
             );
             bMesh.rotation.x = Math.PI * 0.52;
-            bMesh.position.set(side * 0.047, -0.425 * armLenScale - bi * 0.024, 0.038 + bi * 0.004);
-            armPivot.add(bMesh);
+            bMesh.position.set(side * 0.047 - elbX, -0.425 * armLenScale - bi * 0.024 - elbY, 0.038 + bi * 0.004 - elbZ);
+            elbowPivot.add(bMesh);
             swimHideMeshes.push(bMesh);
           }
         } else if (bId === 'layered-pearl-cuffs') {
@@ -9379,8 +9983,8 @@
               pWristMat
             );
             bMesh.rotation.x = Math.PI * 0.52;
-            bMesh.position.set(side * 0.047, -0.425 * armLenScale - bi * 0.022, 0.038 + bi * 0.004);
-            armPivot.add(bMesh);
+            bMesh.position.set(side * 0.047 - elbX, -0.425 * armLenScale - bi * 0.022 - elbY, 0.038 + bi * 0.004 - elbZ);
+            elbowPivot.add(bMesh);
             swimHideMeshes.push(bMesh);
           }
         } else if (bId === 'clover-bracelet') {
@@ -9389,8 +9993,8 @@
             jewelryGoldMat
           );
           chainRing.rotation.x = Math.PI * 0.52;
-          chainRing.position.set(side * 0.047, -0.428 * armLenScale, 0.039);
-          armPivot.add(chainRing);
+          chainRing.position.set(side * 0.047 - elbX, -0.428 * armLenScale - elbY, 0.039 - elbZ);
+          elbowPivot.add(chainRing);
           swimHideMeshes.push(chainRing);
 
           const onyxMat = getCachedStdMat('brac|onyx', { color: 0x16141b, roughness: 0.16, metalness: 0.2 });
@@ -9401,11 +10005,11 @@
             clv.castShadow = false;
             clv.rotation.z = Math.PI * 0.25;
             clv.position.set(
-              side * 0.047 + Math.sin(ang) * armR * 0.66,
-              -0.428 * armLenScale,
-              0.039 + Math.cos(ang) * armR * 0.66
+              side * 0.047 + Math.sin(ang) * armR * 0.66 - elbX,
+              -0.428 * armLenScale - elbY,
+              0.039 + Math.cos(ang) * armR * 0.66 - elbZ
             );
-            armPivot.add(clv);
+            elbowPivot.add(clv);
             swimHideMeshes.push(clv);
           }
         }
@@ -9436,41 +10040,109 @@
           bagGrp.add(clasp);
         } else if (bId === 'atelier-tote') {
           bagGrp.position.set(0.024, -0.138, 0.015);
-          const tote = new THREE.Mesh(getCachedGeo('bagToteG', function () { return new THREE.BoxGeometry(0.068, 0.205, 0.245); }), bagMat);
+          const toteGeo = getCachedGeo('bagToteTrapG', function () {
+            const sh = new THREE.Shape();
+            sh.moveTo(-0.088, -0.098);
+            sh.lineTo(0.088, -0.098);
+            sh.lineTo(0.114, 0.098);
+            sh.lineTo(-0.114, 0.098);
+            sh.closePath();
+            const eg = new THREE.ExtrudeGeometry(sh, { depth: 0.056, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.007, bevelSegments: 2, curveSegments: 6 });
+            eg.rotateY(Math.PI * 0.5);
+            eg.center();
+            return eg;
+          });
+          const tote = new THREE.Mesh(toteGeo, bagMat);
           tote.castShadow = castCharShadow;
           bagGrp.add(tote);
-          const handle = new THREE.Mesh(getCachedGeo('bagToteHdl', function () { return new THREE.TorusGeometry(0.058, 0.0065, 5, 14, Math.PI); }), bagMat);
-          handle.position.set(0, 0.102, 0);
-          handle.rotation.y = Math.PI * 0.5;
-          bagGrp.add(handle);
+          const cuffGeo = getCachedGeo('bagToteCuffG', function () { return new THREE.BoxGeometry(0.072, 0.020, 0.232); });
+          const toteBelt = new THREE.Mesh(cuffGeo, jewelryGoldMat);
+          toteBelt.position.set(0, 0.058, 0);
+          bagGrp.add(toteBelt);
+          const toteLock = new THREE.Mesh(getCachedGeo('bagLockG', function () { return new THREE.BoxGeometry(0.012, 0.024, 0.026); }), jewelryGoldMat);
+          toteLock.position.set(0.036, 0.056, 0);
+          bagGrp.add(toteLock);
+          [-0.024, 0.024].forEach(function (hx) {
+            const handle = new THREE.Mesh(getCachedGeo('bagToteHdl', function () { return new THREE.TorusGeometry(0.056, 0.006, 6, 14, Math.PI); }), bagMat);
+            handle.position.set(hx, 0.098, 0);
+            handle.rotation.y = Math.PI * 0.5;
+            bagGrp.add(handle);
+          });
         } else if (bId === 'crescent-shoulder') {
           bagGrp.position.set(0.022, -0.105, 0.010);
-          const cresc = new THREE.Mesh(getCachedGeo('bagCrescG', function () { return new THREE.TorusGeometry(0.082, 0.026, 7, 16, Math.PI * 1.15); }), bagMat);
+          const crescBodyGeo = getCachedGeo('bagCrescSculptG', function () {
+            const sh = new THREE.Shape();
+            sh.moveTo(-0.105, 0.025);
+            sh.quadraticCurveTo(0, -0.095, 0.105, 0.025);
+            sh.quadraticCurveTo(0, -0.015, -0.105, 0.025);
+            sh.closePath();
+            const eg = new THREE.ExtrudeGeometry(sh, { depth: 0.044, bevelEnabled: true, bevelThickness: 0.010, bevelSize: 0.008, bevelSegments: 2, curveSegments: 10 });
+            eg.rotateY(Math.PI * 0.5);
+            eg.center();
+            return eg;
+          });
+          const cresc = new THREE.Mesh(crescBodyGeo, bagMat);
           cresc.castShadow = castCharShadow;
-          cresc.rotation.z = Math.PI * 0.07;
-          cresc.rotation.y = Math.PI * 0.5;
           bagGrp.add(cresc);
+          const crescStrap = new THREE.Mesh(getCachedGeo('bagCrescStrapG', function () { return new THREE.TorusGeometry(0.072, 0.0065, 6, 16, Math.PI); }), bagMat);
+          crescStrap.position.set(0, 0.032, 0);
+          crescStrap.rotation.y = Math.PI * 0.5;
+          bagGrp.add(crescStrap);
+          const zipBuckle = new THREE.Mesh(getCachedGeo('bagBuckleG', function () { return new THREE.TorusGeometry(0.011, 0.003, 5, 10); }), jewelryGoldMat);
+          zipBuckle.position.set(0.024, 0.026, 0.088);
+          bagGrp.add(zipBuckle);
         } else {
           // 'quilted-chain' or 'mini-kelly' structured flap handbag
           bagGrp.position.set(0.022, -0.118, 0.012);
-          const box = new THREE.Mesh(
-            getCachedGeo(isBlackBag ? 'bagQuiltG' : 'bagKellyG', function () {
-              return new THREE.BoxGeometry(isBlackBag ? 0.052 : 0.058, isBlackBag ? 0.135 : 0.145, isBlackBag ? 0.195 : 0.185);
-            }),
-            bagMat
-          );
+          const hbBodyGeo = getCachedGeo(isBlackBag ? 'bagQuiltTrapG' : 'bagKellyTrapG', function () {
+            const bwB = isBlackBag ? 0.095 : 0.092;
+            const bwT = isBlackBag ? 0.090 : 0.078;
+            const bh = isBlackBag ? 0.066 : 0.072;
+            const sh = new THREE.Shape();
+            sh.moveTo(-bwB, -bh);
+            sh.lineTo(bwB, -bh);
+            sh.lineTo(bwT, bh);
+            sh.lineTo(-bwT, bh);
+            sh.closePath();
+            const eg = new THREE.ExtrudeGeometry(sh, { depth: 0.042, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.007, bevelSegments: 2, curveSegments: 6 });
+            eg.rotateY(Math.PI * 0.5);
+            eg.center();
+            return eg;
+          });
+          const box = new THREE.Mesh(hbBodyGeo, bagMat);
           box.castShadow = castCharShadow;
           bagGrp.add(box);
-          const clasp = new THREE.Mesh(getCachedGeo('bagLockG', function () { return new THREE.BoxGeometry(0.010, 0.022, 0.028); }), jewelryGoldMat);
-          clasp.position.set(isBlackBag ? 0.028 : 0.031, 0.012, 0);
+          const flapGeo = getCachedGeo('bagEnvFlapG', function () {
+            const sh = new THREE.Shape();
+            sh.moveTo(-0.082, 0.042);
+            sh.lineTo(0.082, 0.042);
+            sh.lineTo(0.076, -0.018);
+            sh.quadraticCurveTo(0, -0.042, -0.076, -0.018);
+            sh.closePath();
+            const eg = new THREE.ExtrudeGeometry(sh, { depth: 0.014, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 1, curveSegments: 6 });
+            eg.rotateY(Math.PI * 0.5);
+            eg.center();
+            return eg;
+          });
+          const flap = new THREE.Mesh(flapGeo, bagMat);
+          flap.position.set(0.025, 0.024, 0);
+          bagGrp.add(flap);
+          const clasp = new THREE.Mesh(getCachedGeo('bagLockG', function () { return new THREE.BoxGeometry(0.012, 0.022, 0.024); }), jewelryGoldMat);
+          clasp.position.set(0.036, 0.002, 0);
           bagGrp.add(clasp);
           const strap = new THREE.Mesh(
-            getCachedGeo('bagStrapG', function () { return new THREE.TorusGeometry(0.048, 0.005, 5, 14, Math.PI); }),
+            getCachedGeo('bagStrapG', function () { return new THREE.TorusGeometry(0.046, 0.0055, 6, 16, Math.PI); }),
             isBlackBag ? jewelryGoldMat : bagMat
           );
           strap.position.set(0, 0.070, 0);
           strap.rotation.y = Math.PI * 0.5;
           bagGrp.add(strap);
+          const studGeo = getCachedGeo('bagStudG', function () { return new THREE.SphereGeometry(0.005, 5, 4); });
+          [-0.062, 0.062].forEach(function (sz) {
+            const stud = new THREE.Mesh(studGeo, jewelryGoldMat);
+            stud.position.set(0, -0.076, sz);
+            bagGrp.add(stud);
+          });
         }
         handGroup.add(bagGrp);
         swimHideMeshes.push(bagGrp);
@@ -9487,8 +10159,8 @@
           handGloveMat
         );
         gloveHand.scale.set(0.85, 1.55, 0.65);
-        gloveHand.position.set(side * 0.049, -0.545 * armLenScale, 0.061);
-        armPivot.add(gloveHand);
+        gloveHand.position.set(side * 0.049 - elbX, -0.545 * armLenScale - elbY, 0.061 - elbZ);
+        elbowPivot.add(gloveHand);
         swimHideMeshes.push(gloveHand);
       } else if (role === 'maid') {
         const cuffLace = new THREE.Mesh(
@@ -9514,21 +10186,23 @@
 
       if (role === 'guard' && side === 1) {
         const staff = new THREE.Mesh(getCachedGeo('guardStaff', function () { return new THREE.CylinderGeometry(0.015, 0.015, 1.85, 6); }), goldMat);
-        staff.position.set(0.055, -0.1, 0.075);
-        armPivot.add(staff);
+        staff.position.set(0.055 - elbX, -0.1 - elbY, 0.075 - elbZ);
+        elbowPivot.add(staff);
         const spearHead = new THREE.Mesh(getCachedGeo('guardSpear', function () { return new THREE.ConeGeometry(0.048, 0.2, 6); }), goldMat);
-        spearHead.position.set(0.055, 0.9, 0.075);
-        armPivot.add(spearHead);
+        spearHead.position.set(0.055 - elbX, 0.9 - elbY, 0.075 - elbZ);
+        elbowPivot.add(spearHead);
         swimHideMeshes.push(staff, spearHead);
       }
 
-      return { arm: armPivot, hand: handGroup, fingers: fingerPivots };
+      return { arm: armPivot, elbow: elbowPivot, hand: handGroup, fingers: fingerPivots };
     }
 
     const leftArmObj = makeArm(-1);
     const rightArmObj = makeArm(1);
     const leftArm = leftArmObj.arm;
     const rightArm = rightArmObj.arm;
+    const leftElbow = leftArmObj.elbow;
+    const rightElbow = rightArmObj.elbow;
     const leftHand = leftArmObj.hand;
     const rightHand = rightArmObj.hand;
     const leftFingers = leftArmObj.fingers;
@@ -9543,8 +10217,8 @@
     const bookGroup = new THREE.Group();
     bookGroup.name = 'held-book';
     bookGroup.visible = false;
-    bookGroup.position.set(0, 0.25, 0.34);
-    bookGroup.rotation.set(-0.68, 0, 0);
+    bookGroup.position.set(0, 0.295, 0.295);
+    bookGroup.rotation.set(-0.52, 0, 0);
 
     const pageTex = _sharedTexCache['bookPage'] || (_sharedTexCache['bookPage'] = markShared((function () {
       const pageCanvas = document.createElement('canvas');
@@ -9594,11 +10268,14 @@
     bodyGroup.add(bookGroup);
     heldProps.book = bookGroup;
 
-    // Porcelain Teacup & Saucer (attached to right hand during 'eat' / tea poses)
+    const eOffR = { x: 0.036, y: -0.254 * armLenScale, z: 0.006 };
+    const eOffL = { x: -0.036, y: -0.254 * armLenScale, z: 0.006 };
+
+    // Porcelain Teacup & Saucer (attached to right elbow/forearm)
     const teacupGroup = new THREE.Group();
     teacupGroup.name = 'held-teacup';
     teacupGroup.visible = false;
-    teacupGroup.position.set(0.048, -0.535, 0.068);
+    teacupGroup.position.set(0.048 - eOffR.x, -0.525 * armLenScale - eOffR.y, 0.068 - eOffR.z);
     teacupGroup.rotation.x = Math.PI * 0.44;
     const chinaMat = getCachedStdMat('teaChina', { color: 0xfefaf5, roughness: 0.16, metalness: 0.05 });
     const saucer = new THREE.Mesh(getCachedGeo('teaSaucer', function () { return new THREE.CylinderGeometry(0.068, 0.035, 0.014, 12); }), chinaMat);
@@ -9617,13 +10294,13 @@
     teaFill.rotation.x = -Math.PI * 0.5;
     teaFill.position.y = 0.046;
     teacupGroup.add(teaFill);
-    rightArm.add(teacupGroup);
+    rightElbow.add(teacupGroup);
     heldProps.teacup = teacupGroup;
 
     // Artist Paintbrush (right hand) & Palette (left hand) for 'paint'
     const brushGroup = new THREE.Group();
     brushGroup.visible = false;
-    brushGroup.position.set(0.048, -0.545, 0.072);
+    brushGroup.position.set(0.048 - eOffR.x, -0.545 * armLenScale - eOffR.y, 0.072 - eOffR.z);
     brushGroup.rotation.x = Math.PI * 0.45;
     const brushHandle = new THREE.Mesh(
       getCachedGeo('brushH', function () { return new THREE.CylinderGeometry(0.005, 0.008, 0.26, 6); }),
@@ -9637,12 +10314,12 @@
     );
     brushTip.position.y = 0.205;
     brushGroup.add(brushTip);
-    rightArm.add(brushGroup);
+    rightElbow.add(brushGroup);
     heldProps.brush = brushGroup;
 
     const paletteGroup = new THREE.Group();
     paletteGroup.visible = false;
-    paletteGroup.position.set(-0.048, -0.53, 0.075);
+    paletteGroup.position.set(-0.048 - eOffL.x, -0.53 * armLenScale - eOffL.y, 0.075 - eOffL.z);
     paletteGroup.rotation.set(Math.PI * 0.46, 0, -0.15);
     const board = new THREE.Mesh(
       getCachedGeo('palBoard', function () { return new THREE.CylinderGeometry(0.11, 0.11, 0.012, 12); }),
@@ -9658,13 +10335,13 @@
       dab.position.set(Math.cos(a) * 0.068, 0.008, Math.sin(a) * 0.052);
       paletteGroup.add(dab);
     });
-    leftArm.add(paletteGroup);
+    leftElbow.add(paletteGroup);
     heldProps.palette = paletteGroup;
 
     // Brass & Oak Kitchen Stirring Spoon ('cook')
     const ladleGroup = new THREE.Group();
     ladleGroup.visible = false;
-    ladleGroup.position.set(0.048, -0.545, 0.07);
+    ladleGroup.position.set(0.048 - eOffR.x, -0.545 * armLenScale - eOffR.y, 0.07 - eOffR.z);
     ladleGroup.rotation.x = Math.PI * 0.48;
     const ladleShaft = new THREE.Mesh(
       getCachedGeo('ladleS', function () { return new THREE.CylinderGeometry(0.007, 0.008, 0.34, 6); }),
@@ -9676,14 +10353,14 @@
     ladleBowl.scale.set(1, 0.55, 1.15);
     ladleBowl.position.y = 0.27;
     ladleGroup.add(ladleBowl);
-    rightArm.add(ladleGroup);
+    rightElbow.add(ladleGroup);
     heldProps.ladle = ladleGroup;
 
     // Royal Silver Breakfast-in-Bed & Meal Serving Platter ('serve')
     const platterGroup = new THREE.Group();
     platterGroup.name = 'held-platter';
     platterGroup.visible = false;
-    platterGroup.position.set(0.06, -0.52, 0.20);
+    platterGroup.position.set(0.06 - eOffR.x, -0.52 * armLenScale - eOffR.y, 0.20 - eOffR.z);
     platterGroup.rotation.x = Math.PI * 0.46;
     const silverTrayMat = getCachedStdMat('silverTrayMat', { color: 0xeaf0f5, roughness: 0.16, metalness: 0.85 });
     const trayDisc = new THREE.Mesh(
@@ -9713,14 +10390,14 @@
     );
     pastryBerry.position.set(0.02, 0.03, 0.10);
     platterGroup.add(pastryBerry);
-    rightArm.add(platterGroup);
+    rightElbow.add(platterGroup);
     heldProps.platter = platterGroup;
 
     // Medical Clipboard Chart ('work_examine', 'work_station') held on left forearm
     const chartGroup = new THREE.Group();
     chartGroup.name = 'held-chart';
     chartGroup.visible = false;
-    chartGroup.position.set(-0.04, -0.50, 0.14);
+    chartGroup.position.set(-0.04 - eOffL.x, -0.50 * armLenScale - eOffL.y, 0.14 - eOffL.z);
     chartGroup.rotation.set(Math.PI * 0.42, 0.12, 0);
     const chartBoard = new THREE.Mesh(
       getCachedGeo('medChartBoard', function () { return new THREE.BoxGeometry(0.18, 0.24, 0.016); }),
@@ -9737,14 +10414,14 @@
     );
     chartClip.position.y = 0.105;
     chartGroup.add(chartBoard, chartPaper, chartClip);
-    leftArm.add(chartGroup);
+    leftElbow.add(chartGroup);
     heldProps.chart = chartGroup;
 
     // Medical Instrument / Surgical Probe ('work_operate', 'work_examine') held in right hand
     const instGroup = new THREE.Group();
     instGroup.name = 'held-instrument';
     instGroup.visible = false;
-    instGroup.position.set(0.02, -0.53, 0.08);
+    instGroup.position.set(0.02 - eOffR.x, -0.53 * armLenScale - eOffR.y, 0.08 - eOffR.z);
     instGroup.rotation.x = Math.PI * 0.48;
     const instStem = new THREE.Mesh(
       getCachedGeo('medInstStem', function () { return new THREE.CylinderGeometry(0.008, 0.008, 0.22, 6); }),
@@ -9757,7 +10434,7 @@
     );
     instTip.position.y = 0.21;
     instGroup.add(instStem, instTip);
-    rightArm.add(instGroup);
+    rightElbow.add(instGroup);
     heldProps.instrument = instGroup;
 
     // 3D Real Food Cafeteria/Cafe Tray ('mealTray' while walking, resting on tabletop in 'eat_meal')
@@ -9847,8 +10524,8 @@
     const utensilGroup = new THREE.Group();
     utensilGroup.name = 'held-utensil';
     utensilGroup.visible = false;
-    utensilGroup.position.set(0.036, -0.532, 0.068);
-    utensilGroup.rotation.x = Math.PI * 0.44;
+    utensilGroup.position.set(0.044 - eOffR.x, -0.515 * armLenScale - eOffR.y, 0.065 - eOffR.z);
+    utensilGroup.rotation.x = Math.PI * 0.46;
     const utensilStem = new THREE.Mesh(
       getCachedGeo('utensilStem', function () { return new THREE.CylinderGeometry(0.005, 0.006, 0.19, 6); }),
       silverTrayMat
@@ -9861,14 +10538,14 @@
     utensilBowl.scale.set(0.85, 1.35, 0.35);
     utensilBowl.position.y = 0.165;
     utensilGroup.add(utensilStem, utensilBowl);
-    rightArm.add(utensilGroup);
+    rightElbow.add(utensilGroup);
     heldProps.utensil = utensilGroup;
 
     // Outpatient Prescription Paper Pharmacy Bag ('pharmacyBag') hanging naturally in right hand
     const pharmacyBagGroup = new THREE.Group();
     pharmacyBagGroup.name = 'held-pharmacy-bag';
     pharmacyBagGroup.visible = false;
-    pharmacyBagGroup.position.set(0.02, -0.62, 0.03);
+    pharmacyBagGroup.position.set(0.02 - eOffR.x, -0.62 * armLenScale - eOffR.y, 0.03 - eOffR.z);
     pharmacyBagGroup.rotation.set(0.05, 0, -0.04);
     const rxBagMat = getCachedStdMat('rxBagPaperMat', { color: 0xf8fafc, roughness: 0.78 });
     const rxGreenMat = getCachedStdMat('rxBagGreenMat', { color: 0x16a34a, roughness: 0.42 });
@@ -9909,14 +10586,14 @@
     );
     rxBottleCap.position.set(0.032, 0.088, 0);
     pharmacyBagGroup.add(rxBagBody, rxBagStripe, rxCrossH, rxCrossV, rxHandle, rxBottle, rxBottleCap);
-    rightArm.add(pharmacyBagGroup);
+    rightElbow.add(pharmacyBagGroup);
     heldProps.pharmacyBag = pharmacyBagGroup;
 
     // Sterile Medical Nitrile Gloves Box ('gloveBox') cradled in hand/forearm
     const gloveBoxGroup = new THREE.Group();
     gloveBoxGroup.name = 'held-glove-box';
     gloveBoxGroup.visible = false;
-    gloveBoxGroup.position.set(0.04, -0.52, 0.14);
+    gloveBoxGroup.position.set(0.04 - eOffR.x, -0.52 * armLenScale - eOffR.y, 0.14 - eOffR.z);
     gloveBoxGroup.rotation.set(Math.PI * 0.44, 0.08, 0);
     const gloveBoxMat = getCachedStdMat('gloveBoxBlueMat', { color: 0x2563eb, roughness: 0.46 });
     const gloveNitrileMat = getCachedStdMat('gloveNitrileMat', { color: 0x93c5fd, roughness: 0.52 });
@@ -9935,14 +10612,14 @@
     );
     glovePeek.position.set(0.01, 0.058, 0);
     gloveBoxGroup.add(gloveBoxBody, gloveBoxSlot, glovePeek);
-    rightArm.add(gloveBoxGroup);
+    rightElbow.add(gloveBoxGroup);
     heldProps.gloveBox = gloveBoxGroup;
 
     // Medical Syringe ('give_shot') held in right hand
     const syringeGroup = new THREE.Group();
     syringeGroup.name = 'held-syringe';
     syringeGroup.visible = false;
-    syringeGroup.position.set(0.025, -0.535, 0.09);
+    syringeGroup.position.set(0.025 - eOffR.x, -0.535 * armLenScale - eOffR.y, 0.09 - eOffR.z);
     syringeGroup.rotation.x = Math.PI * 0.48;
     const syrBarrel = new THREE.Mesh(
       getCachedGeo('syrBarrel', function () { return new THREE.CylinderGeometry(0.012, 0.012, 0.13, 8); }),
@@ -9960,14 +10637,14 @@
     );
     syrNeedle.position.y = 0.155;
     syringeGroup.add(syrBarrel, syrPlunger, syrNeedle);
-    rightArm.add(syringeGroup);
+    rightElbow.add(syringeGroup);
     heldProps.syringe = syringeGroup;
 
     // Oral Medication Cup & Pill Saucer ('give_meds') held in right hand
     const medCupGroup = new THREE.Group();
     medCupGroup.name = 'held-med-cup';
     medCupGroup.visible = false;
-    medCupGroup.position.set(0.03, -0.53, 0.11);
+    medCupGroup.position.set(0.03 - eOffR.x, -0.53 * armLenScale - eOffR.y, 0.11 - eOffR.z);
     medCupGroup.rotation.x = Math.PI * 0.48;
     const medSaucer = new THREE.Mesh(
       getCachedGeo('medCupSaucer', function () { return new THREE.CylinderGeometry(0.056, 0.048, 0.01, 10); }),
@@ -9984,14 +10661,14 @@
     );
     medPillDot.position.set(0.028, 0.012, 0.01);
     medCupGroup.add(medSaucer, medCupMesh, medPillDot);
-    rightArm.add(medCupGroup);
+    rightElbow.add(medCupGroup);
     heldProps.medicineCup = medCupGroup;
 
     // 3D Blood Bank IV Pack Pouch ('bloodPack') carried from 3F Blood Bank
     const bloodPackGroup = new THREE.Group();
     bloodPackGroup.name = 'held-blood-pack';
     bloodPackGroup.visible = false;
-    bloodPackGroup.position.set(0.03, -0.53, 0.10);
+    bloodPackGroup.position.set(0.03 - eOffR.x, -0.53 * armLenScale - eOffR.y, 0.10 - eOffR.z);
     bloodPackGroup.rotation.set(Math.PI * 0.45, 0.1, 0);
     const bloodBagBody = new THREE.Mesh(
       getCachedGeo('bloodBagBody', function () { return new THREE.BoxGeometry(0.11, 0.16, 0.038); }),
@@ -10008,7 +10685,7 @@
     );
     bloodBagTube.position.set(-0.025, -0.14, 0);
     bloodPackGroup.add(bloodBagBody, bloodBagLabel, bloodBagTube);
-    rightArm.add(bloodPackGroup);
+    rightElbow.add(bloodPackGroup);
     heldProps.bloodPack = bloodPackGroup;
 
     // 3D CSSD Sterile Surgical Instrument Cassette Tray ('sterileTray') carried two-handed
@@ -10045,7 +10722,7 @@
     const mopGroup = new THREE.Group();
     mopGroup.name = 'held-mop';
     mopGroup.visible = false;
-    mopGroup.position.set(0.03, -0.52, 0.08);
+    mopGroup.position.set(0.03 - eOffR.x, -0.52 * armLenScale - eOffR.y, 0.08 - eOffR.z);
     mopGroup.rotation.set(Math.PI * 0.34, 0, -0.08);
     const mopPole = new THREE.Mesh(
       getCachedGeo('mopPoleGeo', function () { return new THREE.CylinderGeometry(0.011, 0.011, 1.18, 6); }),
@@ -10058,7 +10735,7 @@
     );
     mopHead.position.y = -0.52;
     mopGroup.add(mopPole, mopHead);
-    rightArm.add(mopGroup);
+    rightElbow.add(mopGroup);
     heldProps.mop = mopGroup;
 
     // 3D Swaddled Newborn Bundle ('babyBundle') cradled in 9F Maternity Nursery
@@ -10090,7 +10767,7 @@
     // 3D Feather Quill ('quill') + Open Parchment Scroll ('scroll') for 'write_quill'
     const quillGroup = new THREE.Group();
     quillGroup.visible = false;
-    quillGroup.position.set(0.036, -0.54, 0.075);
+    quillGroup.position.set(0.036 - eOffR.x, -0.54 * armLenScale - eOffR.y, 0.075 - eOffR.z);
     quillGroup.rotation.set(Math.PI * 0.42, 0, -0.18);
     const quillShaft = new THREE.Mesh(
       getCachedGeo('quillShaft', function () { return new THREE.ConeGeometry(0.014, 0.24, 5); }),
@@ -10098,25 +10775,25 @@
     );
     quillShaft.position.y = 0.12;
     quillGroup.add(quillShaft);
-    rightArm.add(quillGroup);
+    rightElbow.add(quillGroup);
     heldProps.quill = quillGroup;
 
     const scrollGroup = new THREE.Group();
     scrollGroup.visible = false;
-    scrollGroup.position.set(-0.042, -0.52, 0.12);
+    scrollGroup.position.set(-0.042 - eOffL.x, -0.52 * armLenScale - eOffL.y, 0.12 - eOffL.z);
     scrollGroup.rotation.set(-0.35, 0, 0);
     const scrollSheet = new THREE.Mesh(
       getCachedGeo('scrollSheet', function () { return new THREE.BoxGeometry(0.22, 0.012, 0.17); }),
       getCachedStdMat('parchmentMat', { color: 0xf4e8c8, roughness: 0.78 })
     );
     scrollGroup.add(scrollSheet);
-    leftArm.add(scrollGroup);
+    leftElbow.add(scrollGroup);
     heldProps.scroll = scrollGroup;
 
     // 3D Toothbrush ('brush_teeth')
     const toothbrushGroup = new THREE.Group();
     toothbrushGroup.visible = false;
-    toothbrushGroup.position.set(0.038, -0.54, 0.075);
+    toothbrushGroup.position.set(0.042 - eOffR.x, -0.515 * armLenScale - eOffR.y, 0.068 - eOffR.z);
     toothbrushGroup.rotation.set(Math.PI * 0.48, 0, 0);
     const tbStem = new THREE.Mesh(
       getCachedGeo('tbStem', function () { return new THREE.BoxGeometry(0.012, 0.16, 0.008); }),
@@ -10129,14 +10806,14 @@
     );
     tbBristles.position.set(0, 0.132, 0.008);
     toothbrushGroup.add(tbStem, tbBristles);
-    rightArm.add(toothbrushGroup);
+    rightElbow.add(toothbrushGroup);
     heldProps.toothbrush = toothbrushGroup;
 
-    // 3D Smartphone ('phone_bed')
+    // 3D Smartphone ('phone_bed' & 'selfie')
     const phoneGroup = new THREE.Group();
     phoneGroup.visible = false;
-    phoneGroup.position.set(0.036, -0.515, 0.058);
-    phoneGroup.rotation.set(-0.62, 0, 0.08);
+    phoneGroup.position.set(0.044 - eOffR.x, -0.512 * armLenScale - eOffR.y, 0.060 - eOffR.z);
+    phoneGroup.rotation.set(-0.48, -0.10, 0.06);
     const phoneBody = new THREE.Mesh(
       getCachedGeo('phoneBody', function () { return new THREE.BoxGeometry(0.062, 0.12, 0.009); }),
       ebonyMat
@@ -10146,7 +10823,7 @@
       getCachedStdMat('phoneScrMat', { color: 0x7dd3fc, emissive: 0x38bdf8, emissiveIntensity: 0.55, roughness: 0.15 })
     );
     phoneGroup.add(phoneBody, phoneScreen);
-    rightArm.add(phoneGroup);
+    rightElbow.add(phoneGroup);
     heldProps.smartphone = phoneGroup;
 
     // 3D Linen Laundry Bundle ('operate_washer')
@@ -10188,21 +10865,21 @@
     const boxGloveL = new THREE.Mesh(boxGloveGeo, gloveRedMat);
     boxGloveL.visible = false;
     boxGloveL.scale.set(0.92, 1.15, 1.08);
-    boxGloveL.position.set(-0.048, -0.565, 0.065);
-    leftArm.add(boxGloveL);
+    boxGloveL.position.set(-0.048 - eOffL.x, -0.565 * armLenScale - eOffL.y, 0.065 - eOffL.z);
+    leftElbow.add(boxGloveL);
     heldProps.boxGloveL = boxGloveL;
 
     const boxGloveR = new THREE.Mesh(boxGloveGeo, gloveRedMat);
     boxGloveR.visible = false;
     boxGloveR.scale.set(0.92, 1.15, 1.08);
-    boxGloveR.position.set(0.048, -0.565, 0.065);
-    rightArm.add(boxGloveR);
+    boxGloveR.position.set(0.048 - eOffR.x, -0.565 * armLenScale - eOffR.y, 0.065 - eOffR.z);
+    rightElbow.add(boxGloveR);
     heldProps.boxGloveR = boxGloveR;
 
     // 3D Seamstress Needle & Silk Thread ('sew_hand' / 'sew_machine')
     const needleGroup = new THREE.Group();
     needleGroup.visible = false;
-    needleGroup.position.set(0.038, -0.545, 0.072);
+    needleGroup.position.set(0.038 - eOffR.x, -0.545 * armLenScale - eOffR.y, 0.072 - eOffR.z);
     needleGroup.rotation.x = Math.PI * 0.44;
     const needlePin = new THREE.Mesh(
       getCachedGeo('sewNeedleG', function () { return new THREE.CylinderGeometry(0.0025, 0.001, 0.11, 5); }),
@@ -10210,7 +10887,7 @@
     );
     needlePin.position.y = 0.055;
     needleGroup.add(needlePin);
-    rightArm.add(needleGroup);
+    rightElbow.add(needleGroup);
     heldProps.needleThread = needleGroup;
 
     // 3D Crystal Champagne Flute ('champagneFlute') for toasts & yacht/gala drinking
@@ -10219,8 +10896,8 @@
     const fluteGroup = new THREE.Group();
     fluteGroup.name = 'held-champagne-flute';
     fluteGroup.visible = false;
-    fluteGroup.position.set(0.036, -0.555, 0.082);
-    fluteGroup.rotation.set(Math.PI * 0.44, 0, -0.06);
+    fluteGroup.position.set(0.042 - eOffR.x, -0.535 * armLenScale - eOffR.y, 0.080 - eOffR.z);
+    fluteGroup.rotation.set(Math.PI * 0.46, 0, -0.06);
     const fluteBase = new THREE.Mesh(getCachedGeo('fluteBaseG', function () { return new THREE.CylinderGeometry(0.024, 0.028, 0.008, 10); }), glassRimMat);
     fluteBase.position.y = -0.045;
     const fluteStem = new THREE.Mesh(getCachedGeo('fluteStemG', function () { return new THREE.CylinderGeometry(0.004, 0.004, 0.085, 6); }), glassRimMat);
@@ -10229,15 +10906,15 @@
     const fluteChampagne = new THREE.Mesh(getCachedGeo('fluteLiquidG', function () { return new THREE.CylinderGeometry(0.021, 0.009, 0.072, 10); }), bubblyMat);
     fluteChampagne.position.y = 0.078;
     fluteGroup.add(fluteBase, fluteStem, fluteBowl, fluteChampagne);
-    rightArm.add(fluteGroup);
+    rightElbow.add(fluteGroup);
     heldProps.champagneFlute = fluteGroup;
 
     // 3D Yacht & Poolside Tropical Cocktail Coupe ('cocktailGlass')
     const cocktailGroup = new THREE.Group();
     cocktailGroup.name = 'held-cocktail-glass';
     cocktailGroup.visible = false;
-    cocktailGroup.position.set(0.038, -0.555, 0.084);
-    cocktailGroup.rotation.set(Math.PI * 0.42, 0, -0.05);
+    cocktailGroup.position.set(0.042 - eOffR.x, -0.535 * armLenScale - eOffR.y, 0.082 - eOffR.z);
+    cocktailGroup.rotation.set(Math.PI * 0.46, 0, -0.05);
     const cktBase = new THREE.Mesh(getCachedGeo('fluteBaseG', function () { return new THREE.CylinderGeometry(0.024, 0.028, 0.008, 10); }), glassRimMat);
     cktBase.position.y = -0.04;
     const cktStem = new THREE.Mesh(getCachedGeo('cktStemG', function () { return new THREE.CylinderGeometry(0.0045, 0.0045, 0.07, 6); }), glassRimMat);
@@ -10255,7 +10932,7 @@
     cktStraw.position.set(0.014, 0.095, 0.006);
     cktStraw.rotation.z = -0.32;
     cocktailGroup.add(cktBase, cktStem, cktCoupe, cktLiq, cktStraw);
-    rightArm.add(cocktailGroup);
+    rightElbow.add(cocktailGroup);
     heldProps.cocktailGlass = cocktailGroup;
 
     // 3D Satin-Wrapped Present Box with Ribbon & Bow ('giftBox')
@@ -10286,7 +10963,7 @@
     const cakePlateGroup = new THREE.Group();
     cakePlateGroup.name = 'held-cake-plate';
     cakePlateGroup.visible = false;
-    cakePlateGroup.position.set(-0.032, -0.525, 0.115);
+    cakePlateGroup.position.set(-0.032 - eOffL.x, -0.525 * armLenScale - eOffL.y, 0.115 - eOffL.z);
     cakePlateGroup.rotation.set(Math.PI * 0.46, 0, 0.05);
     const cpDish = new THREE.Mesh(getCachedGeo('cakeDishG', function () { return new THREE.CylinderGeometry(0.092, 0.068, 0.014, 14); }), chinaMat);
     const cpSlice = new THREE.Mesh(
@@ -10305,28 +10982,28 @@
     );
     cpBerry.position.set(0, 0.072, 0.01);
     cakePlateGroup.add(cpDish, cpSlice, cpFrost, cpBerry);
-    leftArm.add(cakePlateGroup);
+    leftElbow.add(cakePlateGroup);
     heldProps.cakePlate = cakePlateGroup;
 
     // 3D Plush Sleepover Pillow ('pillow') for Pillow Fights!
     const pillowGroup = new THREE.Group();
     pillowGroup.name = 'held-sleepover-pillow';
     pillowGroup.visible = false;
-    pillowGroup.position.set(0.04, -0.535, 0.09);
+    pillowGroup.position.set(0.04 - eOffR.x, -0.535 * armLenScale - eOffR.y, 0.09 - eOffR.z);
     pillowGroup.rotation.set(Math.PI * 0.45, 0.18, 0);
     const pillowMat = getCachedStdMat('sleepPillowPastelMat', { color: 0xfdf2f8, roughness: 0.82 });
     const pillowPipingMat = getCachedStdMat('sleepPillowPipingMat', { color: 0xf472b6, roughness: 0.65 });
     const pillowBody = new THREE.Mesh(getCachedGeo('pillowBodyG', function () { return new THREE.BoxGeometry(0.32, 0.095, 0.24); }), pillowMat);
     const pillowTrim = new THREE.Mesh(getCachedGeo('pillowTrimG', function () { return new THREE.BoxGeometry(0.332, 0.022, 0.252); }), pillowPipingMat);
     pillowGroup.add(pillowBody, pillowTrim);
-    rightArm.add(pillowGroup);
+    rightElbow.add(pillowGroup);
     heldProps.pillow = pillowGroup;
 
     // 3D Cozy Hot Cocoa Mug with Whipped Cream ('cocoaMug')
     const cocoaGroup = new THREE.Group();
     cocoaGroup.name = 'held-cocoa-mug';
     cocoaGroup.visible = false;
-    cocoaGroup.position.set(0.036, -0.545, 0.078);
+    cocoaGroup.position.set(0.042 - eOffR.x, -0.525 * armLenScale - eOffR.y, 0.076 - eOffR.z);
     cocoaGroup.rotation.set(Math.PI * 0.46, 0, -0.05);
     const cocoaBody = new THREE.Mesh(
       getCachedGeo('cocoaBodyG', function () { return new THREE.CylinderGeometry(0.042, 0.036, 0.088, 12); }),
@@ -10345,8 +11022,351 @@
     cocoaHandle.rotation.z = -Math.PI * 0.5;
     cocoaHandle.position.set(0.042, 0.044, 0);
     cocoaGroup.add(cocoaBody, cocoaFoam, cocoaHandle);
-    rightArm.add(cocoaGroup);
+    rightElbow.add(cocoaGroup);
     heldProps.cocoaMug = cocoaGroup;
+
+    // 3D Luxury Boutique & Store-Branded Shopping Tote Bags ('shoppingBag' on left, 'shoppingBagR' on right when carrying 2+)
+    const shopBagColor = isNPC
+      ? (new THREE.Color().setHSL(((opts.seed || 3) * 0.29 + 0.88) % 1, 0.56, 0.72))
+      : 0xf4a6b8;
+    const shopBagMat = new THREE.MeshStandardMaterial({ color: shopBagColor, roughness: 0.44 });
+    const shopBagCuffMat = new THREE.MeshStandardMaterial({ color: 0xfcf5f7, roughness: 0.48 });
+    const shopBagTrimMat = new THREE.MeshStandardMaterial({ color: 0xd9b25f, roughness: 0.28, metalness: 0.68 });
+    const shopBagRMat = new THREE.MeshStandardMaterial({ color: 0x0071ce, roughness: 0.44 });
+    const shopBagRCuffMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.48 });
+    const shopBagBodyGeo = getCachedGeo('shopBagTrapG', function () {
+      const sh = new THREE.Shape();
+      sh.moveTo(-0.076, -0.105);
+      sh.lineTo(0.076, -0.105);
+      sh.lineTo(0.098, 0.105);
+      sh.lineTo(-0.098, 0.105);
+      sh.closePath();
+      const eg = new THREE.ExtrudeGeometry(sh, { depth: 0.074, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 1, curveSegments: 4 });
+      eg.center();
+      return eg;
+    });
+    const shopBagCuffGeo = getCachedGeo('shopBagCuffG', function () { return new THREE.BoxGeometry(0.202, 0.024, 0.088); });
+    const shopBagCrestGeo = getCachedGeo('shopBagCrestCylG', function () { return new THREE.CylinderGeometry(0.026, 0.026, 0.094, 14); });
+    const tissueConeGeo = getCachedGeo('shopBagTissueConeG', function () { return new THREE.ConeGeometry(0.042, 0.092, 7, 1, false); });
+    const gromGeo = getCachedGeo('shopBagGromG', function () { return new THREE.TorusGeometry(0.0065, 0.0022, 5, 10); });
+    const shopBagHandleGeo = getCachedGeo('shopBagHandleG', function () { return new THREE.TorusGeometry(0.042, 0.005, 6, 14, Math.PI); });
+
+    function makeStoreBagMesh(bMat, cMat, tMat) {
+      const grp = new THREE.Group();
+      const body = new THREE.Mesh(shopBagBodyGeo, bMat);
+      body.position.y = -0.055;
+      const cuff = new THREE.Mesh(shopBagCuffGeo, cMat);
+      cuff.position.y = 0.042;
+      const crest = new THREE.Mesh(shopBagCrestGeo, tMat);
+      crest.rotation.x = Math.PI * 0.5;
+      crest.position.y = -0.045;
+      [-0.044, 0, 0.044].forEach(function (tx, ti) {
+        const puff = new THREE.Mesh(tissueConeGeo, chinaMat);
+        puff.position.set(tx, 0.068 + (ti === 1 ? 0.012 : 0), (ti - 1) * 0.008);
+        puff.rotation.set(0, ti * 0.6, (ti - 1) * -0.28);
+        puff.rotation.z += Math.PI;
+        grp.add(puff);
+      });
+      [-0.036, 0.036].forEach(function (hz) {
+        const handle = new THREE.Mesh(shopBagHandleGeo, tMat);
+        handle.position.set(0, 0.052, hz);
+        grp.add(handle);
+        [-0.042, 0.042].forEach(function (gx) {
+          const grom = new THREE.Mesh(gromGeo, tMat);
+          grom.position.set(gx, 0.042, hz > 0 ? 0.046 : -0.046);
+          grp.add(grom);
+        });
+      });
+      grp.add(body, cuff, crest);
+      return grp;
+    }
+
+    const shopBagGroup = makeStoreBagMesh(shopBagMat, shopBagCuffMat, shopBagTrimMat);
+    shopBagGroup.name = 'held-shopping-bag';
+    shopBagGroup.visible = false;
+    shopBagGroup.position.set(-0.024 - eOffL.x, -0.59 * armLenScale - eOffL.y, 0.032 - eOffL.z);
+    shopBagGroup.rotation.set(0.04, 0, 0.06);
+    leftElbow.add(shopBagGroup);
+    heldProps.shoppingBag = shopBagGroup;
+
+    const shopBagRGroup = makeStoreBagMesh(shopBagRMat, shopBagRCuffMat, shopBagTrimMat);
+    shopBagRGroup.name = 'held-shopping-bag-right';
+    shopBagRGroup.visible = false;
+    shopBagRGroup.position.set(0.024 - eOffR.x, -0.59 * armLenScale - eOffR.y, 0.032 - eOffR.z);
+    shopBagRGroup.rotation.set(0.04, 0, -0.06);
+    rightElbow.add(shopBagRGroup);
+    heldProps.shoppingBagR = shopBagRGroup;
+
+    // 3D Store Open-Top Handheld Shopping Basket ('shoppingBasket') with 6 visible progressive items!
+    const basketGroup = new THREE.Group();
+    basketGroup.name = 'held-shopping-basket';
+    basketGroup.visible = false;
+    basketGroup.position.set(0.032 - eOffR.x, -0.555 * armLenScale - eOffR.y, 0.048 - eOffR.z);
+    basketGroup.rotation.set(0.05, 0, -0.07);
+    const basketBodyMat = new THREE.MeshStandardMaterial({ color: 0xcc0000, roughness: 0.42 });
+    const basketInsideMat = getCachedStdMat('shopBasketInsideMat', { color: 0x1e293b, roughness: 0.72 });
+    const basketBottom = new THREE.Mesh(
+      getCachedGeo('shopBasketFloorG', function () { return new THREE.BoxGeometry(0.228, 0.018, 0.162); }),
+      basketBodyMat
+    );
+    basketBottom.position.y = -0.165;
+    const basketInnerPad = new THREE.Mesh(
+      getCachedGeo('shopBasketInnerPadG', function () { return new THREE.BoxGeometry(0.208, 0.012, 0.144); }),
+      basketInsideMat
+    );
+    basketInnerPad.position.y = -0.153;
+    const bwFrontBackGeo = getCachedGeo('shopBasketWallFBG', function () { return new THREE.BoxGeometry(0.242, 0.142, 0.016); });
+    const bwSideGeo = getCachedGeo('shopBasketWallLRG', function () { return new THREE.BoxGeometry(0.016, 0.142, 0.172); });
+    const bwF = new THREE.Mesh(bwFrontBackGeo, basketBodyMat);
+    bwF.position.set(0, -0.098, 0.082);
+    const bwB = new THREE.Mesh(bwFrontBackGeo, basketBodyMat);
+    bwB.position.set(0, -0.098, -0.082);
+    const bwL = new THREE.Mesh(bwSideGeo, basketBodyMat);
+    bwL.position.set(-0.116, -0.098, 0);
+    const bwR = new THREE.Mesh(bwSideGeo, basketBodyMat);
+    bwR.position.set(0.116, -0.098, 0);
+    const rimFBGeo = getCachedGeo('shopBasketRimFBG', function () { return new THREE.BoxGeometry(0.258, 0.022, 0.022); });
+    const rimLRGeo = getCachedGeo('shopBasketRimLRG', function () { return new THREE.BoxGeometry(0.022, 0.022, 0.188); });
+    const rF = new THREE.Mesh(rimFBGeo, basketBodyMat);
+    rF.position.set(0, -0.026, 0.084);
+    const rB = new THREE.Mesh(rimFBGeo, basketBodyMat);
+    rB.position.set(0, -0.026, -0.084);
+    const rL = new THREE.Mesh(rimLRGeo, basketBodyMat);
+    rL.position.set(-0.118, -0.026, 0);
+    const rR = new THREE.Mesh(rimLRGeo, basketBodyMat);
+    rR.position.set(0.118, -0.026, 0);
+    const basketHdlA = new THREE.Mesh(
+      getCachedGeo('shopBasketHdlG', function () { return new THREE.TorusGeometry(0.068, 0.006, 6, 14, Math.PI); }),
+      silverTrayMat
+    );
+    basketHdlA.position.set(0, -0.016, -0.048);
+    const basketHdlB = new THREE.Mesh(
+      getCachedGeo('shopBasketHdlG', function () { return new THREE.TorusGeometry(0.068, 0.006, 6, 14, Math.PI); }),
+      silverTrayMat
+    );
+    basketHdlB.position.set(0, -0.016, 0.048);
+
+    // 6 distinct items rising cleanly inside & above the open rim
+    const bItemSnack = new THREE.Mesh(
+      getCachedGeo('bItemSnackG', function () { return new THREE.BoxGeometry(0.066, 0.125, 0.048); }),
+      getCachedStdMat('bItemSnackMat', { color: 0xf59e0b, roughness: 0.36 })
+    );
+    bItemSnack.position.set(-0.062, -0.032, -0.028);
+    bItemSnack.rotation.z = 0.14;
+    const bItemApple = new THREE.Mesh(
+      getCachedGeo('bItemAppleG', function () { return new THREE.SphereGeometry(0.034, 8, 6); }),
+      getCachedStdMat('bItemAppleMat', { color: 0xdc2626, roughness: 0.28 })
+    );
+    bItemApple.position.set(0.060, -0.006, 0.034);
+    const bItemCarton = new THREE.Mesh(
+      getCachedGeo('bItemCartonG', function () { return new THREE.BoxGeometry(0.056, 0.132, 0.054); }),
+      getCachedStdMat('bItemCartonMat', { color: 0x38bdf8, roughness: 0.35 })
+    );
+    bItemCarton.position.set(0.052, -0.024, -0.028);
+    const bItemBox = new THREE.Mesh(
+      getCachedGeo('bItemBoxG', function () { return new THREE.BoxGeometry(0.074, 0.076, 0.062); }),
+      getCachedStdMat('bItemBoxMat', { color: 0xec4899, roughness: 0.38 })
+    );
+    bItemBox.position.set(-0.045, -0.016, 0.034);
+    const bItemBaguette = new THREE.Mesh(
+      getCachedGeo('bItemBaguetteG', function () { return new THREE.CapsuleGeometry(0.022, 0.12, 4, 8); }),
+      getCachedStdMat('bItemBaguetteMat', { color: 0xd99b43, roughness: 0.58 })
+    );
+    bItemBaguette.position.set(-0.004, 0.008, -0.018);
+    bItemBaguette.rotation.set(0.32, 0.25, -0.34);
+    const bItemBottle = new THREE.Mesh(
+      getCachedGeo('bItemBottleG', function () { return new THREE.CylinderGeometry(0.024, 0.026, 0.115, 10); }),
+      getCachedStdMat('bItemBottleMat', { color: 0x10b981, roughness: 0.22 })
+    );
+    bItemBottle.position.set(0.012, -0.014, 0.022);
+    bItemBottle.rotation.z = -0.14;
+    const basketItemMeshes = [bItemSnack, bItemApple, bItemCarton, bItemBox, bItemBaguette, bItemBottle];
+    basketItemMeshes.forEach(function (bm) { bm.visible = false; basketGroup.add(bm); });
+    basketGroup.add(basketBottom, basketInnerPad, bwF, bwB, bwL, bwR, rF, rB, rL, rR, basketHdlA, basketHdlB);
+    rightElbow.add(basketGroup);
+    heldProps.shoppingBasket = basketGroup;
+
+    // 3D Pushable Rolling Chrome Shopping Trolley ('shoppingCart') with spinning wheels & 8 visible items!
+    const cartGroup = new THREE.Group();
+    cartGroup.name = 'held-shopping-cart';
+    cartGroup.visible = false;
+    cartGroup.position.set(0, 0, 0.66 * armLenScale);
+    const cartAccentMat = new THREE.MeshStandardMaterial({ color: 0xcc0000, roughness: 0.36 });
+    const cartChromeMat = silverTrayMat;
+    const cartWheelMat = getCachedStdMat('shopCartWheelMat', { color: 0x1f2937, roughness: 0.8 });
+    const cartWheels = [];
+    const cartWheelGeo = getCachedGeo('shopCartWheelG', function () { return new THREE.CylinderGeometry(0.048, 0.048, 0.028, 10); });
+    const cartForkGeo = getCachedGeo('shopCartForkG', function () { return new THREE.CylinderGeometry(0.012, 0.012, 0.12, 6); });
+    [[-0.21, -0.28], [0.21, -0.28], [-0.21, 0.28], [0.21, 0.28]].forEach(function (wp) {
+      const wh = new THREE.Mesh(cartWheelGeo, cartWheelMat);
+      wh.position.set(wp[0], 0.048, wp[1]);
+      wh.rotation.z = Math.PI * 0.5;
+      cartGroup.add(wh);
+      cartWheels.push(wh);
+      const fk = new THREE.Mesh(cartForkGeo, cartChromeMat);
+      fk.position.set(wp[0], 0.12, wp[1]);
+      cartGroup.add(fk);
+    });
+    const cartRailLowG = getCachedGeo('shopCartRailLowG', function () { return new THREE.CylinderGeometry(0.013, 0.013, 0.64, 8); });
+    const cartPostG = getCachedGeo('shopCartPostG', function () { return new THREE.CylinderGeometry(0.014, 0.014, 0.80, 8); });
+    [-0.21, 0.21].forEach(function (cxSide) {
+      const lowRail = new THREE.Mesh(cartRailLowG, cartChromeMat);
+      lowRail.position.set(cxSide, 0.18, 0);
+      lowRail.rotation.x = Math.PI * 0.5;
+      cartGroup.add(lowRail);
+      const rearPost = new THREE.Mesh(cartPostG, cartChromeMat);
+      rearPost.position.set(cxSide, 0.56, -0.31);
+      rearPost.rotation.x = -0.14;
+      cartGroup.add(rearPost);
+    });
+    const cartBaseFloor = new THREE.Mesh(
+      getCachedGeo('shopCartBaseG', function () { return new THREE.BoxGeometry(0.45, 0.022, 0.62); }),
+      cartChromeMat
+    );
+    cartBaseFloor.position.set(0, 0.45, 0.03);
+    cartGroup.add(cartBaseFloor);
+    const cWireFBG = getCachedGeo('shopCartWireFBG', function () { return new THREE.BoxGeometry(0.48, 0.018, 0.018); });
+    const cWireLRG = getCachedGeo('shopCartWireLRG', function () { return new THREE.BoxGeometry(0.018, 0.018, 0.64); });
+    [0.57, 0.70, 0.83].forEach(function (ry) {
+      const wf = new THREE.Mesh(cWireFBG, cartChromeMat);
+      wf.position.set(0, ry, 0.35);
+      const wb = new THREE.Mesh(cWireFBG, cartChromeMat);
+      wb.position.set(0, ry, -0.28);
+      const wl = new THREE.Mesh(cWireLRG, cartChromeMat);
+      wl.position.set(-0.23, ry, 0.035);
+      const wr = new THREE.Mesh(cWireLRG, cartChromeMat);
+      wr.position.set(0.23, ry, 0.035);
+      cartGroup.add(wf, wb, wl, wr);
+    });
+    const cartSeatFlap = new THREE.Mesh(
+      getCachedGeo('shopCartFlapG', function () { return new THREE.BoxGeometry(0.42, 0.22, 0.026); }),
+      cartAccentMat
+    );
+    cartSeatFlap.position.set(0, 0.71, -0.22);
+    cartSeatFlap.rotation.x = 0.22;
+    const cartHandleBar = new THREE.Mesh(
+      getCachedGeo('shopCartHandleG', function () { return new THREE.CylinderGeometry(0.022, 0.022, 0.50, 10); }),
+      cartAccentMat
+    );
+    cartHandleBar.position.set(0, 0.96, -0.35);
+    cartHandleBar.rotation.z = Math.PI * 0.5;
+    cartGroup.add(cartSeatFlap, cartHandleBar);
+    cartGroup.scale.setScalar(armLenScale);
+
+    // 8 realistic products inside the rolling trolley basket
+    const cItemSnack = new THREE.Mesh(
+      getCachedGeo('cItemSnackG', function () { return new THREE.BoxGeometry(0.11, 0.19, 0.075); }),
+      getCachedStdMat('bItemSnackMat', { color: 0xf59e0b, roughness: 0.36 })
+    );
+    cItemSnack.position.set(-0.12, 0.62, 0.14);
+    cItemSnack.rotation.y = 0.22;
+    const cItemApple = new THREE.Mesh(
+      getCachedGeo('cItemAppleG', function () { return new THREE.SphereGeometry(0.068, 10, 8); }),
+      getCachedStdMat('bItemAppleMat', { color: 0xdc2626, roughness: 0.28 })
+    );
+    cItemApple.position.set(0.10, 0.55, 0.19);
+    const cItemCarton = new THREE.Mesh(
+      getCachedGeo('cItemCartonG', function () { return new THREE.BoxGeometry(0.088, 0.19, 0.088); }),
+      getCachedStdMat('bItemCartonMat', { color: 0x38bdf8, roughness: 0.35 })
+    );
+    cItemCarton.position.set(0.11, 0.59, -0.02);
+    const cItemBox = new THREE.Mesh(
+      getCachedGeo('cItemBoxG', function () { return new THREE.BoxGeometry(0.13, 0.12, 0.11); }),
+      getCachedStdMat('bItemBoxMat', { color: 0xec4899, roughness: 0.38 })
+    );
+    cItemBox.position.set(-0.10, 0.54, -0.07);
+    const cItemBaguette = new THREE.Mesh(
+      getCachedGeo('cItemBagG', function () { return new THREE.CapsuleGeometry(0.038, 0.24, 4, 8); }),
+      getCachedStdMat('bItemBaguetteMat', { color: 0xd99b43, roughness: 0.58 })
+    );
+    cItemBaguette.position.set(0.02, 0.72, -0.06);
+    cItemBaguette.rotation.set(0.45, 0.18, -0.28);
+    const cItemBottle = new THREE.Mesh(
+      getCachedGeo('cItemBottleG', function () { return new THREE.CylinderGeometry(0.038, 0.042, 0.20, 10); }),
+      getCachedStdMat('bItemBottleMat', { color: 0x10b981, roughness: 0.22 })
+    );
+    cItemBottle.position.set(-0.02, 0.62, 0.22);
+    const cItemCandle = new THREE.Mesh(
+      getCachedGeo('cItemCandleG', function () { return new THREE.CylinderGeometry(0.055, 0.050, 0.12, 10); }),
+      getCachedStdMat('cItemCandleMat', { color: 0xfef08a, roughness: 0.32 })
+    );
+    cItemCandle.position.set(-0.11, 0.72, 0.04);
+    const cItemPlush = new THREE.Mesh(
+      getCachedGeo('cItemPlushG', function () { return new THREE.DodecahedronGeometry(0.072, 0); }),
+      getCachedStdMat('cItemPlushMat', { color: 0xa855f7, roughness: 0.45 })
+    );
+    cItemPlush.position.set(0.09, 0.74, 0.08);
+    const cartItemMeshes = [cItemSnack, cItemApple, cItemCarton, cItemBox, cItemBaguette, cItemBottle, cItemCandle, cItemPlush];
+    cartItemMeshes.forEach(function (cm) { cm.visible = false; cartGroup.add(cm); });
+    rig.add(cartGroup);
+    heldProps.shoppingCart = cartGroup;
+
+    function setShoppingBasketBrand(brandHex, itemCount) {
+      if (typeof brandHex === 'number' || typeof brandHex === 'string') {
+        basketBodyMat.color.set(brandHex);
+      }
+      const cnt = Math.max(0, Math.min(basketItemMeshes.length, Number(itemCount) || 0));
+      for (let bi = 0; bi < basketItemMeshes.length; bi++) {
+        basketItemMeshes[bi].visible = bi < cnt;
+      }
+    }
+
+    function setShoppingCartBrand(brandHex, itemCount) {
+      if (typeof brandHex === 'number' || typeof brandHex === 'string') {
+        cartAccentMat.color.set(brandHex);
+      }
+      const cnt = Math.max(0, Math.min(cartItemMeshes.length, Number(itemCount) || 0));
+      for (let ci = 0; ci < cartItemMeshes.length; ci++) {
+        cartItemMeshes[ci].visible = ci < cnt;
+      }
+    }
+
+    function setShoppingBags(bagsList) {
+      const list = Array.isArray(bagsList) ? bagsList : [];
+      actorApiRef.hasSecondBag = list.length >= 2;
+      if (list.length >= 1) {
+        const b0 = list[list.length - 1] || {};
+        shopBagMat.color.set(b0.bagHex || 0xf4a6b8);
+        shopBagCuffMat.color.set(b0.cuffHex || 0xfcf5f7);
+        shopBagTrimMat.color.set(b0.trimHex || 0xd9b25f);
+      }
+      if (list.length >= 2) {
+        const b1 = list[list.length - 2] || {};
+        shopBagRMat.color.set(b1.bagHex || 0x0071ce);
+        shopBagRCuffMat.color.set(b1.cuffHex || 0xffffff);
+      }
+    }
+
+    // 3D Iced Latte / Frappuccino Cup with Green Straw ('icedCoffee')
+    const icedCoffeeGroup = new THREE.Group();
+    icedCoffeeGroup.name = 'held-iced-coffee';
+    icedCoffeeGroup.visible = false;
+    icedCoffeeGroup.position.set(0.042 - eOffR.x, -0.525 * armLenScale - eOffR.y, 0.076 - eOffR.z);
+    icedCoffeeGroup.rotation.set(Math.PI * 0.46, 0, -0.05);
+    const icCup = new THREE.Mesh(
+      getCachedGeo('icedCoffeeCupG', function () { return new THREE.CylinderGeometry(0.038, 0.028, 0.115, 12); }),
+      getCachedStdMat('icedCoffeeLatteMat', { color: 0xd9a773, roughness: 0.26 })
+    );
+    icCup.position.y = 0.056;
+    const icFoam = new THREE.Mesh(
+      getCachedGeo('icedCoffeeFoamG', function () { return new THREE.SphereGeometry(0.037, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.55); }),
+      chinaMat
+    );
+    icFoam.position.y = 0.11;
+    const icSleeve = new THREE.Mesh(
+      getCachedGeo('icedCoffeeSleeveG', function () { return new THREE.CylinderGeometry(0.036, 0.032, 0.044, 12); }),
+      getCachedStdMat('icedCoffeeGreenMat', { color: 0x15803d, roughness: 0.45 })
+    );
+    icSleeve.position.y = 0.052;
+    const icStraw = new THREE.Mesh(
+      getCachedGeo('icedCoffeeStrawG', function () { return new THREE.CylinderGeometry(0.0036, 0.0036, 0.085, 6); }),
+      getCachedStdMat('icedCoffeeGreenMat', { color: 0x15803d, roughness: 0.45 })
+    );
+    icStraw.position.set(0.008, 0.145, 0.004);
+    icStraw.rotation.z = -0.22;
+    icedCoffeeGroup.add(icCup, icFoam, icSleeve, icStraw);
+    rightElbow.add(icedCoffeeGroup);
+    heldProps.icedCoffee = icedCoffeeGroup;
 
     let activeMealMode = 'meal';
     function setMealProgress(progress, modeOverride) {
@@ -11243,7 +12263,7 @@
     } else {
       // Staggered 3-layer Alpha CC wavy/layered flowing tresses (soft silhouette instead of stiff cone!)
       const innerLayer = new THREE.Mesh(
-        getCachedGeo('hairInnerV4', function () {
+        getCachedGeo('hairInnerV5', function () {
           return buildHairRibbonShell({
             rows: 10,
             cols: 14,
@@ -11252,8 +12272,8 @@
             topY: 0.088,
             botY: -0.28,
             topR: 0.098,
-            botR: 0.128,
-            zShiftBot: -0.030,
+            botR: 0.130,
+            zShiftBot: -0.044,
             waveAmp: 0.012,
             waveFreq: 2.0,
             tipTaper: 0.10,
@@ -11266,7 +12286,7 @@
       headGroup.add(innerLayer);
 
       const midLayer = new THREE.Mesh(
-        getCachedGeo('hairMidV4', function () {
+        getCachedGeo('hairMidV5', function () {
           return buildHairRibbonShell({
             rows: 10,
             cols: 12,
@@ -11275,8 +12295,8 @@
             topY: 0.088,
             botY: -0.35,
             topR: 0.104,
-            botR: 0.140,
-            zShiftBot: -0.044,
+            botR: 0.142,
+            zShiftBot: -0.058,
             waveAmp: 0.018,
             waveFreq: 2.6,
             wavePhase: 0.9,
@@ -11290,7 +12310,7 @@
       headGroup.add(midLayer);
 
       const outerLayer = new THREE.Mesh(
-        getCachedGeo('hairOuterV4', function () {
+        getCachedGeo('hairOuterV5', function () {
           return buildHairRibbonShell({
             rows: 10,
             cols: 10,
@@ -11299,8 +12319,8 @@
             topY: 0.086,
             botY: -0.41,
             topR: 0.108,
-            botR: 0.148,
-            zShiftBot: -0.056,
+            botR: 0.150,
+            zShiftBot: -0.072,
             waveAmp: 0.020,
             waveFreq: 3.0,
             wavePhase: 1.8,
@@ -11673,6 +12693,9 @@
       for (let i = 0; i < swimHideMeshes.length; i++) {
         if (swimHideMeshes[i]) swimHideMeshes[i].visible = !hideOuter;
       }
+      if (backpackGroup) {
+        backpackGroup.visible = Boolean(backpackPreferred && !hideOuter);
+      }
       towelWrapGroup.visible = inTowelWrap;
       if (inTowelWrap) {
         torsoMesh.material = torsoBareSkinMat;
@@ -11778,7 +12801,7 @@
       applyDressMode();
     }
 
-    return {
+    const actorApiRef = {
       root: root,
       rig: rig,
       leftLeg: leftLeg,
@@ -11787,6 +12810,8 @@
       rightKnee: rightKnee,
       leftArm: leftArm,
       rightArm: rightArm,
+      leftElbow: leftElbow,
+      rightElbow: rightElbow,
       leftHand: leftHand,
       rightHand: rightHand,
       leftFingers: leftFingers,
@@ -11811,8 +12836,13 @@
       mealMode: 'meal',
       carriedItem: null,
       carriedProp: null,
+      hasSecondBag: false,
       setMealAppearance: setMealAppearance,
       setMealProgress: setMealProgress,
+      setShoppingBasketBrand: setShoppingBasketBrand,
+      setShoppingCartBrand: setShoppingCartBrand,
+      setShoppingBags: setShoppingBags,
+      cartWheels: cartWheels,
       contactShadow: contactShadow,
       plumbob: plumbob,
       baseLeg: pelvisY,
@@ -11827,6 +12857,8 @@
       isInPajamas: function () { return inPajamas; },
       setTowelWrap: setTowelWrap,
       isInTowelWrap: function () { return inTowelWrap; },
+      setBackpack: setBackpack,
+      hasBackpack: function () { return backpackPreferred; },
       dispose: function () {
         textures.forEach(function (t) {
           if (t && (!t.userData || !t.userData._sharedCache)) t.dispose();
@@ -11845,6 +12877,7 @@
         });
       },
     };
+    return actorApiRef;
   }
 
   function buildRoyalHorseMesh(options) {
@@ -12278,6 +13311,9 @@
 
       if (prevFood) setCarryingFood(prevFood);
       if (prevItem) setCarriedItem(prevItem);
+      if (window.CrownShopping && typeof window.CrownShopping.syncPlayerProps === 'function') {
+        window.CrownShopping.syncPlayerProps();
+      }
       if (wasSwim && typeof actor.setSwimwear === 'function') actor.setSwimwear(true);
       currentUniformTrack = nextTrack;
       return true;
@@ -13072,7 +14108,7 @@
         const fwdZ = Math.cos(grp.rotation.y);
         const curX = grp.position.x;
         const curZ = grp.position.z;
-        const nextX = THREE.MathUtils.clamp(curX + fwdX * transport.speed * dt, -242, 266);
+        const nextX = THREE.MathUtils.clamp(curX + fwdX * transport.speed * dt, -298.5, 304.0);
         const nextZ = THREE.MathUtils.clamp(curZ + fwdZ * transport.speed * dt, -176.0, 50.2);
         let resolved = worldApi.resolveCollision(nextX, nextZ, 1.35, grp.position.y, {
           prevX: curX,
@@ -13189,7 +14225,7 @@
 
         const fwdX = Math.sin(grp.rotation.y);
         const fwdZ = Math.cos(grp.rotation.y);
-        const nextX = THREE.MathUtils.clamp(grp.position.x + fwdX * transport.speed * dt, -246, 266);
+        const nextX = THREE.MathUtils.clamp(grp.position.x + fwdX * transport.speed * dt, -298.5, 304.0);
         const nextZ = THREE.MathUtils.clamp(grp.position.z + fwdZ * transport.speed * dt, -176.0, 50.2);
         const resolved = worldApi.resolveCollision(nextX, nextZ, 0.72, 0, {
           prevX: grp.position.x,

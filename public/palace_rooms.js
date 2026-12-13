@@ -292,7 +292,21 @@
       const pFridge = kit.buildFridge(false);
       pFridge.position.set(-19.5, 0.67, -37.2);
       floor1Group.add(pFridge);
+      tagInteractable(pFridge, 'palace_kitchen_fridge');
       addBox(floor1Colliders, -19.5, -37.2, 1.72, 0.88);
+      registerSpot({
+        id: 'palace_kitchen_fridge',
+        title: 'Palace Sub-Zero Refrigerator',
+        floor: 1,
+        category: 'living',
+        x: -19.5,
+        y: 0.67,
+        z: -36.1,
+        radius: 3.1,
+        actions: window.CrownInteract && window.CrownInteract.buildFridgeActions
+          ? window.CrownInteract.buildFridgeActions('palace_kitchen_fridge', 'Sub-Zero Fridge')
+          : [],
+      });
     }
     if (typeof kit.buildPantryButlerArches === 'function') {
       const arches = kit.buildPantryButlerArches();

@@ -100,6 +100,8 @@
       };
     }
     if (typeof g.carriedFood === 'undefined') g.carriedFood = null;
+    if (!Array.isArray(g.shoppingBags)) g.shoppingBags = [];
+    if (typeof g.shoppingBasket === 'undefined') g.shoppingBasket = null;
     return g;
   }
 
@@ -116,6 +118,8 @@
       reputation: g.reputation,
       career: g.career,
       carriedFood: g.carriedFood || null,
+      shoppingBags: Array.isArray(g.shoppingBags) ? g.shoppingBags.slice(0, 14) : [],
+      shoppingBasket: g.shoppingBasket || null,
       dynasty: g.dynasty,
       structures: g.structures,
       ownedProperties: g.ownedProperties,
@@ -177,6 +181,8 @@
     g.reputation = data.reputation ? Object.assign({}, data.reputation) : { clout: 50, scandal: 0, rank: 'Crown Heiress', queenMotherFavour: 60 };
     g.career = data.career ? Object.assign({}, data.career) : null;
     g.carriedFood = data.carriedFood ? Object.assign({}, data.carriedFood) : null;
+    g.shoppingBags = Array.isArray(data.shoppingBags) ? data.shoppingBags.slice(0, 14) : [];
+    g.shoppingBasket = data.shoppingBasket && typeof data.shoppingBasket === 'object' ? Object.assign({}, data.shoppingBasket) : null;
     g.dynasty = data.dynasty ? Object.assign({}, data.dynasty) : { members: [], alliances: [] };
     g.structures = data.structures ? Object.assign({}, data.structures) : { customBuildings: [], routes: [] };
     g.ownedProperties = Array.isArray(data.ownedProperties) ? data.ownedProperties.slice() : ['palace'];
@@ -311,6 +317,8 @@
         g.gossipLog = [];
         g.career = null;
         g.carriedFood = null;
+        g.shoppingBags = [];
+        g.shoppingBasket = null;
         ensureStateDefaults();
       }
     }
@@ -348,6 +356,8 @@
     g.gossipLog = [];
     g.career = null;
     g.carriedFood = null;
+    g.shoppingBags = [];
+    g.shoppingBasket = null;
     ensureStateDefaults();
   }
 
@@ -378,6 +388,8 @@
     g.gossipLog = [];
     g.career = null;
     g.carriedFood = null;
+    g.shoppingBags = [];
+    g.shoppingBasket = null;
     ensureStateDefaults();
     if (window.CrownMenu && typeof window.CrownMenu.refreshSummary === 'function') {
       window.CrownMenu.refreshSummary();

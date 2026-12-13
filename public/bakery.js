@@ -773,6 +773,18 @@
           rates: { hunger: 18, fun: 10 },
           statusText: 'Sipping rose tea & eating fraisier cake at Maison Brioche...',
         },
+        {
+          id: 'buy_bakery_takeaway_bag',
+          label: 'Buy Boxed Pastries & Baguette Gift Bag (₡20)',
+          hint: 'Leave holding branded Maison Brioche bag · Unpack at home (+20 Fun)',
+          instant: true,
+          onInstant: function (actCtx) {
+            if ((actCtx.game.money || 0) < 20) return actCtx.toast('Need ₡20 Crowns.');
+            actCtx.game.money -= 20;
+            if (window.CrownNeeds) window.CrownNeeds.applyBoost({ fun: 20 });
+            if (actCtx.shopping) actCtx.shopping.awardStoreBag('bakery', 'Boxed Macarons & French Baguettes');
+          },
+        },
       ],
     });
 
@@ -803,9 +815,11 @@
         cSeat.position.set(cxOff, 0.44, 0);
         const cBase = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.05, 0.18, 0.42, 8)), ivoryMat);
         cBase.position.set(cxOff, 0.22, 0);
-        const cBack = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(0.07, 0.48, 0.42)), ivoryMat);
+        const cBack = new THREE.Mesh(kit.g.cushion || keepGeo(new THREE.BoxGeometry(1, 1, 1)), ivoryMat);
+        cBack.scale.set(0.07, 0.48, 0.42);
         cBack.position.set(cxOff + (cxOff < 0 ? -0.22 : 0.22), 0.70, 0);
-        const cushion = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(0.10, 0.28, 0.28)), ginghamMat);
+        const cushion = new THREE.Mesh(kit.g.pillow || keepGeo(new THREE.BoxGeometry(1, 1, 1)), ginghamMat);
+        cushion.scale.set(0.11, 0.30, 0.30);
         cushion.position.set(cxOff + (cxOff < 0 ? -0.13 : 0.13), 0.62, 0);
         tg.add(cSeat, cBase, cBack, cushion);
       });
@@ -1003,10 +1017,15 @@
     }
     const bakCre = new THREE.Group();
     bakCre.position.set(bx + 0.4, y2, zN + 0.65);
-    const creBody = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(1.85, 0.88, 0.62)), creamBoiserieMat);
-    creBody.position.y = 0.44;
-    const creTop = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(1.92, 0.06, 0.68)), ivoryMat);
+    const creBody = new THREE.Mesh(kit.g.cushion || keepGeo(new THREE.BoxGeometry(1, 1, 1)), creamBoiserieMat);
+    creBody.scale.set(1.85, 0.76, 0.62);
+    creBody.position.y = 0.50;
+    const creTop = new THREE.Mesh(kit.g.cushion || keepGeo(new THREE.BoxGeometry(1, 1, 1)), ivoryMat);
+    creTop.scale.set(1.94, 0.07, 0.68);
     creTop.position.y = 0.91;
+    [[-0.82, -0.24], [0.82, -0.24], [-0.82, 0.24], [0.82, 0.24]].forEach(function (fl) {
+      kit.addMesh(bakCre, kit.g.leg, goldMat, 0.9, 0.14, 0.9, fl[0], 0, fl[1]);
+    });
     // Gold 2-tier macaron stand + pastel macarons + glass cake cloche + teapot
     const standPole = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.03, 0.05, 0.38, 10)), goldMat);
     standPole.position.set(-0.48, 1.12, 0);
@@ -1014,8 +1033,8 @@
     tier1.position.set(-0.48, 1.02, 0);
     const tier2 = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.16, 0.16, 0.03, 14)), goldMat);
     tier2.position.set(-0.48, 1.24, 0);
-    const cakeDome = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.18, 0.22, 0.22, 12)), conservatoryGlassMat);
-    cakeDome.position.set(0.05, 1.06, 0);
+    const cakeDome = new THREE.Mesh(keepGeo(new THREE.SphereGeometry(0.21, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.55)), conservatoryGlassMat);
+    cakeDome.position.set(0.05, 0.96, 0);
     const sponge = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.14, 0.14, 0.12, 12)), roseBlossomMat);
     sponge.position.set(0.05, 1.00, 0);
     const pot = new THREE.Mesh(keepGeo(new THREE.SphereGeometry(0.11, 10, 8)), powderBlueMat);
@@ -1165,11 +1184,16 @@
     // Photo 4 Warm Timber Honey Cake Counter (`bakery_honey_counter`)!
     const honeyBar = new THREE.Group();
     honeyBar.position.set(gx + 0.3, y1, zN + 1.85);
-    const barBody = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(3.4, 0.88, 1.08)), timberMat);
+    const barBody = new THREE.Mesh(kit.g.cushion || keepGeo(new THREE.BoxGeometry(1, 1, 1)), timberMat);
+    barBody.scale.set(3.4, 0.88, 1.08);
     barBody.position.y = 0.44;
-    const barTop = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(3.56, 0.08, 1.18)), timberMat);
+    const barTop = new THREE.Mesh(kit.g.cushion || keepGeo(new THREE.BoxGeometry(1, 1, 1)), timberMat);
+    barTop.scale.set(3.56, 0.09, 1.18);
     barTop.position.y = 0.90;
     honeyBar.add(barBody, barTop);
+    [-1.1, 0, 1.1].forEach(function (px) {
+      kit.addMesh(honeyBar, kit.g.cushion, creamPanelMat, 0.88, 0.62, 0.06, px, 0.46, 0.54);
+    });
     // Signature Multi-Layer Honey Cake on wooden pedestal stand!
     const hStand = new THREE.Mesh(keepGeo(new THREE.CylinderGeometry(0.28, 0.14, 0.18, 10)), timberMat);
     hStand.position.set(-0.95, 1.03, 0.12);

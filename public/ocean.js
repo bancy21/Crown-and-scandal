@@ -443,21 +443,62 @@
       });
     });
 
+    function makeOceanBevelSlab(w, h, d, r) {
+      const rr = Math.min(r || 0.06, Math.min(w, d) * 0.24);
+      const hw = Math.max(0.02, w * 0.5 - rr);
+      const hd = Math.max(0.02, d * 0.5 - rr);
+      const s = new THREE.Shape();
+      s.moveTo(-hw, -hd - rr);
+      s.lineTo(hw, -hd - rr);
+      s.quadraticCurveTo(hw + rr, -hd - rr, hw + rr, -hd);
+      s.lineTo(hw + rr, hd);
+      s.quadraticCurveTo(hw + rr, hd + rr, hw, hd + rr);
+      s.lineTo(-hw, hd + rr);
+      s.quadraticCurveTo(-hw - rr, hd + rr, -hw - rr, hd);
+      s.lineTo(-hw - rr, -hd);
+      s.quadraticCurveTo(-hw - rr, -hd - rr, -hw, -hd - rr);
+      const bv = Math.min(0.035, h * 0.28);
+      const geo = new THREE.ExtrudeGeometry(s, {
+        depth: Math.max(0.01, h - bv * 2),
+        bevelEnabled: true,
+        bevelThickness: bv,
+        bevelSize: bv,
+        bevelSegments: 2,
+        curveSegments: 4,
+      });
+      geo.rotateX(-Math.PI * 0.5);
+      geo.center();
+      return geo;
+    }
+
     // Harbormaster & Captain Pier Kiosk
     const harborKiosk = new THREE.Group();
     harborKiosk.position.set(-9.5, 0.26, 56.5);
-    const kioskBase = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.15, 2.0), ivoryStructMat);
-    kioskBase.position.y = 0.58;
-    const kioskRoof = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.18, 2.6), navyStructMat);
-    kioskRoof.position.y = 2.65;
+    const kioskBase = new THREE.Mesh(makeOceanBevelSlab(3.2, 1.12, 2.0, 0.14), ivoryStructMat);
+    kioskBase.position.y = 0.56;
+    const kioskCounter = new THREE.Mesh(makeOceanBevelSlab(3.38, 0.10, 2.16, 0.14), goldAccentMat);
+    kioskCounter.position.y = 1.16;
+    const kioskRoof = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 2.48, 0.78, 4), navyStructMat);
+    kioskRoof.rotation.y = Math.PI * 0.25;
+    kioskRoof.position.y = 2.94;
+    const kioskTrim = new THREE.Mesh(makeOceanBevelSlab(3.75, 0.10, 2.55, 0.12), goldAccentMat);
+    kioskTrim.position.y = 2.56;
+    const kioskFinial = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), goldAccentMat);
+    kioskFinial.position.y = 3.42;
+    const lifeRing = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.075, 8, 16), ivoryStructMat);
+    lifeRing.position.set(0, 0.64, 1.04);
+    const lifeBand1 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.64, 0.17), coralUmbrellaMat);
+    lifeBand1.position.set(0, 0.64, 1.04);
+    const lifeBand2 = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.14, 0.17), coralUmbrellaMat);
+    lifeBand2.position.set(0, 0.64, 1.04);
     [-1.4, 1.4].forEach(function (kx) {
       [-0.85, 0.85].forEach(function (kz) {
-        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.55, 8), goldAccentMat);
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 2.55, 10), goldAccentMat);
         post.position.set(kx, 1.35, kz);
         harborKiosk.add(post);
       });
     });
-    harborKiosk.add(kioskBase, kioskRoof);
+    harborKiosk.add(kioskBase, kioskCounter, kioskTrim, kioskRoof, kioskFinial, lifeRing, lifeBand1, lifeBand2);
     oceanGroup.add(harborKiosk);
     tagInteractable(harborKiosk, 'riviera_marina_dock');
     oceanColliders.push({ type: 'box', minX: -11.3, maxX: -7.7, minZ: 55.3, maxZ: 57.7, isWall: true });
@@ -520,26 +561,56 @@
     const clubPergola = new THREE.Group();
     clubPergola.position.set(BEACH_CLUB.x, 0.21, BEACH_CLUB.z - 0.5);
     [[-6.4, -2.4], [0, -2.4], [6.4, -2.4], [-6.4, 2.4], [0, 2.4], [6.4, 2.4]].forEach(function (pt) {
-      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 3.1, 8), ivoryStructMat);
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 3.1, 10), ivoryStructMat);
       col.position.set(pt[0], 1.55, pt[1]);
       clubPergola.add(col);
     });
-    const canopy = new THREE.Mesh(new THREE.BoxGeometry(13.6, 0.12, 5.4), fabricWhiteMat);
-    canopy.position.y = 3.12;
-    clubPergola.add(canopy);
-    // Waterfront Bistro Bar + 2 Lounge Dining Tables
-    const barCounter = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.05, 0.9), ivoryStructMat);
+    // Timber pergola rafters + softly draped linen canopy bays
+    const pergolaBeamGeo = makeOceanBevelSlab(13.6, 0.12, 0.14, 0.03);
+    [-2.4, -0.8, 0.8, 2.4].forEach(function (bz) {
+      const beam = new THREE.Mesh(pergolaBeamGeo, deckWoodMat);
+      beam.position.set(0, 3.08, bz);
+      clubPergola.add(beam);
+    });
+    const canopyBayGeo = makeOceanBevelSlab(13.4, 0.08, 1.52, 0.06);
+    [-1.6, 0, 1.6].forEach(function (cz) {
+      const drape = new THREE.Mesh(canopyBayGeo, fabricWhiteMat);
+      drape.position.set(0, 3.16, cz);
+      clubPergola.add(drape);
+    });
+    // Waterfront Bistro Bar + 2 Lounge Dining Tables with Chairs & Cocktails
+    const barCounter = new THREE.Mesh(makeOceanBevelSlab(4.2, 1.05, 0.9, 0.14), ivoryStructMat);
     barCounter.position.set(-3.8, 0.52, -1.6);
-    const barTop = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.08, 1.05), goldAccentMat);
+    const barTop = new THREE.Mesh(makeOceanBevelSlab(4.4, 0.09, 1.06, 0.14), goldAccentMat);
     barTop.position.set(-3.8, 1.06, -1.6);
-    clubPergola.add(barCounter, barTop);
+    const barFootrail = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 4.1, 8), goldAccentMat);
+    barFootrail.rotation.z = Math.PI * 0.5;
+    barFootrail.position.set(-3.8, 0.18, -1.04);
+    const barBucket = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.08, 0.22, 10), goldAccentMat);
+    barBucket.position.set(-4.6, 1.22, -1.56);
+    clubPergola.add(barCounter, barTop, barFootrail, barBucket);
 
+    const patioSeatGeo = makeOceanBevelSlab(0.42, 0.07, 0.42, 0.08);
+    const patioBackGeo = makeOceanBevelSlab(0.40, 0.40, 0.07, 0.08);
     [1.8, 4.6].forEach(function (tx) {
-      const tTop = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.08, 12), ivoryStructMat);
+      const tTop = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.08, 16), ivoryStructMat);
       tTop.position.set(tx, 0.78, 0.6);
-      const tLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.22, 0.76, 8), goldAccentMat);
+      const tLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.24, 0.76, 12), goldAccentMat);
       tLeg.position.set(tx, 0.38, 0.6);
-      clubPergola.add(tTop, tLeg);
+      const tGlass = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.035, 0.16, 8), coralUmbrellaMat);
+      tGlass.position.set(tx - 0.18, 0.90, 0.66);
+      const tGlassB = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.035, 0.16, 8), goldAccentMat);
+      tGlassB.position.set(tx + 0.18, 0.90, 0.54);
+      [-0.92, 0.92].forEach(function (dz) {
+        const cSeat = new THREE.Mesh(patioSeatGeo, fabricWhiteMat);
+        cSeat.position.set(tx, 0.45, 0.6 + dz);
+        const cBack = new THREE.Mesh(patioBackGeo, coralUmbrellaMat);
+        cBack.position.set(tx, 0.68, 0.6 + dz + (dz > 0 ? 0.18 : -0.18));
+        const cPed = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.14, 0.42, 8), goldAccentMat);
+        cPed.position.set(tx, 0.21, 0.6 + dz);
+        clubPergola.add(cSeat, cBack, cPed);
+      });
+      clubPergola.add(tTop, tLeg, tGlass, tGlassB);
     });
     oceanGroup.add(clubPergola);
     tagInteractable(clubPergola, 'riviera_beach_club');
@@ -957,9 +1028,31 @@
       }
     }
 
-    // Coastal Seagulls (14 gliding birds)
+    // Coastal Seagulls (14 gliding birds with sculpted swept wings & beak silhouette)
     const GULL_COUNT = isLow ? 8 : 14;
-    const gullGeo = new THREE.BoxGeometry(1.15, 0.06, 0.24);
+    const gullShape = new THREE.Shape();
+    gullShape.moveTo(0, 0.20);
+    gullShape.lineTo(0.08, 0.06);
+    gullShape.quadraticCurveTo(0.32, 0.12, 0.58, -0.06);
+    gullShape.lineTo(0.46, -0.14);
+    gullShape.quadraticCurveTo(0.24, -0.02, 0.06, -0.08);
+    gullShape.lineTo(0.05, -0.22);
+    gullShape.lineTo(-0.05, -0.22);
+    gullShape.lineTo(-0.06, -0.08);
+    gullShape.quadraticCurveTo(-0.24, -0.02, -0.46, -0.14);
+    gullShape.lineTo(-0.58, -0.06);
+    gullShape.quadraticCurveTo(-0.32, 0.12, -0.08, 0.06);
+    gullShape.closePath();
+    const gullGeo = new THREE.ExtrudeGeometry(gullShape, {
+      depth: 0.04,
+      bevelEnabled: true,
+      bevelThickness: 0.01,
+      bevelSize: 0.01,
+      bevelSegments: 1,
+      curveSegments: 4,
+    });
+    gullGeo.rotateX(-Math.PI * 0.5);
+    gullGeo.center();
     const gullMat = new THREE.MeshStandardMaterial({ color: 0xfbf9f5, roughness: 0.55 });
     const gullInst = new THREE.InstancedMesh(gullGeo, gullMat, GULL_COUNT);
     gullInst.frustumCulled = false;

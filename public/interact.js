@@ -1,13 +1,449 @@
 (function () {
   'use strict';
 
+  const STORE_BRANDS = {
+    target: { name: 'Target', bagHex: '#cc0000', cuffHex: '#ffffff', trimHex: '#ffffff' },
+    walmart: { name: 'Walmart', bagHex: '#0071ce', cuffHex: '#ffc220', trimHex: '#ffc220' },
+    marche: { name: 'Marché Royale', bagHex: '#25523b', cuffHex: '#f8f2e4', trimHex: '#86efac' },
+    le_marche: { name: 'Le Marché', bagHex: '#1b3d2b', cuffHex: '#f8f2e4', trimHex: '#86efac' },
+    maison_royale: { name: 'Maison Royale', bagHex: '#f4a6b8', cuffHex: '#fcf5f7', trimHex: '#d9b25f' },
+    lumiere: { name: 'Lumière Jewelry', bagHex: '#1c3234', cuffHex: '#f8e2a8', trimHex: '#c8a464' },
+    sephora: { name: 'Aura Sephora', bagHex: '#141417', cuffHex: '#ffffff', trimHex: '#e5e7eb' },
+    macaron: { name: 'Macaron Kiosk', bagHex: '#f9a8d4', cuffHex: '#ffffff', trimHex: '#c8a464' },
+    bookstore: { name: 'Books & Coffee', bagHex: '#5c3a21', cuffHex: '#f7e5be', trimHex: '#c8a464' },
+    coffeehouse: { name: 'Couronne Coffee', bagHex: '#15803d', cuffHex: '#ffffff', trimHex: '#fde68a' },
+    aether: { name: 'Aether Tech', bagHex: '#1f2937', cuffHex: '#38bdf8', trimHex: '#94a3b8' },
+    vinyl: { name: 'Vinyl & Records', bagHex: '#7c2d12', cuffHex: '#fde68a', trimHex: '#f59e0b' },
+    toys: { name: 'Royal Toybox', bagHex: '#38bdf8', cuffHex: '#fde68a', trimHex: '#f472b6' },
+    sports: { name: 'Atelier Sport', bagHex: '#0284c7', cuffHex: '#ffffff', trimHex: '#facc15' },
+    salon: { name: 'Lumina Salon', bagHex: '#be185d', cuffHex: '#fce7f3', trimHex: '#f472b6' },
+    bakery: { name: 'Maison Brioche', bagHex: '#d97706', cuffHex: '#fff7ed', trimHex: '#f472b6' },
+    pizza: { name: 'Palazzo Napoli', bagHex: '#8d2f23', cuffHex: '#fef3c7', trimHex: '#f59e0b' },
+    seamstress: { name: 'Seamstress Couture', bagHex: '#7f3c5c', cuffHex: '#fce7f3', trimHex: '#d9b25f' },
+  };
+
+  function resolveBrand(storeId, override) {
+    const b = STORE_BRANDS[storeId] || { name: 'Boutique', bagHex: '#f4a6b8', cuffHex: '#ffffff', trimHex: '#d9b25f' };
+    return override ? Object.assign({}, b, override) : b;
+  }
+
+  function formatBagsLabel(bags) {
+    if (!Array.isArray(bags) || !bags.length) return '';
+    const last = bags[bags.length - 1] || {};
+    const names = [];
+    for (let i = 0; i < bags.length; i++) {
+      const n = bags[i] && bags[i].storeName;
+      if (n && names.indexOf(n) === -1) names.push(n);
+    }
+    const prefix = names.length > 1 ? (names.slice(-2).join(' + ') + (names.length > 2 ? '…' : '')) : (last.storeName || 'Store');
+    return prefix + ' (' + bags.length + (bags.length === 1 ? ' Bag)' : ' Bags)');
+  }
+
+  function syncPlayerShoppingProps(gameRef, actorRef) {
+    const gRef = gameRef || window.CrownGame || {};
+    if (!Array.isArray(gRef.shoppingBags)) gRef.shoppingBags = [];
+    if (gRef.shoppingBasket && Array.isArray(gRef.shoppingBasket.items)) {
+      const b = gRef.shoppingBasket;
+      const isCart = b.mode === 'cart';
+      const propKey = isCart ? 'shoppingCart' : 'shoppingBasket';
+      const total = b.items.reduce(function (s, it) { return s + Number(it.price || 0); }, 0);
+      const bBrand = resolveBrand(b.storeId, b);
+      gRef.carriedItem = {
+        prop: propKey,
+        label: bBrand.name + (isCart ? ' Trolley (' : ' Basket (') + b.items.length + (b.items.length === 1 ? ' item' : ' items') + (total > 0 ? ' · ₡' + total : '') + ')',
+      };
+      if (actorRef) {
+        if (isCart && typeof actorRef.setShoppingCartBrand === 'function') {
+          actorRef.setShoppingCartBrand(bBrand.bagHex, b.items.length);
+        } else if (typeof actorRef.setShoppingBasketBrand === 'function') {
+          actorRef.setShoppingBasketBrand(bBrand.bagHex, b.items.length);
+        }
+        actorRef.carriedItem = propKey;
+      }
+      return;
+    }
+    if (gRef.shoppingBags.length > 0) {
+      if (actorRef && typeof actorRef.setShoppingBags === 'function') {
+        actorRef.setShoppingBags(gRef.shoppingBags);
+      }
+      gRef.carriedItem = {
+        prop: 'shoppingBag',
+        label: formatBagsLabel(gRef.shoppingBags),
+      };
+      if (actorRef) actorRef.carriedItem = 'shoppingBag';
+      return;
+    }
+    if (actorRef && typeof actorRef.setShoppingBags === 'function') {
+      actorRef.setShoppingBags([]);
+    }
+    if (gRef.carriedItem && (gRef.carriedItem.prop === 'shoppingBag' || gRef.carriedItem.prop === 'shoppingBasket' || gRef.carriedItem.prop === 'shoppingCart')) {
+      gRef.carriedItem = null;
+      if (actorRef && (actorRef.carriedItem === 'shoppingBag' || actorRef.carriedItem === 'shoppingBasket' || actorRef.carriedItem === 'shoppingCart')) {
+        actorRef.carriedItem = null;
+      }
+    }
+  }
+
+  function createShoppingHelper(getContextFn) {
+    function getCtx(actCtx) {
+      const base = getContextFn ? getContextFn() : {};
+      const gRef = (actCtx && actCtx.game) || base.game || window.CrownGame || {};
+      const pCtrl = (actCtx && actCtx.playerCtrl) || base.playerCtrl || null;
+      const actor = pCtrl && pCtrl.actor ? pCtrl.actor : null;
+      const toastFn = (actCtx && actCtx.toast) || base.toast || function (m) { if (gRef.toast) gRef.toast(m); };
+      return {
+        game: gRef,
+        playerCtrl: pCtrl,
+        actor: actor,
+        actors: base.actors || [],
+        toast: toastFn,
+        onStateChange: base.onStateChange || function () {},
+      };
+    }
+
+    function pickBasket(storeId, actCtx, opts) {
+      const c = getCtx(actCtx);
+      const brand = resolveBrand(storeId, opts);
+      const nextMode = (opts && opts.mode === 'cart') ? 'cart' : 'basket';
+      const prevBasket = c.game.shoppingBasket;
+      const prevItems = (prevBasket && Array.isArray(prevBasket.items)) ? prevBasket.items.slice() : [];
+      const prevMode = (prevBasket && prevBasket.mode === 'cart') ? 'cart' : 'basket';
+      if (prevBasket && prevBasket.storeId === storeId && prevMode === nextMode && prevItems.length === 0) {
+        c.game.shoppingBasket = null;
+        syncPlayerShoppingProps(c.game, c.actor);
+        c.toast('Returned empty ' + brand.name + (nextMode === 'cart' ? ' shopping trolley to the bay.' : ' shopping basket to the bay.'));
+        c.onStateChange(null);
+        return false;
+      }
+      c.game.shoppingBasket = {
+        storeId: storeId || 'target',
+        storeName: brand.name,
+        brandHex: brand.bagHex,
+        cuffHex: brand.cuffHex,
+        trimHex: brand.trimHex,
+        mode: nextMode,
+        items: prevItems,
+      };
+      syncPlayerShoppingProps(c.game, c.actor);
+      if (window.CrownNeeds) window.CrownNeeds.applyBoost({ fun: 8, composure: 4 });
+      if (prevItems.length > 0 && prevMode !== nextMode) {
+        c.toast('Moved ' + prevItems.length + ' item(s) into your ' + brand.name + (nextMode === 'cart' ? ' Shopping Trolley!' : ' Shopping Basket!'));
+      } else if (nextMode === 'cart') {
+        c.toast('Wheeling a ' + brand.name + ' Shopping Trolley! Tap shelves & aisles to load items, then pay at Checkout.');
+      } else {
+        c.toast('Picked up a ' + brand.name + ' shopping basket! Tap any shelf or aisle to add items, then pay at Checkout.');
+      }
+      c.onStateChange(null);
+      return true;
+    }
+
+    function pickCart(storeId, actCtx, opts) {
+      return pickBasket(storeId, actCtx, Object.assign({}, opts, { mode: 'cart' }));
+    }
+
+    function addToBasket(storeId, itemSpec, actCtx) {
+      const c = getCtx(actCtx);
+      const brand = resolveBrand(storeId);
+      const spec = itemSpec || {};
+      const prevMode = (c.game.shoppingBasket && c.game.shoppingBasket.mode) || (spec && spec.mode) || 'basket';
+      if (!c.game.shoppingBasket || !Array.isArray(c.game.shoppingBasket.items)) {
+        c.game.shoppingBasket = {
+          storeId: storeId,
+          storeName: brand.name,
+          brandHex: brand.bagHex,
+          cuffHex: brand.cuffHex,
+          trimHex: brand.trimHex,
+          mode: prevMode,
+          items: [],
+        };
+      }
+      if (c.game.shoppingBasket.items.length >= 20) {
+        c.toast('Your ' + (c.game.shoppingBasket.mode === 'cart' ? 'trolley' : 'basket') + ' is full (20 items) — head to Checkout to pay & bag!');
+        return false;
+      }
+      c.game.shoppingBasket.items.push({
+        id: spec.id || ('item_' + Date.now()),
+        name: spec.name || (brand.name + ' Good'),
+        price: Number(spec.price || 10),
+        category: spec.category || 'grocery',
+        nutrition: Number(spec.nutrition || 18),
+      });
+      if (c.game.shoppingBasket.storeId !== storeId) {
+        c.game.shoppingBasket.storeId = storeId;
+        c.game.shoppingBasket.storeName = brand.name;
+        c.game.shoppingBasket.brandHex = brand.bagHex;
+        c.game.shoppingBasket.cuffHex = brand.cuffHex;
+        c.game.shoppingBasket.trimHex = brand.trimHex;
+      }
+      syncPlayerShoppingProps(c.game, c.actor);
+      if (window.CrownNeeds) window.CrownNeeds.applyBoost({ fun: 6 });
+      const items = c.game.shoppingBasket.items;
+      const total = items.reduce(function (s, it) { return s + Number(it.price || 0); }, 0);
+      const vesselWord = c.game.shoppingBasket.mode === 'cart' ? 'trolley' : 'basket';
+      c.toast('Put ' + (spec.name || 'item') + ' in ' + brand.name + ' ' + vesselWord + ' (' + items.length + ' · ₡' + total + ') — add more or pay at Checkout!');
+      c.onStateChange(null);
+      return true;
+    }
+
+    function removeLastBasketItem(actCtx) {
+      const c = getCtx(actCtx);
+      const b = c.game.shoppingBasket;
+      if (!b || !Array.isArray(b.items) || !b.items.length) {
+        c.toast('Your basket/trolley is already empty.');
+        return false;
+      }
+      const removed = b.items.pop();
+      syncPlayerShoppingProps(c.game, c.actor);
+      c.toast('Put back ' + (removed && removed.name ? removed.name : 'last item') + ' (' + b.items.length + ' left).');
+      c.onStateChange(null);
+      return true;
+    }
+
+    function clearBasket(actCtx) {
+      const c = getCtx(actCtx);
+      const wasCart = Boolean(c.game.shoppingBasket && c.game.shoppingBasket.mode === 'cart');
+      c.game.shoppingBasket = null;
+      syncPlayerShoppingProps(c.game, c.actor);
+      c.toast(wasCart ? 'Returned shopping trolley.' : 'Returned shopping basket.');
+      c.onStateChange(null);
+      return true;
+    }
+
+    function awardStoreBag(storeId, itemName, cost, category, actCtx, itemsArr, alreadyPaid) {
+      const c = getCtx(actCtx);
+      const brand = resolveBrand(storeId);
+      const charge = alreadyPaid ? 0 : Number(cost || 0);
+      if (charge > 0 && (c.game.money || 0) < charge) {
+        c.toast('Need ₡' + charge + ' Crowns for ' + (itemName || brand.name) + '.');
+        return false;
+      }
+      if (charge > 0) c.game.money = Math.max(0, (c.game.money || 0) - charge);
+      if (!Array.isArray(c.game.shoppingBags)) c.game.shoppingBags = [];
+      const itemList = Array.isArray(itemsArr) && itemsArr.length
+        ? itemsArr.slice()
+        : [{ name: itemName || (brand.name + ' Purchase'), price: Number(cost || 0), category: category || 'retail', nutrition: 22 }];
+      c.game.shoppingBags.push({
+        id: 'bag_' + storeId + '_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        storeId: storeId,
+        storeName: brand.name,
+        bagHex: brand.bagHex,
+        cuffHex: brand.cuffHex,
+        trimHex: brand.trimHex,
+        items: itemList,
+      });
+      if (c.game.shoppingBags.length > 14) {
+        c.game.shoppingBags = c.game.shoppingBags.slice(-14);
+      }
+      syncPlayerShoppingProps(c.game, c.actor);
+      if (window.CrownAudio && typeof window.CrownAudio.playSelect === 'function') {
+        window.CrownAudio.playSelect();
+      }
+      c.onStateChange(null);
+      return true;
+    }
+
+    function checkoutBasket(storeId, actCtx, fallbackSpec) {
+      const c = getCtx(actCtx);
+      const b = c.game.shoppingBasket;
+      const targetBrand = resolveBrand(storeId);
+      if (b && Array.isArray(b.items) && b.items.length > 0) {
+        const useBrand = resolveBrand(b.storeId || storeId, b);
+        const total = b.items.reduce(function (s, it) { return s + Number(it.price || 0); }, 0);
+        if (total > 0 && (c.game.money || 0) < total) {
+          c.toast('Need ₡' + total + ' Crowns to pay for your ' + b.items.length + ' items!');
+          return false;
+        }
+        if (total > 0) c.game.money = Math.max(0, (c.game.money || 0) - total);
+        const bought = b.items.slice();
+        c.game.shoppingBasket = null;
+        let bagCountWords = '';
+        if (bought.length >= 8) {
+          const third = Math.ceil(bought.length / 3);
+          awardStoreBag(b.storeId || storeId, useBrand.name + ' Haul', total, 'mixed', actCtx, bought.slice(0, third), true);
+          awardStoreBag(b.storeId || storeId, useBrand.name + ' Bag #2', 0, 'mixed', actCtx, bought.slice(third, third * 2), true);
+          awardStoreBag(b.storeId || storeId, useBrand.name + ' Bag #3', 0, 'mixed', actCtx, bought.slice(third * 2), true);
+          bagCountWords = 'three ';
+        } else if (bought.length >= 4) {
+          const mid = Math.ceil(bought.length / 2);
+          awardStoreBag(b.storeId || storeId, useBrand.name + ' Haul', total, 'mixed', actCtx, bought.slice(0, mid), true);
+          awardStoreBag(b.storeId || storeId, useBrand.name + ' Bag #2', 0, 'mixed', actCtx, bought.slice(mid), true);
+          bagCountWords = 'two ';
+        } else {
+          awardStoreBag(b.storeId || storeId, useBrand.name + ' Haul', total, 'mixed', actCtx, bought, true);
+        }
+        if (window.CrownNeeds) window.CrownNeeds.applyBoost({ fun: 24, composure: 16 });
+        if (window.CrownAudio && typeof window.CrownAudio.playMealChime === 'function') {
+          window.CrownAudio.playMealChime();
+        }
+        c.toast('Paid ₡' + total + ' at ' + useBrand.name + '! Leaving with ' + bagCountWords + useBrand.name + ' shopping bags! (Total: ' + c.game.shoppingBags.length + ')');
+        c.onStateChange(null);
+        return true;
+      }
+      if (fallbackSpec) {
+        const fbCost = Number(fallbackSpec.cost || 22);
+        const ok = awardStoreBag(storeId, fallbackSpec.name || (targetBrand.name + ' Bundle'), fbCost, fallbackSpec.category || 'mixed', actCtx, fallbackSpec.items || null, false);
+        if (!ok) return false;
+        if (c.game.shoppingBasket) {
+          c.game.shoppingBasket = null;
+          syncPlayerShoppingProps(c.game, c.actor);
+        }
+        if (window.CrownNeeds) window.CrownNeeds.applyBoost(fallbackSpec.boost || { fun: 20, composure: 14 });
+        c.toast(fallbackSpec.toast || ('Checked out at ' + targetBrand.name + '! Carrying your ' + targetBrand.name + ' shopping bag.'));
+        c.onStateChange(null);
+        return true;
+      }
+      c.toast('Your ' + targetBrand.name + ' basket/trolley is empty — tap shelves & coolers to add items first!');
+      return false;
+    }
+
+    function countAvailableBags(gRef, actorList) {
+      const pBags = (gRef && Array.isArray(gRef.shoppingBags)) ? gRef.shoppingBags.length : 0;
+      let npcBags = 0;
+      const list = actorList || [];
+      for (let i = 0; i < list.length; i++) {
+        if (list[i] && Array.isArray(list[i].heldBags) && list[i].heldBags.length) {
+          npcBags += list[i].heldBags.length;
+        }
+      }
+      return pBags + npcBags;
+    }
+
+    function handBagsToNpc(npcAct) {
+      const c = getCtx();
+      if (!npcAct || !Array.isArray(c.game.shoppingBags) || !c.game.shoppingBags.length) return false;
+      if (!Array.isArray(npcAct.heldBags)) npcAct.heldBags = [];
+      for (let i = 0; i < c.game.shoppingBags.length; i++) {
+        npcAct.heldBags.push(c.game.shoppingBags[i]);
+      }
+      c.game.shoppingBags = [];
+      syncPlayerShoppingProps(c.game, c.actor);
+      if (npcAct.mesh && typeof npcAct.mesh.setShoppingBags === 'function') {
+        npcAct.mesh.setShoppingBags(npcAct.heldBags);
+      }
+      npcAct.carriedItem = 'shoppingBag';
+      npcAct.defaultCarryProp = 'shoppingBag';
+      if (npcAct.mesh) npcAct.mesh.carriedItem = 'shoppingBag';
+      c.onStateChange(null);
+      return true;
+    }
+
+    function takeBagsFromNpc(npcAct) {
+      const c = getCtx();
+      if (!npcAct || !Array.isArray(npcAct.heldBags) || !npcAct.heldBags.length) return false;
+      if (!Array.isArray(c.game.shoppingBags)) c.game.shoppingBags = [];
+      for (let i = 0; i < npcAct.heldBags.length; i++) {
+        c.game.shoppingBags.push(npcAct.heldBags[i]);
+      }
+      npcAct.heldBags = [];
+      if (npcAct.mesh && typeof npcAct.mesh.setShoppingBags === 'function') {
+        npcAct.mesh.setShoppingBags([]);
+      }
+      if (npcAct.defaultCarryProp === 'shoppingBag') npcAct.defaultCarryProp = null;
+      if (npcAct.carriedItem === 'shoppingBag') npcAct.carriedItem = null;
+      if (npcAct.mesh && npcAct.mesh.heldProps) {
+        if (npcAct.mesh.heldProps.shoppingBag) npcAct.mesh.heldProps.shoppingBag.visible = false;
+        if (npcAct.mesh.heldProps.shoppingBagR) npcAct.mesh.heldProps.shoppingBagR.visible = false;
+      }
+      syncPlayerShoppingProps(c.game, c.actor);
+      c.onStateChange(null);
+      return true;
+    }
+
+    function unpackAtHome(mode, spotId, actCtx) {
+      const c = getCtx(actCtx);
+      const collected = [];
+      if (Array.isArray(c.game.shoppingBags) && c.game.shoppingBags.length) {
+        while (c.game.shoppingBags.length) collected.push(c.game.shoppingBags.shift());
+      }
+      for (let i = 0; i < c.actors.length; i++) {
+        const a = c.actors[i];
+        if (a && Array.isArray(a.heldBags) && a.heldBags.length) {
+          while (a.heldBags.length) collected.push(a.heldBags.shift());
+          if (a.mesh && typeof a.mesh.setShoppingBags === 'function') a.mesh.setShoppingBags([]);
+          if (a.defaultCarryProp === 'shoppingBag') a.defaultCarryProp = null;
+          if (a.carriedItem === 'shoppingBag') a.carriedItem = null;
+          if (a.mesh && a.mesh.heldProps) {
+            if (a.mesh.heldProps.shoppingBag) a.mesh.heldProps.shoppingBag.visible = false;
+            if (a.mesh.heldProps.shoppingBagR) a.mesh.heldProps.shoppingBagR.visible = false;
+          }
+        }
+      }
+      if (!collected.length) {
+        c.toast('No shopping bags to unpack yet — buy items at Target, Walmart, Marché Royale or the Mall!');
+        return false;
+      }
+      syncPlayerShoppingProps(c.game, c.actor);
+      let totalItems = 0;
+      const storeNames = [];
+      let totalNutrition = 0;
+      for (let bi = 0; bi < collected.length; bi++) {
+        const bg = collected[bi];
+        if (bg.storeName && storeNames.indexOf(bg.storeName) === -1) storeNames.push(bg.storeName);
+        const its = Array.isArray(bg.items) ? bg.items : [];
+        totalItems += Math.max(1, its.length);
+        for (let ii = 0; ii < its.length; ii++) {
+          totalNutrition += Number(its[ii].nutrition || 16);
+        }
+      }
+      if (window.CrownNeeds) {
+        window.CrownNeeds.applyBoost({
+          hunger: Math.min(65, Math.max(24, Math.round(totalNutrition * 0.65))),
+          composure: 20,
+          fun: 22,
+          energy: 14,
+        });
+      }
+      if (window.CrownAudio && typeof window.CrownAudio.playMealChime === 'function') {
+        window.CrownAudio.playMealChime();
+      }
+      if (typeof window.CrownShoppingHomeDisplay === 'function') {
+        window.CrownShoppingHomeDisplay(spotId, mode, collected);
+      }
+      const fromText = storeNames.slice(0, 3).join(', ');
+      if (mode === 'set_out') {
+        c.toast('Unpacked ' + collected.length + ' bag' + (collected.length > 1 ? 's' : '') + ' (' + totalItems + ' items from ' + fromText + ') onto the counter!');
+      } else {
+        c.toast('Put away ' + collected.length + ' bag' + (collected.length > 1 ? 's' : '') + ' (' + totalItems + ' items from ' + fromText + ') — kitchen & wardrobe restocked!');
+      }
+      c.onStateChange(null);
+      return true;
+    }
+
+    return {
+      pickBasket: pickBasket,
+      pickCart: pickCart,
+      addToBasket: addToBasket,
+      removeLastBasketItem: removeLastBasketItem,
+      clearBasket: clearBasket,
+      awardStoreBag: awardStoreBag,
+      checkoutBasket: checkoutBasket,
+      syncPlayerProps: function () {
+        const c = getCtx();
+        syncPlayerShoppingProps(c.game, c.actor);
+      },
+      countAvailableBags: function () {
+        const c = getCtx();
+        return countAvailableBags(c.game, c.actors);
+      },
+      handBagsToNpc: handBagsToNpc,
+      takeBagsFromNpc: takeBagsFromNpc,
+      unpackAtHome: unpackAtHome,
+      resolveBrand: resolveBrand,
+    };
+  }
+
   function createInteractionManager(opts) {
     const game = opts.game || window.CrownGame;
     const playerCtrl = opts.playerCtrl;
     const castle = opts.castle;
     const actors = opts.actors || [];
     const onStateChange = opts.onStateChange || function () {};
+    const onActivityStop = opts.onActivityStop || function () {};
     const toast = opts.toast || function (m) { if (game && game.toast) game.toast(m); };
+    const shopping = createShoppingHelper(function () {
+      return { game: game, playerCtrl: playerCtrl, actors: actors, toast: toast, onStateChange: onStateChange };
+    });
+    window.CrownShopping = shopping;
 
     // Build dynamic interactive catalog directly from built 3D castle & cottage props
     const catalog = {};
@@ -44,6 +480,7 @@
                       id: spot.id + '_eat_in_bed',
                       label: 'Breakfast Served in Bed',
                       pose: 'eat_in_bed',
+                      bedId: spot.id,
                       statusText: 'Enjoying royal breakfast served in bed (' + spot.title + ')...',
                       anchor: sleepAct.anchor,
                       rates: { hunger: 16, energy: 10, composure: 6, fun: 6 },
@@ -120,15 +557,17 @@
 
     let activeActivity = null;
 
-    function stopActivity(silent) {
+    function stopActivity(silent, nextSpec) {
       if (!activeActivity) return;
+      const prevAct = activeActivity;
       if (castle && typeof castle.setShowerActive === 'function') {
         castle.setShowerActive(false);
       }
       activeActivity = null;
       if (playerCtrl) {
-        playerCtrl.clearActivityPose(true);
+        playerCtrl.clearActivityPose(!nextSpec);
       }
+      onActivityStop(prevAct, { replacing: Boolean(nextSpec), nextSpec: nextSpec || null });
       if (!silent) {
         onStateChange(null);
       }
@@ -136,7 +575,7 @@
 
     function startPose(spec) {
       if (!spec || !playerCtrl) return;
-      stopActivity(true);
+      stopActivity(true, spec);
       const anc = spec.anchor || {};
       if (castle && typeof castle.setShowerActive === 'function') {
         castle.setShowerActive(Boolean(spec.usesShowerSpray));
@@ -152,6 +591,8 @@
         partnerAnchor: anc.partnerAnchor || spec.partnerAnchor || null,
         seats: spotSeats,
         spotId: spec.spotId || null,
+        bedId: spec.bedId || anc.bedId || null,
+        anchor: anc,
         mealMode: spec.mealMode || (playerCtrl.actor && playerCtrl.actor.mealMode) || 'meal',
         isMealConsumption: Boolean(spec.isMealConsumption),
         mealDuration: typeof spec.mealDuration === 'number' ? spec.mealDuration : 10,
@@ -169,10 +610,14 @@
         exitYaw: anc.exitYaw,
         mealMode: activeActivity.mealMode,
         onCancel: function () {
+          const prevAct = activeActivity;
           if (castle && typeof castle.setShowerActive === 'function') {
             castle.setShowerActive(false);
           }
           activeActivity = null;
+          if (prevAct) {
+            onActivityStop(prevAct, { replacing: false, nextSpec: null });
+          }
           onStateChange(null);
         },
       });
@@ -257,6 +702,30 @@
       return true;
     }
 
+    function drinkSipHere(actCtx) {
+      const carried = (game && game.carriedFood) || (playerCtrl && playerCtrl.getCarryingFood ? playerCtrl.getCarryingFood() : null);
+      if (!carried) {
+        toast('Pick up a drink or beverage first!');
+        return false;
+      }
+      const sipAct = {
+        id: 'standing_drink_sip',
+        label: 'Sip ' + (carried.name || 'Drink'),
+        pose: 'drink_sip',
+        mealMode: carried.mode || 'drink',
+        isMealConsumption: true,
+        mealDuration: 7,
+        rates: { hunger: 3.5, fun: 4.5, energy: 2.0 },
+        statusText: 'Sipping ' + (carried.name || 'Chilled Drink') + '...',
+      };
+      if (actCtx && typeof actCtx.startPose === 'function') {
+        actCtx.startPose(sipAct);
+      } else {
+        startPose(sipAct);
+      }
+      return true;
+    }
+
     function orderFood(dishSpec, actCtx) {
       const gRef = (actCtx && actCtx.game) || game;
       const spec = dishSpec || {};
@@ -301,13 +770,56 @@
       return true;
     }
 
+    function getStoreIdForCheckoutSpot(spotId) {
+      const s = String(spotId || '').toLowerCase();
+      if (s.indexOf('target_') === 0) return 'target';
+      if (s.indexOf('walmart_') === 0) return 'walmart';
+      if (s.indexOf('market_') === 0) return 'marche';
+      if (s.indexOf('mall_supermarket') === 0) return 'le_marche';
+      if (s.indexOf('shop_cashier') === 0) return 'maison_royale';
+      if (s.indexOf('mall_cosmetics') === 0) return 'sephora';
+      if (s.indexOf('mall_jewelry') === 0) return 'lumiere';
+      if (s.indexOf('mall_tech') === 0) return 'aether';
+      if (s.indexOf('mall_vinyl') === 0) return 'vinyl';
+      if (s.indexOf('mall_toys') === 0) return 'toys';
+      if (s.indexOf('mall_sports') === 0) return 'sports';
+      if (s.indexOf('mall_bookstore') === 0) return 'bookstore';
+      if (s.indexOf('bakery') === 0) return 'bakery';
+      if (s.indexOf('pizza_') === 0) return 'pizza';
+      return null;
+    }
+
+    function isHomeUnpackSpot(item) {
+      if (!item || !item.id) return false;
+      const idLow = String(item.id).toLowerCase();
+      if (/^(target_|walmart_|mall_|market_|bakery_|pizza_)/.test(idLow)) return false;
+      return /(fridge|stove|kitchen|dining|table|island|counter|wardrobe|closet|vanity|pantry|breakfast|^cot_|^mid_house_|^mansionette_|^farm_)/.test(idLow);
+    }
+
     function decorateDiningActions(item) {
       if (!item || !Array.isArray(item.actions)) return item ? item.actions : [];
       const carried = (game && game.carriedFood) || (playerCtrl && playerCtrl.getCarryingFood ? playerCtrl.getCarryingFood() : null);
       const baseDining = item.actions.find(function (a) {
-        return a && (a.pose === 'eat' || a.pose === 'sit') && a.anchor;
+        return a && (a.pose === 'eat' || a.pose === 'sit' || a.pose === 'sofa') && a.anchor;
       });
       let list = item.actions;
+      if (game && game.shoppingBasket && Array.isArray(game.shoppingBasket.items) && game.shoppingBasket.items.length > 0) {
+        const chkStore = getStoreIdForCheckoutSpot(item.id);
+        const isChk = Boolean(chkStore) && /(checkout|cashier|guest_service|customer_service|supermarket|bakery_counter)/.test(String(item.id).toLowerCase());
+        if (isChk) {
+          const bkt = game.shoppingBasket;
+          const total = bkt.items.reduce(function (s, it) { return s + Number(it.price || 0); }, 0);
+          list = [{
+            id: item.id + '_pay_basket_dyn',
+            label: 'Pay & Bag Your ' + (bkt.storeName || 'Store') + (bkt.mode === 'cart' ? ' Trolley (' : ' Basket (') + bkt.items.length + ' items · ₡' + total + ')',
+            hint: 'Checkout all items in your ' + (bkt.mode === 'cart' ? 'trolley' : 'basket') + ' and carry branded shopping bag(s) home',
+            instant: true,
+            onInstant: function (actCtx) {
+              shopping.checkoutBasket(bkt.storeId || chkStore, actCtx);
+            },
+          }].concat(list);
+        }
+      }
       if (carried && baseDining && !list.some(function (a) { return a && a.pose === 'eat_meal'; })) {
         list = [makeCarriedMealAction(item, baseDining, carried)].concat(list);
       }
@@ -325,6 +837,29 @@
             spotId: item.id,
           },
         ]);
+      }
+      const totalBags = shopping.countAvailableBags();
+      if (totalBags > 0 && isHomeUnpackSpot(item)) {
+        list = [
+          {
+            id: item.id + '_unpack_put_away',
+            label: 'Put Away & Stock Shopping Bags (' + totalBags + (totalBags === 1 ? ' Bag)' : ' Bags)'),
+            hint: 'Put groceries, fashion & goods neatly away at home (+Food, +Poise, +Fun)',
+            instant: true,
+            onInstant: function (actCtx) {
+              shopping.unpackAtHome('put_away', item.id, actCtx);
+            },
+          },
+          {
+            id: item.id + '_unpack_set_out',
+            label: 'Unpack & Set Shopping Out on Counter (' + totalBags + (totalBags === 1 ? ' Bag)' : ' Bags)'),
+            hint: 'Display unpacked shopping bags, fruit & bread right on the home table/counter',
+            instant: true,
+            onInstant: function (actCtx) {
+              shopping.unpackAtHome('set_out', item.id, actCtx);
+            },
+          },
+        ].concat(list);
       }
       return list;
     }
@@ -432,6 +967,7 @@
           startPose: startPose,
           orderFood: orderFood,
           sitAndEatNearestTable: sitAndEatNearestTable,
+          shopping: shopping,
         });
         return;
       }
@@ -692,15 +1228,116 @@
       listByCategory: listByCategory,
       orderFood: orderFood,
       sitAndEatNearestTable: sitAndEatNearestTable,
+      drinkSipHere: drinkSipHere,
       upsertDynamicSpot: upsertDynamicSpot,
       removeDynamicSpot: removeDynamicSpot,
+      shopping: shopping,
       getCatalogCount: function () {
         return Object.keys(catalog).length;
       },
     };
   }
 
+  function buildFridgeActions(spotId, fridgeName) {
+    const idPrefix = String(spotId || 'fridge');
+    const title = fridgeName || 'Refrigerator';
+    return [
+      {
+        id: idPrefix + '_leftovers',
+        label: 'Grab Leftover Herb Roast & Brioche',
+        hint: 'Carry hot leftover plate to any dining table or sofa (+52 Food, +10 Fun)',
+        instant: true,
+        onInstant: function (actCtx) {
+          if (actCtx && actCtx.orderFood) {
+            actCtx.orderFood({
+              id: idPrefix + '_roast',
+              name: 'Leftover Herb Roast & Brioche',
+              cost: 0,
+              nutrition: 52,
+              fun: 10,
+              plateHex: 0xd97706,
+              soupHex: 0x92400e,
+              drinkHex: 0xb45309,
+              mode: 'home',
+            }, actCtx);
+          }
+        },
+      },
+      {
+        id: idPrefix + '_parfait',
+        label: 'Grab Chilled Berry Yogurt Parfait',
+        hint: 'Carry fresh cold bowl in hand & eat seated anywhere (+32 Food, +12 Fun)',
+        instant: true,
+        onInstant: function (actCtx) {
+          if (actCtx && actCtx.orderFood) {
+            actCtx.orderFood({
+              id: idPrefix + '_parfait_tray',
+              name: 'Berry Yogurt Parfait',
+              cost: 0,
+              nutrition: 32,
+              fun: 12,
+              plateHex: 0xf472b6,
+              soupHex: 0xfef3c7,
+              drinkHex: 0xfb7185,
+              mode: 'pastry',
+            }, actCtx);
+          }
+        },
+      },
+      {
+        id: idPrefix + '_smoothie',
+        label: 'Pour Chilled Orchard Berry Smoothie',
+        hint: 'Carry frosty cup — sip standing or seated at table (+22 Food, +14 Fun)',
+        instant: true,
+        onInstant: function (actCtx) {
+          if (actCtx && actCtx.orderFood) {
+            actCtx.orderFood({
+              id: idPrefix + '_smoothie_cup',
+              name: 'Orchard Berry Smoothie',
+              cost: 0,
+              nutrition: 22,
+              fun: 14,
+              drinkHex: 0xe11d48,
+              mode: 'drink',
+            }, actCtx);
+          }
+        },
+      },
+      {
+        id: idPrefix + '_iced_coffee',
+        label: 'Pour Iced Vanilla Espresso',
+        hint: 'Carry chilled glass & sip anywhere (+16 Food, +16 Fun)',
+        instant: true,
+        onInstant: function (actCtx) {
+          if (actCtx && actCtx.orderFood) {
+            actCtx.orderFood({
+              id: idPrefix + '_iced_coffee_cup',
+              name: 'Iced Vanilla Espresso',
+              cost: 0,
+              nutrition: 16,
+              fun: 16,
+              drinkHex: 0x78350f,
+              mode: 'drink',
+            }, actCtx);
+          }
+        },
+      },
+      {
+        id: idPrefix + '_quick_snack',
+        label: 'Have Quick Snack by ' + title,
+        hint: 'Instant hunger boost (+22 Food, +6 Fun)',
+        instant: true,
+        onInstant: function (actCtx) {
+          if (window.CrownNeeds) window.CrownNeeds.applyBoost({ hunger: 22, fun: 6 });
+          if (window.CrownAudio) window.CrownAudio.playMealChime && window.CrownAudio.playMealChime();
+          if (actCtx && actCtx.toast) actCtx.toast('Had a quick snack from the fridge! (+22 Food)');
+        },
+      },
+    ];
+  }
+
   window.CrownInteract = {
     createManager: createInteractionManager,
+    buildFridgeActions: buildFridgeActions,
   };
 })();

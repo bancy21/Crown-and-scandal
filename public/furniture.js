@@ -736,6 +736,169 @@
       new THREE.Vector2(0.085, 0.33),
     ], 10));
 
+    const handbagBodyGeo = (function () {
+      const sh = new THREE.Shape();
+      sh.moveTo(-0.125, -0.092);
+      sh.lineTo(0.125, -0.092);
+      sh.lineTo(0.102, 0.092);
+      sh.lineTo(-0.102, 0.092);
+      sh.closePath();
+      const eg = new THREE.ExtrudeGeometry(sh, { depth: 0.072, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.010, bevelSegments: 2, curveSegments: 6 });
+      eg.center();
+      return keepGeo(eg);
+    })();
+    const handbagFlapGeo = (function () {
+      const sh = new THREE.Shape();
+      sh.moveTo(-0.108, 0.056);
+      sh.lineTo(0.108, 0.056);
+      sh.lineTo(0.102, -0.022);
+      sh.quadraticCurveTo(0, -0.052, -0.102, -0.022);
+      sh.closePath();
+      const eg = new THREE.ExtrudeGeometry(sh, { depth: 0.018, bevelEnabled: true, bevelThickness: 0.005, bevelSize: 0.005, bevelSegments: 1, curveSegments: 6 });
+      eg.center();
+      return keepGeo(eg);
+    })();
+    const shopBagBodyGeo = (function () {
+      const sh = new THREE.Shape();
+      sh.moveTo(-0.088, -0.115);
+      sh.lineTo(0.088, -0.115);
+      sh.lineTo(0.112, 0.115);
+      sh.lineTo(-0.112, 0.115);
+      sh.closePath();
+      const eg = new THREE.ExtrudeGeometry(sh, { depth: 0.082, bevelEnabled: true, bevelThickness: 0.007, bevelSize: 0.006, bevelSegments: 1, curveSegments: 4 });
+      eg.center();
+      return keepGeo(eg);
+    })();
+    const perfumeBottleGeo = keepGeo(new THREE.LatheGeometry([
+      new THREE.Vector2(0.0, 0.0),
+      new THREE.Vector2(0.044, 0.0),
+      new THREE.Vector2(0.048, 0.018),
+      new THREE.Vector2(0.046, 0.105),
+      new THREE.Vector2(0.024, 0.132),
+      new THREE.Vector2(0.020, 0.148),
+      new THREE.Vector2(0.024, 0.152),
+    ], 10));
+    const sodaBottleGeo = keepGeo(new THREE.LatheGeometry([
+      new THREE.Vector2(0.0, 0.0),
+      new THREE.Vector2(0.036, 0.0),
+      new THREE.Vector2(0.040, 0.018),
+      new THREE.Vector2(0.039, 0.135),
+      new THREE.Vector2(0.022, 0.175),
+      new THREE.Vector2(0.015, 0.215),
+      new THREE.Vector2(0.017, 0.222),
+    ], 10));
+    const sneakerSoleGeo = (function () {
+      const sh = new THREE.Shape();
+      sh.moveTo(-0.135, 0.0);
+      sh.lineTo(0.125, 0.0);
+      sh.quadraticCurveTo(0.145, 0.016, 0.132, 0.036);
+      sh.lineTo(-0.128, 0.042);
+      sh.quadraticCurveTo(-0.142, 0.020, -0.135, 0.0);
+      sh.closePath();
+      const eg = new THREE.ExtrudeGeometry(sh, { depth: 0.094, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.005, bevelSegments: 1, curveSegments: 5 });
+      eg.center();
+      return keepGeo(eg);
+    })();
+    const sneakerUpperGeo = (function () {
+      const sh = new THREE.Shape();
+      sh.moveTo(-0.122, 0.0);
+      sh.lineTo(0.122, 0.0);
+      sh.quadraticCurveTo(0.118, 0.044, 0.045, 0.056);
+      sh.lineTo(-0.025, 0.088);
+      sh.lineTo(-0.112, 0.078);
+      sh.quadraticCurveTo(-0.128, 0.040, -0.122, 0.0);
+      sh.closePath();
+      const eg = new THREE.ExtrudeGeometry(sh, { depth: 0.082, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.007, bevelSegments: 2, curveSegments: 6 });
+      eg.center();
+      return keepGeo(eg);
+    })();
+    const garmentCoatGeo = (function () {
+      const sh = new THREE.Shape();
+      sh.moveTo(-0.07, 0.34);
+      sh.lineTo(-0.20, 0.29);
+      sh.lineTo(-0.24, -0.05);
+      sh.lineTo(-0.16, -0.06);
+      sh.lineTo(-0.15, 0.14);
+      sh.lineTo(-0.14, -0.38);
+      sh.lineTo(0.14, -0.38);
+      sh.lineTo(0.15, 0.14);
+      sh.lineTo(0.16, -0.06);
+      sh.lineTo(0.24, -0.05);
+      sh.lineTo(0.20, 0.29);
+      sh.lineTo(0.07, 0.34);
+      sh.quadraticCurveTo(0, 0.28, -0.07, 0.34);
+      sh.closePath();
+      const eg = new THREE.ExtrudeGeometry(sh, { depth: 0.068, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.010, bevelSegments: 2, curveSegments: 4 });
+      eg.rotateY(Math.PI * 0.5);
+      eg.center();
+      return keepGeo(eg);
+    })();
+    const garmentDressGeo = (function () {
+      const sh = new THREE.Shape();
+      sh.moveTo(-0.065, 0.35);
+      sh.lineTo(-0.16, 0.29);
+      sh.lineTo(-0.12, 0.08);
+      sh.lineTo(-0.26, -0.40);
+      sh.quadraticCurveTo(0, -0.44, 0.26, -0.40);
+      sh.lineTo(0.12, 0.08);
+      sh.lineTo(0.16, 0.29);
+      sh.lineTo(0.065, 0.35);
+      sh.quadraticCurveTo(0, 0.27, -0.065, 0.35);
+      sh.closePath();
+      const eg = new THREE.ExtrudeGeometry(sh, { depth: 0.072, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.010, bevelSegments: 2, curveSegments: 5 });
+      eg.rotateY(Math.PI * 0.5);
+      eg.center();
+      return keepGeo(eg);
+    })();
+    const croissantGeo = keepGeo(new THREE.TorusGeometry(0.056, 0.024, 7, 12, Math.PI * 1.15));
+    const archRibGeo = keepGeo(new THREE.TorusGeometry(0.5, 0.075, 7, 14, Math.PI));
+    const octagonPlateGeo = keepGeo(new THREE.CylinderGeometry(0.5, 0.5, 1, 8));
+    const canopyArcGeo = (function () {
+      const sh = new THREE.Shape();
+      sh.moveTo(-0.5, 0);
+      sh.quadraticCurveTo(0, 0.24, 0.5, 0);
+      sh.lineTo(0.5, -0.05);
+      sh.quadraticCurveTo(0, 0.19, -0.5, -0.05);
+      sh.closePath();
+      const eg = new THREE.ExtrudeGeometry(sh, { depth: 1.0, bevelEnabled: false, curveSegments: 8 });
+      eg.translate(0, 0, -0.5);
+      return keepGeo(eg);
+    })();
+    const pramTubGeo = (function () {
+      const sh = new THREE.Shape();
+      sh.moveTo(-0.44, 0.16);
+      sh.quadraticCurveTo(-0.36, -0.14, 0, -0.14);
+      sh.quadraticCurveTo(0.38, -0.14, 0.44, 0.16);
+      sh.lineTo(0.40, 0.18);
+      sh.quadraticCurveTo(0.33, -0.09, 0, -0.09);
+      sh.quadraticCurveTo(-0.33, -0.09, -0.40, 0.18);
+      sh.closePath();
+      const eg = new THREE.ExtrudeGeometry(sh, { depth: 0.48, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 1, curveSegments: 7 });
+      eg.translate(0, 0, -0.24);
+      eg.rotateY(Math.PI * 0.5);
+      return keepGeo(eg);
+    })();
+    const sewingArmGeo = (function () {
+      const sh = new THREE.Shape();
+      sh.moveTo(-0.18, 0);
+      sh.lineTo(0.18, 0);
+      sh.lineTo(0.18, 0.045);
+      sh.lineTo(-0.08, 0.045);
+      sh.quadraticCurveTo(-0.12, 0.14, -0.04, 0.19);
+      sh.lineTo(0.16, 0.19);
+      sh.quadraticCurveTo(0.20, 0.19, 0.20, 0.14);
+      sh.lineTo(0.20, 0.11);
+      sh.lineTo(0.13, 0.11);
+      sh.lineTo(0.13, 0.15);
+      sh.lineTo(-0.04, 0.15);
+      sh.quadraticCurveTo(-0.16, 0.15, -0.18, 0.24);
+      sh.lineTo(-0.18, 0);
+      sh.closePath();
+      const eg = new THREE.ExtrudeGeometry(sh, { depth: 0.085, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 1, curveSegments: 6 });
+      eg.translate(0, 0, -0.0425);
+      return keepGeo(eg);
+    })();
+
     const g = {
       box1: keepGeo(new THREE.BoxGeometry(1, 1, 1)),
       cyl1: keepGeo(new THREE.CylinderGeometry(0.5, 0.5, 1, 10)),
@@ -743,6 +906,7 @@
       cone1: keepGeo(new THREE.ConeGeometry(0.5, 1, 8)),
       sphere1: keepGeo(new THREE.SphereGeometry(0.5, 10, 7)),
       torus1: keepGeo(new THREE.TorusGeometry(0.5, 0.08, 6, 14)),
+      octa1: keepGeo(new THREE.OctahedronGeometry(0.5, 0)),
       cushion: cushionGeo,
       pillow: pillowGeo,
       leg: cabrioleLegGeo,
@@ -752,6 +916,21 @@
       lampShade: lampShadeGeo,
       vaseUrn: vaseUrnGeo,
       pianoBody: makeGrandPianoBodyGeo(),
+      handbagBody: handbagBodyGeo,
+      handbagFlap: handbagFlapGeo,
+      shopBagBody: shopBagBodyGeo,
+      perfumeBottle: perfumeBottleGeo,
+      sodaBottle: sodaBottleGeo,
+      sneakerSole: sneakerSoleGeo,
+      sneakerUpper: sneakerUpperGeo,
+      garmentCoat: garmentCoatGeo,
+      garmentDress: garmentDressGeo,
+      croissant: croissantGeo,
+      archRib: archRibGeo,
+      octagonPlate: octagonPlateGeo,
+      canopyArc: canopyArcGeo,
+      pramTub: pramTubGeo,
+      sewingArm: sewingArmGeo,
     };
 
     const duvetCache = {};
@@ -1348,46 +1527,49 @@
       if (rustic) {
         addMesh(grp, g.cushion, palette.oak, 3.2, 0.88, 0.88, 0, 0.44, 0);
         addMesh(grp, g.cushion, palette.linen, 3.28, 0.08, 0.94, 0, 0.9, 0);
+        // Framed lower cabinet panels & brass knobs
+        [-0.08, 0.55, 1.15].forEach(function (px) {
+          addMesh(grp, g.cushion, palette.oak, 0.48, 0.62, 0.05, px, 0.45, 0.44);
+          addMesh(grp, g.sphere1, palette.brass, 0.045, 0.045, 0.045, px + 0.14, 0.58, 0.47);
+        });
         addMesh(grp, g.cushion, palette.iron, 1.05, 0.92, 0.9, -0.8, 0.46, 0.02);
-        addMesh(grp, g.cyl1, palette.brass, 0.42, 0.28, 0.42, -0.8, 1.08, 0);
-        addMesh(grp, g.box1, palette.ember, 0.64, 0.32, 0.04, -0.8, 0.45, 0.47);
-        addMesh(grp, g.box1, palette.silver, 0.62, 0.04, 0.48, 0.58, 0.945, 0);
-        addMesh(grp, g.cyl1, palette.silver, 0.04, 0.22, 0.04, 0.58, 1.05, -0.2);
-        addMesh(grp, g.box1, palette.silver, 0.04, 0.04, 0.14, 0.58, 1.15, -0.14);
+        addMesh(grp, g.cyl1, palette.brass, 0.34, 0.22, 0.34, -0.8, 1.04, 0);
+        addMesh(grp, g.torus1, palette.brass, 0.22, 0.22, 0.15, -0.8, 1.15, 0, Math.PI * 0.5, 0, 0);
+        addMesh(grp, g.cushion, palette.ember, 0.64, 0.32, 0.04, -0.8, 0.45, 0.47);
+        // Sculpted apron sink + curved gooseneck faucet
+        addMesh(grp, g.cushion, palette.silver, 0.66, 0.06, 0.50, 0.58, 0.945, 0);
+        addMesh(grp, g.archRib, palette.silver, 0.16, 0.28, 0.16, 0.58, 0.98, -0.14, 0, Math.PI * 0.5, 0);
         addMesh(grp, g.vaseUrn, palette.gold, 0.85, 0.85, 0.85, 1.25, 0.94, -0.05);
-        addMesh(grp, g.box1, palette.silver, 1.16, 0.58, 0.66, -0.8, 2.24, -0.06);
-        addMesh(grp, g.box1, palette.silver, 0.48, 0.82, 0.46, -0.8, 2.86, -0.16);
+        addMesh(grp, g.cushion, palette.silver, 1.18, 0.54, 0.68, -0.8, 2.24, -0.06);
+        addMesh(grp, g.cushion, palette.silver, 0.50, 0.82, 0.48, -0.8, 2.86, -0.16);
         addMesh(grp, g.cushion, palette.oak, 1.65, 0.85, 0.44, 0.72, 2.38, -0.22);
-        addMesh(grp, g.box1, palette.iron, 0.04, 0.76, 0.04, 0.72, 2.38, 0.01);
+        addMesh(grp, g.cyl1, palette.iron, 0.035, 0.72, 0.035, 0.72, 2.38, 0.01);
       } else {
-        // Image 1 Monumental Baroque Mahogany Hearth, Ivory Range Hood & Illuminated China Cabinets
-        // Lower Mahogany Cabinetry + Veined Cream/Gold Marble Slab
         addMesh(grp, g.cushion, palette.mahoganyPanel, 4.2, 0.88, 0.92, 0, 0.44, 0);
         addMesh(grp, g.cushion, palette.veinedKitchenMarble, 4.3, 0.08, 0.98, 0, 0.9, 0);
-        // Wide Pro Stainless 8-Burner Range with Signature Red Knobs & Dual Ovens (center-left)
         addMesh(grp, g.cushion, palette.silver, 1.85, 0.92, 0.94, -0.35, 0.46, 0.03);
-        addMesh(grp, g.box1, palette.iron, 1.72, 0.06, 0.8, -0.35, 0.94, 0.02);
+        addMesh(grp, g.cushion, palette.iron, 1.72, 0.06, 0.8, -0.35, 0.94, 0.02);
         [-0.92, -0.54, -0.16, 0.22].forEach(function (bx) {
           addMesh(grp, g.cyl1, palette.iron, 0.24, 0.05, 0.24, bx, 0.98, 0.04);
           addMesh(grp, g.cyl1, palette.fabricColors.crimson, 0.065, 0.05, 0.065, bx, 0.84, 0.51, Math.PI * 0.5, 0, 0);
         });
-        addMesh(grp, g.box1, palette.ember, 0.7, 0.34, 0.04, -0.78, 0.44, 0.50);
-        addMesh(grp, g.box1, palette.ember, 0.7, 0.34, 0.04, 0.08, 0.44, 0.50);
-        // Sculpted Travertine Tile Range Backsplash & Brass Pot Filler Arm
+        // Copper stockpot & espresso kettle on burners
+        addMesh(grp, g.cyl1, palette.brass, 0.30, 0.20, 0.30, -0.92, 1.10, 0.04);
+        addMesh(grp, g.sphere1, palette.gold, 0.24, 0.22, 0.24, 0.22, 1.09, 0.04);
+        addMesh(grp, g.cushion, palette.ember, 0.7, 0.34, 0.04, -0.78, 0.44, 0.50);
+        addMesh(grp, g.cushion, palette.ember, 0.7, 0.34, 0.04, 0.08, 0.44, 0.50);
         addMesh(grp, g.cushion, palette.linen, 1.85, 1.12, 0.08, -0.35, 1.48, -0.4);
-        addMesh(grp, g.cyl1, palette.brass, 0.04, 0.38, 0.04, -0.35, 1.46, -0.26, Math.PI * 0.5, 0, 0);
-        // Monumental Carved Ivory Baroque Range Hood + Gold Medallion Crest
+        addMesh(grp, g.archRib, palette.brass, 0.22, 0.22, 0.22, -0.35, 1.46, -0.26, 0, Math.PI * 0.5, 0);
         addMesh(grp, g.cushion, palette.ivory, 2.08, 0.44, 0.82, -0.35, 2.22, -0.06);
         addMesh(grp, g.cushion, palette.ivory, 1.56, 0.78, 0.66, -0.35, 2.78, -0.14);
         addMesh(grp, g.cushion, palette.gold, 1.78, 0.1, 0.72, -0.35, 3.18, -0.12);
         addMesh(grp, g.sphere1, palette.gold, 0.52, 0.42, 0.14, -0.35, 2.72, 0.21);
-        // Right Apron Farm Sink & Flanking Illuminated Glass-Front China Cabinets
-        addMesh(grp, g.box1, palette.silver, 0.68, 0.04, 0.5, 1.38, 0.945, 0.02);
-        addMesh(grp, g.cyl1, palette.gold, 0.04, 0.25, 0.04, 1.38, 1.07, -0.2);
-        addMesh(grp, g.box1, palette.gold, 0.04, 0.04, 0.16, 1.38, 1.18, -0.13);
+        // Sculpted porcelain apron sink & curved gold gooseneck faucet
+        addMesh(grp, g.sinkBasin, palette.porcelain, 1.15, 0.85, 0.92, 1.38, 0.88, 0.02);
+        addMesh(grp, g.archRib, palette.gold, 0.18, 0.32, 0.18, 1.38, 0.96, -0.14, 0, Math.PI * 0.5, 0);
         [-1.68, 1.38].forEach(function (cx) {
           addMesh(grp, g.cushion, palette.mahogany, 1.05, 1.65, 0.48, cx, 2.38, -0.22);
-          addMesh(grp, g.box1, palette.warmCoveGlow, 0.84, 1.12, 0.06, cx, 2.36, -0.12);
+          addMesh(grp, g.cushion, palette.warmCoveGlow, 0.84, 1.12, 0.06, cx, 2.36, -0.12);
           addMesh(grp, g.box1, palette.crystal, 0.88, 1.24, 0.06, cx, 2.36, 0.02);
           [2.04, 2.42].forEach(function (sy) {
             addMesh(grp, g.cyl1, palette.porcelain, 0.26, 0.06, 0.26, cx - 0.18, sy, -0.06);
@@ -1400,6 +1582,24 @@
       return grp;
     }
 
+    function buildHardcoverBook(opts) {
+      const o = opts || {};
+      const grp = new THREE.Group();
+      const s = o.scale || 1;
+      const coverMat = o.coverMat || palette.bookColors[0];
+      const w = 0.042 * s;
+      const h = (o.height || 0.27) * s;
+      const d = (o.depth || 0.21) * s;
+      // Cover boards + spine back + recessed ivory pages + gold spine bands
+      addMesh(grp, g.box1, coverMat, 0.008 * s, h, d, -w * 0.44, 0, 0);
+      addMesh(grp, g.box1, coverMat, 0.008 * s, h, d, w * 0.44, 0, 0);
+      addMesh(grp, g.cyl1, coverMat, w, h, w * 0.72, 0, 0, -d * 0.48);
+      addMesh(grp, g.box1, palette.ivory, w * 0.74, h * 0.93, d * 0.93, 0, 0, 0.004 * s);
+      addMesh(grp, g.box1, palette.gold, w * 1.04, 0.012 * s, 0.014 * s, 0, h * 0.26, -d * 0.48);
+      addMesh(grp, g.box1, palette.gold, w * 1.04, 0.012 * s, 0.014 * s, 0, -h * 0.26, -d * 0.48);
+      return grp;
+    }
+
     function buildBookshelf(interactId, rustic) {
       const grp = new THREE.Group();
       const wood = rustic ? palette.oak : palette.mahogany;
@@ -1407,9 +1607,23 @@
       addMesh(grp, g.cushion, rustic ? palette.oak : palette.gold, 1.76, 0.1, 0.52, 0, 2.38, 0);
       [0.45, 1.0, 1.55, 2.05].forEach(function (sy, rIdx) {
         addMesh(grp, g.box1, palette.gold, 1.54, 0.05, 0.46, 0, sy - 0.14, 0.02);
-        for (let b = 0; b < 5; b++) {
+        for (let b = 0; b < 6; b++) {
           const bMat = palette.bookColors[(rIdx * 3 + b) % palette.bookColors.length];
-          addMesh(grp, g.cushion, bMat, 0.16, 0.28 + (b % 2) * 0.05, 0.3, -0.52 + b * 0.26, sy + 0.04, 0.08);
+          const bh = 0.24 + ((b + rIdx) % 3) * 0.03;
+          const bk = buildHardcoverBook({ coverMat: bMat, height: bh, depth: 0.22 });
+          const leaning = (b === 5 && rIdx % 2 === 0);
+          bk.position.set(-0.56 + b * 0.19 + (leaning ? 0.05 : 0), sy + (leaning ? 0.01 : 0.02), 0.10);
+          if (leaning) bk.rotation.z = -0.24;
+          grp.add(bk);
+        }
+        // Small brass bookend or glazed ceramic vase on alternating shelves
+        if (rIdx % 2 === 1) {
+          addMesh(grp, g.vaseUrn, rIdx === 1 ? palette.porcelain : palette.gold, 0.44, 0.44, 0.44, 0.56, sy - 0.11, 0.10);
+        } else {
+          const flatBk = buildHardcoverBook({ coverMat: palette.bookColors[(rIdx + 1) % palette.bookColors.length], height: 0.26, depth: 0.20 });
+          flatBk.position.set(0.52, sy - 0.09, 0.10);
+          flatBk.rotation.z = Math.PI * 0.5;
+          grp.add(flatBk);
         }
       });
       mergeStaticGroup(grp);
@@ -1423,9 +1637,12 @@
       const trim = rustic ? palette.iron : palette.gold;
       addMesh(grp, g.cushion, wood, 1.48, 2.24, 0.7, 0, 1.12, 0);
       addMesh(grp, g.cushion, trim, 1.58, 0.12, 0.78, 0, 2.28, 0);
-      addMesh(grp, g.box1, trim, 0.04, 1.85, 0.04, -0.02, 1.05, 0.36);
-      addMesh(grp, g.sphere1, trim, 0.08, 0.08, 0.08, -0.14, 1.15, 0.38);
-      addMesh(grp, g.sphere1, trim, 0.08, 0.08, 0.08, 0.1, 1.15, 0.38);
+      addMesh(grp, g.cushion, wood, 1.40, 0.10, 0.68, 0, 0.08, 0);
+      // Recessed door frame moldings & brass handles
+      [-0.36, 0.36].forEach(function (dx) {
+        addMesh(grp, g.cushion, wood, 0.58, 1.72, 0.05, dx, 1.14, 0.34);
+        addMesh(grp, g.cyl1, trim, 0.025, 0.22, 0.025, dx + (dx < 0 ? 0.22 : -0.22), 1.14, 0.38);
+      });
       mergeStaticGroup(grp);
       if (interactId) tag(grp, interactId);
       return grp;
@@ -1466,7 +1683,6 @@
       addMesh(grp, g.vaseUrn, palette.fabricColors.rose, 0.4, 0.4, 0.4, -0.28, 0.84, 0.14);
       addMesh(grp, g.vaseUrn, palette.gold, 0.34, 0.34, 0.34, -0.16, 0.84, 0.05);
       addMesh(grp, g.cushion, palette.gold, 0.24, 0.1, 0.18, 0.38, 0.89, 0.1);
-      // Versailles Powder Bowl & Sculpted Powdered Wig Bust on Gilded Pedestal
       addMesh(grp, g.cyl1, palette.porcelain, 0.16, 0.06, 0.16, 0.2, 0.87, 0.14);
       addMesh(grp, g.sphere1, palette.fabricColors.rose, 0.11, 0.05, 0.11, 0.2, 0.91, 0.14);
       addMesh(grp, g.cyl1, palette.gold, 0.13, 0.16, 0.13, 0.48, 0.92, -0.06);
@@ -1486,7 +1702,6 @@
       addMesh(grp, g.cushion, palette.mahogany, 0.42, 0.72, 0.72, -0.56, 0.36, 0);
       addMesh(grp, g.cushion, palette.mahogany, 0.42, 0.72, 0.72, 0.56, 0.36, 0);
       addMesh(grp, g.cushion, palette.porcelain, 0.42, 0.03, 0.32, 0, 0.87, 0.06);
-      // Crystal Inkwell, Tall White Feather Quill & Royal Wax Seal
       addMesh(grp, g.cyl1, palette.crystal, 0.08, 0.09, 0.08, 0.28, 0.89, 0.04);
       addMesh(grp, g.cone1, palette.porcelain, 0.045, 0.28, 0.02, 0.32, 1.04, 0.04, 0.08, 0, -0.35);
       addMesh(grp, g.cyl1, palette.fabricColors.crimson, 0.07, 0.025, 0.07, 0.16, 0.88, 0.14);
@@ -1509,7 +1724,7 @@
       addMesh(grp, g.cushion, bodyMat, 1.28, 1.08, 0.58, 0, 0.54, 0);
       addMesh(grp, g.cushion, rustic ? palette.linen : palette.creamMarble, 1.36, 0.07, 0.64, 0, 1.1, 0);
       [0.24, 0.54, 0.84].forEach(function (dy) {
-        addMesh(grp, g.box1, trim, 1.06, 0.04, 0.04, 0, dy, 0.3);
+        addMesh(grp, g.cushion, bodyMat, 1.08, 0.22, 0.05, 0, dy, 0.28);
         addMesh(grp, g.sphere1, trim, 0.06, 0.06, 0.06, -0.3, dy, 0.32);
         addMesh(grp, g.sphere1, trim, 0.06, 0.06, 0.06, 0.3, dy, 0.32);
       });
@@ -1847,21 +2062,29 @@
       const doorR = buildCarDoorLeaf(1);
       grp.add(doorL, doorR);
 
-      // Chrome Grille, Headlights, Taillights & Gold License Plate
-      addMesh(grp, g.cushion, palette.silver, 0.78, 0.22, 0.08, 0, 0.48, carLen * 0.5 + 0.02);
-      addMesh(grp, g.box1, palette.gold, 0.38, 0.12, 0.04, 0, 0.34, -carLen * 0.5 - 0.03);
+      // Chrome Grille, Curved Bumpers, Wheel-Arch Trim, Headlights, Taillights & Mirrors
+      addMesh(grp, g.cushion, palette.silver, 0.86, 0.22, 0.10, 0, 0.48, carLen * 0.5 + 0.02);
+      addMesh(grp, g.cushion, palette.iron, 1.82, 0.14, 0.16, 0, 0.28, carLen * 0.5 + 0.03);
+      addMesh(grp, g.cushion, palette.iron, 1.82, 0.14, 0.16, 0, 0.28, -carLen * 0.5 - 0.03);
+      addMesh(grp, g.cushion, palette.gold, 0.38, 0.12, 0.04, 0, 0.36, -carLen * 0.5 - 0.04);
       const headlights = [];
-      [-0.58, 0.58].forEach(function (lx) {
-        const hl = addMesh(grp, g.sphere1, headMat, 0.22, 0.16, 0.12, lx, 0.55, carLen * 0.5 + 0.02);
+      [-0.60, 0.60].forEach(function (lx) {
+        const hl = addMesh(grp, g.sphere1, headMat, 0.22, 0.15, 0.12, lx, 0.55, carLen * 0.5 + 0.02);
         hl.userData.noMerge = true;
         headlights.push(hl);
-        addMesh(grp, g.box1, tailRed, 0.28, 0.12, 0.08, lx, 0.55, -carLen * 0.5 - 0.02);
+        addMesh(grp, g.cushion, tailRed, 0.30, 0.12, 0.08, lx, 0.55, -carLen * 0.5 - 0.02);
       });
-      [-0.9, 0.9].forEach(function (mx) {
-        addMesh(grp, g.cushion, bodyMat, 0.16, 0.1, 0.18, mx, 0.86, 0.46);
+      [-0.92, 0.92].forEach(function (mx) {
+        addMesh(grp, g.sphere1, bodyMat, 0.18, 0.11, 0.14, mx, 0.86, 0.46);
+      });
+      // Arched metallic wheel-well eyebrow trims
+      [1.16, -1.12].forEach(function (wz) {
+        [-0.86, 0.86].forEach(function (wx) {
+          addMesh(grp, g.archRib, bodyMat, 0.72, 0.68, 0.24, wx, 0.32, wz, 0, Math.PI * 0.5, 0);
+        });
       });
 
-      // 4 Articulated Steerable & Spinning Wheels [FL, FR, BL, BR]
+      // 4 Articulated Steerable & Spinning Wheels [FL, FR, BL, BR] with Multi-Spoke Alloy Rims
       const wheels = [];
       const frontSteer = [];
       [1.16, -1.12].forEach(function (wz, zi) {
@@ -1871,8 +2094,11 @@
           steerPivot.position.set(wx, 0.31, wz);
           const wheelSpin = new THREE.Group();
           addMesh(wheelSpin, g.cyl1, palette.iron, 0.62, 0.23, 0.62, 0, 0, 0, 0, 0, Math.PI * 0.5);
-          addMesh(wheelSpin, g.cyl1, palette.silver, 0.36, 0.25, 0.36, 0, 0, 0, 0, 0, Math.PI * 0.5);
-          addMesh(wheelSpin, g.box1, palette.gold, 0.26, 0.27, 0.07, 0, 0, 0);
+          addMesh(wheelSpin, g.torus1, palette.silver, 0.36, 0.36, 0.26, wx < 0 ? -0.11 : 0.11, 0, 0, 0, Math.PI * 0.5, 0);
+          addMesh(wheelSpin, g.cyl1, palette.gold, 0.12, 0.26, 0.12, 0, 0, 0, 0, 0, Math.PI * 0.5);
+          for (let sp = 0; sp < 5; sp++) {
+            addMesh(wheelSpin, g.cyl1, palette.silver, 0.032, 0.34, 0.032, wx < 0 ? -0.105 : 0.105, 0, 0, (sp * Math.PI) / 5, 0, 0);
+          }
           mergeStaticGroup(wheelSpin);
           steerPivot.add(wheelSpin);
           grp.add(steerPivot);
@@ -1900,6 +2126,349 @@
         rearRight: { x: 0.35, y: 0.42, z: -0.78 },
       };
       grp.userData.roofTopY = isConvertible ? 1.44 : roofPanelY + 0.05;
+
+      mergeStaticGroup(grp);
+      if (interactId) tag(grp, interactId);
+      return grp;
+    }
+
+    /**
+     * Multi-part 3D Yellow School Bus with CanvasTexture signage, articulated curb door,
+     * swinging red STOP arm, flashing amber/red roof lights, interior student bench seats & 6 wheels.
+     */
+    function buildSchoolBus(routeNumber, interactId) {
+      const grp = new THREE.Group();
+      const busYellowMat = keepMat(new THREE.MeshPhysicalMaterial({
+        color: 0xf4b418,
+        roughness: 0.22,
+        metalness: 0.28,
+        clearcoat: 0.92,
+      }));
+      const busTrimBlackMat = getStdMat(0x23262d, 0.58);
+      const busSeatMat = getStdMat(0x523f31, 0.72);
+      const busFloorMat = getStdMat(0x2f333a, 0.80);
+      const glassClear = keepMat(new THREE.MeshPhysicalMaterial({
+        color: 0x3b5870,
+        roughness: 0.06,
+        metalness: 0.10,
+        clearcoat: 1.0,
+        transparent: true,
+        opacity: 0.34,
+        depthWrite: false,
+      }));
+      const headMat = getBasicMat(0xfff5d4);
+      const tailRed = getBasicMat(0xee2e3c);
+      const amberMat = new THREE.MeshBasicMaterial({ color: 0x5c3c08 });
+      const redMat = new THREE.MeshBasicMaterial({ color: 0x551218 });
+      mats.push(amberMat, redMat);
+
+      const busLen = 6.2;
+      const cabLen = 4.65;
+      const cabZ = -0.58;
+      const beltY = 1.08;
+      const roofPanelY = 2.48;
+      const pillarH = roofPanelY - beltY;
+
+      // Chassis & bumpers
+      addMesh(grp, g.cushion, busTrimBlackMat, 1.98, 0.16, busLen + 0.14, 0, 0.32, 0);
+      addMesh(grp, g.box1, busTrimBlackMat, 1.96, 0.22, 0.20, 0, 0.42, busLen * 0.5 + 0.06);
+      addMesh(grp, g.box1, busTrimBlackMat, 1.96, 0.22, 0.20, 0, 0.42, -busLen * 0.5 - 0.06);
+
+      // Lower yellow hull + front engine hood + chrome grille
+      const lowerHull = addMesh(grp, g.cushion, busYellowMat, 1.96, 0.68, cabLen, 0, 0.74, cabZ);
+      lowerHull.castShadow = true;
+      const hood = addMesh(grp, g.cushion, busYellowMat, 1.76, 0.56, 1.32, 0, 0.80, cabZ + cabLen * 0.5 + 0.62);
+      hood.castShadow = true;
+      addMesh(grp, g.cushion, palette.silver, 0.96, 0.34, 0.08, 0, 0.76, busLen * 0.5 - 0.02);
+
+      // Black protective rub rails along both flanks
+      [-0.99, 0.99].forEach(function (sx) {
+        addMesh(grp, g.box1, busTrimBlackMat, 0.04, 0.07, cabLen - 0.14, sx, 0.64, cabZ);
+        addMesh(grp, g.box1, busTrimBlackMat, 0.04, 0.07, cabLen - 0.14, sx, 1.00, cabZ);
+      });
+
+      // Interior deck + driver console + 3 passenger seat rows
+      addMesh(grp, g.box1, busFloorMat, 1.78, 0.06, cabLen - 0.22, 0, 0.42, cabZ);
+      addMesh(grp, g.cushion, busTrimBlackMat, 0.72, 0.36, 0.40, -0.45, 0.96, 1.48);
+      addMesh(grp, g.torus1, busTrimBlackMat, 0.34, 0.34, 0.16, -0.45, 1.24, 1.28, -0.52, 0, 0);
+      addMesh(grp, g.cushion, busSeatMat, 0.52, 0.12, 0.46, -0.45, 0.64, 0.88);
+      addMesh(grp, g.cushion, busSeatMat, 0.50, 0.56, 0.12, -0.45, 0.96, 0.66);
+
+      [0.24, -0.78, -1.80].forEach(function (rz) {
+        [-0.50, 0.50].forEach(function (rx) {
+          addMesh(grp, g.cushion, busSeatMat, 0.72, 0.12, 0.44, rx, 0.62, rz);
+          addMesh(grp, g.cushion, busSeatMat, 0.70, 0.58, 0.11, rx, 0.94, rz - 0.20);
+        });
+      });
+
+      // Window pillars & roof cap
+      [-2.82, -1.78, -0.72, 0.34, 1.66].forEach(function (pz, pi) {
+        [-0.93, 0.93].forEach(function (px) {
+          // Leave curb doorway clear at front-right (px > 0 && pz === 1.66)
+          if (px > 0 && pi === 4) {
+            addMesh(grp, g.box1, busYellowMat, 0.09, pillarH, 0.14, px, beltY + pillarH * 0.5, 1.72);
+            return;
+          }
+          addMesh(grp, g.box1, busYellowMat, 0.09, pillarH, 0.16, px, beltY + pillarH * 0.5, pz);
+        });
+      });
+      // Rear vertical corner pillars
+      [-0.88, 0.88].forEach(function (px) {
+        addMesh(grp, g.box1, busYellowMat, 0.18, pillarH, 0.18, px, beltY + pillarH * 0.5, -2.84);
+      });
+      addMesh(grp, g.box1, busYellowMat, 1.78, 0.36, 0.14, 0, roofPanelY - 0.18, -2.84);
+
+      const roofCap = addMesh(grp, g.cushion, busYellowMat, 1.92, 0.16, cabLen - 0.06, 0, roofPanelY, cabZ);
+      roofCap.castShadow = true;
+
+      // Windows (left flank, right passenger flank, front windshield, rear emergency window)
+      const wL = addMesh(grp, g.box1, glassClear, 0.04, pillarH * 0.76, cabLen - 0.42, -0.94, beltY + pillarH * 0.48, cabZ - 0.05);
+      const wR = addMesh(grp, g.box1, glassClear, 0.04, pillarH * 0.76, cabLen - 1.25, 0.94, beltY + pillarH * 0.48, cabZ - 0.46);
+      const wF = addMesh(grp, g.box1, glassClear, 1.68, pillarH * 0.78, 0.04, 0, beltY + pillarH * 0.48, 1.72, -0.14, 0, 0);
+      const wB = addMesh(grp, g.box1, glassClear, 1.24, pillarH * 0.62, 0.04, 0, beltY + pillarH * 0.50, -2.84);
+      wL.castShadow = false;
+      wR.castShadow = false;
+      wF.castShadow = false;
+      wB.castShadow = false;
+
+      // Procedural CanvasTextures for Side "CROWN SCHOOL BUS" signage & Front Header
+      const busCode = routeNumber || '07';
+      const sideCanvas = document.createElement('canvas');
+      sideCanvas.width = 512;
+      sideCanvas.height = 96;
+      const sg = sideCanvas.getContext('2d');
+      if (sg) {
+        sg.fillStyle = '#f4b418';
+        sg.fillRect(0, 0, 512, 96);
+        sg.fillStyle = '#1b2029';
+        sg.fillRect(0, 0, 512, 10);
+        sg.fillRect(0, 86, 512, 10);
+        sg.font = 'bold 42px sans-serif';
+        sg.textAlign = 'center';
+        sg.textBaseline = 'middle';
+        sg.fillText('CROWN SCHOOL BUS · ' + busCode, 256, 48);
+      }
+      const sideTex = new THREE.CanvasTexture(sideCanvas);
+      sideTex.colorSpace = THREE.SRGBColorSpace;
+      const sideSignMat = keepMat(new THREE.MeshBasicMaterial({ map: sideTex }));
+      [-0.995, 0.995].forEach(function (sx) {
+        const sMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.32), sideSignMat);
+        sMesh.position.set(sx, 0.82, -0.62);
+        sMesh.rotation.y = sx > 0 ? Math.PI * 0.5 : -Math.PI * 0.5;
+        grp.add(sMesh);
+      });
+
+      const hdrCanvas = document.createElement('canvas');
+      hdrCanvas.width = 256;
+      hdrCanvas.height = 64;
+      const hg = hdrCanvas.getContext('2d');
+      if (hg) {
+        hg.fillStyle = '#191c22';
+        hg.fillRect(0, 0, 256, 64);
+        hg.fillStyle = '#ffd140';
+        hg.font = 'bold 34px sans-serif';
+        hg.textAlign = 'center';
+        hg.textBaseline = 'middle';
+        hg.fillText('SCHOOL BUS', 128, 32);
+      }
+      const hdrTex = new THREE.CanvasTexture(hdrCanvas);
+      hdrTex.colorSpace = THREE.SRGBColorSpace;
+      const hdrMat = keepMat(new THREE.MeshBasicMaterial({ map: hdrTex }));
+      const frontBanner = new THREE.Mesh(new THREE.PlaneGeometry(1.18, 0.22), hdrMat);
+      frontBanner.position.set(0, roofPanelY - 0.08, 1.76);
+      grp.add(frontBanner);
+      const rearBanner = new THREE.Mesh(new THREE.PlaneGeometry(1.18, 0.22), hdrMat);
+      rearBanner.rotation.y = Math.PI;
+      rearBanner.position.set(0, roofPanelY - 0.08, -2.92);
+      grp.add(rearBanner);
+
+      // Flashing roof warning lights (amber inner, red outer)
+      [-0.58, 0.58].forEach(function (lx) {
+        const aF = addMesh(grp, g.sphere1, amberMat, 0.14, 0.14, 0.10, lx, roofPanelY + 0.06, 1.73);
+        const aR = addMesh(grp, g.sphere1, amberMat, 0.14, 0.14, 0.10, lx, roofPanelY + 0.06, -2.86);
+        aF.userData.noMerge = true;
+        aR.userData.noMerge = true;
+      });
+      [-0.78, 0.78].forEach(function (lx) {
+        const rF = addMesh(grp, g.sphere1, redMat, 0.14, 0.14, 0.10, lx, roofPanelY + 0.06, 1.73);
+        const rR = addMesh(grp, g.sphere1, redMat, 0.14, 0.14, 0.10, lx, roofPanelY + 0.06, -2.86);
+        rF.userData.noMerge = true;
+        rR.userData.noMerge = true;
+      });
+
+      // Swinging True-Octagonal Red STOP Sign Arm (left exterior side)
+      const stopArmPivot = new THREE.Group();
+      stopArmPivot.position.set(-1.01, 1.24, 1.25);
+      const stopCanvas = document.createElement('canvas');
+      stopCanvas.width = 128;
+      stopCanvas.height = 128;
+      const stg = stopCanvas.getContext('2d');
+      if (stg) {
+        stg.fillStyle = '#c81e28';
+        stg.fillRect(0, 0, 128, 128);
+        stg.strokeStyle = '#ffffff';
+        stg.lineWidth = 7;
+        stg.beginPath();
+        for (let oi = 0; oi < 8; oi++) {
+          const oa = (oi * Math.PI) / 4 + Math.PI / 8;
+          const ox = 64 + Math.cos(oa) * 56;
+          const oy = 64 + Math.sin(oa) * 56;
+          if (oi === 0) stg.moveTo(ox, oy); else stg.lineTo(ox, oy);
+        }
+        stg.closePath();
+        stg.stroke();
+        stg.fillStyle = '#ffffff';
+        stg.font = 'bold 34px sans-serif';
+        stg.textAlign = 'center';
+        stg.textBaseline = 'middle';
+        stg.fillText('STOP', 64, 65);
+      }
+      const stopTex = new THREE.CanvasTexture(stopCanvas);
+      stopTex.colorSpace = THREE.SRGBColorSpace;
+      const stopPlateMat = keepMat(new THREE.MeshBasicMaterial({ map: stopTex, side: THREE.DoubleSide }));
+      const stopArmBar = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.24, 8), palette.iron);
+      stopArmBar.rotation.x = Math.PI * 0.5;
+      stopArmBar.position.set(0, 0, -0.12);
+      stopArmPivot.add(stopArmBar);
+      const stopOct = new THREE.Mesh(g.octagonPlate, stopPlateMat);
+      stopOct.scale.set(0.44, 0.032, 0.44);
+      stopOct.rotation.z = Math.PI * 0.5;
+      stopOct.rotation.y = Math.PI / 8;
+      stopOct.position.set(0, 0, -0.34);
+      stopArmPivot.add(stopOct);
+      stopArmPivot.userData.noMerge = true;
+      stopArmPivot.userData.noFreeze = true;
+      grp.add(stopArmPivot);
+
+      // Articulated Curbside Entry Door (front-right doorway z: 1.02 .. 1.66)
+      const doorPivot = new THREE.Group();
+      doorPivot.position.set(0.96, 0.44, 1.66);
+      const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.88, 0.62), busYellowMat);
+      doorFrame.position.set(0, 0.94, -0.31);
+      doorPivot.add(doorFrame);
+      const doorWin = new THREE.Mesh(new THREE.BoxGeometry(0.07, 1.18, 0.44), glassClear);
+      doorWin.position.set(0, 1.16, -0.31);
+      doorPivot.add(doorWin);
+      doorPivot.userData.noMerge = true;
+      doorPivot.userData.noFreeze = true;
+      grp.add(doorPivot);
+
+      // Headlights & Taillights
+      const headlights = [];
+      [-0.64, 0.64].forEach(function (lx) {
+        const hl = addMesh(grp, g.sphere1, headMat, 0.22, 0.18, 0.12, lx, 0.72, busLen * 0.5 + 0.01);
+        hl.userData.noMerge = true;
+        headlights.push(hl);
+        addMesh(grp, g.box1, tailRed, 0.24, 0.16, 0.08, lx, 0.78, -busLen * 0.5 - 0.02);
+      });
+
+      // 4 Articulated Wheels (Front steer + Rear dual-look heavy wheels)
+      const wheels = [];
+      const frontSteer = [];
+      [2.12, -1.78].forEach(function (wz, zi) {
+        [-0.94, 0.94].forEach(function (wx) {
+          const steerPivot = new THREE.Group();
+          steerPivot.userData.noMerge = true;
+          steerPivot.position.set(wx, 0.39, wz);
+          const wheelSpin = new THREE.Group();
+          addMesh(wheelSpin, g.cyl1, palette.iron, 0.78, zi === 1 ? 0.34 : 0.26, 0.78, 0, 0, 0, 0, 0, Math.PI * 0.5);
+          addMesh(wheelSpin, g.cyl1, palette.silver, 0.44, zi === 1 ? 0.36 : 0.28, 0.44, 0, 0, 0, 0, 0, Math.PI * 0.5);
+          mergeStaticGroup(wheelSpin);
+          steerPivot.add(wheelSpin);
+          grp.add(steerPivot);
+          wheels.push(wheelSpin);
+          if (zi === 0) frontSteer.push(steerPivot);
+        });
+      });
+
+      grp.userData.wheels = wheels;
+      grp.userData.frontSteer = frontSteer;
+      grp.userData.headlights = headlights;
+      grp.userData.schoolBus = {
+        stopArm: stopArmPivot,
+        doorLeaf: doorPivot,
+        amberMat: amberMat,
+        redMat: redMat,
+        openRatio: 0,
+        stopArmRatio: 0,
+        seats: [
+          { x: -0.45, y: 0.66, z: 0.88 },
+          { x: -0.50, y: 0.64, z: 0.24 },
+          { x: 0.50, y: 0.64, z: 0.24 },
+          { x: -0.50, y: 0.64, z: -0.78 },
+          { x: 0.50, y: 0.64, z: -0.78 },
+          { x: -0.50, y: 0.64, z: -1.80 },
+          { x: 0.50, y: 0.64, z: -1.80 },
+        ],
+        riders: [],
+      };
+      grp.userData.roofTopY = roofPanelY + 0.08;
+
+      mergeStaticGroup(grp);
+      if (interactId) tag(grp, interactId);
+      return grp;
+    }
+
+    /**
+     * Neighborhood & Campus School Bus Stop Sign + Covered Bench Shelter.
+     */
+    function buildBusStopSign(stopTitle, interactId) {
+      const grp = new THREE.Group();
+      const postMat = getStdMat(0x283244, 0.45, 0.55);
+      const roofYellow = getStdMat(0xf4b418, 0.34, 0.18);
+      const woodMat = palette.oak;
+      const glassMat = palette.crystal;
+
+      // Beveled marble pad + sculpted slatted waiting bench with iron armrests
+      addMesh(grp, g.cushion, palette.creamMarble, 2.24, 0.07, 1.08, 0, 0.035, 0);
+      [-0.14, 0.0, 0.14].forEach(function (sz) {
+        addMesh(grp, g.cushion, woodMat, 1.46, 0.045, 0.11, -0.25, 0.46, sz);
+      });
+      [0.64, 0.80].forEach(function (by) {
+        addMesh(grp, g.cushion, woodMat, 1.46, 0.11, 0.045, -0.25, by, -0.18);
+      });
+      [-0.85, 0.35].forEach(function (lx) {
+        addMesh(grp, g.leg, postMat, 0.8, 0.44, 0.8, lx, 0, 0.12);
+        addMesh(grp, g.leg, postMat, 0.8, 0.44, 0.8, lx, 0, -0.14);
+        addMesh(grp, g.archRib, postMat, 0.34, 0.24, 0.12, lx, 0.48, 0, 0, Math.PI * 0.5, 0);
+      });
+      // Shelter rear stanchions + transparent glass + curved arched yellow canopy roof
+      [-0.95, 0.55].forEach(function (sx) {
+        addMesh(grp, g.cyl1, postMat, 0.07, 2.25, 0.07, sx, 1.14, -0.34);
+        addMesh(grp, g.cyl1, postMat, 0.045, 0.72, 0.045, sx, 2.18, 0.02, Math.PI * 0.5, 0, 0);
+      });
+      addMesh(grp, g.box1, glassMat, 1.48, 1.45, 0.04, -0.20, 1.25, -0.34);
+      addMesh(grp, g.canopyArc, roofYellow, 1.92, 0.85, 1.06, -0.20, 2.22, -0.02);
+
+      // Signpost with yellow SCHOOL BUS STOP placard
+      addMesh(grp, g.cyl1, postMat, 0.07, 2.48, 0.07, 0.84, 1.24, 0.18);
+      const signCanvas = document.createElement('canvas');
+      signCanvas.width = 256;
+      signCanvas.height = 160;
+      const g2 = signCanvas.getContext('2d');
+      if (g2) {
+        g2.fillStyle = '#f4b418';
+        g2.fillRect(0, 0, 256, 160);
+        g2.strokeStyle = '#1b2c48';
+        g2.lineWidth = 10;
+        g2.strokeRect(8, 8, 240, 144);
+        g2.fillStyle = '#1b2c48';
+        g2.font = 'bold 26px sans-serif';
+        g2.textAlign = 'center';
+        g2.fillText('SCHOOL BUS', 128, 48);
+        g2.font = 'bold 20px sans-serif';
+        g2.fillText('PICKUP & DROP-OFF', 128, 84);
+        g2.fillStyle = '#5c1f2c';
+        g2.font = 'bold 18px sans-serif';
+        g2.fillText((stopTitle || 'Willow Creek').slice(0, 22), 128, 122);
+      }
+      const signTex = new THREE.CanvasTexture(signCanvas);
+      signTex.colorSpace = THREE.SRGBColorSpace;
+      const signMat = keepMat(new THREE.MeshBasicMaterial({ map: signTex, side: THREE.DoubleSide }));
+      addMesh(grp, g.cushion, postMat, 0.72, 0.48, 0.04, 0.84, 2.22, 0.19);
+      const signFace = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 0.42), signMat);
+      signFace.position.set(0.84, 2.22, 0.22);
+      grp.add(signFace);
 
       mergeStaticGroup(grp);
       if (interactId) tag(grp, interactId);
@@ -2086,11 +2655,17 @@
       const grp = new THREE.Group();
       addMesh(grp, g.cushion, palette.ivory, 2.6, 0.88, 1.05, 0, 0.44, 0);
       addMesh(grp, g.cushion, palette.creamMarble, 2.74, 0.08, 1.24, 0, 0.92, 0.04);
-      addMesh(grp, g.cyl1, palette.silver, 0.06, 0.25, 0.06, -0.45, 1.06, -0.1);
-      addMesh(grp, g.vaseUrn, palette.porcelain, 0.7, 0.7, 0.7, 0.65, 0.96, 0);
+      // Curved gooseneck faucet + sculpted ceramic fruit bowl with fruit + coffee pot
+      addMesh(grp, g.archRib, palette.silver, 0.16, 0.28, 0.16, -0.45, 0.96, -0.1, 0, Math.PI * 0.5, 0);
+      addMesh(grp, g.sinkBasin, palette.silver, 0.95, 0.6, 0.8, -0.45, 0.90, 0.02);
+      addMesh(grp, g.sinkBasin, palette.porcelain, 0.72, 0.95, 0.72, 0.65, 0.96, 0);
+      addMesh(grp, g.sphere1, palette.fabricColors.crimson, 0.11, 0.10, 0.11, 0.60, 1.06, 0.02);
+      addMesh(grp, g.sphere1, palette.foliageLight, 0.10, 0.10, 0.10, 0.70, 1.06, -0.02);
+      addMesh(grp, g.vaseUrn, palette.gold, 0.45, 0.45, 0.45, 0.10, 0.96, -0.15);
       [-0.78, 0, 0.78].forEach(function (sx) {
-        addMesh(grp, g.cyl1, palette.iron, 0.06, 0.64, 0.06, sx, 0.32, 0.78);
-        addMesh(grp, g.cyl1, palette.oak, 0.38, 0.07, 0.38, sx, 0.65, 0.78);
+        addMesh(grp, g.cyl1, palette.iron, 0.055, 0.64, 0.055, sx, 0.32, 0.78);
+        addMesh(grp, g.torus1, palette.iron, 0.28, 0.28, 0.15, sx, 0.22, 0.78, Math.PI * 0.5, 0, 0);
+        addMesh(grp, g.cushion, palette.oak, 0.38, 0.08, 0.38, sx, 0.65, 0.78);
       });
       mergeStaticGroup(grp);
       return grp;
@@ -2103,9 +2678,21 @@
       const grp = new THREE.Group();
       const wood = rustic ? palette.oak : palette.mahogany;
       const screenMat = keepMat(new THREE.MeshBasicMaterial({ color: 0x3b6088 }));
-      addMesh(grp, g.cushion, wood, 1.9, 0.52, 0.48, 0, 0.26, 0);
-      addMesh(grp, g.box1, palette.iron, 1.48, 0.88, 0.08, 0, 1.06, -0.04);
-      const scr = addMesh(grp, g.box1, screenMat, 1.38, 0.78, 0.09, 0, 1.06, -0.03);
+      addMesh(grp, g.cushion, wood, 1.9, 0.50, 0.48, 0, 0.28, 0);
+      [-0.76, 0.76].forEach(function (lx) {
+        addMesh(grp, g.leg, palette.gold, 0.85, 0.16, 0.85, lx, 0, 0.14);
+        addMesh(grp, g.leg, palette.gold, 0.85, 0.16, 0.85, lx, 0, -0.14);
+      });
+      // Soundbar + potted botanical + art books on credenza
+      addMesh(grp, g.cushion, palette.iron, 0.92, 0.07, 0.09, 0, 0.56, 0.10);
+      addMesh(grp, g.vaseUrn, palette.porcelain, 0.52, 0.52, 0.52, -0.74, 0.54, 0.04);
+      addMesh(grp, g.sphere1, palette.foliageLight, 0.18, 0.16, 0.18, -0.74, 0.72, 0.04);
+      const bk = buildHardcoverBook({ coverMat: palette.fabricColors.crimson, height: 0.24, depth: 0.18 });
+      bk.rotation.z = Math.PI * 0.5;
+      bk.position.set(0.68, 0.56, 0.04);
+      grp.add(bk);
+      addMesh(grp, g.cushion, palette.iron, 1.50, 0.90, 0.06, 0, 1.08, -0.04);
+      const scr = addMesh(grp, g.box1, screenMat, 1.38, 0.78, 0.07, 0, 1.08, -0.025);
       scr.castShadow = false;
       scr.userData.noMerge = true;
       grp.userData.tvScreen = scr;
@@ -2116,18 +2703,32 @@
     }
 
     /**
-     * Bakery Glass Pastry Vitrine Counter filled with Golden Croissants, Macarons & Cakes.
+     * Bakery Glass Pastry Vitrine Counter filled with Sculpted Croissants, Tartlets, Macarons & Cakes.
      */
     function buildBakeryShowcase(interactId) {
       const grp = new THREE.Group();
+      const crustMat = getStdMat(0xd49242, 0.48);
       addMesh(grp, g.cushion, palette.ivory, 2.8, 0.88, 0.9, 0, 0.44, 0);
       addMesh(grp, g.box1, palette.crystal, 2.65, 0.56, 0.78, 0, 1.16, 0);
       addMesh(grp, g.cushion, palette.gold, 2.74, 0.06, 0.84, 0, 1.45, 0);
       [-0.85, 0, 0.85].forEach(function (px, pi) {
         addMesh(grp, g.cyl1, palette.gold, 0.45, 0.04, 0.45, px, 0.92, 0);
-        const treatMat = [palette.fabricColors.champagne, palette.fabricColors.rose, palette.creamSilk][pi];
-        addMesh(grp, g.cyl1, treatMat, 0.34, 0.22, 0.34, px, 1.04, 0);
-        addMesh(grp, g.sphere1, palette.fabricColors.crimson, 0.1, 0.1, 0.1, px, 1.2, 0);
+        if (pi === 0) {
+          // Basket of curved golden croissants
+          [-0.08, 0.08].forEach(function (cxO, ci) {
+            addMesh(grp, g.croissant, crustMat, 1.25, 1.25, 1.25, px + cxO, 0.99, (ci - 0.5) * 0.08, Math.PI * 0.48, ci * 0.4, 0);
+          });
+        } else if (pi === 1) {
+          // 2-tier frosted layer cake with strawberry crown
+          addMesh(grp, g.cyl1, palette.fabricColors.rose, 0.36, 0.14, 0.36, px, 1.01, 0);
+          addMesh(grp, g.cyl1, palette.porcelain, 0.22, 0.11, 0.22, px, 1.13, 0);
+          addMesh(grp, g.sphere1, palette.fabricColors.crimson, 0.075, 0.075, 0.075, px, 1.21, 0);
+        } else {
+          // Macaron tower pyramid
+          addMesh(grp, g.cyl1, palette.fabricColors.rose, 0.28, 0.06, 0.28, px, 0.97, 0);
+          addMesh(grp, g.cyl1, palette.fabricColors.emerald, 0.21, 0.06, 0.21, px, 1.03, 0);
+          addMesh(grp, g.cyl1, palette.fabricColors.champagne, 0.14, 0.06, 0.14, px, 1.09, 0);
+        }
       });
       mergeStaticGroup(grp);
       if (interactId) tag(grp, interactId);
@@ -2726,8 +3327,8 @@
     function buildRug(w, d, toneName) {
       const grp = new THREE.Group();
       const base = palette.fabricColors[toneName || 'champagne'] || palette.fabricColors.champagne;
-      addMesh(grp, g.box1, palette.ivory, w, 0.024, d, 0, 0.012, 0);
-      addMesh(grp, g.box1, base, w * 0.86, 0.028, d * 0.84, 0, 0.014, 0);
+      addMesh(grp, g.box1, palette.ivory, w, 0.008, d, 0, 0.004, 0);
+      addMesh(grp, g.box1, base, w * 0.86, 0.010, d * 0.84, 0, 0.005, 0);
       mergeStaticGroup(grp);
       return grp;
     }
@@ -2904,18 +3505,25 @@
     }
 
     /**
-     * Pizzeria / Market Illuminated Glass-Door Beverage Cooler.
+     * Pizzeria / Market Illuminated Glass-Door Beverage Cooler stocked with Lathe Bottles & Labeled Cans.
      */
     function buildBeverageCooler() {
       const grp = new THREE.Group();
       const bodyMat = getStdMat(0x242830, 0.38, 0.32);
       addMesh(grp, g.cushion, bodyMat, 1.05, 2.15, 0.74, 0, 1.075, 0);
       addMesh(grp, g.box1, palette.crystal, 0.86, 1.64, 0.05, 0, 1.15, 0.36);
+      addMesh(grp, g.cyl1, palette.silver, 0.028, 0.72, 0.028, 0.36, 1.15, 0.40);
       [0.65, 1.05, 1.45].forEach(function (sy, si) {
         addMesh(grp, g.box1, palette.silver, 0.82, 0.04, 0.56, 0, sy, 0);
-        [-0.26, 0, 0.26].forEach(function (bx, bi) {
-          const bCol = [palette.fabricColors.crimson, palette.fabricColors.emerald, palette.fabricColors.sapphire][(si + bi) % 3];
-          addMesh(grp, g.cyl1, bCol, 0.11, 0.26, 0.11, bx, sy + 0.15, 0.12);
+        [-0.27, -0.09, 0.09, 0.27].forEach(function (bx, bi) {
+          const bCol = [palette.fabricColors.crimson, palette.fabricColors.emerald, palette.fabricColors.sapphire, palette.fabricColors.champagne][(si + bi) % 4];
+          if (si === 2) {
+            addMesh(grp, g.cyl1, bCol, 0.075, 0.16, 0.075, bx, sy + 0.10, 0.12);
+            addMesh(grp, g.cyl1, palette.silver, 0.070, 0.02, 0.070, bx, sy + 0.18, 0.12);
+          } else {
+            addMesh(grp, g.sodaBottle, bCol, 1.1, 1.15, 1.1, bx, sy + 0.02, 0.12);
+            addMesh(grp, g.cyl1, palette.porcelain, 0.04, 0.025, 0.04, bx, sy + 0.275, 0.12);
+          }
         });
       });
       addMesh(grp, g.box1, getBasicMat(0xfff0c4), 0.86, 0.22, 0.05, 0, 2.02, 0.36);
@@ -2939,20 +3547,308 @@
     }
 
     /**
-     * Hospital Apothecary & Pharmacy Dispensary Cabinet Shelf.
+     * Hospital Apothecary & Pharmacy Dispensary Cabinet Shelf with Tapered Bottles & Wellness Cartons.
      */
     function buildPharmacyShelves(interactId) {
       const grp = new THREE.Group();
       addMesh(grp, g.box1, palette.ivory, 2.4, 2.2, 0.48, 0, 1.1, 0);
       [0.65, 1.25, 1.85].forEach(function (sy, ri) {
         addMesh(grp, g.box1, palette.silver, 2.28, 0.05, 0.44, 0, sy, 0.02);
-        for (let b = -0.85; b <= 0.85; b += 0.42) {
-          const bCol = (ri + Math.round(b * 2)) % 2 === 0 ? palette.fabricColors.sapphire : palette.fabricColors.emerald;
-          addMesh(grp, g.cyl1, bCol, 0.14, 0.26, 0.14, b, sy + 0.16, 0.06);
+        for (let bi = 0; bi < 6; bi++) {
+          const bx = -0.88 + bi * 0.35;
+          const bCol = (ri + bi) % 2 === 0 ? palette.fabricColors.sapphire : palette.fabricColors.emerald;
+          if (bi % 2 === 0) {
+            addMesh(grp, g.perfumeBottle, bCol, 1.15, 1.35, 1.15, bx, sy + 0.025, 0.06);
+            addMesh(grp, g.cyl1, palette.ivory, 0.05, 0.03, 0.05, bx, sy + 0.24, 0.06);
+          } else {
+            addMesh(grp, g.cushion, bCol, 0.14, 0.20, 0.10, bx, sy + 0.125, 0.06);
+            addMesh(grp, g.box1, palette.porcelain, 0.10, 0.11, 0.105, bx, sy + 0.13, 0.06);
+          }
         }
       });
       mergeStaticGroup(grp);
       if (interactId) tag(grp, interactId);
+      return grp;
+    }
+
+    // -----------------------------------------------------------------
+    // SCULPTED REALISTIC RETAIL, BOUTIQUE & EVERYDAY ITEM BUILDERS
+    // -----------------------------------------------------------------
+    const bagSignCache = {};
+    function getBagFrontMat(label, bgHex, accentHex) {
+      const key = (label || 'BOUTIQUE') + '|' + (bgHex || '#f4a6b8') + '|' + (accentHex || '#d9b25f');
+      if (!bagSignCache[key]) {
+        const bgCol = new THREE.Color(bgHex || '#f4a6b8').getStyle();
+        const acCol = new THREE.Color(accentHex || '#d9b25f').getStyle();
+        const tex = makeTex(256, function (ctx, s) {
+          ctx.fillStyle = bgCol;
+          ctx.fillRect(0, 0, s, s);
+          ctx.strokeStyle = acCol;
+          ctx.lineWidth = 8;
+          ctx.strokeRect(18, 18, s - 36, s - 36);
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(s * 0.5, s * 0.42, 34, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.font = 'bold 26px Georgia, serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText((label || 'ROYALE').slice(0, 12), s * 0.5, s * 0.68);
+        });
+        bagSignCache[key] = keepMat(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.44 }));
+      }
+      return bagSignCache[key];
+    }
+
+    function buildDesignerHandbag(opts) {
+      const o = opts || {};
+      const grp = new THREE.Group();
+      const s = o.scale || 1;
+      const bodyMat = o.mat || getStdMat(o.color || 0xf3e5d8, 0.42, 0.06);
+      const trimMat = o.trimMat || palette.gold;
+      const style = o.style || 'kelly';
+
+      addMesh(grp, g.handbagBody, bodyMat, s, s, s, 0, 0.11 * s, 0);
+      addMesh(grp, g.handbagFlap, bodyMat, s, s, s, 0, 0.145 * s, 0.044 * s);
+      // Hardware turnlock plaque & mini padlock
+      addMesh(grp, g.box1, trimMat, 0.042 * s, 0.026 * s, 0.018 * s, 0, 0.115 * s, 0.056 * s);
+      addMesh(grp, g.cyl1, trimMat, 0.014 * s, 0.020 * s, 0.010 * s, 0, 0.095 * s, 0.058 * s);
+      if (style === 'tote') {
+        addMesh(grp, g.box1, trimMat, 0.24 * s, 0.022 * s, 0.098 * s, 0, 0.168 * s, 0);
+        [-0.036 * s, 0.036 * s].forEach(function (hz) {
+          addMesh(grp, g.torus1, bodyMat, 0.135 * s, 0.135 * s, 0.11 * s, 0, 0.21 * s, hz);
+        });
+      } else {
+        // Rolled structured arch top handle (half-arc simulated with clipped torus position)
+        const hMat = style === 'quilted' ? trimMat : bodyMat;
+        addMesh(grp, g.torus1, hMat, 0.125 * s, 0.125 * s, 0.12 * s, 0, 0.205 * s, 0);
+      }
+      // Four metallic bottom feet
+      [-0.085 * s, 0.085 * s].forEach(function (fx) {
+        addMesh(grp, g.sphere1, trimMat, 0.014 * s, 0.010 * s, 0.014 * s, fx, 0.008 * s, 0.024 * s);
+        addMesh(grp, g.sphere1, trimMat, 0.014 * s, 0.010 * s, 0.014 * s, fx, 0.008 * s, -0.024 * s);
+      });
+      if (!o.noMerge) mergeStaticGroup(grp);
+      if (o.interactId) tag(grp, o.interactId);
+      return grp;
+    }
+
+    function buildShoppingBag(opts) {
+      const o = opts || {};
+      const grp = new THREE.Group();
+      const s = o.scale || 1;
+      const bgHex = o.color || '#f4a6b8';
+      const accentHex = o.accentColor || '#d9b25f';
+      const bagMat = getStdMat(bgHex, 0.44);
+      const cuffMat = getStdMat(o.cuffColor || '#fff9fb', 0.48);
+      const trimMat = getStdMat(accentHex, 0.30, 0.65);
+
+      addMesh(grp, g.shopBagBody, bagMat, s, s, s, 0, 0.125 * s, 0);
+      addMesh(grp, g.box1, cuffMat, 0.228 * s, 0.026 * s, 0.098 * s, 0, 0.232 * s, 0);
+      if (o.label) {
+        const signMat = getBagFrontMat(o.label, bgHex, accentHex);
+        addMesh(grp, g.box1, signMat, 0.16 * s, 0.14 * s, 0.006 * s, 0, 0.115 * s, 0.048 * s);
+      } else {
+        addMesh(grp, g.cyl1, trimMat, 0.052 * s, 0.104 * s, 0.052 * s, 0, 0.125 * s, 0, Math.PI * 0.5, 0, 0);
+      }
+      // Twin front & back arched rope handles + gold grommets
+      [-0.042 * s, 0.042 * s].forEach(function (hz) {
+        addMesh(grp, g.torus1, trimMat, 0.095 * s, 0.095 * s, 0.09 * s, 0, 0.245 * s, hz);
+      });
+      if (o.hasTissue !== false) {
+        [-0.048 * s, 0, 0.048 * s].forEach(function (tx, ti) {
+          addMesh(grp, g.cone1, palette.porcelain, 0.09 * s, 0.095 * s, 0.065 * s, tx, 0.265 * s, (ti - 1) * 0.008 * s, Math.PI, 0, (ti - 1) * 0.26);
+        });
+      }
+      if (!o.noMerge) mergeStaticGroup(grp);
+      if (o.interactId) tag(grp, o.interactId);
+      return grp;
+    }
+
+    function buildPerfumeFlacon(opts) {
+      const o = opts || {};
+      const grp = new THREE.Group();
+      const s = o.scale || 1;
+      const bodyMat = o.mat || getStdMat(o.color || 0xd97706, 0.16, 0.14);
+      const capMat = o.capMat || palette.gold;
+      addMesh(grp, g.perfumeBottle, bodyMat, s, s, s, 0, 0, 0);
+      addMesh(grp, g.cyl1, capMat, 0.046 * s, 0.024 * s, 0.046 * s, 0, 0.148 * s, 0);
+      if (o.kind === 'pump') {
+        addMesh(grp, g.cyl1, palette.iron, 0.028 * s, 0.036 * s, 0.028 * s, 0, 0.175 * s, 0);
+        addMesh(grp, g.box1, palette.iron, 0.022 * s, 0.016 * s, 0.056 * s, 0, 0.188 * s, 0.022 * s);
+      } else {
+        addMesh(grp, g.octa1, o.crystalCap ? palette.crystal : capMat, 0.054 * s, 0.054 * s, 0.054 * s, 0, 0.184 * s, 0);
+      }
+      addMesh(grp, g.box1, palette.ivory, 0.054 * s, 0.056 * s, 0.098 * s, 0, 0.068 * s, 0);
+      if (!o.noMerge) mergeStaticGroup(grp);
+      if (o.interactId) tag(grp, o.interactId);
+      return grp;
+    }
+
+    function buildSneaker(opts) {
+      const o = opts || {};
+      const grp = new THREE.Group();
+      const s = o.scale || 1;
+      const upperMat = o.mat || getStdMat(o.upperColor || 0xff5e7e, 0.48);
+      const soleMat = getStdMat(o.soleColor || 0xfafafa, 0.36);
+      const accentMat = getStdMat(o.accentColor || 0x1e293b, 0.42);
+      addMesh(grp, g.sneakerSole, soleMat, s, s, s, 0, 0.022 * s, 0);
+      addMesh(grp, g.sneakerUpper, upperMat, s, s, s, 0, 0.072 * s, 0);
+      addMesh(grp, g.box1, accentMat, 0.062 * s, 0.018 * s, 0.104 * s, 0.02 * s, 0.088 * s, 0);
+      addMesh(grp, g.box1, soleMat, 0.078 * s, 0.012 * s, 0.096 * s, 0.03 * s, 0.098 * s, 0);
+      if (!o.noMerge) mergeStaticGroup(grp);
+      if (o.interactId) tag(grp, o.interactId);
+      return grp;
+    }
+
+    function buildGarmentHanger(opts) {
+      const o = opts || {};
+      const grp = new THREE.Group();
+      const s = o.scale || 1;
+      const fabMat = o.mat || getStdMat(o.color || 0xd64161, 0.68);
+      const hookMat = palette.silver;
+      // Hook + triangle wooden/metal hanger
+      addMesh(grp, g.cyl1, hookMat, 0.014 * s, 0.08 * s, 0.014 * s, 0, 0.39 * s, 0);
+      addMesh(grp, g.torus1, hookMat, 0.048 * s, 0.048 * s, 0.04 * s, 0, 0.44 * s, 0, 0, Math.PI * 0.5, 0);
+      addMesh(grp, g.box1, palette.oak, 0.03 * s, 0.024 * s, 0.36 * s, 0, 0.34 * s, 0);
+      const geo = o.kind === 'dress' ? g.garmentDress : g.garmentCoat;
+      addMesh(grp, geo, fabMat, s, s, s, 0, -0.02 * s, 0);
+      // Contrast collar lapel or belt accent
+      addMesh(grp, g.box1, o.kind === 'dress' ? palette.gold : palette.ivory, 0.105 * s, 0.026 * s, 0.25 * s, 0, 0.05 * s, 0);
+      if (!o.noMerge) mergeStaticGroup(grp);
+      if (o.interactId) tag(grp, o.interactId);
+      return grp;
+    }
+
+    function buildFoldedGarmentStack(opts) {
+      const o = opts || {};
+      const grp = new THREE.Group();
+      const s = o.scale || 1;
+      const cols = o.colors || [0x9b2d43, 0xf4eadb, 0x3b7660];
+      for (let i = 0; i < cols.length; i++) {
+        const m = typeof cols[i] === 'number' ? getStdMat(cols[i], 0.68) : cols[i];
+        const y = (0.028 + i * 0.054) * s;
+        addMesh(grp, g.cushion, m, (0.25 - i * 0.012) * s, 0.052 * s, (0.31 - i * 0.014) * s, 0, y, 0);
+        if (i === cols.length - 1) {
+          addMesh(grp, g.box1, palette.gold, 0.23 * s, 0.014 * s, 0.032 * s, 0, y + 0.024 * s, 0);
+          addMesh(grp, g.torus1, palette.ivory, 0.09 * s, 0.02 * s, 0.09 * s, 0, y + 0.026 * s, -0.09 * s, Math.PI * 0.5, 0, 0);
+        }
+      }
+      if (!o.noMerge) mergeStaticGroup(grp);
+      if (o.interactId) tag(grp, o.interactId);
+      return grp;
+    }
+
+    function buildShoppingCart(opts) {
+      const o = opts || {};
+      const grp = new THREE.Group();
+      const s = o.scale || 1;
+      const chrome = palette.silver;
+      const accent = getStdMat(o.accentColor || 0xcc0000, 0.35);
+      // Four black caster wheels + chrome forks
+      [[-0.22, -0.32], [0.22, -0.32], [-0.22, 0.32], [0.22, 0.32]].forEach(function (w) {
+        addMesh(grp, g.cyl1, palette.iron, 0.11 * s, 0.04 * s, 0.11 * s, w[0] * s, 0.055 * s, w[1] * s, 0, 0, Math.PI * 0.5);
+        addMesh(grp, g.cyl1, chrome, 0.026 * s, 0.14 * s, 0.026 * s, w[0] * s, 0.14 * s, w[1] * s);
+      });
+      // Lower chassis + under-tray
+      [-0.22 * s, 0.22 * s].forEach(function (sx) {
+        addMesh(grp, g.cyl1, chrome, 0.028 * s, 0.72 * s, 0.028 * s, sx, 0.20 * s, 0, Math.PI * 0.5, 0, 0);
+        addMesh(grp, g.cyl1, chrome, 0.028 * s, 0.74 * s, 0.028 * s, sx, 0.58 * s, -0.32 * s, -0.18, 0, 0);
+      });
+      // Angled open wire basket rails
+      addMesh(grp, g.box1, chrome, 0.48 * s, 0.022 * s, 0.68 * s, 0, 0.48 * s, 0.02 * s);
+      [0.64, 0.80, 0.94].forEach(function (ry) {
+        addMesh(grp, g.box1, chrome, 0.52 * s, 0.018 * s, 0.018 * s, 0, ry * s, 0.38 * s);
+        addMesh(grp, g.box1, chrome, 0.50 * s, 0.018 * s, 0.018 * s, 0, ry * s, -0.34 * s);
+        addMesh(grp, g.box1, chrome, 0.018 * s, 0.018 * s, 0.72 * s, -0.25 * s, ry * s, 0.02 * s);
+        addMesh(grp, g.box1, chrome, 0.018 * s, 0.018 * s, 0.72 * s, 0.25 * s, ry * s, 0.02 * s);
+      });
+      // Accent colored child seat flap + ergonomic push handle bar
+      addMesh(grp, g.box1, accent, 0.44 * s, 0.24 * s, 0.028 * s, 0, 0.74 * s, -0.22 * s, 0.22, 0, 0);
+      addMesh(grp, g.cyl1, accent, 0.042 * s, 0.56 * s, 0.042 * s, 0, 0.97 * s, -0.38 * s, 0, 0, Math.PI * 0.5);
+      if (o.filled) {
+        // Real sculpted groceries inside cart basket
+        addMesh(grp, g.sphere1, getStdMat(0xdc2626, 0.42), 0.13 * s, 0.12 * s, 0.13 * s, -0.10 * s, 0.56 * s, 0.14 * s);
+        addMesh(grp, g.sphere1, getStdMat(0x16a34a, 0.48), 0.12 * s, 0.12 * s, 0.12 * s, 0.06 * s, 0.56 * s, 0.18 * s);
+        addMesh(grp, g.capsule1, getStdMat(0xd49b4b, 0.65), 0.065 * s, 0.32 * s, 0.065 * s, 0.11 * s, 0.78 * s, -0.02 * s, 0.35, 0, -0.18);
+        addMesh(grp, g.sodaBottle, getStdMat(0x2563eb, 0.26), s, s, s, -0.08 * s, 0.50 * s, -0.08 * s);
+      }
+      if (!o.noMerge) mergeStaticGroup(grp);
+      if (o.interactId) tag(grp, o.interactId);
+      return grp;
+    }
+
+    function buildRetailProduct(kind, opts) {
+      const o = opts || {};
+      const grp = new THREE.Group();
+      const s = o.scale || 1;
+      const colMat = o.mat || getStdMat(o.color || 0xd64161, 0.42);
+      if (kind === 'bottle') {
+        addMesh(grp, g.sodaBottle, colMat, s, s, s, 0, 0, 0);
+        addMesh(grp, g.cyl1, palette.ivory, 0.082 * s, 0.075 * s, 0.082 * s, 0, 0.08 * s, 0);
+        addMesh(grp, g.cyl1, o.capMat || palette.porcelain, 0.036 * s, 0.024 * s, 0.036 * s, 0, 0.228 * s, 0);
+      } else if (kind === 'can') {
+        addMesh(grp, g.cyl1, colMat, 0.082 * s, 0.15 * s, 0.082 * s, 0, 0.075 * s, 0);
+        addMesh(grp, g.cyl1, palette.silver, 0.076 * s, 0.012 * s, 0.076 * s, 0, 0.152 * s, 0);
+        addMesh(grp, g.cyl1, palette.ivory, 0.084 * s, 0.055 * s, 0.084 * s, 0, 0.075 * s, 0);
+      } else if (kind === 'jar') {
+        addMesh(grp, g.cyl1, colMat, 0.115 * s, 0.15 * s, 0.115 * s, 0, 0.075 * s, 0);
+        addMesh(grp, g.cyl1, palette.gold, 0.095 * s, 0.024 * s, 0.095 * s, 0, 0.16 * s, 0);
+        addMesh(grp, g.box1, palette.ivory, 0.08 * s, 0.07 * s, 0.12 * s, 0, 0.075 * s, 0);
+      } else if (kind === 'produce') {
+        const leaf = palette.foliageLight;
+        [[-0.06, 0.06, 0.04], [0.06, 0.06, 0.04], [0, 0.06, -0.06], [0, 0.14, 0]].forEach(function (p) {
+          addMesh(grp, g.sphere1, colMat, 0.11 * s, 0.095 * s, 0.11 * s, p[0] * s, p[1] * s, p[2] * s);
+          addMesh(grp, g.cone1, leaf, 0.035 * s, 0.045 * s, 0.02 * s, p[0] * s, (p[1] + 0.055) * s, p[2] * s, 0.3, 0, 0.3);
+        });
+      } else if (kind === 'cup') {
+        addMesh(grp, g.cyl1, palette.crystal, 0.088 * s, 0.15 * s, 0.070 * s, 0, 0.075 * s, 0);
+        addMesh(grp, g.cyl1, colMat, 0.078 * s, 0.12 * s, 0.072 * s, 0, 0.070 * s, 0);
+        addMesh(grp, g.sphere1, palette.porcelain, 0.082 * s, 0.06 * s, 0.082 * s, 0, 0.155 * s, 0);
+        addMesh(grp, g.cyl1, getStdMat(0x15803d, 0.38), 0.010 * s, 0.12 * s, 0.010 * s, 0.015 * s, 0.21 * s, 0, 0, 0, -0.2);
+      } else if (kind === 'plush') {
+        const earM = o.accentMat || palette.ivory;
+        addMesh(grp, g.sphere1, colMat, 0.17 * s, 0.19 * s, 0.15 * s, 0, 0.10 * s, 0);
+        addMesh(grp, g.sphere1, earM, 0.11 * s, 0.12 * s, 0.04 * s, 0, 0.10 * s, 0.068 * s);
+        addMesh(grp, g.sphere1, colMat, 0.15 * s, 0.14 * s, 0.14 * s, 0, 0.24 * s, 0.01 * s);
+        addMesh(grp, g.sphere1, earM, 0.07 * s, 0.055 * s, 0.06 * s, 0, 0.22 * s, 0.075 * s);
+        [-0.058 * s, 0.058 * s].forEach(function (ex) {
+          addMesh(grp, g.sphere1, colMat, 0.055 * s, 0.055 * s, 0.03 * s, ex, 0.31 * s, 0);
+          addMesh(grp, g.capsule1, colMat, 0.048 * s, 0.06 * s, 0.048 * s, ex, 0.045 * s, 0.085 * s, Math.PI * 0.45, 0, 0);
+        });
+        addMesh(grp, g.torus1, palette.fabricColors.rose, 0.05 * s, 0.025 * s, 0.05 * s, 0, 0.17 * s, 0.065 * s);
+      } else if (kind === 'laptop') {
+        addMesh(grp, g.cushion, palette.silver, 0.34 * s, 0.022 * s, 0.24 * s, 0, 0.012 * s, 0);
+        addMesh(grp, g.box1, palette.iron, 0.28 * s, 0.01 * s, 0.14 * s, 0, 0.023 * s, -0.02 * s);
+        addMesh(grp, g.cushion, palette.silver, 0.34 * s, 0.22 * s, 0.018 * s, 0, 0.115 * s, -0.12 * s, -0.22, 0, 0);
+        addMesh(grp, g.box1, o.screenMat || getBasicMat(0x6ce3ff), 0.31 * s, 0.19 * s, 0.01 * s, 0, 0.115 * s, -0.11 * s, -0.22, 0, 0);
+      } else if (kind === 'headphones') {
+        addMesh(grp, g.torus1, palette.iron, 0.19 * s, 0.20 * s, 0.04 * s, 0, 0.12 * s, 0);
+        [-0.095 * s, 0.095 * s].forEach(function (ex) {
+          addMesh(grp, g.cyl1, colMat, 0.075 * s, 0.048 * s, 0.075 * s, ex, 0.08 * s, 0, 0, 0, Math.PI * 0.5);
+        });
+      } else if (kind === 'gamepad') {
+        addMesh(grp, g.cushion, colMat, 0.20 * s, 0.045 * s, 0.11 * s, 0, 0.025 * s, 0);
+        addMesh(grp, g.capsule1, colMat, 0.045 * s, 0.07 * s, 0.045 * s, -0.085 * s, 0.02 * s, 0.055 * s, 0.9, 0, 0.25);
+        addMesh(grp, g.capsule1, colMat, 0.045 * s, 0.07 * s, 0.045 * s, 0.085 * s, 0.02 * s, 0.055 * s, 0.9, 0, -0.25);
+        addMesh(grp, g.cyl1, palette.iron, 0.028 * s, 0.02 * s, 0.028 * s, -0.038 * s, 0.052 * s, -0.01 * s);
+        addMesh(grp, g.cyl1, palette.gold, 0.028 * s, 0.02 * s, 0.028 * s, 0.038 * s, 0.052 * s, 0.01 * s);
+      } else if (kind === 'mug') {
+        addMesh(grp, g.cyl1, colMat, 0.095 * s, 0.105 * s, 0.095 * s, 0, 0.055 * s, 0);
+        addMesh(grp, g.torus1, colMat, 0.042 * s, 0.042 * s, 0.042 * s, 0.052 * s, 0.055 * s, 0);
+        addMesh(grp, g.cyl1, palette.ivory, 0.08 * s, 0.014 * s, 0.08 * s, 0, 0.102 * s, 0);
+      } else if (kind === 'vinyl') {
+        addMesh(grp, g.box1, colMat, 0.024 * s, 0.30 * s, 0.30 * s, 0, 0.15 * s, 0);
+        addMesh(grp, g.cyl1, palette.iron, 0.27 * s, 0.012 * s, 0.27 * s, 0.014 * s, 0.18 * s, 0.08 * s, 0, 0, Math.PI * 0.5);
+        addMesh(grp, g.cyl1, palette.gold, 0.085 * s, 0.015 * s, 0.085 * s, 0.014 * s, 0.18 * s, 0.08 * s, 0, 0, Math.PI * 0.5);
+      } else {
+        // 'carton' / 'cereal': beveled product box with crisp front label band
+        addMesh(grp, g.cushion, colMat, 0.19 * s, 0.26 * s, 0.09 * s, 0, 0.13 * s, 0);
+        addMesh(grp, g.box1, palette.porcelain, 0.14 * s, 0.14 * s, 0.096 * s, 0, 0.15 * s, 0);
+        addMesh(grp, g.box1, palette.gold, 0.14 * s, 0.032 * s, 0.098 * s, 0, 0.21 * s, 0);
+      }
+      if (!o.noMerge) mergeStaticGroup(grp);
+      if (o.interactId) tag(grp, o.interactId);
       return grp;
     }
 
@@ -3219,6 +4115,175 @@
       return grp;
     }
 
+    // -----------------------------------------------------------------
+    // NEW REUSABLE SCULPTED BUILDERS (MARKET, FENCE, STROLLER, SEWING, BENCH, PATIO)
+    // -----------------------------------------------------------------
+    function buildGroceryGondola(interactId, variant) {
+      const grp = new THREE.Group();
+      const frameMat = getStdMat(variant === 'produce' ? 0x6b4b2a : 0x2b3440, 0.52, variant === 'produce' ? 0.08 : 0.32);
+      const trimMat = variant === 'produce' ? palette.foliage : palette.fabricColors.crimson;
+      // Stepped display gondola base + spine + top header rail
+      addMesh(grp, g.cushion, frameMat, 2.25, 0.24, 0.88, 0, 0.12, 0);
+      addMesh(grp, g.cushion, frameMat, 2.18, 1.72, 0.08, 0, 0.98, 0);
+      addMesh(grp, g.cushion, trimMat, 2.24, 0.14, 0.22, 0, 1.88, 0);
+      const shelfYs = [0.46, 0.96, 1.42];
+      const kinds = variant === 'produce'
+        ? ['produce', 'jar', 'bottle']
+        : (variant === 'bakery' ? ['jar', 'carton', 'bottle'] : ['carton', 'can', 'bottle']);
+      const colors = [0xdc2626, 0x16a34a, 0x2563eb, 0xf59e0b, 0x9333ea, 0xe11d48];
+      shelfYs.forEach(function (sy, si) {
+        [-0.22, 0.22].forEach(function (sz) {
+          addMesh(grp, g.cushion, palette.ivory, 2.16, 0.04, 0.34, 0, sy, sz);
+          for (let xi = 0; xi < 6; xi++) {
+            const px = -0.86 + xi * 0.34;
+            const kind = kinds[(si + xi) % kinds.length];
+            const item = buildRetailProduct(kind, { color: colors[(si * 2 + xi) % colors.length], scale: 0.95, noMerge: true });
+            item.position.set(px, sy + 0.02, sz + (sz < 0 ? -0.04 : 0.04));
+            grp.add(item);
+          }
+        });
+      });
+      mergeStaticGroup(grp);
+      if (interactId) tag(grp, interactId);
+      return grp;
+    }
+
+    function buildPicketFence(length, height, postMat) {
+      const grp = new THREE.Group();
+      const len = length || 6.0;
+      const fh = height || 0.92;
+      const mat = postMat || palette.ivory;
+      const count = Math.max(4, Math.round(len / 0.28));
+      const step = len / count;
+      // Top & bottom horizontal rails
+      addMesh(grp, g.cushion, mat, len, 0.06, 0.05, 0, fh * 0.26, 0);
+      addMesh(grp, g.cushion, mat, len, 0.06, 0.05, 0, fh * 0.72, 0);
+      // Individual pointed wooden pickets
+      for (let i = 0; i <= count; i++) {
+        const px = -len * 0.5 + i * step;
+        const isEndPost = (i === 0 || i === count || i % 6 === 0);
+        if (isEndPost) {
+          addMesh(grp, g.cushion, mat, 0.10, fh + 0.08, 0.10, px, (fh + 0.08) * 0.5, 0);
+          addMesh(grp, g.sphere1, mat, 0.12, 0.12, 0.12, px, fh + 0.13, 0);
+        } else {
+          addMesh(grp, g.box1, mat, 0.11, fh * 0.84, 0.03, px, fh * 0.42, 0.025);
+          addMesh(grp, g.cone1, mat, 0.12, 0.14, 0.04, px, fh * 0.84 + 0.07, 0.025);
+        }
+      }
+      mergeStaticGroup(grp);
+      return grp;
+    }
+
+    function buildPramStroller(toneName, interactId) {
+      const grp = new THREE.Group();
+      const fabric = palette.fabricColors[toneName || 'rose'] || palette.fabricColors.rose;
+      const chrome = palette.silver;
+      // Crossed chrome X-chassis + handlebar arch + 4 spoked wheels
+      [-0.24, 0.24].forEach(function (sx) {
+        [-0.32, 0.32].forEach(function (sz) {
+          addMesh(grp, g.cyl1, palette.iron, 0.22, 0.035, 0.22, sx, 0.11, sz, 0, 0, Math.PI * 0.5);
+          addMesh(grp, g.cyl1, chrome, 0.11, 0.042, 0.11, sx, 0.11, sz, 0, 0, Math.PI * 0.5);
+        });
+        addMesh(grp, g.cyl1, chrome, 0.024, 0.68, 0.024, sx, 0.36, 0, 0.72, 0, 0);
+        addMesh(grp, g.cyl1, chrome, 0.024, 0.68, 0.024, sx, 0.36, 0, -0.72, 0, 0);
+        addMesh(grp, g.cyl1, chrome, 0.024, 0.58, 0.024, sx, 0.78, -0.44, -0.52, 0, 0);
+      });
+      addMesh(grp, g.cyl1, palette.mahogany, 0.038, 0.52, 0.038, 0, 1.02, -0.58, 0, 0, Math.PI * 0.5);
+      // Curved extruded bassinet hull + quilted satin coverlet & pillow
+      addMesh(grp, g.pramTub, fabric, 1.0, 1.0, 1.0, 0, 0.64, 0);
+      addMesh(grp, g.cushion, palette.ivory, 0.44, 0.10, 0.48, 0, 0.66, 0.14);
+      addMesh(grp, g.pillow, palette.creamSilk, 0.34, 0.10, 0.22, 0, 0.68, -0.18, 0.18, 0, 0);
+      // Pleated articulated sun canopy hood + lace trim arch
+      addMesh(grp, g.sphere1, fabric, 0.52, 0.48, 0.52, 0, 0.78, -0.18);
+      addMesh(grp, g.archRib, palette.ivory, 0.50, 0.48, 0.16, 0, 0.78, -0.05);
+      mergeStaticGroup(grp);
+      if (interactId) tag(grp, interactId);
+      return grp;
+    }
+
+    function buildSewingStation(interactId) {
+      const grp = new THREE.Group();
+      const oak = palette.oak;
+      const blackEnamel = palette.iron;
+      // Oak sewing table cabinet + cast-iron treadle base & flywheel
+      addMesh(grp, g.cushion, oak, 1.24, 0.07, 0.62, 0, 0.76, 0);
+      [-0.50, 0.50].forEach(function (lx) {
+        addMesh(grp, g.leg, blackEnamel, 0.9, 0.74, 0.9, lx, 0, 0.20);
+        addMesh(grp, g.leg, blackEnamel, 0.9, 0.74, 0.9, lx, 0, -0.20);
+      });
+      addMesh(grp, g.torus1, blackEnamel, 0.32, 0.32, 0.16, 0.42, 0.34, 0.12, 0, Math.PI * 0.5, 0);
+      addMesh(grp, g.cushion, blackEnamel, 0.34, 0.04, 0.24, 0, 0.12, 0.05, 0.16, 0, 0);
+      // Curved vintage Singer sewing arm (ExtrudeGeometry S-neck!) + gold flywheel + spools
+      addMesh(grp, g.sewingArm, blackEnamel, 1.35, 1.35, 1.35, -0.10, 0.80, 0);
+      addMesh(grp, g.torus1, palette.gold, 0.16, 0.16, 0.14, -0.34, 1.06, 0, 0, Math.PI * 0.5, 0);
+      addMesh(grp, g.cyl1, palette.silver, 0.022, 0.12, 0.022, 0.12, 0.92, 0);
+      addMesh(grp, g.cyl1, palette.fabricColors.crimson, 0.045, 0.06, 0.045, -0.22, 1.12, 0);
+      addMesh(grp, g.cyl1, palette.fabricColors.rose, 0.045, 0.06, 0.045, -0.12, 1.12, 0.05);
+      // Draped silk fabric swatch + tomato pincushion
+      addMesh(grp, g.cushion, palette.fabricColors.rose, 0.34, 0.025, 0.42, 0.22, 0.805, 0.04, 0, 0.14, 0);
+      addMesh(grp, g.sphere1, palette.fabricColors.crimson, 0.09, 0.07, 0.09, -0.45, 0.82, 0.18);
+      mergeStaticGroup(grp);
+      if (interactId) tag(grp, interactId);
+      return grp;
+    }
+
+    function buildGardenBench(seatMat, frameMat, cushionMat, interactId) {
+      const grp = new THREE.Group();
+      const sMat = seatMat || palette.oak;
+      const fMat = frameMat || palette.iron;
+      // Contoured multi-slat seat & arched backrest
+      [-0.14, 0.0, 0.14].forEach(function (sz) {
+        addMesh(grp, g.cushion, sMat, 1.72, 0.048, 0.11, 0, 0.44, sz);
+      });
+      [0.64, 0.80, 0.95].forEach(function (by) {
+        addMesh(grp, g.cushion, sMat, 1.72, 0.095, 0.048, 0, by, -0.22, -0.10, 0, 0);
+      });
+      [-0.78, 0, 0.78].forEach(function (lx, li) {
+        addMesh(grp, g.leg, fMat, 0.85, 0.44, 0.85, lx, 0, 0.15);
+        addMesh(grp, g.leg, fMat, 0.85, 0.44, 0.85, lx, 0, -0.18);
+        if (li !== 1) {
+          addMesh(grp, g.archRib, fMat, 0.38, 0.24, 0.14, lx, 0.46, -0.02, 0, Math.PI * 0.5, 0);
+          addMesh(grp, g.cushion, fMat, 0.06, 0.52, 0.06, lx, 0.70, -0.22, -0.10, 0, 0);
+        }
+      });
+      if (cushionMat) {
+        addMesh(grp, g.cushion, cushionMat, 1.48, 0.06, 0.38, 0, 0.48, 0);
+      }
+      mergeStaticGroup(grp);
+      if (interactId) tag(grp, interactId);
+      return grp;
+    }
+
+    function buildPatioDiningSet(toneName, interactId) {
+      const grp = new THREE.Group();
+      const fab = palette.fabricColors[toneName || 'champagne'] || palette.fabricColors.champagne;
+      // Turned pedestal table with glasses & centerpiece
+      addMesh(grp, g.cyl1, palette.ivory, 1.24, 0.06, 1.24, 0, 0.75, 0);
+      addMesh(grp, g.leg, palette.gold, 1.5, 0.72, 1.5, 0, 0, 0);
+      addMesh(grp, g.vaseUrn, palette.gold, 0.55, 0.55, 0.55, 0, 0.78, 0);
+      addMesh(grp, g.sphere1, palette.fabricColors.rose, 0.16, 0.12, 0.16, 0, 1.0, 0);
+      [-0.36, 0.36].forEach(function (px) {
+        addMesh(grp, g.cyl1, palette.porcelain, 0.22, 0.02, 0.22, px, 0.79, 0.06);
+        addMesh(grp, g.cyl1, palette.crystal, 0.065, 0.15, 0.065, px * 0.7, 0.86, -0.18);
+      });
+      // Two sculpted cushioned wicker/teak patio armchairs
+      [-0.86, 0.86].forEach(function (cx) {
+        const s = cx < 0 ? -1 : 1;
+        addMesh(grp, g.cushion, palette.oak, 0.56, 0.08, 0.56, cx, 0.42, 0);
+        addMesh(grp, g.cushion, fab, 0.50, 0.08, 0.50, cx, 0.48, 0);
+        addMesh(grp, g.cushion, palette.oak, 0.10, 0.48, 0.54, cx + s * 0.24, 0.72, 0);
+        addMesh(grp, g.pillow, fab, 0.12, 0.36, 0.42, cx + s * 0.16, 0.66, 0);
+        [-0.20, 0.20].forEach(function (az) {
+          addMesh(grp, g.leg, palette.oak, 0.8, 0.42, 0.8, cx - 0.18, 0, az);
+          addMesh(grp, g.leg, palette.oak, 0.8, 0.42, 0.8, cx + 0.18, 0, az);
+          addMesh(grp, g.cushion, palette.oak, 0.48, 0.06, 0.07, cx, 0.64, az);
+        });
+      });
+      mergeStaticGroup(grp);
+      if (interactId) tag(grp, interactId);
+      return grp;
+    }
+
     function dispose() {
       geos.forEach(function (geo) { geo.dispose(); });
       mats.forEach(function (mat) { mat.dispose(); });
@@ -3274,6 +4339,8 @@
       buildGrandfatherClock: buildGrandfatherClock,
       buildBathTowelStand: buildBathTowelStand,
       buildParkedCar: buildParkedCar,
+      buildSchoolBus: buildSchoolBus,
+      buildBusStopSign: buildBusStopSign,
       buildHorse: buildHorse,
       buildModernBreakfastIsland: buildModernBreakfastIsland,
       buildWallTVConsole: buildWallTVConsole,
@@ -3305,6 +4372,21 @@
       buildSlateArchPortal: buildSlateArchPortal,
       buildSideTableLamp: buildSideTableLamp,
       buildBedWindowLounge: buildBedWindowLounge,
+      buildDesignerHandbag: buildDesignerHandbag,
+      buildShoppingBag: buildShoppingBag,
+      buildPerfumeFlacon: buildPerfumeFlacon,
+      buildSneaker: buildSneaker,
+      buildGarmentHanger: buildGarmentHanger,
+      buildFoldedGarmentStack: buildFoldedGarmentStack,
+      buildHardcoverBook: buildHardcoverBook,
+      buildShoppingCart: buildShoppingCart,
+      buildRetailProduct: buildRetailProduct,
+      buildGroceryGondola: buildGroceryGondola,
+      buildPicketFence: buildPicketFence,
+      buildPramStroller: buildPramStroller,
+      buildSewingStation: buildSewingStation,
+      buildGardenBench: buildGardenBench,
+      buildPatioDiningSet: buildPatioDiningSet,
       buildHingedDoors: buildHingedDoors,
       getHollowDuvet: getHollowDuvet,
       dispose: dispose,

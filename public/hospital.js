@@ -812,7 +812,7 @@
     function applyWallCutaway(wallsObj, activeInside, bounds, playerPos, camPos) {
       if (!wallsObj) return;
       if (wallsObj.ceilingGrp) {
-        wallsObj.ceilingGrp.visible = !activeInside || Boolean(camPos && camPos.y < (playerPos.y + 3.05));
+        wallsObj.ceilingGrp.visible = !activeInside || Boolean(camPos && camPos.y < (playerPos.y + 2.35));
       }
       if (!activeInside) {
         if (wallsObj.wallN) wallsObj.wallN.visible = true;
@@ -885,6 +885,71 @@
       campusMgr.updateProximity(playerPos.x, playerPos.z, playerPos.y, forceExterior, camPos);
     }
 
+    function clipCameraPos(focusPos, desiredCamPos) {
+      if (!focusPos || !desiredCamPos) return;
+      if (!isInBuilding1(focusPos.x, focusPos.z)) return;
+      if (desiredCamPos.y - focusPos.y > 4.8) return;
+      const curObj = floorMgr.floorCache[activeFloorKey];
+      if (!curObj || !Array.isArray(curObj.colliders)) return;
+      const dx = desiredCamPos.x - focusPos.x;
+      const dz = desiredCamPos.z - focusPos.z;
+      const segLen = Math.hypot(dx, dz);
+      if (segLen < 0.6) return;
+
+      const pad = 0.34;
+      let bestT = 1.0;
+      const list = curObj.colliders;
+      for (let i = 0; i < list.length; i++) {
+        const c = list[i];
+        if (!c || !c.isWall) continue;
+        // Skip outer building perimeter edges since camera-side outer curtain glass already cuts away
+        if (
+          c.maxZ <= B.minZ + 0.55 ||
+          c.minZ >= B.maxZ - 0.55 ||
+          c.maxX <= B.minX + 0.55 ||
+          c.minX >= B.maxX - 0.55
+        ) {
+          continue;
+        }
+        const x0 = c.minX - pad;
+        const x1 = c.maxX + pad;
+        const z0 = c.minZ - pad;
+        const z1 = c.maxZ + pad;
+        if (focusPos.x >= x0 && focusPos.x <= x1 && focusPos.z >= z0 && focusPos.z <= z1) continue;
+
+        let tMin = 0.0;
+        let tMax = bestT;
+        if (Math.abs(dx) < 1e-6) {
+          if (focusPos.x < x0 || focusPos.x > x1) continue;
+        } else {
+          const tx1 = (x0 - focusPos.x) / dx;
+          const tx2 = (x1 - focusPos.x) / dx;
+          tMin = Math.max(tMin, Math.min(tx1, tx2));
+          tMax = Math.min(tMax, Math.max(tx1, tx2));
+          if (tMin > tMax) continue;
+        }
+        if (Math.abs(dz) < 1e-6) {
+          if (focusPos.z < z0 || focusPos.z > z1) continue;
+        } else {
+          const tz1 = (z0 - focusPos.z) / dz;
+          const tz2 = (z1 - focusPos.z) / dz;
+          tMin = Math.max(tMin, Math.min(tz1, tz2));
+          tMax = Math.min(tMax, Math.max(tz1, tz2));
+          if (tMin > tMax) continue;
+        }
+        if (tMin > 0.05 && tMin < bestT) {
+          bestT = tMin;
+        }
+      }
+      if (bestT < 0.995) {
+        const minT = Math.min(0.95, 1.75 / segLen);
+        const finalT = Math.max(minT, bestT * 0.96);
+        desiredCamPos.x = focusPos.x + dx * finalT;
+        desiredCamPos.z = focusPos.z + dz * finalT;
+        desiredCamPos.y += (1.0 - finalT) * 1.1;
+      }
+    }
+
     function isInSubterraneanBasement(playerPos) {
       if (!playerPos) return false;
       return isInBuilding1(playerPos.x, playerPos.z) && playerPos.y < -1.0;
@@ -904,6 +969,7 @@
       isExtraDrivable: isExtraDrivable,
       detectZone: detectZone,
       updateCutaway: updateCutaway,
+      clipCameraPos: clipCameraPos,
       isInSubterraneanBasement: isInSubterraneanBasement,
       isOnCampus: isOnCampus,
       setPlayerRefs: setPlayerRefs,

@@ -294,10 +294,13 @@
     (function () {
       const tm = new THREE.Group();
       tm.position.set(-172.8, 0.12, 34.0);
-      kit.addMesh(tm, kit.g.box1, kit.palette.iron || gymFloorDarkMat, 0.96, 0.16, 1.9, 0, 0.08, 0);
+      kit.addMesh(tm, kit.g.cushion, kit.palette.iron || gymFloorDarkMat, 0.96, 0.16, 1.9, 0, 0.08, 0);
+      kit.addMesh(tm, kit.g.cushion, gymFloorDarkMat, 0.72, 0.03, 1.56, 0, 0.17, 0.08);
       kit.addMesh(tm, kit.g.cyl1, kit.palette.gold, 0.06, 1.15, 0.06, -0.4, 0.65, -0.78);
       kit.addMesh(tm, kit.g.cyl1, kit.palette.gold, 0.06, 1.15, 0.06, 0.4, 0.65, -0.78);
-      kit.addMesh(tm, kit.g.box1, kit.palette.iron || gymFloorDarkMat, 0.88, 0.32, 0.24, 0, 1.24, -0.78, -0.45, 0, 0);
+      kit.addMesh(tm, kit.g.cyl1, kit.palette.iron || gymFloorDarkMat, 0.045, 0.62, 0.045, -0.42, 0.94, -0.48, 1.18, 0, 0);
+      kit.addMesh(tm, kit.g.cyl1, kit.palette.iron || gymFloorDarkMat, 0.045, 0.62, 0.045, 0.42, 0.94, -0.48, 1.18, 0, 0);
+      kit.addMesh(tm, kit.g.cushion, kit.palette.iron || gymFloorDarkMat, 0.88, 0.32, 0.18, 0, 1.24, -0.78, -0.45, 0, 0);
       townGroup.add(tm);
       tagInteractable(tm, 'town_gym');
       addBox(sharedColliders, -172.8, 34.0, 1.05, 1.95);
@@ -306,9 +309,13 @@
     (function () {
       const pr = new THREE.Group();
       pr.position.set(-170.2, 0.12, 34.0);
-      kit.addMesh(pr, kit.g.box1, kit.palette.woodDark || gymFloorDarkMat, 0.88, 0.24, 2.25, 0, 0.24, 0);
-      kit.addMesh(pr, kit.g.box1, kit.palette.fabricColors.champagne, 0.72, 0.12, 1.15, 0, 0.41, 0.15);
-      kit.addMesh(pr, kit.g.cyl1, kit.palette.gold, 0.04, 0.82, 0.04, 0, 0.54, -0.98, 0, 0, Math.PI * 0.5);
+      [[-0.36, -0.96], [0.36, -0.96], [-0.36, 0.96], [0.36, 0.96]].forEach(function (lg) {
+        kit.addMesh(pr, kit.g.leg, kit.palette.woodDark || gymFloorDarkMat, 0.8, 0.22, 0.8, lg[0], 0, lg[1]);
+      });
+      kit.addMesh(pr, kit.g.cushion, kit.palette.woodDark || gymFloorDarkMat, 0.88, 0.18, 2.25, 0, 0.27, 0);
+      kit.addMesh(pr, kit.g.cushion, kit.palette.fabricColors.champagne, 0.72, 0.12, 1.15, 0, 0.41, 0.15);
+      kit.addMesh(pr, kit.g.pillow, kit.palette.fabricColors.champagne, 0.34, 0.10, 0.24, 0, 0.48, 0.56);
+      kit.addMesh(pr, kit.g.cyl1, kit.palette.gold, 0.045, 0.82, 0.045, 0, 0.54, -0.98, 0, 0, Math.PI * 0.5);
       townGroup.add(pr);
       tagInteractable(pr, 'town_gym');
       addBox(sharedColliders, -170.2, 34.0, 0.95, 2.3);
@@ -318,12 +325,13 @@
       const sq = new THREE.Group();
       sq.position.set(-167.8, 0.12, 34.0);
       [-0.68, 0.68].forEach(function (px) {
-        kit.addMesh(sq, kit.g.box1, kit.palette.iron || gymFloorDarkMat, 0.1, 2.05, 0.1, px, 1.02, 0);
-        kit.addMesh(sq, kit.g.box1, kit.palette.iron || gymFloorDarkMat, 0.16, 0.08, 1.1, px, 0.04, 0);
+        kit.addMesh(sq, kit.g.cyl1, kit.palette.iron || gymFloorDarkMat, 0.09, 2.05, 0.09, px, 1.02, 0);
+        kit.addMesh(sq, kit.g.cushion, kit.palette.iron || gymFloorDarkMat, 0.18, 0.08, 1.1, px, 0.04, 0);
       });
-      kit.addMesh(sq, kit.g.cyl1, kit.palette.gold, 0.035, 1.85, 0.035, 0, 1.32, 0.08, 0, 0, Math.PI * 0.5);
+      kit.addMesh(sq, kit.g.cyl1, kit.palette.gold, 0.035, 1.92, 0.035, 0, 1.32, 0.08, 0, 0, Math.PI * 0.5);
       [-0.78, 0.78].forEach(function (wx) {
-        kit.addMesh(sq, kit.g.cyl1, kit.palette.iron || gymFloorDarkMat, 0.21, 0.09, 0.21, wx, 1.32, 0.08, 0, 0, Math.PI * 0.5);
+        kit.addMesh(sq, kit.g.cyl1, kit.palette.fabricColors.crimson, 0.22, 0.06, 0.22, wx, 1.32, 0.08, 0, 0, Math.PI * 0.5);
+        kit.addMesh(sq, kit.g.cyl1, kit.palette.iron || gymFloorDarkMat, 0.17, 0.06, 0.17, wx + (wx < 0 ? -0.07 : 0.07), 1.32, 0.08, 0, 0, Math.PI * 0.5);
       });
       townGroup.add(sq);
       tagInteractable(sq, 'town_gym');
@@ -333,21 +341,21 @@
     (function () {
       const bx = new THREE.Group();
       bx.position.set(-172.8, 0.12, 29.9);
-      kit.addMesh(bx, kit.g.box1, kit.palette.iron || gymFloorDarkMat, 0.9, 0.08, 0.9, 0, 0.04, -0.35);
-      kit.addMesh(bx, kit.g.cyl1, kit.palette.iron || gymFloorDarkMat, 0.06, 2.18, 0.06, 0, 1.09, -0.42);
-      kit.addMesh(bx, kit.g.box1, kit.palette.iron || gymFloorDarkMat, 0.1, 0.1, 0.56, 0, 2.15, -0.18);
-      kit.addMesh(bx, kit.g.cyl1, kit.palette.fabricColors.crimson, 0.22, 1.05, 0.22, 0, 1.36, 0.06);
+      kit.addMesh(bx, kit.g.cyl1, kit.palette.iron || gymFloorDarkMat, 0.88, 0.08, 0.88, 0, 0.04, -0.35);
+      kit.addMesh(bx, kit.g.cyl1, kit.palette.iron || gymFloorDarkMat, 0.065, 2.18, 0.065, 0, 1.09, -0.42);
+      kit.addMesh(bx, kit.g.cushion, kit.palette.iron || gymFloorDarkMat, 0.10, 0.10, 0.56, 0, 2.15, -0.18);
+      kit.addMesh(bx, kit.g.capsule1 || kit.g.cyl1, kit.palette.fabricColors.crimson, 0.23, 0.92, 0.23, 0, 1.36, 0.06);
+      kit.addMesh(bx, kit.g.cyl1, kit.palette.iron || gymFloorDarkMat, 0.24, 0.08, 0.24, 0, 1.72, 0.06);
       townGroup.add(bx);
       tagInteractable(bx, 'town_gym');
       addCircle(sharedColliders, -172.8, 29.9, 0.48);
     })();
     // 5. Pastel Rose Yoga Mat (-168.4, 30.2)
     (function () {
-      const ym = new THREE.Mesh(
-        new THREE.BoxGeometry(0.86, 0.03, 1.92),
-        kit.palette.fabricColors.rose
-      );
-      ym.position.set(-168.4, 0.135, 30.2);
+      const ym = new THREE.Group();
+      ym.position.set(-168.4, 0.12, 30.2);
+      kit.addMesh(ym, kit.g.cushion, kit.palette.fabricColors.rose, 0.86, 0.035, 1.92, 0, 0.018, 0);
+      kit.addMesh(ym, kit.g.cyl1, kit.palette.fabricColors.champagne, 0.14, 0.74, 0.14, 0, 0.09, -0.78, 0, 0, Math.PI * 0.5);
       townGroup.add(ym);
       tagInteractable(ym, 'town_gym');
     })();
@@ -800,7 +808,20 @@
       rockMound.receiveShadow = true;
       townGroup.add(rockMound);
 
-      const deckSlab = new THREE.Mesh(new THREE.BoxGeometry(10.4, 0.36, 9.2), whiteMarbleMat);
+      const cragGeo = new THREE.DodecahedronGeometry(1.85, 0);
+      for (let bi = 0; bi < 7; bi++) {
+        const ang = (bi / 7) * Math.PI * 2;
+        const crag = new THREE.Mesh(cragGeo, limestoneRockMat);
+        crag.position.set(cf.x + Math.cos(ang) * 9.6, 1.2 + (bi % 2) * 0.45, cf.z + Math.sin(ang) * 8.4);
+        crag.scale.set(1.25, 0.9 + (bi % 3) * 0.25, 1.15);
+        crag.rotation.set(bi * 0.4, ang, bi * 0.2);
+        crag.castShadow = true;
+        crag.receiveShadow = true;
+        townGroup.add(crag);
+      }
+
+      const deckSlab = new THREE.Mesh(kit.g.cushion || new THREE.BoxGeometry(1, 1, 1), whiteMarbleMat);
+      deckSlab.scale.set(10.4, 0.36, 9.2);
       deckSlab.position.set(cf.x, cf.deckY - 0.16, cf.z);
       deckSlab.receiveShadow = true;
       townGroup.add(deckSlab);
@@ -810,20 +831,29 @@
         const t = st / 9;
         const sx = cf.x + cf.stairSide * (5.2 + (1 - t) * 5.4);
         const sy = 0.22 + t * (cf.deckY - 0.25);
-        const step = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.3, 2.6), whiteMarbleMat);
+        const step = new THREE.Mesh(kit.g.cushion || new THREE.BoxGeometry(1, 1, 1), whiteMarbleMat);
+        step.scale.set(0.75, 0.3, 2.6);
         step.position.set(sx, sy, cf.z - 2.0);
         townGroup.add(step);
       }
 
-      // Scenic Balustrade on North/South/Outer edges (leave stair mouth open!)
+      // Scenic Balustrade on North/South/Outer edges (open turned balusters + marble rail!)
       [
-        { x: cf.x, z: cf.z + 4.45, w: 10.2, d: 0.26 },
-        { x: cf.x, z: cf.z - 4.45, w: 10.2, d: 0.26 },
-        { x: cf.x - cf.stairSide * 4.95, z: cf.z, w: 0.26, d: 9.0 },
+        { x: cf.x, z: cf.z + 4.45, w: 10.2, d: 0.26, alongX: true },
+        { x: cf.x, z: cf.z - 4.45, w: 10.2, d: 0.26, alongX: true },
+        { x: cf.x - cf.stairSide * 4.95, z: cf.z, w: 0.26, d: 9.0, alongX: false },
       ].forEach(function (b) {
-        const rail = new THREE.Mesh(new THREE.BoxGeometry(b.w, 0.92, b.d), ivoryMat);
-        rail.position.set(b.x, cf.deckY + 0.46, b.z);
-        townGroup.add(rail);
+        const span = b.alongX ? b.w : b.d;
+        const railGrp = new THREE.Group();
+        railGrp.position.set(b.x, cf.deckY, b.z);
+        kit.addMesh(railGrp, kit.g.cushion, ivoryMat, b.w, 0.14, b.d, 0, 0.07, 0);
+        kit.addMesh(railGrp, kit.g.cushion, ivoryMat, b.w, 0.12, b.d, 0, 0.88, 0);
+        const postCount = Math.max(4, Math.floor(span / 0.85));
+        for (let pi = 0; pi <= postCount; pi++) {
+          const off = -span * 0.48 + (pi / postCount) * span * 0.96;
+          kit.addMesh(railGrp, kit.g.cyl1, ivoryMat, 0.12, 0.72, 0.12, b.alongX ? off : 0, 0.48, b.alongX ? 0 : off);
+        }
+        townGroup.add(railGrp);
       });
 
       // Brass Cliffside Ocean Viewpoint Telescope & Bench

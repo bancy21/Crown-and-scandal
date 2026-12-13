@@ -160,7 +160,7 @@
       state.targetDistance = state.mode === 'topdown' ? 17 : state.mode === 'scenic' ? 24 : 6.6;
     }
 
-    function update(delta, targetPos, groundHeightAt, snap, transportKind) {
+    function update(delta, targetPos, groundHeightAt, snap, transportKind, clipCameraFn) {
       const dt = Math.min(Math.max(delta || 0.016, 0.001), 0.1);
       const smooth = snap ? 1 : 1 - Math.exp(-9 * dt);
 
@@ -187,6 +187,9 @@
       if (typeof groundHeightAt === 'function') {
         const minCamY = groundHeightAt(_desiredCam.x, _desiredCam.z, targetPos.y) + 0.75;
         if (_desiredCam.y < minCamY) _desiredCam.y = minCamY;
+      }
+      if (typeof clipCameraFn === 'function') {
+        clipCameraFn(_focus, _desiredCam);
       }
 
       if (snap) {
