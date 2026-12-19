@@ -79,7 +79,7 @@
     ];
     roundabouts.forEach(function (rb) {
       const roadRing = new THREE.Mesh(new THREE.CylinderGeometry(rb.outerR, rb.outerR, 0.04, 28), asphaltMat);
-      roadRing.position.set(rb.x, 0.029, rb.z);
+      roadRing.position.set(rb.x, 0.014, rb.z);
       roadRing.receiveShadow = true;
       townGroup.add(roadRing);
 

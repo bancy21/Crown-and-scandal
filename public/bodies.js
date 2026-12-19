@@ -14,9 +14,11 @@
         legLength: 1.01,
         shoulders: 1.08,
         bust: 1.13,
-        waist: 0.79,
-        highHip: 0.99,
+        waist: 0.78,
+        belly: 0.88,
+        highHip: 0.93,
         hips: 1.10,
+        glutes: 1.08,
         thighs: 1.03,
         calves: 0.97,
         arms: 0.98,
@@ -31,9 +33,11 @@
         legLength: 0.99,
         shoulders: 0.94,
         bust: 0.92,
-        waist: 0.83,
-        highHip: 1.03,
-        hips: 1.10,
+        waist: 0.81,
+        belly: 0.88,
+        highHip: 0.96,
+        hips: 1.11,
+        glutes: 1.14,
         thighs: 1.08,
         calves: 1.02,
         arms: 0.94,
@@ -42,15 +46,17 @@
     {
       id: 'spoon',
       label: 'Spoon',
-      desc: 'Defined waist with balanced high-hip curve',
+      desc: 'Defined waist with smooth tapered upper-hip curve',
       sliders: {
         height: 0.99,
         legLength: 0.98,
         shoulders: 0.95,
         bust: 0.93,
-        waist: 0.83,
-        highHip: 1.07,
+        waist: 0.82,
+        belly: 0.88,
+        highHip: 0.97,
         hips: 1.11,
+        glutes: 1.10,
         thighs: 1.08,
         calves: 1.02,
         arms: 0.94,
@@ -58,19 +64,21 @@
     },
     {
       id: 'apple',
-      label: 'Apple (Round)',
-      desc: 'Fuller chest & round midsection with slender legs',
+      label: 'Apple (Poised)',
+      desc: 'Fuller chest & balanced athletic waist with slender legs',
       sliders: {
         height: 0.99,
         legLength: 1.02,
         shoulders: 1.06,
-        bust: 1.16,
-        waist: 1.16,
-        highHip: 1.03,
-        hips: 0.94,
-        thighs: 0.88,
-        calves: 0.90,
-        arms: 1.04,
+        bust: 1.13,
+        waist: 0.94,
+        belly: 0.91,
+        highHip: 0.94,
+        hips: 0.96,
+        glutes: 0.98,
+        thighs: 0.89,
+        calves: 0.91,
+        arms: 1.02,
       },
     },
     {
@@ -82,9 +90,11 @@
         legLength: 1.03,
         shoulders: 1.01,
         bust: 0.95,
-        waist: 1.00,
-        highHip: 0.96,
-        hips: 0.96,
+        waist: 0.91,
+        belly: 0.89,
+        highHip: 0.92,
+        hips: 0.97,
+        glutes: 0.99,
         thighs: 0.95,
         calves: 0.95,
         arms: 0.96,
@@ -98,10 +108,12 @@
         height: 1.02,
         legLength: 1.04,
         shoulders: 1.16,
-        bust: 1.12,
-        waist: 0.86,
-        highHip: 0.88,
-        hips: 0.88,
+        bust: 1.10,
+        waist: 0.84,
+        belly: 0.88,
+        highHip: 0.87,
+        hips: 0.89,
+        glutes: 0.95,
         thighs: 0.88,
         calves: 0.92,
         arms: 1.03,
@@ -115,10 +127,12 @@
         height: 0.91,
         legLength: 0.93,
         shoulders: 0.94,
-        bust: 0.90,
-        waist: 0.84,
-        highHip: 0.92,
+        bust: 0.91,
+        waist: 0.82,
+        belly: 0.88,
+        highHip: 0.89,
         hips: 0.94,
+        glutes: 1.00,
         thighs: 0.90,
         calves: 0.90,
         arms: 0.90,
@@ -126,19 +140,21 @@
     },
     {
       id: 'plus-size',
-      label: 'Plus-Size Curvy',
-      desc: 'Voluptuous regal curves across bust, waist & hips',
+      label: 'Curvy Sovereign',
+      desc: 'Voluptuous regal curves across bust & hips with a smooth sculpted waist',
       sliders: {
         height: 1.0,
-        legLength: 0.96,
-        shoulders: 1.10,
-        bust: 1.22,
-        waist: 1.14,
-        highHip: 1.18,
-        hips: 1.22,
-        thighs: 1.18,
-        calves: 1.10,
-        arms: 1.14,
+        legLength: 0.97,
+        shoulders: 1.09,
+        bust: 1.18,
+        waist: 0.96,
+        belly: 0.92,
+        highHip: 1.04,
+        hips: 1.20,
+        glutes: 1.18,
+        thighs: 1.16,
+        calves: 1.08,
+        arms: 1.10,
       },
     },
     {
@@ -150,9 +166,11 @@
         legLength: 1.09,
         shoulders: 1.03,
         bust: 0.98,
-        waist: 0.84,
-        highHip: 0.95,
+        waist: 0.82,
+        belly: 0.88,
+        highHip: 0.91,
         hips: 0.98,
+        glutes: 1.03,
         thighs: 0.94,
         calves: 0.95,
         arms: 0.95,
@@ -167,9 +185,11 @@
         legLength: 1.01,
         shoulders: 1.15,
         bust: 0.88,
-        waist: 0.92,
-        highHip: 0.88,
+        waist: 0.89,
+        belly: 0.88,
+        highHip: 0.87,
         hips: 0.90,
+        glutes: 0.96,
         thighs: 0.95,
         calves: 1.02,
         arms: 1.04,
@@ -197,19 +217,19 @@
     ribcage: { label: 'Ribcage Width', min: 0.86, max: 1.16, step: 0.01, def: 1.0 },
     torsoDef: { label: 'Chest & Back Definition', min: 0.0, max: 1.0, step: 0.02, def: 0.56 },
     bust: { label: 'Bust & Chest', min: 0.8, max: 1.24, step: 0.01, def: 1.0 },
-    waist: { label: 'Waist', min: 0.74, max: 1.24, step: 0.01, def: 0.88 },
-    belly: { label: 'Belly Curve', min: 0.85, max: 1.25, step: 0.01, def: 1.0 },
-    highHip: { label: 'High Hip Shelf', min: 0.82, max: 1.28, step: 0.01, def: 1.0 },
-    hips: { label: 'Lower Hips', min: 0.82, max: 1.26, step: 0.01, def: 1.0 },
-    glutes: { label: 'Glutes Lift', min: 0.85, max: 1.25, step: 0.01, def: 1.0 },
-    thighs: { label: 'Thighs', min: 0.8, max: 1.26, step: 0.01, def: 1.0 },
+    waist: { label: 'Waist', min: 0.72, max: 1.06, step: 0.01, def: 0.84 },
+    belly: { label: 'Abdominal Tone', min: 0.84, max: 1.0, step: 0.01, def: 0.9 },
+    highHip: { label: 'Upper Hip Taper', min: 0.82, max: 1.06, step: 0.01, def: 0.93 },
+    hips: { label: 'Lower Hips', min: 0.82, max: 1.24, step: 0.01, def: 1.0 },
+    glutes: { label: 'Glutes Lift', min: 0.85, max: 1.30, step: 0.01, def: 1.04 },
+    thighs: { label: 'Thighs', min: 0.8, max: 1.24, step: 0.01, def: 1.0 },
     calves: { label: 'Calves', min: 0.8, max: 1.24, step: 0.01, def: 0.96 },
     legDef: { label: 'Knee & Leg Definition', min: 0.0, max: 1.0, step: 0.02, def: 0.56 },
     armLength: { label: 'Arm Length', min: 0.9, max: 1.12, step: 0.01, def: 1.0 },
-    arms: { label: 'Arm Thickness', min: 0.8, max: 1.2, step: 0.01, def: 0.98 },
+    arms: { label: 'Arm Thickness', min: 0.8, max: 1.18, step: 0.01, def: 0.98 },
     armDef: { label: 'Arm & Hand Definition', min: 0.0, max: 1.0, step: 0.02, def: 0.56 },
     muscle: { label: 'Muscle Definition', min: 0.0, max: 1.0, step: 0.02, def: 0.18 },
-    fat: { label: 'Body Softness / Fat', min: 0.0, max: 1.0, step: 0.02, def: 0.16 },
+    fat: { label: 'Body Softness', min: 0.0, max: 0.65, step: 0.02, def: 0.10 },
     posture: { label: 'Spine Posture', min: -0.1, max: 0.1, step: 0.01, def: 0.0 },
   };
 
@@ -298,7 +318,7 @@
 
     const isChild = age.id === 'child';
     const isTeen = age.id === 'teen';
-    const fatBoost = 1 + (s.fat || 0) * 0.14;
+    const fatBoost = 1 + (s.fat || 0) * 0.07;
     const muscBoost = 1 + (s.muscle || 0) * 0.08;
     const ageMult = isChild ? 0.78 : isTeen ? 0.94 : 1.0;
     const H = (unitScale || 260) * s.height * ageMult;
@@ -325,15 +345,19 @@
     const headCy = neckY - headR * 0.96;
 
     const shoulderHalf = headR * (isChild ? 1.66 : 2.08) * s.shoulders * muscBoost;
-    const ribcageHalf = headR * (isChild ? 1.32 : 1.50) * ribcageScale * (1 + (s.fat || 0) * 0.08);
+    const ribcageHalf = headR * (isChild ? 1.32 : 1.50) * ribcageScale * (1 + (s.fat || 0) * 0.05);
     const bustHalf = isChild
-      ? headR * 1.38 * (s.shoulders * 0.38 + ribcageScale * 0.24 + s.waist * 0.38)
-      : headR * 1.66 * (s.bust * 0.64 + ribcageScale * 0.14 + s.shoulders * 0.14 + s.waist * 0.08) * (1 + (s.fat || 0) * 0.08);
-    const waistHalf = headR * (isChild ? 1.24 : 1.15) * s.waist * (0.94 + (s.belly || 1) * 0.06) * fatBoost;
-    const highHipHalf = headR * (isChild ? 1.36 : 1.68) * s.highHip * fatBoost;
-    const hipHalf = headR * (isChild ? 1.44 : 1.92) * s.hips * (0.94 + (s.glutes || 1) * 0.06) * fatBoost;
-    const armThickness = headR * (isChild ? 0.3 : 0.34) * s.arms * (1 + (s.muscle || 0) * 0.1 + (s.fat || 0) * 0.12);
-    const thighHalf = headR * (isChild ? 0.72 : 0.88) * (0.35 + s.thighs * 0.65) * (1 + (s.muscle || 0) * 0.07 + (s.fat || 0) * 0.12);
+      ? headR * 1.36 * (s.shoulders * 0.38 + ribcageScale * 0.24 + s.waist * 0.38)
+      : headR * 1.66 * (s.bust * 0.64 + ribcageScale * 0.14 + s.shoulders * 0.14 + s.waist * 0.08) * (1 + (s.fat || 0) * 0.05);
+    const waistHalf = headR * (isChild ? 1.18 : 1.10) * Math.min(1.06, s.waist) * fatBoost;
+    const hipHalf = headR * (isChild ? 1.42 : 1.90) * s.hips * (0.90 + (s.glutes || 1.0) * 0.10) * fatBoost;
+    const smoothHighHipMax = waistHalf + (hipHalf - waistHalf) * 0.58;
+    const highHipHalf = Math.min(
+      smoothHighHipMax,
+      headR * (isChild ? 1.28 : 1.50) * (s.highHip * 0.52 + s.hips * 0.28 + s.waist * 0.20) * fatBoost
+    );
+    const armThickness = headR * (isChild ? 0.3 : 0.34) * s.arms * (1 + (s.muscle || 0) * 0.1 + (s.fat || 0) * 0.08);
+    const thighHalf = headR * (isChild ? 0.72 : 0.88) * (0.35 + s.thighs * 0.65) * (1 + (s.muscle || 0) * 0.07 + (s.fat || 0) * 0.08);
 
     const armLen = s.armLength !== undefined ? s.armLength : 1.0;
     const armDef = s.armDef !== undefined ? s.armDef : 0.56;
@@ -1273,32 +1297,43 @@
       ctx.fill();
     }
 
-    // Symmetrical upper chest / pectoral swell highlights & sub-pectoral / costal arch contour
+    // Symmetrical upper chest / rounded teardrop bust highlights & sub-pectoral / costal arch contour
     [-1, 1].forEach(function (side) {
-      const pecX = rig.cx + side * f.bustHalf * 0.44;
-      const pecY = j.bustY - hr * 0.02;
-      const pecHl = ctx.createRadialGradient(pecX, pecY, 1, pecX, pecY, f.bustHalf * 0.48);
-      pecHl.addColorStop(0, rgba(bodyHlHex, bodyHlAlpha * (isChildBody ? 0.22 : 0.42)));
-      pecHl.addColorStop(0.65, rgba(skin.highlight, 0.12));
+      const pecX = rig.cx + side * f.bustHalf * 0.46;
+      const pecY = j.bustY + (isMasc || isChildBody ? -hr * 0.02 : hr * 0.03);
+      const pecHl = ctx.createRadialGradient(pecX, pecY, 1, pecX, pecY, f.bustHalf * 0.46);
+      pecHl.addColorStop(0, rgba(bodyHlHex, bodyHlAlpha * (isChildBody ? 0.22 : 0.46)));
+      pecHl.addColorStop(0.62, rgba(skin.highlight, 0.14));
       pecHl.addColorStop(1, rgba(skin.highlight, 0));
       ctx.fillStyle = pecHl;
       ctx.beginPath();
-      ctx.ellipse(pecX, pecY, f.bustHalf * 0.40, hr * 0.22, side * -0.14, 0, Math.PI * 2);
+      ctx.ellipse(pecX, pecY, f.bustHalf * 0.36, hr * (isMasc || isChildBody ? 0.20 : 0.24), side * -0.10, 0, Math.PI * 2);
       ctx.fill();
 
       if (!isChildBody) {
-        // Under-bust / lower pectoral arc shadow
-        ctx.strokeStyle = rgba(skin.shadow, (isMasc ? 0.24 : 0.20) + tDef * 0.20);
+        // Under-bust / lower pectoral teardrop arc shadow
+        ctx.strokeStyle = rgba(skin.shadow, (isMasc ? 0.24 : 0.22) + tDef * 0.20);
         ctx.lineWidth = Math.max(0.95, hr * (0.026 + tDef * 0.012));
         ctx.beginPath();
-        ctx.moveTo(rig.cx + side * hr * 0.10, j.bustY + hr * 0.22);
+        ctx.moveTo(rig.cx + side * hr * 0.12, j.bustY + hr * 0.20);
         ctx.quadraticCurveTo(
           rig.cx + side * f.bustHalf * 0.54,
-          j.bustY + hr * (isMasc ? 0.30 : 0.34),
-          rig.cx + side * f.bustHalf * 0.86,
-          j.bustY + hr * 0.06
+          j.bustY + hr * (isMasc ? 0.28 : 0.36),
+          rig.cx + side * f.bustHalf * 0.85,
+          j.bustY + hr * 0.07
         );
         ctx.stroke();
+
+        // Lateral hip / upper glute curve highlight
+        const hipHlX = rig.cx + side * f.hipHalf * 0.62;
+        const hipHlY = j.hipL.y + hr * 0.06;
+        const hipHl = ctx.createRadialGradient(hipHlX, hipHlY, 1, hipHlX, hipHlY, f.hipHalf * 0.36);
+        hipHl.addColorStop(0, rgba(bodyHlHex, bodyHlAlpha * (isMasc ? 0.16 : 0.30)));
+        hipHl.addColorStop(1, rgba(skin.highlight, 0));
+        ctx.fillStyle = hipHl;
+        ctx.beginPath();
+        ctx.ellipse(hipHlX, hipHlY, f.hipHalf * 0.28, hr * 0.32, side * 0.12, 0, Math.PI * 2);
+        ctx.fill();
 
         // Costal arch (ribcage border) & oblique / serratus flank contour
         const ribY0 = j.bustY + hr * 0.36;
@@ -1362,22 +1397,20 @@
       ctx.stroke();
     }
 
-    // Center torso skin highlight / softer belly fullness glow
-    const bellySwell = rig.config.sliders.waist > 1.04 || (rig.config.sliders.belly || 1.0) > 1.03;
+    // Center torso skin highlight (smooth toned abdomen, zero potbelly dome)
     const midGlow = ctx.createRadialGradient(
       rig.cx,
-      j.waistL.y + hr * 0.16,
-      hr * 0.06,
+      j.waistL.y + hr * 0.10,
+      hr * 0.04,
       rig.cx,
-      j.waistL.y + hr * 0.20,
-      f.waistHalf * (bellySwell ? 0.85 : 0.62)
+      j.waistL.y + hr * 0.14,
+      f.waistHalf * 0.56
     );
-    midGlow.addColorStop(0, rgba(skin.highlight, bellySwell ? 0.34 : bodyHlAlpha * 0.36));
-    midGlow.addColorStop(0.65, rgba(skin.shadow, bellySwell ? 0.06 : 0));
-    midGlow.addColorStop(1, rgba(skin.shadow, bellySwell ? 0.22 : 0));
+    midGlow.addColorStop(0, rgba(skin.highlight, bodyHlAlpha * 0.32));
+    midGlow.addColorStop(1, rgba(skin.highlight, 0));
     ctx.fillStyle = midGlow;
     ctx.beginPath();
-    ctx.ellipse(rig.cx, j.waistL.y + hr * 0.20, f.waistHalf * 0.68, hr * 0.44, 0, 0, Math.PI * 2);
+    ctx.ellipse(rig.cx, j.waistL.y + hr * 0.12, f.waistHalf * 0.44, hr * 0.38, 0, 0, Math.PI * 2);
     ctx.fill();
 
     // Sculpted Navel (hood shadow + recessed core + soft bottom rim gleam)

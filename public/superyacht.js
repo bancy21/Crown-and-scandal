@@ -642,26 +642,27 @@
     // 6. NAMED SEATS (Captain + Pilot + 16 GUESTS across all decks!)
     // -----------------------------------------------------------
     const seatsMap = {
-      helm: { x: 0.0, y: 5.02, z: 0.18 },
-      captain: { x: 0.0, y: 5.02, z: 0.18 },
-      sunbedL: { x: -1.5, y: 2.34, z: 15.2 },
-      sunbedR: { x: 1.5, y: 2.34, z: 15.2 },
-      alfrescoL1: { x: -2.65, y: 2.48, z: -7.9 },
-      alfrescoR1: { x: 2.65, y: 2.48, z: -7.9 },
-      alfrescoL2: { x: -2.65, y: 2.48, z: -5.9 },
-      alfrescoR2: { x: 2.65, y: 2.48, z: -5.9 },
-      salon1: { x: 2.75, y: 2.48, z: -3.1 },
-      salon2: { x: 2.75, y: 2.48, z: -1.9 },
-      salon3: { x: 1.75, y: 2.48, z: -0.8 },
-      bar1: { x: -1.78, y: 2.76, z: 1.2 },
-      bar2: { x: -1.78, y: 2.76, z: 2.2 },
-      bar3: { x: 1.78, y: 2.76, z: 2.2 },
-      banquet1: { x: -1.75, y: 2.48, z: 4.95 },
-      banquet2: { x: 1.75, y: 2.48, z: 4.95 },
-      banquet3: { x: -0.35, y: 2.48, z: 6.85 },
-      banquet4: { x: 0.35, y: 2.48, z: 6.85 },
-      upperSun1: { x: -2.5, y: 5.06, z: -7.0 },
-      upperSun2: { x: 2.5, y: 5.06, z: -7.0 },
+      helm: { x: 0.0, y: 5.02, z: 0.18, yawOffset: 0 },
+      captain: { x: 0.0, y: 5.02, z: 0.18, yawOffset: 0 },
+      sunbedL: { x: -1.5, y: 2.34, z: 15.2, yawOffset: 0 },
+      sunbedR: { x: 1.5, y: 2.34, z: 15.2, yawOffset: 0 },
+      alfrescoL1: { x: -2.65, y: 2.48, z: -7.9, yawOffset: Math.PI * 0.5 },
+      alfrescoR1: { x: 2.65, y: 2.48, z: -7.9, yawOffset: -Math.PI * 0.5 },
+      alfrescoL2: { x: -2.65, y: 2.48, z: -5.9, yawOffset: Math.PI * 0.5 },
+      alfrescoR2: { x: 2.65, y: 2.48, z: -5.9, yawOffset: -Math.PI * 0.5 },
+      salon1: { x: 2.75, y: 2.48, z: -3.1, yawOffset: -Math.PI * 0.5 },
+      salon2: { x: 2.75, y: 2.48, z: -1.9, yawOffset: -Math.PI * 0.5 },
+      salon3: { x: 1.75, y: 2.48, z: -0.8, yawOffset: Math.PI },
+      bar1: { x: -1.78, y: 2.72, z: 1.2, yawOffset: -Math.PI * 0.5 },
+      bar2: { x: -1.78, y: 2.72, z: 2.2, yawOffset: -Math.PI * 0.5 },
+      bar3: { x: 1.78, y: 2.72, z: 2.2, yawOffset: Math.PI * 0.5 },
+      banquet1: { x: -1.75, y: 2.48, z: 4.95, yawOffset: 0 },
+      banquet2: { x: 1.75, y: 2.48, z: 4.95, yawOffset: 0 },
+      banquet3: { x: -0.35, y: 2.48, z: 6.85, yawOffset: Math.PI },
+      banquet4: { x: 0.35, y: 2.48, z: 6.85, yawOffset: Math.PI },
+      masterBed: { x: 0.0, y: 2.55, z: 9.48, yawOffset: Math.PI },
+      upperSun1: { x: -2.5, y: 5.06, z: -7.0, yawOffset: Math.PI },
+      upperSun2: { x: 2.5, y: 5.06, z: -7.0, yawOffset: Math.PI },
     };
 
     yachtGrp.userData.seats = seatsMap;
@@ -1089,11 +1090,54 @@
     });
 
     addYachtSpot({
+      id: 'yacht_bow_sunbeds',
+      title: 'Superyacht Bow Sunbed Terrace',
+      lx: 0, ly: 2.02, lz: 15.2,
+      radius: 3.6,
+      actions: [
+        {
+          id: 'yacht_bow_sunbed_lounge',
+          label: 'Relax & Sunbathe on Bow Sunbeds (No Driving)',
+          hint: '+16 Energy/s & +14 Fun/s overlooking the Riviera sea',
+          pose: 'sofa',
+          anchor: { x: 1.5, y: 2.18, z: 15.2, yaw: 0, rigOffsetY: -0.52, floorY: 2.02, exitX: 0, exitZ: 13.6, exitYaw: 0 },
+          localAnchor: { lx: 1.5, ly: 2.18, lz: 15.2, lyaw: 0, elx: 0, elz: 13.6, rigOffsetY: -0.52, floorLy: 2.02 },
+          rates: { energy: 16, fun: 14, composure: 10 },
+          statusText: 'Sunbathing on the Superyacht bow sunbeds...',
+        },
+        {
+          id: 'yacht_bow_sunbed_champagne',
+          label: 'Sip Champagne on Bow Sunbeds',
+          hint: '+22 Fun/s & +12 Food/s on the bow deck',
+          pose: 'drink_sip',
+          anchor: { x: -1.5, y: 2.18, z: 15.2, yaw: 0, rigOffsetY: -0.52, floorY: 2.02, exitX: 0, exitZ: 13.6, exitYaw: 0 },
+          localAnchor: { lx: -1.5, ly: 2.18, lz: 15.2, lyaw: 0, elx: 0, elz: 13.6, rigOffsetY: -0.52, floorLy: 2.02 },
+          rates: { fun: 22, hunger: 12, composure: 12 },
+          statusText: 'Sipping chilled champagne on the Superyacht bow sunbeds...',
+        },
+        {
+          id: 'yacht_bow_choose_seat',
+          label: 'Switch Yacht Deck Seat & Activity (No Helm)',
+          hint: 'Pick Bow Sunbeds, Salon, Champagne Bar, Banquet, or Canopy Bed',
+          type: 'boat_passenger_activity',
+          boatId: yachtId,
+        },
+      ],
+    });
+
+    addYachtSpot({
       id: 'yacht_helipad_deck',
       title: 'Upper Flybridge Helm & Gold Helipad',
       lx: 0, ly: 4.89, lz: 4.2,
       radius: 5.5,
       actions: [
+        {
+          id: 'yacht_heli_passenger',
+          label: 'Lounge, Dine or Sunbathe Aboard Yacht (No Driving)',
+          hint: 'Pick any sunbed, salon sofa, barstool, banquet seat or canopy bed without taking the helm!',
+          type: 'boat_passenger_activity',
+          boatId: yachtId,
+        },
         {
           id: 'yacht_heli_pilot',
           label: 'Take Yacht Helm & Drive Ship',

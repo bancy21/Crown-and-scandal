@@ -494,18 +494,25 @@
         gossipText: 'Top-down Riviera glamor turning heads outside Hôtel Montieri!',
       });
     }
-    [
-      { x: 131.0, z: 5.3, yaw: 0, hex: '#282c36' },
-      { x: 131.0, z: 14.3, yaw: Math.PI, hex: '#5f1e29' },
-    ].forEach(function (stCar) {
-      if (kit && typeof kit.buildParkedCar === 'function') {
-        const sc = kit.buildParkedCar(stCar.hex, false, null, false);
-        sc.position.set(stCar.x, 0.04, stCar.z);
-        sc.rotation.y = stCar.yaw;
-        hotelGroup.add(sc);
-        addBox(sharedColliders, stCar.x, stCar.z, 2.2, 4.1);
-      }
-    });
+    if (typeof registerDrivableCar === 'function') {
+      [
+        { id: 'hotel_valet_obsidian', title: 'Montieri Valet Obsidian Executive', x: 131.0, z: 5.3, yaw: 0, hex: '#282c36' },
+        { id: 'hotel_valet_burgundy', title: 'Montieri Valet Bordeaux Salon Coupe', x: 131.0, z: 14.3, yaw: Math.PI, hex: '#5f1e29' },
+      ].forEach(function (stCar) {
+        registerDrivableCar({
+          id: stCar.id,
+          title: stCar.title,
+          paintHex: stCar.hex,
+          isSuv: false,
+          x: stCar.x,
+          z: stCar.z,
+          yaw: stCar.yaw,
+          shortcut: false,
+          inDirectory: false,
+          gossipText: stCar.title + ' rolls smoothly out of Hôtel Montieri Valet Courtyard!',
+        });
+      });
+    }
 
     // -----------------------------------------------------------
     // 2. HOTEL 1F SHELL, ATRIUM, FOUNTAIN, RECEPTION, DINING, KITCHEN, WASHROOM

@@ -28,7 +28,7 @@
     const townDirectory = ctx.townDirectory || [];
     const asphaltMat = ctx.asphaltMat || keepMat(new THREE.MeshStandardMaterial({ color: 0x3b404b, roughness: 0.86 }));
     const sidewalkMat = ctx.sidewalkMat || keepMat(new THREE.MeshStandardMaterial({ color: 0xded6c8, roughness: 0.68 }));
-    const roadLineMat = ctx.roadLineMat || keepMat(new THREE.MeshBasicMaterial({ color: 0xf8f1df }));
+    const roadLineMat = ctx.roadLineMat || keepMat(new THREE.MeshBasicMaterial({ color: 0xf8f1df, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
     const driveMat = ctx.driveMat || sidewalkMat;
     const addBox = ctx.addBox;
     const addCircle = ctx.addCircle;
@@ -93,22 +93,64 @@
       c.fillText('서울로얄대학교병원', w * 0.5, h * 0.55);
     });
 
-    const ecgScreenTex = makeCanvasTex(256, 192, function (c, w, h) {
-      c.fillStyle = '#09131a';
+    const ecgScreenTex = makeCanvasTex(384, 256, function (c, w, h) {
+      c.fillStyle = '#071117';
       c.fillRect(0, 0, w, h);
+      c.fillStyle = '#10222d';
+      c.fillRect(0, 0, w, 28);
+      c.fillStyle = '#8ce3ff';
+      c.font = 'bold 14px sans-serif';
+      c.fillText('OR-3 ANESTHESIA TELEMETRY · SINUS', 12, 19);
+      c.strokeStyle = 'rgba(140, 227, 255, 0.14)';
+      c.lineWidth = 1;
+      for (let gx = 0; gx < w; gx += 32) {
+        c.beginPath(); c.moveTo(gx, 28); c.lineTo(gx, h); c.stroke();
+      }
+      // Green ECG Lead II
       c.strokeStyle = '#47f268';
       c.lineWidth = 3;
       c.beginPath();
-      c.moveTo(8, 44);
-      for (let x = 16; x < 180; x += 38) {
-        c.lineTo(x, 44); c.lineTo(x + 6, 36); c.lineTo(x + 12, 12); c.lineTo(x + 18, 58); c.lineTo(x + 22, 44);
+      c.moveTo(10, 68);
+      for (let x = 18; x < 268; x += 48) {
+        c.lineTo(x, 68); c.lineTo(x + 8, 58); c.lineTo(x + 14, 34); c.lineTo(x + 20, 84); c.lineTo(x + 25, 68);
       }
       c.stroke();
-      c.font = 'bold 26px sans-serif';
-      c.fillStyle = '#47f268'; c.fillText('64', 194, 48);
-      c.fillStyle = '#38d8ff'; c.fillText('99%', 190, 102);
+      // Cyan SpO2 Pleth wave
+      c.strokeStyle = '#38d8ff';
+      c.lineWidth = 2.6;
+      c.beginPath();
+      for (let x = 10; x <= 268; x += 4) {
+        const py = 132 - Math.max(0, Math.sin((x % 48) / 48 * Math.PI)) * 24;
+        if (x === 10) c.moveTo(x, py); else c.lineTo(x, py);
+      }
+      c.stroke();
+      // Magenta ABP + Yellow EtCO2 waves
+      c.strokeStyle = '#ff63a4';
+      c.lineWidth = 2.6;
+      c.beginPath();
+      for (let x = 10; x <= 268; x += 4) {
+        const py = 192 - Math.max(0, Math.sin(((x + 12) % 48) / 48 * Math.PI)) * 20;
+        if (x === 10) c.moveTo(x, py); else c.lineTo(x, py);
+      }
+      c.stroke();
+      c.strokeStyle = '#ffd166';
+      c.lineWidth = 2.4;
+      c.beginPath();
+      c.moveTo(10, 238);
+      for (let x = 16; x < 268; x += 64) {
+        c.lineTo(x, 238); c.lineTo(x + 6, 214); c.lineTo(x + 36, 212); c.lineTo(x + 42, 238);
+      }
+      c.stroke();
+      // Right numeric column
+      c.fillStyle = '#0d1b24';
+      c.fillRect(276, 32, 100, h - 38);
+      c.font = 'bold 34px sans-serif';
+      c.fillStyle = '#47f268'; c.fillText('64', 292, 74);
+      c.fillStyle = '#38d8ff'; c.fillText('99%', 288, 134);
+      c.font = 'bold 22px sans-serif';
+      c.fillStyle = '#ff63a4'; c.fillText('116/74', 284, 190);
       c.font = 'bold 18px sans-serif';
-      c.fillStyle = '#ff63a4'; c.fillText('116/74', 180, 152);
+      c.fillStyle = '#ffd166'; c.fillText('CO2 38', 284, 234);
     });
 
     const icuScreenTex = makeCanvasTex(256, 192, function (c, w, h) {
@@ -124,6 +166,149 @@
       c.fillStyle = '#ffd166';
       c.fillRect(18, 130, 210, 18);
     });
+
+    const orClockTex = makeCanvasTex(256, 96, function (c, w, h) {
+      c.fillStyle = '#182128';
+      c.fillRect(0, 0, w, h);
+      c.strokeStyle = '#99aab5';
+      c.lineWidth = 4;
+      c.strokeRect(4, 4, w - 8, h - 8);
+      c.fillStyle = '#e7f8ff';
+      c.font = 'bold 42px monospace';
+      c.textAlign = 'center';
+      c.fillText('16:14', w * 0.5, 52);
+      c.fillStyle = '#6fe3c1';
+      c.font = 'bold 14px sans-serif';
+      c.fillText('OR-3 · 20.4°C · POSITIVE PRESS', w * 0.5, 78);
+    });
+
+    const orFeedScreenTex = makeCanvasTex(512, 288, function (c, w, h) {
+      c.fillStyle = '#091620';
+      c.fillRect(0, 0, w, h);
+      c.fillStyle = '#102a3b';
+      c.fillRect(0, 0, w, 34);
+      c.fillStyle = '#ff4d6d';
+      c.beginPath(); c.arc(24, 17, 6, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#e6f6ff';
+      c.font = 'bold 16px sans-serif';
+      c.fillText('REC · OR-3 SURGICAL GALLERY OVERHEAD FEED', 40, 23);
+      // Left endoscopic / surgical table view
+      const g = c.createRadialGradient(170, 160, 18, 170, 160, 140);
+      g.addColorStop(0, '#ffffff');
+      g.addColorStop(0.35, '#8dd8ea');
+      g.addColorStop(1, '#183f54');
+      c.fillStyle = g;
+      c.fillRect(16, 48, 300, 222);
+      c.fillStyle = '#2b7ea1';
+      c.fillRect(62, 118, 206, 86);
+      c.fillStyle = '#73d2de';
+      c.fillRect(92, 134, 146, 56);
+      // Right split telemetry + surgical phase
+      c.fillStyle = '#0f202c';
+      c.fillRect(330, 48, 166, 222);
+      c.fillStyle = '#47f268';
+      c.font = 'bold 26px sans-serif';
+      c.fillText('HR 64', 346, 92);
+      c.fillStyle = '#38d8ff';
+      c.fillText('SpO2 99%', 346, 138);
+      c.fillStyle = '#ff7eb3';
+      c.font = 'bold 20px sans-serif';
+      c.fillText('BP 116/74', 346, 182);
+      c.fillStyle = '#9be8d0';
+      c.font = 'bold 14px sans-serif';
+      c.fillText('STAGE: SUTURE', 346, 226);
+      c.fillText('CHIEF: DR. SEO', 346, 250);
+    });
+
+    function drawAnatomyPoster(isVascular) {
+      return makeCanvasTex(384, 512, function (c, w, h) {
+        c.fillStyle = '#f6f3ed';
+        c.fillRect(0, 0, w, h);
+        c.strokeStyle = '#242b33';
+        c.lineWidth = 10;
+        c.strokeRect(8, 8, w - 16, h - 16);
+        c.fillStyle = '#1f2c36';
+        c.font = 'bold 20px sans-serif';
+        c.textAlign = 'center';
+        c.fillText(isVascular ? 'SYSTEMA VASCULARE' : 'SYSTEMA MUSCULARE', w * 0.5, 42);
+        c.fillStyle = '#677784';
+        c.font = '13px sans-serif';
+        c.fillText('SEOUL ROYAL ANATOMY PLATE', w * 0.5, 62);
+        const cx = w * 0.5;
+        // Head
+        c.fillStyle = isVascular ? '#e8d7cc' : '#c95c4b';
+        c.beginPath(); c.arc(cx, 114, 24, 0, Math.PI * 2); c.fill();
+        // Neck & Torso
+        c.fillStyle = isVascular ? '#eddcd1' : '#be4b3c';
+        c.beginPath();
+        c.moveTo(cx - 12, 136); c.lineTo(cx + 12, 136);
+        c.lineTo(cx + 50, 166); c.lineTo(cx + 38, 286);
+        c.lineTo(cx - 38, 286); c.lineTo(cx - 50, 166);
+        c.closePath(); c.fill();
+        // Arms & Legs
+        c.lineWidth = 16;
+        c.lineCap = 'round';
+        c.strokeStyle = isVascular ? '#e6cfc2' : '#c75746';
+        c.beginPath(); c.moveTo(cx - 46, 168); c.lineTo(cx - 72, 272); c.stroke();
+        c.beginPath(); c.moveTo(cx + 46, 168); c.lineTo(cx + 72, 272); c.stroke();
+        c.lineWidth = 22;
+        c.beginPath(); c.moveTo(cx - 22, 286); c.lineTo(cx - 28, 436); c.stroke();
+        c.beginPath(); c.moveTo(cx + 22, 286); c.lineTo(cx + 28, 436); c.stroke();
+        if (isVascular) {
+          // Heart, arteries & veins
+          c.fillStyle = '#c82333';
+          c.beginPath(); c.arc(cx + 6, 198, 13, 0, Math.PI * 2); c.fill();
+          c.strokeStyle = '#c82333'; c.lineWidth = 4;
+          c.beginPath();
+          c.moveTo(cx, 120); c.lineTo(cx, 280);
+          c.moveTo(cx, 166); c.lineTo(cx - 66, 266);
+          c.moveTo(cx, 166); c.lineTo(cx + 66, 266);
+          c.moveTo(cx, 280); c.lineTo(cx - 24, 424);
+          c.moveTo(cx, 280); c.lineTo(cx + 24, 424);
+          c.stroke();
+          c.strokeStyle = '#2563eb'; c.lineWidth = 3;
+          c.beginPath();
+          c.moveTo(cx - 6, 124); c.lineTo(cx - 6, 282);
+          c.moveTo(cx - 6, 174); c.lineTo(cx - 60, 266);
+          c.moveTo(cx + 6, 174); c.lineTo(cx + 60, 266);
+          c.stroke();
+        } else {
+          // Striated muscle fibers & tendinous insertions
+          c.strokeStyle = '#f2ded7'; c.lineWidth = 2.2;
+          for (let my = 168; my <= 220; my += 10) {
+            c.beginPath(); c.moveTo(cx - 38, my); c.lineTo(cx - 6, my + 6); c.stroke();
+            c.beginPath(); c.moveTo(cx + 38, my); c.lineTo(cx + 6, my + 6); c.stroke();
+          }
+          c.beginPath(); c.moveTo(cx, 166); c.lineTo(cx, 286); c.stroke();
+          c.strokeRect(cx - 24, 230, 48, 48);
+        }
+        // Callout labels along sides
+        c.fillStyle = '#4b5563';
+        for (let ly = 132; ly <= 420; ly += 48) {
+          c.fillRect(28, ly, 42, 4);
+          c.fillRect(w - 70, ly, 42, 4);
+        }
+      });
+    }
+    const anatomyMuscleTex = drawAnatomyPoster(false);
+    const anatomyVascularTex = drawAnatomyPoster(true);
+
+    const surgicalDrapeTex = makeCanvasTex(256, 256, function (c, w, h) {
+      c.fillStyle = '#4ea8c7';
+      c.fillRect(0, 0, w, h);
+      c.strokeStyle = 'rgba(225, 248, 255, 0.24)';
+      c.lineWidth = 2;
+      for (let i = -w; i < w * 2; i += 32) {
+        c.beginPath(); c.moveTo(i, 0); c.lineTo(i + h, h); c.stroke();
+        c.beginPath(); c.moveTo(i, h); c.lineTo(i + h, 0); c.stroke();
+      }
+      c.fillStyle = 'rgba(255, 255, 255, 0.14)';
+      for (let x = 16; x < w; x += 32) {
+        for (let y = 16; y < h; y += 32) {
+          c.beginPath(); c.arc(x, y, 4, 0, Math.PI * 2); c.fill();
+        }
+      }
+    }, [2, 2]);
 
     const dirTex = makeCanvasTex(256, 256, function (c, w, h) {
       c.fillStyle = '#14222c';
@@ -182,6 +367,7 @@
       walnutMat: keepMat(new THREE.MeshStandardMaterial({ color: 0x563622, roughness: 0.46 })),
       champagneMat: keepMat(new THREE.MeshStandardMaterial({ color: 0xcda962, roughness: 0.28, metalness: 0.78 })),
       chromeMat: keepMat(new THREE.MeshStandardMaterial({ color: 0xd8dfe6, roughness: 0.22, metalness: 0.84 })),
+      stainlessMat: keepMat(new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.20, metalness: 0.88 })),
       darkMetalMat: keepMat(new THREE.MeshStandardMaterial({ color: 0x262b33, roughness: 0.4, metalness: 0.65 })),
       darkSlateMat: keepMat(new THREE.MeshStandardMaterial({ color: 0x3b424c, roughness: 0.72 })),
       concreteMat: keepMat(new THREE.MeshStandardMaterial({ color: 0x5c626b, roughness: 0.88 })),
@@ -191,6 +377,8 @@
       vipSilkMat: keepMat(new THREE.MeshStandardMaterial({ color: 0xfaf5eb, roughness: 0.5 })),
       porcelainMat: keepMat(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25 })),
       surgicalBlueMat: keepMat(new THREE.MeshStandardMaterial({ color: 0x2367ad, roughness: 0.5 })),
+      surgicalDrapeMat: keepMat(new THREE.MeshStandardMaterial({ map: surgicalDrapeTex, roughness: 0.68 })),
+      surgicalMintMat: keepMat(new THREE.MeshStandardMaterial({ color: 0x5cc7aa, roughness: 0.58 })),
       medicalBlueMat: keepMat(new THREE.MeshStandardMaterial({ color: 0x2f7ea3, roughness: 0.46 })),
       erRedMat: keepMat(new THREE.MeshStandardMaterial({ color: 0xa6202e, roughness: 0.45 })),
       emeraldMat: keepMat(new THREE.MeshStandardMaterial({ color: 0x2f7d58, roughness: 0.48 })),
@@ -199,32 +387,42 @@
       pastelPinkMat: keepMat(new THREE.MeshStandardMaterial({ color: 0xf2cfd9, roughness: 0.62 })),
       roadYellowMat: keepMat(new THREE.MeshBasicMaterial({ color: 0xf5cb5c })),
       warmGlowMat: keepMat(new THREE.MeshBasicMaterial({ color: 0xffe8b8 })),
+      cabinetGlowMat: keepMat(new THREE.MeshBasicMaterial({ color: 0xfff5de })),
       coolGlowMat: keepMat(new THREE.MeshBasicMaterial({ color: 0xdff5ff })),
       ecgScreenMat: keepMat(new THREE.MeshBasicMaterial({ map: ecgScreenTex })),
       icuScreenMat: keepMat(new THREE.MeshBasicMaterial({ map: icuScreenTex })),
+      orClockMat: keepMat(new THREE.MeshBasicMaterial({ map: orClockTex })),
+      orFeedScreenMat: keepMat(new THREE.MeshBasicMaterial({ map: orFeedScreenTex })),
+      anatomyMuscleMat: keepMat(new THREE.MeshBasicMaterial({ map: anatomyMuscleTex })),
+      anatomyVascularMat: keepMat(new THREE.MeshBasicMaterial({ map: anatomyVascularTex })),
       dirTexMat: keepMat(new THREE.MeshBasicMaterial({ map: dirTex })),
       atriumMedallionMat: keepMat(new THREE.MeshStandardMaterial({ map: atriumMedallionTex, roughness: 0.28 })),
       waterMat: keepMat(new THREE.MeshStandardMaterial({ color: 0x45c2d4, roughness: 0.14, transparent: true, opacity: 0.82 })),
+      ivFluidMat: keepMat(new THREE.MeshPhysicalMaterial({ color: 0xcbf3fc, roughness: 0.12, transparent: true, opacity: 0.78 })),
       foliageMat: keepMat(new THREE.MeshStandardMaterial({ color: 0x4d7d47, roughness: 0.76 })),
       trunkMat: keepMat(new THREE.MeshStandardMaterial({ color: 0x5c402c, roughness: 0.88 })),
       glassMat: keepMat(new THREE.MeshPhysicalMaterial({ color: 0xd9f1fb, roughness: 0.08, transparent: true, opacity: 0.34, depthWrite: false })),
+      clearObsGlassMat: keepMat(new THREE.MeshPhysicalMaterial({ color: 0xeaf7fc, roughness: 0.04, metalness: 0.06, transparent: true, opacity: 0.18, depthWrite: false })),
       curtainGlassMat: keepMat(new THREE.MeshPhysicalMaterial({ color: 0xc8e7f5, roughness: 0.12, metalness: 0.12, transparent: true, opacity: 0.42, depthWrite: false })),
       frostedGlassMat: keepMat(new THREE.MeshPhysicalMaterial({ color: 0xeef5f7, roughness: 0.45, transparent: true, opacity: 0.62, depthWrite: false })),
       sidewalkMat: sidewalkMat,
     };
 
     const hospRoot = new THREE.Group();
+    hospRoot.userData.staticVisibilityOnly = true;
     hospRoot.userData.noMerge = true;
     hospRoot.userData.noFreeze = true;
     townGroup.add(hospRoot);
     if (Array.isArray(ctx.dynamicNodes)) ctx.dynamicNodes.push(hospRoot);
 
     const floorContainer = new THREE.Group();
+    floorContainer.userData.staticVisibilityOnly = true;
     floorContainer.userData.noMerge = true;
     floorContainer.userData.noFreeze = true;
     hospRoot.add(floorContainer);
 
     const campusGroup = new THREE.Group();
+    campusGroup.userData.staticVisibilityOnly = true;
     campusGroup.userData.noMerge = true;
     hospRoot.add(campusGroup);
 
@@ -238,6 +436,7 @@
       registerSpot: registerSpot,
       tagInteractable: tagInteractable,
       recordDispatchGossip: recordDispatchGossip,
+      staticHitBoxes: ctx.staticHitBoxes,
       placeToilet: ctx.placeToilet,
       placeVanitySink: ctx.placeVanitySink,
       placeShower: ctx.placeShower,
@@ -261,6 +460,7 @@
       registerSpot: registerSpot,
       tagInteractable: tagInteractable,
       recordDispatchGossip: recordDispatchGossip,
+      staticHitBoxes: ctx.staticHitBoxes,
       placeToilet: ctx.placeToilet,
       placeVanitySink: ctx.placeVanitySink,
       placeShower: ctx.placeShower,
@@ -462,6 +662,8 @@
     canopy.add(ambCanopy);
     floorMgr.placeSign(canopy, 'AMBULANCE & EMERGENCY ENTRANCE', '응급실 구급차 진입로', 66.5, 3.85, B.maxZ + 5.28, 0, '#9d1e2e', '#ffe4e8', 5.2, 0.68);
     b1TowerGroundShell.add(canopy);
+    kit.mergeStaticGroup(b1TowerGroundShell, { hitBoxes: ctx.staticHitBoxes, ownerGroup: b1TowerGroundShell });
+    kit.mergeStaticGroup(b1CrownGroup, { hitBoxes: ctx.staticHitBoxes, ownerGroup: b1CrownGroup });
 
     hospRoot.add(b1TowerGroundShell, b1TowerUpper);
 
@@ -472,17 +674,17 @@
     // Main Campus Boulevard connecting East Avenue (z=-10.5) to Hospital Forecourt & Building 1
     const blvdRoad = new THREE.Mesh(keepGeo(new THREE.PlaneGeometry(11.6, 48.0)), asphaltMat);
     blvdRoad.rotation.x = -Math.PI * 0.5;
-    blvdRoad.position.set(79.6, 0.029, -34.5);
+    blvdRoad.position.set(79.6, 0.026, -34.5);
     blvdRoad.receiveShadow = true;
     plazaGrp.add(blvdRoad);
 
     // Campus East-West Connector Boulevard (z = -54.0, x = 22..148) + Ring Road (z = -160)
     const ewCampus = new THREE.Mesh(keepGeo(new THREE.PlaneGeometry(126.0, 6.2)), asphaltMat);
     ewCampus.rotation.x = -Math.PI * 0.5;
-    ewCampus.position.set(84.0, 0.029, -54.0);
+    ewCampus.position.set(84.0, 0.023, -54.0);
     const northRing = new THREE.Mesh(keepGeo(new THREE.PlaneGeometry(126.0, 5.4)), asphaltMat);
     northRing.rotation.x = -Math.PI * 0.5;
-    northRing.position.set(84.0, 0.029, -160.0);
+    northRing.position.set(84.0, 0.023, -160.0);
     // West & East Campus Avenues (x = 55.5 & x = 112.5, z = -54..-160)
     const westCampusAve = new THREE.Mesh(keepGeo(new THREE.PlaneGeometry(5.6, 110.0)), asphaltMat);
     westCampusAve.rotation.x = -Math.PI * 0.5;
@@ -501,11 +703,11 @@
       { x: 71.2, w: 5.4, z: -33.0, d: 44.0 },
       { x: 88.2, w: 5.8, z: -33.0, d: 44.0 },
     ].forEach(function (wk) {
-      const sw = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(wk.w, 0.07, wk.d)), sidewalkMat);
-      sw.position.set(wk.x, 0.035, wk.z);
+      const sw = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(wk.w, 0.072, wk.d)), sidewalkMat);
+      sw.position.set(wk.x, 0.036, wk.z);
       sw.receiveShadow = true;
       plazaGrp.add(sw);
-      walkableFloors.push({ minX: wk.x - wk.w * 0.5, maxX: wk.x + wk.w * 0.5, minZ: wk.z - wk.d * 0.5, maxZ: wk.z + wk.d * 0.5, y: 0.07 });
+      walkableFloors.push({ minX: wk.x - wk.w * 0.5, maxX: wk.x + wk.w * 0.5, minZ: wk.z - wk.d * 0.5, maxZ: wk.z + wk.d * 0.5, y: 0.072 });
     });
     // Low landscaped hedge beds & warm bollard lamps lining arrival walkways
     [68.8, 90.8].forEach(function (hx) {
@@ -526,9 +728,9 @@
         plazaGrp.add(post, cap);
       });
     });
-    // Paved ER Ambulance Arrival Apron (x = 62..74, z = -61..-53)
+    // Paved ER Ambulance Arrival Apron (x = 62..74, z = -61..-53 — cleanly proud of dropPlaza top 0.08)
     const erApron = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(12.5, 0.06, 7.6)), asphaltMat);
-    erApron.position.set(68.0, 0.035, -57.2);
+    erApron.position.set(68.0, 0.056, -57.2);
     plazaGrp.add(erApron);
 
     // Security Gatehouse Booth & Monument Sign at z = -18.5
@@ -568,12 +770,12 @@
     // Surface Visitor, Accessible & EV Charging Parking Bays (West Campus Plaza x = 26..51, z = -59..-64)
     const parkApron = new THREE.Mesh(keepGeo(new THREE.PlaneGeometry(24.0, 7.6)), asphaltMat);
     parkApron.rotation.x = -Math.PI * 0.5;
-    parkApron.position.set(38.0, 0.029, -59.5);
+    parkApron.position.set(38.0, 0.030, -59.5);
     plazaGrp.add(parkApron);
     for (let bx = 28.0; bx <= 48.0; bx += 4.0) {
       const stripe = new THREE.Mesh(keepGeo(new THREE.PlaneGeometry(0.14, 4.4)), roadLineMat);
       stripe.rotation.x = -Math.PI * 0.5;
-      stripe.position.set(bx, 0.036, -60.5);
+      stripe.position.set(bx, 0.038, -60.5);
       plazaGrp.add(stripe);
     }
 
@@ -608,10 +810,12 @@
     trInst.computeBoundingSphere();
     crInst.computeBoundingSphere();
     plazaGrp.add(trInst, crInst);
+    if (typeof kit.dedupeStaticMaterials === 'function') kit.dedupeStaticMaterials(hospRoot);
+    kit.mergeStaticGroup(plazaGrp, { hitBoxes: ctx.staticHitBoxes, ownerGroup: plazaGrp });
 
     hospRoot.add(plazaGrp);
 
-    // Drivable Seoul Royal Emergency Ambulance (right on the Avenue Forecourt Driveway!)
+    // Drivable Seoul Royal Emergency Ambulances (Forecourt Boulevard + GF ER Rapid-Response Bay!)
     if (registerDrivableCar) {
       registerDrivableCar({
         id: 'hospital_ambulance_car',
@@ -619,6 +823,13 @@
         x: 84.8, z: -15.2, yaw: 0,
         paintHex: 'ambulance', isSuv: true, isConvertible: false, shortcut: true, inDirectory: true,
         gossipText: 'Sirens blaring! Royal Heiress spotted driving the Seoul Royal Emergency Ambulance!',
+      });
+      registerDrivableCar({
+        id: 'hospital_er_ambulance',
+        title: 'GF ER Bay Rapid-Response Ambulance',
+        x: 68.2, z: -55.8, yaw: -Math.PI * 0.5,
+        paintHex: 'ambulance', isSuv: true, isConvertible: false, shortcut: true, inDirectory: true,
+        gossipText: 'Emergency dispatch! Princess takes the wheel of the Seoul Royal GF ER Ambulance!',
       });
     }
 
@@ -779,12 +990,13 @@
 
     function isExtraDrivable(x, z, r) {
       const pad = typeof r === 'number' ? r : 0.35;
-      // Arrival Forecourt Boulevard (x=73.5..85.8, z=-58..-10)
+      // Arrival Forecourt Boulevard & GF ER Ambulance Entrance Apron
       if (x >= 73.5 - pad && x <= 85.8 + pad && z >= -58.0 && z <= -10.0) return true;
+      if (x >= 60.5 - pad && x <= 75.5 + pad && z >= -61.8 && z <= -50.5) return true;
       // Campus E-W Plaza Boulevard & North Ring Road
       if (x >= 21.0 && x <= 147.0 && ((z >= -57.5 && z <= -50.5) || (z >= -163.0 && z <= -157.0))) return true;
-      // Campus West & East Avenues (x=55.5, x=112.5)
-      if ((Math.abs(x - 55.5) <= 3.0 + pad || Math.abs(x - 112.5) <= 3.0 + pad) && z >= -163.0 && z <= -10.0) return true;
+      // Campus West & East Avenues (x=55.5, x=112.5 — strictly south of z=-50.5 on hospital campus)
+      if ((Math.abs(x - 55.5) <= 3.0 + pad || Math.abs(x - 112.5) <= 3.0 + pad) && z >= -163.0 && z <= -50.5) return true;
       // West Surface Visitor Parking Apron (x=25..51, z=-63.5..-55.5)
       if (x >= 25.0 && x <= 51.0 && z >= -63.5 && z <= -55.5) return true;
       // Underground Parking Ramp (x=57.4..62.2, z=-74..-54) + B2 Garage Interior

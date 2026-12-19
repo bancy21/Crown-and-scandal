@@ -1737,13 +1737,13 @@
     const runwayDarkMat = keepMat(new THREE.MeshStandardMaterial({ color: 0x2b303a, roughness: 0.84 }));
     const apronMesh = new THREE.Mesh(new THREE.PlaneGeometry(22.5, 22.0), runwayDarkMat);
     apronMesh.rotation.x = -Math.PI / 2;
-    apronMesh.position.set(277.25, 0.028, 33.0);
+    apronMesh.position.set(277.25, 0.025, 33.0);
     apronMesh.receiveShadow = true;
     townGroup.add(apronMesh);
 
     const runwayMesh = new THREE.Mesh(new THREE.PlaneGeometry(11.0, 90.0), runwayDarkMat);
     runwayMesh.rotation.x = -Math.PI / 2;
-    runwayMesh.position.set(294.0, 0.028, -1.0);
+    runwayMesh.position.set(294.0, 0.030, -1.0);
     runwayMesh.receiveShadow = true;
     townGroup.add(runwayMesh);
 
@@ -2585,10 +2585,10 @@
       radius: 4.8,
       actions: [
         {
-          id: 'jet_pilot_manual',
-          label: 'Drive / Pilot Royal Private Jet Yourself',
-          hint: 'Take the left cockpit yoke, taxi across the apron & hold Space/W (or Climb) to fly!',
-          type: 'board_jet',
+          id: 'jet_cabin_lounge',
+          label: 'Sit, Dine or Nap in Jet Cabin (No Driving)',
+          hint: 'Pick any VIP club chair, crimson divan or sleeper bed without taking cockpit controls!',
+          type: 'jet_cabin_activity',
           jetId: 'royal_private_jet',
         },
         {
@@ -2603,6 +2603,13 @@
           label: 'Invite Friends Aboard Private Jet (Up to 14 VIPs)',
           hint: 'Seat 14 VIP guests across the leather club suites, sofa & stateroom!',
           type: 'jet_passengers',
+          jetId: 'royal_private_jet',
+        },
+        {
+          id: 'jet_pilot_manual',
+          label: 'Drive / Pilot Royal Private Jet Yourself',
+          hint: 'Take the left cockpit yoke, taxi across the apron & hold Space/W (or Climb) to fly!',
+          type: 'board_jet',
           jetId: 'royal_private_jet',
         },
         {

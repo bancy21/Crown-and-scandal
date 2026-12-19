@@ -102,8 +102,9 @@
       drinkKind: 'champagne',
       cakeStyle: 'wedding',
       hasWeddingArch: true,
+      isFormalAttire: true,
       headline: 'Bells pealed across the Kingdom as courtiers cheered the Royal Wedding vows, champagne toast & first dance!',
-      summary: 'Exchange vows beneath the floral arch while guests cheer, cut the 3-tier wedding cake, open wedding gifts & waltz.',
+      summary: 'Exchange vows beneath the floral arch while dressed-up guests cheer, cut the 3-tier wedding cake, open gifts & waltz.',
       goals: [
         { key: 'vows', label: 'Exchange Vows Under Floral Arch', target: 1 },
         { key: 'cake', label: 'Cut 3-Tier Wedding Cake Together', target: 1 },
@@ -125,13 +126,38 @@
       composure: 24,
       drinkKind: 'champagne',
       cakeStyle: 'banquet',
-      headline: 'Gold candelabra, vintage champagne toasts & a towering tiered dessert crowned the Grand Royal Banquet!',
-      summary: 'Host high-society nobles for formal toasts, banquet feasting, tiered cake cutting & presented diplomatic gifts.',
+      isFormalAttire: true,
+      headline: 'Gold candelabra, formal evening attire & a towering tiered dessert crowned the Grand Royal Banquet!',
+      summary: 'Host dressed-up high-society nobles for formal toasts, banquet feasting, tiered cake cutting & diplomatic gifts.',
       goals: [
         { key: 'drink', label: 'Raise Royal Champagne Toast', target: 1 },
         { key: 'cake', label: 'Cut & Serve Banquet Cake', target: 1 },
         { key: 'gift', label: 'Open Diplomatic Banquet Gifts', target: 1 },
         { key: 'mingle', label: 'Mingle & Chat With Guests', target: 2 },
+      ],
+    },
+    {
+      id: 'royal_coronation',
+      title: 'Grand Royal Coronation & Crown Gala',
+      eventKind: 'ball',
+      category: 'Coronation',
+      defaultVenueId: 'ballroom_east',
+      cost: 400,
+      clout: 22,
+      scandal: -6,
+      fun: 48,
+      hunger: 28,
+      composure: 38,
+      drinkKind: 'champagne',
+      cakeStyle: 'wedding',
+      isFormalAttire: true,
+      headline: 'Golden trumpets hailed the Grand Royal Coronation & Crown Gala inside the Versailles Ballroom!',
+      summary: 'Celebrate your royal ascension in formal gala attire with champagne toasts, waltzes, tiered crown cake & court tribute.',
+      goals: [
+        { key: 'drink', label: 'Raise Sovereign Champagne Toast', target: 1 },
+        { key: 'dance', label: 'Lead the Coronation Waltz', target: 1 },
+        { key: 'cake', label: 'Cut the 3-Tier Crown Cake', target: 1 },
+        { key: 'mingle', label: 'Receive Tribute From Courtiers', target: 2 },
       ],
     },
     {
@@ -148,8 +174,9 @@
       composure: 28,
       drinkKind: 'champagne',
       cakeStyle: 'banquet',
-      headline: 'Silk ballgowns and synchronized waltzes dazzled beneath crystal chandeliers at the Debutant Ball!',
-      summary: 'Lead society waltzes on the dance floor, sip sparkling flutes, cut gala cake & collect society gifts.',
+      isFormalAttire: true,
+      headline: 'Silk ballgowns, tailored evening suits and synchronized waltzes dazzled beneath crystal chandeliers at the Debutant Ball!',
+      summary: 'Lead society waltzes on the dance floor while guests arrive in formal ballgowns & suits, sip flutes, cut cake & open gifts.',
       goals: [
         { key: 'dance', label: 'Lead Waltz / Dance With Guests', target: 1 },
         { key: 'drink', label: 'Grab Champagne & Toast', target: 1 },
@@ -217,8 +244,9 @@
       composure: 24,
       drinkKind: 'champagne',
       cakeStyle: 'banquet',
+      isFormalAttire: true,
       headline: 'Philanthropists & royals raised historic Crowns amid cheers & champagne toasts at the Charity Benefit!',
-      summary: 'Celebrate generosity with champagne toasts, gala cake cutting, charity gift parcels & lively dancing.',
+      summary: 'Celebrate generosity in gala attire with champagne toasts, cake cutting, charity gift parcels & lively dancing.',
       goals: [
         { key: 'mingle', label: 'Mingle & Chat With Guests', target: 2 },
         { key: 'gift', label: 'Open Charity Gift Parcels', target: 1 },
@@ -240,7 +268,8 @@
       composure: 22,
       drinkKind: 'champagne',
       cakeStyle: 'birthday',
-      headline: 'Socialites packed Galerie Royale for champagne flutes, premiere gifts, cake cutting & atrium dancing!',
+      isFormalAttire: true,
+      headline: 'Socialites packed Galerie Royale in couture evening wear for champagne, premiere gifts & atrium dancing!',
       summary: 'VIP night inside the luxury mall atrium with champagne bar, gift bags, premiere cake & DJ floor.',
       goals: [
         { key: 'drink', label: 'Grab VIP Champagne & Toast', target: 1 },
@@ -305,9 +334,13 @@
         const idx = castle.interactiveMeshes.indexOf(obj);
         if (idx !== -1) castle.interactiveMeshes.splice(idx, 1);
       });
+      castle._interactiveRev = (castle._interactiveRev || 0) + 1;
     }
 
     function clearVenueProps() {
+      if (window.CrownAudio && typeof window.CrownAudio.setMusicMode === 'function') {
+        window.CrownAudio.setMusicMode('palace');
+      }
       if (!currentRig) return;
       const rig = currentRig;
       currentRig = null;
@@ -333,6 +366,7 @@
       });
       if (castle && Array.isArray(castle.interactiveMeshes)) {
         castle.interactiveMeshes.push(group);
+        castle._interactiveRev = (castle._interactiveRev || 0) + 1;
       }
       rig.interactiveObjects.push(group);
     }
@@ -675,6 +709,15 @@
       return { group: grp, lanternMat: lantern.material };
     }
 
+    function getMusicModeForEvent(evType, venue, explicitMode) {
+      if (explicitMode) return explicitMode;
+      const kind = (evType && evType.eventKind) || (venue && venue.eventKindHint) || 'party';
+      if (evType && (evType.isSleepover || kind === 'sleepover')) return 'sleepover';
+      if ((venue && venue.isYacht) || kind === 'yacht' || kind === 'villa_pool' || kind === 'beach') return 'yacht';
+      if (kind === 'ball' || kind === 'wedding') return 'ballroom';
+      return 'party';
+    }
+
     function spawnEventVenue(config) {
       clearVenueProps();
       const evType = config.eventType || getEventTypeById(config.eventId);
@@ -682,6 +725,11 @@
       const isYacht = Boolean(venue.isYacht && castle && castle.superyacht && castle.superyacht.group);
       const isSleepover = Boolean(evType.isSleepover || evType.eventKind === 'sleepover');
       const hasWeddingArch = Boolean(evType.hasWeddingArch || evType.eventKind === 'wedding');
+
+      const chosenMusic = getMusicModeForEvent(evType, venue, config.musicMode);
+      if (window.CrownAudio && typeof window.CrownAudio.setMusicMode === 'function') {
+        window.CrownAudio.setMusicMode(chosenMusic);
+      }
 
       const rootGroup = new THREE.Group();
       rootGroup.name = 'crown-active-event-rig';
@@ -700,6 +748,8 @@
       const rig = {
         eventType: evType,
         venue: venue,
+        musicMode: chosenMusic,
+        formalDress: Boolean(config.formalDress !== undefined ? config.formalDress : evType.isFormalAttire),
         isYacht: isYacht,
         anchorX: anchorX,
         anchorY: anchorY,
@@ -914,8 +964,14 @@
               if (window.CrownNeeds) window.CrownNeeds.applyBoost({ fun: 22, composure: 16, hunger: 10 });
               if (game.reputation) game.reputation.clout = Math.min(100, (game.reputation.clout || 50) + 2);
               onGoal('drink', 1);
-              if (window.CrownAudio) window.CrownAudio.playSelect();
-              toast('Cheers! Everyone raised glasses for a group toast!');
+              if (window.CrownAudio) {
+                if (typeof window.CrownAudio.speakSimlish === 'function') {
+                  window.CrownAudio.speakSimlish({ mood: 'toast', voice: 'female', syllables: 4 });
+                } else {
+                  window.CrownAudio.playSelect();
+                }
+              }
+              toast('Vava Couron! Everyone raised glasses for a group toast!');
             },
           },
           {
@@ -1086,6 +1142,139 @@
                 });
               }
               onGoal('dance', 1);
+            },
+          },
+          {
+            id: 'event_karaoke_serenade',
+            label: 'Royal Karaoke & Group Sing-Along!',
+            hint: 'Take the spotlight with your friends singing Royalesque harmonies (+Fun, +3 Clout!)',
+            instant: true,
+            onInstant: function () {
+              const df = toWorldCoords(rig, layout.dance.lx, layout.dance.ly, layout.dance.lz);
+              const guestPool = rig.invitedGuests.length ? rig.invitedGuests : actors.filter(function (a) { return a.isCompanion; }).slice(0, 10);
+              guestPool.forEach(function (gAct, idx) {
+                if (!gAct || !gAct.mesh) return;
+                const ang = (idx / Math.max(1, guestPool.length)) * Math.PI * 2;
+                const rad = 1.75 + (idx % 2) * 0.55;
+                const gx = df.x + Math.sin(ang) * rad;
+                const gz = df.z + Math.cos(ang) * rad;
+                const gy = isYacht ? df.y : (castle ? castle.groundHeightAt(gx, gz, df.y) : df.y);
+                const singOrCheer = idx % 3 === 0 ? 'sing' : 'cheer_clap';
+                gAct.venuePlan = {
+                  x: gx, y: gy, z: gz,
+                  yaw: Math.atan2(df.x - gx, df.z - gz),
+                  pose: singOrCheer,
+                  prop: null,
+                  until: (game && game._lastElapsedSec ? game._lastElapsedSec : 0) + 12,
+                };
+                if (gAct.summon) {
+                  gAct.summon.targetX = gx;
+                  gAct.summon.targetY = gy;
+                  gAct.summon.targetZ = gz;
+                  gAct.summon.pose = singOrCheer;
+                  gAct.summon.faceYaw = gAct.venuePlan.yaw;
+                }
+              });
+              if (interactMgr && typeof interactMgr.runAction === 'function') {
+                interactMgr.runAction({
+                  id: 'event_karaoke_pose',
+                  label: 'Royal Karaoke Serenade',
+                  pose: 'sing',
+                  statusText: 'Singing Royalesque karaoke with your guests cheering!',
+                  anchor: { x: df.x, y: df.y, z: df.z, yaw: 0, floorY: df.y },
+                  rates: { fun: 12.0, composure: 6.5 },
+                });
+              }
+              if (window.CrownAudio && typeof window.CrownAudio.speakSimlish === 'function') {
+                const lyric = window.CrownAudio.speakSimlish({ mood: 'sing', voice: 'female', syllables: 6 });
+                toast('Karaoke Sing-Along: "' + (lyric || 'Laa Sula Bellou!') + '" (+3 Clout)');
+              } else {
+                toast('Everyone joined in for a Royal Karaoke Sing-Along!');
+              }
+              if (window.CrownNeeds) window.CrownNeeds.applyBoost({ fun: 28, composure: 14 });
+              if (game.reputation) game.reputation.clout = Math.min(100, (game.reputation.clout || 50) + 3);
+              onGoal('dance', 1);
+              onGoal('mingle', 1);
+            },
+          },
+          {
+            id: 'event_spin_crown',
+            label: 'Play Party Game: Spin the Crown!',
+            hint: 'Gather guests in a circle for Truth, Dare, Royal Toasts & cheeky surprises!',
+            instant: true,
+            onInstant: function () {
+              const df = toWorldCoords(rig, layout.dance.lx, layout.dance.ly, layout.dance.lz);
+              gatherGuestsAround(df, { pose: 'cheer_clap', prop: null, baseRadius: 1.85, duration: 10 });
+              const pool = rig.invitedGuests.length ? rig.invitedGuests : actors.filter(function (a) { return a.isCompanion || a.actorCategory === 'friend'; });
+              const chosenGuest = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+              const gName = (chosenGuest && chosenGuest.name) ? chosenGuest.name.split('(')[0].trim() : 'a Court Guest';
+              const outcomes = [
+                { mood: 'flirt', clout: 2, scandal: 2, fun: 26, text: 'Spin the Crown landed on ' + gName + ' — bold royal blush & cheek kiss! (+2 Scandal, +2 Clout)' },
+                { mood: 'funny', clout: 3, scandal: 0, fun: 32, text: 'Spin the Crown dared ' + gName + ' to imitate the Grand Steward — everyone burst out laughing! (+3 Clout)' },
+                { mood: 'gossip', clout: 2, scandal: 3, fun: 28, text: gName + ' spilled a juicy Palace secret during Spin the Crown! (+3 Scandal, +26 Fun)' },
+                { mood: 'toast', clout: 4, scandal: 0, fun: 30, text: gName + ' led a triple cheer to your reign — huge party energy! (+4 Clout)' },
+              ];
+              const pick = outcomes[Math.floor(Math.random() * outcomes.length)];
+              if (interactMgr && typeof interactMgr.runAction === 'function') {
+                interactMgr.runAction({
+                  id: 'event_spin_crown_pose',
+                  label: 'Spin the Crown Party Game',
+                  pose: 'cheer_clap',
+                  statusText: 'Playing Spin the Crown with friends...',
+                  anchor: { x: df.x, y: df.y, z: df.z, yaw: 0, floorY: df.y },
+                  rates: { fun: 11.0, composure: 5.0 },
+                });
+              }
+              if (window.CrownAudio && typeof window.CrownAudio.speakSimlish === 'function') {
+                window.CrownAudio.speakSimlish({ mood: pick.mood, voice: chosenGuest && chosenGuest.gender === 'male' ? 'male' : 'female', syllables: 5 });
+              }
+              if (window.CrownNeeds) window.CrownNeeds.applyBoost({ fun: pick.fun, composure: 10 });
+              if (game.reputation) {
+                game.reputation.clout = Math.min(100, (game.reputation.clout || 50) + pick.clout);
+                game.reputation.scandal = Math.min(100, (game.reputation.scandal || 0) + pick.scandal);
+              }
+              onGoal('mingle', 1);
+              toast(pick.text);
+            },
+          },
+          {
+            id: 'event_group_selfie',
+            label: 'Snap Group Party Selfie With Guests!',
+            hint: 'Pose with your smartphone while friends gather behind you cheering (+2 Clout, +Fun)',
+            instant: true,
+            onInstant: function () {
+              const df = toWorldCoords(rig, layout.dance.lx, layout.dance.ly, layout.dance.lz);
+              gatherGuestsAround(df, { pose: 'cheer_clap', prop: null, baseRadius: 1.55, duration: 8 });
+              if (playerCtrl && typeof playerCtrl.setCarriedItem === 'function') {
+                playerCtrl.setCarriedItem({ prop: 'smartphone', label: 'Royal Smartphone' });
+              }
+              if (interactMgr && typeof interactMgr.runAction === 'function') {
+                interactMgr.runAction({
+                  id: 'event_group_selfie_pose',
+                  label: 'Group Party Selfie',
+                  pose: 'selfie',
+                  statusText: 'Taking a glittering group party selfie!',
+                  anchor: { x: df.x, y: df.y, z: df.z, yaw: 0, floorY: df.y },
+                  rates: { fun: 9.0, composure: 6.0 },
+                });
+              }
+              if (window.CrownNeeds) window.CrownNeeds.applyBoost({ fun: 22, composure: 12 });
+              if (game.reputation) game.reputation.clout = Math.min(100, (game.reputation.clout || 50) + 2);
+              onGoal('mingle', 1);
+              toast('Say Sulsul! Snapped a glittering Group Party Selfie (+2 Clout)!');
+            },
+          },
+          {
+            id: 'event_cycle_music',
+            label: 'Switch DJ Boombox Music Track',
+            hint: 'Cycle live DJ grooves: Pop House, Royal Waltz, Yacht Lounge & Sleepover Chill',
+            instant: true,
+            onInstant: function () {
+              if (window.CrownAudio && typeof window.CrownAudio.cyclePartyTrack === 'function') {
+                const track = window.CrownAudio.cyclePartyTrack();
+                rig.musicMode = track.id;
+                toast('DJ Now Playing: ' + track.label + '!');
+              }
             },
           },
         ],
@@ -1310,13 +1499,14 @@
         kind === 'cake' ? 'event_cake_station' :
         kind === 'drink' ? 'event_drink_station' :
         kind === 'gift' ? 'event_gift_station' :
-        kind === 'dance' ? 'event_dance_station' :
+        (kind === 'dance' || kind === 'karaoke' || kind === 'spin_crown' || kind === 'selfie' || kind === 'music') ? 'event_dance_station' :
         kind === 'vows' ? 'event_wedding_arch' :
         (kind === 'pajamas' || kind === 'pillow_fight') ? 'event_sleepover_corner' :
         'event_drink_station';
       const target = interactMgr.getById ? interactMgr.getById(spotId) : null;
       if (!target || !Array.isArray(target.actions) || !target.actions.length) return;
-      const act = target.actions.find(function (a) { return a.id.indexOf(kind) !== -1; }) || target.actions[0];
+      const needle = kind === 'music' ? 'cycle_music' : kind;
+      const act = target.actions.find(function (a) { return a.id.indexOf(needle) !== -1; }) || target.actions[0];
       if (act) interactMgr.runAction(act);
     }
 

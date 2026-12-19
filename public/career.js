@@ -4,6 +4,25 @@
 
   const TRACKS = [
     {
+      id: 'monarch',
+      title: 'Crown Princess & Sovereign Regent',
+      department: 'Versailles Throne (1F), Royal Office & Vault (4F) & High Court',
+      icon: '👑',
+      ranks: [
+        { title: 'Crown Heiress', pay: 160, xpNeed: 100 },
+        { title: 'Her Royal Highness', pay: 240, xpNeed: 220 },
+        { title: 'Princess Regent', pay: 340, xpNeed: 360 },
+        { title: 'Queen Consort / Regent', pay: 480, xpNeed: 540 },
+        { title: 'Sovereign Empress of Riviera', pay: 700, xpNeed: 800 },
+      ],
+      tasks: [
+        { id: 'throne_court', label: 'Hold Royal Court at Ballroom Throne (1F)', spotId: 'throne_left', floorKey: null, x: 14.6, y: 1.0, z: -34.2 },
+        { id: 'royal_decree', label: 'Sign State Decree in Private Royal Office (4F)', spotId: 'royal_office_4f', floorKey: null, x: 5.8, y: 15.65, z: -21.2 },
+        { id: 'crown_vault', label: 'Inspect Dynasty Crown Jewels in Vault (4F)', spotId: 'crown_vault_4f', floorKey: null, x: -22.0, y: 15.65, z: -33.0 },
+        { id: 'preside_verdict', label: 'Deliver Royal Verdict at High Courthouse (1F)', spotId: 'court_judge_bench', floorKey: null, x: -17.5, y: 0.24, z: -129.0 },
+      ],
+    },
+    {
       id: 'physician',
       title: 'Attending Physician & Surgeon',
       department: 'Surgery (4F), ER (GF) & Outpatient (2F)',
@@ -115,6 +134,44 @@
         { id: 'paed_charity', label: 'Read Storybooks at Children’s Playroom (10F)', spotId: 'sr_10f_paeds', floorKey: '10F', x: 83.0, y: 36.12, z: -82.8 },
         { id: 'maternity_tour', label: 'Visit Maternity & NICU Nursery (9F)', spotId: 'sr_9f_nicu', floorKey: '9F', x: 99.2, y: 32.52, z: -67.5 },
         { id: 'sky_wellness', label: 'Host Wellness & Yoga Hour on Sky Garden (15F)', spotId: 'sr_15f_healing_garden', floorKey: '15F', x: 83.0, y: 54.12, z: -84.0 },
+      ],
+    },
+    {
+      id: 'police',
+      title: 'Royal Police Inspector & Chief',
+      department: 'Precinct 1 Lobby (GF), Holding Cells, 999 Dispatch & Forensics (2F)',
+      icon: '🚓',
+      ranks: [
+        { title: 'Cadet Patrol Constable', pay: 130, xpNeed: 100 },
+        { title: 'Booking & Precinct Sergeant', pay: 205, xpNeed: 220 },
+        { title: 'Forensics & Interrogation Detective', pay: 300, xpNeed: 360 },
+        { title: 'Captain of Highway Cruisers', pay: 410, xpNeed: 540 },
+        { title: 'Commissioner of Royal Police', pay: 580, xpNeed: 800 },
+      ],
+      tasks: [
+        { id: 'police_booking', label: 'Process Mugshot & Fingerprints in Booking (1F)', spotId: 'police_booking_station', floorKey: null, x: 7.4, y: 0.14, z: -121.6 },
+        { id: 'police_patrol_brief', label: 'Lead Roll-Call Briefing & Armory Check (1F)', spotId: 'police_briefing_armory', floorKey: null, x: 8.2, y: 0.14, z: -131.5 },
+        { id: 'police_dispatch', label: 'Trigger 999 CCTV Dispatch & Patrol Alert (2F)', spotId: 'police_dispatch_command', floorKey: null, x: 14.0, y: 4.14, z: -116.2 },
+        { id: 'police_forensics', label: 'Analyze Trace DNA Evidence in Crime Lab (2F)', spotId: 'police_forensics_lab', floorKey: null, x: 16.8, y: 4.14, z: -129.0 },
+      ],
+    },
+    {
+      id: 'magistrate',
+      title: 'Royal High Court Magistrate',
+      department: 'Grand Courtroom (1F), Docket Clerk, Law Library & Chambers (2F)',
+      icon: '⚖️',
+      ranks: [
+        { title: 'Judicial Law Clerk', pay: 140, xpNeed: 100 },
+        { title: 'Crown Advocate & Counsel', pay: 220, xpNeed: 220 },
+        { title: 'Senior Trial Justice', pay: 320, xpNeed: 360 },
+        { title: 'Appellate Lord Magistrate', pay: 450, xpNeed: 540 },
+        { title: 'Lord Chief Justice of the Realm', pay: 640, xpNeed: 800 },
+      ],
+      tasks: [
+        { id: 'docket_clerk', label: 'Review High Court Docket at Clerk Counter (1F)', spotId: 'court_clerk_counter', floorKey: null, x: -22.6, y: 0.24, z: -116.2 },
+        { id: 'argue_case', label: 'Argue Trial Case at Counsel Tables (1F)', spotId: 'court_prosecution_tbl', floorKey: null, x: -20.6, y: 0.24, z: -124.8 },
+        { id: 'preside_verdict', label: 'Preside Over Trial & Strike Judge Gavel (1F)', spotId: 'court_judge_bench', floorKey: null, x: -17.5, y: 0.24, z: -129.0 },
+        { id: 'chambers_brief', label: 'Draft Constitutional Brief in Justice Chambers (2F)', spotId: 'court_judge_chambers', floorKey: null, x: -22.2, y: 4.64, z: -132.2 },
       ],
     },
   ];
@@ -241,7 +298,14 @@
     if (!c.clockedIn) {
       c.clockedIn = true;
       syncUniform(g);
-      if (g.toast) g.toast('Clocked In as ' + sum.rank.title + ' — Shift Uniform Equipped! Complete duties in Seoul Royal Medical Centre.');
+      if (g.toast) {
+        const placeTxt = c.trackId === 'monarch'
+          ? 'Versailles Palace & Royal High Court'
+          : (c.trackId === 'police' || c.trackId === 'magistrate')
+            ? 'Justice Plaza Precinct & High Court'
+            : 'Seoul Royal Medical Centre';
+        g.toast('Clocked In as ' + sum.rank.title + ' — Complete duties across ' + placeTxt + '!');
+      }
       return { clockedIn: true };
     }
     const basePay = sum.rank.pay;
@@ -343,7 +407,7 @@
     // Switch Career Track Section
     const switchHdr = document.createElement('div');
     switchHdr.style.cssText = 'font-size:11px;font-weight:800;color:#4a5d68;text-transform:uppercase;letter-spacing:0.06em;margin:8px 2px 2px;';
-    switchHdr.textContent = 'Choose or Switch Career Track (6 Hospital & Royal Tracks)';
+    switchHdr.textContent = 'Choose or Switch Career Track (' + TRACKS.length + ' Royal, Hospital & Civic Tracks)';
     actionList.appendChild(switchHdr);
 
     TRACKS.forEach(function (tr) {

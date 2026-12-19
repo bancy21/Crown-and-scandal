@@ -968,14 +968,34 @@
     const _mergeNormMat = new THREE.Matrix3();
     const _mergeV = new THREE.Vector3();
     const _mergeN = new THREE.Vector3();
+    const _hitBoxTmp = new THREE.Box3();
+
     function mergeStaticGroup(group, opts) {
       if (!group) return group;
       const cfg = opts || {};
+      const hitBoxes = Array.isArray(cfg.hitBoxes) ? cfg.hitBoxes : null;
+      const ownerGroup = cfg.ownerGroup || group;
       group.updateMatrixWorld(true);
       _mergeInvRoot.copy(group.matrixWorld).invert();
 
       const buckets = Object.create(null);
       const bucketList = [];
+      const hitBoxMap = hitBoxes ? Object.create(null) : null;
+
+      function isDynamicInteract(node, iid) {
+        if (!iid || typeof iid !== 'string') return true;
+        if (iid.indexOf('door_') === 0) return true;
+        let cur = node;
+        while (cur) {
+          const cud = cur.userData;
+          if (cud && (cud.rig || cud.rotor || cud.coverPivot || cud.noFreeze || cud.keepInteractMesh || (cud.noMerge && !cud.staticVisibilityOnly))) {
+            return true;
+          }
+          if (cur === group) break;
+          cur = cur.parent;
+        }
+        return false;
+      }
 
       function collect(node) {
         if (!node || node.visible === false) return;
@@ -984,13 +1004,37 @@
         if (node.isMesh && !node.isInstancedMesh) {
           const mat = node.material;
           const geo = node.geometry;
+          const canMergeMat = mat && !Array.isArray(mat) && (
+            !mat.transparent ||
+            (mat.blending === undefined || mat.blending === THREE.NormalBlending)
+          );
           if (
-            mat && !Array.isArray(mat) && !mat.transparent &&
+            canMergeMat &&
             geo && geo.attributes && geo.attributes.position &&
             (!cfg.filter || cfg.filter(node))
           ) {
-            const iid = (ud && ud.interactId) || '';
-            const key = mat.uuid + '|' + (node.castShadow ? '1' : '0') + (node.receiveShadow ? '1' : '0') + '|' + iid;
+            const rawIid = ud && ud.interactId;
+            let iid = (typeof rawIid === 'string') ? rawIid : (rawIid ? String(rawIid) : '');
+            if (typeof rawIid === 'string' && rawIid && hitBoxes && !isDynamicInteract(node, rawIid)) {
+              _hitBoxTmp.setFromObject(node);
+              if (!_hitBoxTmp.isEmpty()) {
+                let hb = hitBoxMap[rawIid];
+                if (!hb) {
+                  hb = {
+                    id: rawIid,
+                    ownerGroup: ownerGroup,
+                    box: _hitBoxTmp.clone(),
+                  };
+                  hitBoxMap[rawIid] = hb;
+                  hitBoxes.push(hb);
+                } else {
+                  hb.box.union(_hitBoxTmp);
+                }
+              }
+              iid = '';
+            }
+            const alphaKey = (typeof mat.alphaTest === 'number' && mat.alphaTest > 0) ? Math.round(mat.alphaTest * 100) : 0;
+            const key = mat.uuid + '|' + (node.castShadow ? '1' : '0') + (node.receiveShadow ? '1' : '0') + '|' + (mat.transparent ? 'T' : 'O') + '|' + alphaKey + '|' + iid;
             let b = buckets[key];
             if (!b) {
               b = {
@@ -1018,24 +1062,46 @@
         const b = bucketList[bi];
         if (b.items.length < 2) continue;
 
+        const validItems = [];
         let totalVerts = 0;
         for (let ii = 0; ii < b.items.length; ii++) {
-          const geo = b.items[ii].mesh.geometry;
+          const item = b.items[ii];
+          const geo = item.mesh.geometry;
+          const posAttr = geo && geo.attributes && geo.attributes.position;
+          if (!posAttr || !posAttr.array) continue;
+          const me = item.mesh.matrixWorld && item.mesh.matrixWorld.elements;
+          if (me) {
+            let finiteMat = true;
+            for (let mi = 0; mi < 16; mi++) {
+              if (!Number.isFinite(me[mi])) { finiteMat = false; break; }
+            }
+            if (!finiteMat) continue;
+          }
+          const arr = posAttr.array;
+          let finiteGeo = true;
+          for (let vi = 0; vi < arr.length; vi += 3) {
+            if (!Number.isFinite(arr[vi]) || !Number.isFinite(arr[vi + 1]) || !Number.isFinite(arr[vi + 2])) {
+              finiteGeo = false;
+              break;
+            }
+          }
+          if (!finiteGeo) continue;
+          validItems.push(item);
           if (geo.index) {
             totalVerts += geo.index.count;
           } else {
-            totalVerts += geo.attributes.position.count;
+            totalVerts += posAttr.count;
           }
         }
-        if (totalVerts <= 0) continue;
+        if (validItems.length < 2 || totalVerts <= 0) continue;
 
         const posArr = new Float32Array(totalVerts * 3);
         const normArr = new Float32Array(totalVerts * 3);
         const uvArr = new Float32Array(totalVerts * 2);
         let cursor = 0;
 
-        for (let ii = 0; ii < b.items.length; ii++) {
-          const item = b.items[ii];
+        for (let ii = 0; ii < validItems.length; ii++) {
+          const item = validItems[ii];
           const mesh = item.mesh;
           const geo = mesh.geometry;
           if (!geo.attributes.normal) geo.computeVertexNormals();
@@ -1058,19 +1124,27 @@
               const vi = idxs[k];
               _mergeV.fromBufferAttribute(posAttr, vi).applyMatrix4(_mergeRelMat);
               const pOff = cursor * 3;
-              posArr[pOff] = _mergeV.x;
-              posArr[pOff + 1] = _mergeV.y;
-              posArr[pOff + 2] = _mergeV.z;
+              posArr[pOff] = Number.isFinite(_mergeV.x) ? _mergeV.x : 0;
+              posArr[pOff + 1] = Number.isFinite(_mergeV.y) ? _mergeV.y : 0;
+              posArr[pOff + 2] = Number.isFinite(_mergeV.z) ? _mergeV.z : 0;
 
-              _mergeN.fromBufferAttribute(normAttr, vi).applyMatrix3(_mergeNormMat).normalize();
+              _mergeN.fromBufferAttribute(normAttr, vi).applyMatrix3(_mergeNormMat);
+              const nLenSq = _mergeN.lengthSq();
+              if (nLenSq > 1e-10 && Number.isFinite(nLenSq)) {
+                _mergeN.multiplyScalar(1 / Math.sqrt(nLenSq));
+              } else {
+                _mergeN.set(0, 1, 0);
+              }
               normArr[pOff] = _mergeN.x;
               normArr[pOff + 1] = _mergeN.y;
               normArr[pOff + 2] = _mergeN.z;
 
               if (uvAttr) {
                 const uOff = cursor * 2;
-                uvArr[uOff] = uvAttr.getX(vi);
-                uvArr[uOff + 1] = uvAttr.getY(vi);
+                const ux = uvAttr.getX(vi);
+                const uy = uvAttr.getY(vi);
+                uvArr[uOff] = Number.isFinite(ux) ? ux : 0;
+                uvArr[uOff + 1] = Number.isFinite(uy) ? uy : 0;
               }
               cursor++;
             }
@@ -1089,6 +1163,7 @@
         const mergedMesh = new THREE.Mesh(mergedGeo, b.material);
         mergedMesh.castShadow = b.castShadow;
         mergedMesh.receiveShadow = b.receiveShadow;
+        mergedMesh.userData.merged = true;
         if (b.interactId) mergedMesh.userData.interactId = b.interactId;
         group.add(mergedMesh);
       }
@@ -1105,6 +1180,75 @@
       }
       pruneEmpty(group);
       return group;
+    }
+
+    function dedupeStaticMaterials(root) {
+      if (!root || typeof root.traverse !== 'function') return { replaced: 0, canonical: 0 };
+      const forbiddenUuids = new Set();
+      function isProtectedSubtree(node) {
+        let cur = node;
+        while (cur) {
+          const ud = cur.userData;
+          if (ud && (ud.rig || ud.rotor || ud.coverPivot || ud.noFreeze || ud.noMatDedupe || (ud.noMerge && !ud.staticVisibilityOnly))) return true;
+          cur = cur.parent;
+        }
+        return false;
+      }
+      root.traverse(function (obj) {
+        if (!obj || !obj.isMesh) return;
+        const protectedNode = obj.isInstancedMesh || obj.isSkinnedMesh || isProtectedSubtree(obj);
+        if (!protectedNode) return;
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (let i = 0; i < mats.length; i++) {
+          if (mats[i] && mats[i].uuid) forbiddenUuids.add(mats[i].uuid);
+        }
+      });
+
+      const canonicalMap = new Map();
+      let replacedCount = 0;
+      root.traverse(function (obj) {
+        if (!obj || !obj.isMesh || obj.isInstancedMesh || obj.isSkinnedMesh) return;
+        if (isProtectedSubtree(obj)) return;
+        const mat = obj.material;
+        if (!mat || Array.isArray(mat)) return;
+        if (forbiddenUuids.has(mat.uuid)) return;
+        if (mat.map || mat.emissiveMap || mat.normalMap || mat.roughnessMap || mat.alphaMap || mat.aoMap || mat.bumpMap || mat.metalnessMap) return;
+        if (mat.vertexColors || (mat.userData && (mat.userData.keepUniqueMat || mat.userData.dynamicMat))) return;
+        if (!mat.isMeshStandardMaterial && !mat.isMeshBasicMaterial && !mat.isMeshLambertMaterial && !mat.isMeshPhongMaterial) return;
+
+        const cHex = mat.color ? mat.color.getHexString() : 'ffffff';
+        const eHex = mat.emissive ? mat.emissive.getHexString() : '000000';
+        const eInt = typeof mat.emissiveIntensity === 'number' ? Math.round(mat.emissiveIntensity * 100) : 0;
+        const rough = typeof mat.roughness === 'number' ? Math.round(mat.roughness * 100) : -1;
+        const metal = typeof mat.metalness === 'number' ? Math.round(mat.metalness * 100) : -1;
+        const opq = typeof mat.opacity === 'number' ? Math.round(mat.opacity * 100) : 100;
+        const aTest = typeof mat.alphaTest === 'number' ? Math.round(mat.alphaTest * 100) : 0;
+        const key = [
+          mat.type || 'Mat',
+          cHex,
+          rough,
+          metal,
+          eHex,
+          eInt,
+          mat.transparent ? '1' : '0',
+          opq,
+          mat.depthWrite === false ? '0' : '1',
+          mat.blending || 1,
+          aTest,
+          mat.side || 0,
+          mat.flatShading ? '1' : '0',
+          mat.wireframe ? '1' : '0',
+        ].join('|');
+
+        let canonical = canonicalMap.get(key);
+        if (!canonical) {
+          canonicalMap.set(key, mat);
+        } else if (canonical !== mat) {
+          obj.material = canonical;
+          replacedCount++;
+        }
+      });
+      return { replaced: replacedCount, canonical: canonicalMap.size };
     }
 
     function tag(obj, interactId) {
@@ -1935,12 +2079,19 @@
     function buildParkedCar(paintHex, isSuv, interactId, isConvertible) {
       const grp = new THREE.Group();
       const isAmb = paintHex === 'ambulance';
+      const isPolice = paintHex === 'police' || paintHex === 'police_cruiser';
       const bodyMat = keepMat(new THREE.MeshPhysicalMaterial({
-        color: new THREE.Color(isAmb ? '#f7f9fc' : paintHex || 0xd6c7b8),
+        color: new THREE.Color(isAmb ? '#f7f9fc' : isPolice ? '#101d34' : paintHex || 0xd6c7b8),
         roughness: 0.18,
         metalness: 0.45,
         clearcoat: 0.95,
       }));
+      const policeWhiteMat = isPolice ? keepMat(new THREE.MeshPhysicalMaterial({
+        color: 0xf8fafc,
+        roughness: 0.22,
+        metalness: 0.18,
+        clearcoat: 0.9,
+      })) : null;
       const seatMat = getStdMat(isConvertible ? 0x8e2c3e : 0x3b2c26, 0.65);
       const glassClear = keepMat(new THREE.MeshPhysicalMaterial({
         color: 0x3b5870,
@@ -1952,7 +2103,7 @@
         depthWrite: false,
       }));
       const tailRed = getBasicMat(0xee3344);
-      const headMat = getBasicMat(0xfff5d4);
+      const headMat = keepMat(new THREE.MeshBasicMaterial({ color: 0xe6dec8 }));
       const carLen = isConvertible ? 4.0 : isSuv ? 4.18 : 4.0;
       const cabLen = isSuv ? 2.38 : 2.12;
       // Tall realistic greenhouse roof top (1.70m sedan, 1.82m SUV/Ambulance) so seated occupants stay cleanly INSIDE
@@ -1996,7 +2147,7 @@
           addMesh(grp, g.box1, bodyMat, 0.09, pillarH, 0.12, pl[0], beltY + pillarH * 0.5, pl[1], pl[2], 0, 0);
         });
         // Solid Painted Car Roof Cap (bottom at roofPanelY - 0.05, top at roofPanelY + 0.05 -> 1.75..1.87m!)
-        const roofCap = addMesh(grp, g.cushion, bodyMat, 1.54, 0.11, cabLen - 0.12, 0, roofPanelY, cabZ);
+        const roofCap = addMesh(grp, g.cushion, isPolice ? policeWhiteMat : bodyMat, 1.54, 0.11, cabLen - 0.12, 0, roofPanelY, cabZ);
         roofCap.castShadow = true;
         // Translucent Front Windshield, Rear Glass, & Rear Quarter Windows (front door bays open cleanly!)
         const wf = addMesh(grp, g.box1, glassClear, 1.42, pillarH * 0.88, 0.04, 0, beltY + pillarH * 0.46, cabZ + cabLen * 0.42, -0.24, 0, 0);
@@ -2032,6 +2183,27 @@
           ambBlueBar.userData.noMerge = true;
           grp.userData.ambulanceLights = { red: ambRedBar, blue: ambBlueBar, redMat: ambRedMat, blueMat: ambBlueMat };
         }
+        if (isPolice) {
+          // Crisp White Patrol Doors Crest + Gold Shield Badge + Front Push-Bumper + Flashing Police Lightbar
+          addMesh(grp, g.box1, policeWhiteMat, 0.05, 0.36, 1.24, -0.90, 0.56, -0.18);
+          addMesh(grp, g.box1, policeWhiteMat, 0.05, 0.36, 1.24, 0.90, 0.56, -0.18);
+          addMesh(grp, g.box1, palette.gold, 0.06, 0.18, 0.22, -0.92, 0.58, -0.08);
+          addMesh(grp, g.box1, palette.gold, 0.06, 0.18, 0.22, 0.92, 0.58, -0.08);
+          addMesh(grp, g.box1, palette.gold, 0.05, 0.05, 3.65, -0.90, 0.39, 0);
+          addMesh(grp, g.box1, palette.gold, 0.05, 0.05, 3.65, 0.90, 0.39, 0);
+          // Tactical Front Push-Bumper
+          addMesh(grp, g.box1, palette.iron, 0.92, 0.34, 0.12, 0, 0.42, carLen * 0.5 + 0.14);
+          // Flashing Red/Blue Rooftop Interceptor Lightbar
+          addMesh(grp, g.box1, palette.silver, 1.12, 0.06, 0.24, 0, roofPanelY + 0.07, 0.18);
+          const pdRedMat = new THREE.MeshBasicMaterial({ color: 0xff2238 });
+          const pdBlueMat = new THREE.MeshBasicMaterial({ color: 0x2a7bff });
+          mats.push(pdRedMat, pdBlueMat);
+          const pdRedBar = addMesh(grp, g.box1, pdRedMat, 0.48, 0.14, 0.22, -0.28, roofPanelY + 0.14, 0.18);
+          const pdBlueBar = addMesh(grp, g.box1, pdBlueMat, 0.48, 0.14, 0.22, 0.28, roofPanelY + 0.14, 0.18);
+          pdRedBar.userData.noMerge = true;
+          pdBlueBar.userData.noMerge = true;
+          grp.userData.policeLights = { red: pdRedBar, blue: pdBlueBar, redMat: pdRedMat, blueMat: pdBlueMat };
+        }
       }
 
       // Articulated Swinging Left & Right Front Car Doors (open cleanly when entering, exiting, or toggling!)
@@ -2039,7 +2211,7 @@
         const pivot = new THREE.Group();
         pivot.position.set(sideSign * 0.89, 0.34, 0.44);
         // Sculpted outer painted door skin
-        addMesh(pivot, g.cushion, bodyMat, 0.07, 0.44, 0.96, 0, 0.22, -0.48);
+        addMesh(pivot, g.cushion, isPolice ? policeWhiteMat : bodyMat, 0.07, 0.44, 0.96, 0, 0.22, -0.48);
         // Chrome door handle & trim strip
         addMesh(pivot, g.box1, palette.silver, 0.04, 0.05, 0.16, sideSign * 0.035, 0.34, -0.78);
         addMesh(pivot, g.box1, palette.silver, 0.02, 0.03, 0.86, sideSign * 0.03, 0.14, -0.48);
@@ -2068,12 +2240,30 @@
       addMesh(grp, g.cushion, palette.iron, 1.82, 0.14, 0.16, 0, 0.28, -carLen * 0.5 - 0.03);
       addMesh(grp, g.cushion, palette.gold, 0.38, 0.12, 0.04, 0, 0.36, -carLen * 0.5 - 0.04);
       const headlights = [];
+      const beamGrp = new THREE.Group();
+      beamGrp.visible = false;
+      beamGrp.userData.noMerge = true;
+      const beamMat = keepMat(new THREE.MeshBasicMaterial({
+        color: 0xfff5cc,
+        transparent: true,
+        opacity: 0.16,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      }));
+      const beamGeo = keepGeo(new THREE.ConeGeometry(0.95, 7.2, 10, 1, true));
       [-0.60, 0.60].forEach(function (lx) {
         const hl = addMesh(grp, g.sphere1, headMat, 0.22, 0.15, 0.12, lx, 0.55, carLen * 0.5 + 0.02);
         hl.userData.noMerge = true;
         headlights.push(hl);
+        const cone = new THREE.Mesh(beamGeo, beamMat);
+        cone.rotation.x = -Math.PI * 0.5 + 0.08;
+        cone.position.set(lx, 0.42, carLen * 0.5 + 3.65);
+        cone.userData.noMerge = true;
+        cone.castShadow = false;
+        beamGrp.add(cone);
         addMesh(grp, g.cushion, tailRed, 0.30, 0.12, 0.08, lx, 0.55, -carLen * 0.5 - 0.02);
       });
+      grp.add(beamGrp);
       [-0.92, 0.92].forEach(function (mx) {
         addMesh(grp, g.sphere1, bodyMat, 0.18, 0.11, 0.14, mx, 0.86, 0.46);
       });
@@ -2110,6 +2300,9 @@
       grp.userData.wheels = wheels;
       grp.userData.frontSteer = frontSteer;
       grp.userData.headlights = headlights;
+      grp.userData.headMat = headMat;
+      grp.userData.headlightBeams = beamGrp;
+      grp.userData.headlightsOn = false;
       grp.userData.carDoors = {
         left: doorL,
         right: doorR,
@@ -4389,6 +4582,8 @@
       buildPatioDiningSet: buildPatioDiningSet,
       buildHingedDoors: buildHingedDoors,
       getHollowDuvet: getHollowDuvet,
+      mergeStaticGroup: mergeStaticGroup,
+      dedupeStaticMaterials: dedupeStaticMaterials,
       dispose: dispose,
     };
   }

@@ -499,6 +499,7 @@
 
     function upsertDynamicSpot(spot) {
       if (!spot || !spot.id) return null;
+      if (!spot.title && spot.prompt) spot.title = spot.prompt;
       if (castle && castle.spots) {
         castle.spots[spot.id] = spot;
       }
@@ -861,6 +862,9 @@
           },
         ].concat(list);
       }
+      if (window.CrownHospitalGameplay && typeof window.CrownHospitalGameplay.decorateSpotActions === 'function') {
+        list = window.CrownHospitalGameplay.decorateSpotActions(item, list) || list;
+      }
       return list;
     }
 
@@ -888,6 +892,34 @@
         if (vh && typeof playerCtrl.toggleCarDoors === 'function') {
           const isOpen = playerCtrl.toggleCarDoors(vh);
           toast(isOpen ? (vh.title + ' doors swung open!') : (vh.title + ' doors closed.'));
+        }
+        return;
+      }
+      if (action.type === 'toggle_car_headlights' && playerCtrl && castle && Array.isArray(castle.vehicles)) {
+        const vh = castle.vehicles.find(function (v) { return v.id === action.vehicleId; });
+        if (vh && typeof playerCtrl.toggleCarHeadlights === 'function') {
+          const isOn = playerCtrl.toggleCarHeadlights(vh);
+          toast(isOn ? (vh.title + ' headlights switched ON!') : (vh.title + ' headlights switched OFF.'));
+        }
+        return;
+      }
+      if (action.type === 'park_nearest_bay' && playerCtrl && castle) {
+        const vh = Array.isArray(castle.vehicles) && castle.vehicles.find(function (v) { return v.id === action.vehicleId; });
+        if (vh) {
+          const curTr = playerCtrl.getTransport();
+          if (!curTr || curTr.kind !== 'car' || curTr.entity.id !== vh.id) {
+            playerCtrl.enterCar(vh);
+          }
+          const est = castle.town && castle.town.estates;
+          const bay = est && typeof est.findNearestParkingBay === 'function'
+            ? est.findNearestParkingBay(vh.x, vh.z, 36)
+            : null;
+          if (bay && typeof playerCtrl.parkCarInBay === 'function') {
+            playerCtrl.parkCarInBay(bay);
+            toast('Parked cleanly in ' + bay.label + ' (' + bay.lotName + ')!');
+          } else {
+            toast('Drive near a Hospital Parking Lot stall or residential driveway to park!');
+          }
         }
         return;
       }
@@ -920,6 +952,10 @@
         }
         return;
       }
+      if (action.type === 'boat_passenger_activity' && window.CrownCommands && typeof window.CrownCommands.openYachtPassengerSeatSheet === 'function') {
+        window.CrownCommands.openYachtPassengerSeatSheet(action.boatId);
+        return;
+      }
       if (action.type === 'boat_captain_cruise' && window.CrownCommands && typeof window.CrownCommands.openBoatCaptainSheet === 'function') {
         window.CrownCommands.openBoatCaptainSheet(action.boatId);
         return;
@@ -934,6 +970,10 @@
           playerCtrl.enterJet(jt);
           toast('Piloting ' + jt.title + ' — stick/WASD to taxi & climb into the sky!');
         }
+        return;
+      }
+      if (action.type === 'jet_cabin_activity' && window.CrownCommands && typeof window.CrownCommands.openJetCabinSheet === 'function') {
+        window.CrownCommands.openJetCabinSheet(action.jetId);
         return;
       }
       if ((action.type === 'jet_captain_flight' || action.type === 'jet_charter') && window.CrownCommands && typeof window.CrownCommands.openJetCaptainSheet === 'function') {
@@ -958,6 +998,16 @@
       if (action.careerTask && window.CrownCareer && typeof window.CrownCareer.recordTask === 'function') {
         window.CrownCareer.recordTask(action.careerTask);
       }
+      if (typeof action.run === 'function') {
+        action.run({
+          game: game,
+          playerCtrl: playerCtrl,
+          castle: castle,
+          toast: toast,
+          startPose: startPose,
+        });
+        return;
+      }
       if (action.instant && typeof action.onInstant === 'function') {
         action.onInstant({
           game: game,
@@ -970,6 +1020,14 @@
           shopping: shopping,
         });
         return;
+      }
+      if (typeof action.onStart === 'function') {
+        action.onStart({
+          game: game,
+          playerCtrl: playerCtrl,
+          castle: castle,
+          toast: toast,
+        });
       }
       startPose(action);
     }
@@ -1048,7 +1106,7 @@
           best = {
             kind: 'object',
             id: item.id,
-            title: item.title,
+            title: item.title || item.prompt || 'Interact',
             actions: decorateDiningActions(item),
             object: item,
           };
@@ -1087,7 +1145,7 @@
       return {
         kind: 'object',
         id: item.id,
-        title: item.title,
+        title: item.title || item.prompt || 'Interact',
         actions: decorateDiningActions(item),
         object: item,
       };

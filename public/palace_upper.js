@@ -234,7 +234,7 @@
     ch4.position.set(0, y4 + 4.1, -31.8);
     f4G.add(ch4);
 
-    // Royal Crown Jewel Display Case (4F West Vault x = -22, z = -33)
+    // Royal Crown Jewel Display Case + Velvet Stanchions + Gold Bullion & Guard Armour (4F West Vault)
     const vaultGrp = new THREE.Group();
     vaultGrp.position.set(-22.0, y4 + 0.02, -33.0);
     [[-0.95, -0.58], [0.95, -0.58], [-0.95, 0.58], [0.95, 0.58]].forEach(function (vp) {
@@ -246,9 +246,38 @@
     kit.addMesh(vaultGrp, kit.g.octa1, kit.palette.fabricColors.sapphire, 0.24, 0.30, 0.24, 0.42, 1.22, 0);
     kit.addMesh(vaultGrp, kit.g.octa1, kit.palette.fabricColors.emerald, 0.16, 0.20, 0.16, 0.0, 1.18, 0.18);
     kit.addMesh(vaultGrp, kit.g.box1, kit.palette.crystal, 2.1, 0.85, 1.4, 0, 1.4, 0);
+    [[-1.65, -1.1], [1.65, -1.1], [-1.65, 1.1], [1.65, 1.1]].forEach(function (sp) {
+      kit.addMesh(vaultGrp, kit.g.cyl1, kit.palette.gold, 0.08, 0.92, 0.08, sp[0], 0.46, sp[1]);
+      kit.addMesh(vaultGrp, kit.g.sphere1, kit.palette.gold, 0.14, 0.14, 0.14, sp[0], 0.95, sp[1]);
+    });
+    kit.addMesh(vaultGrp, kit.g.cyl1, kit.palette.fabricColors.crimson, 0.05, 3.2, 0.05, 0, 0.84, 1.1, 0, 0, Math.PI * 0.5);
+    kit.addMesh(vaultGrp, kit.g.cyl1, kit.palette.fabricColors.crimson, 0.05, 3.2, 0.05, 0, 0.84, -1.1, 0, 0, Math.PI * 0.5);
     f4G.add(vaultGrp);
     tagInteractable(vaultGrp, 'crown_vault_4f');
-    addBox(f4C, -22.0, -33.0, 2.4, 1.7);
+    addBox(f4C, -22.0, -33.0, 2.6, 2.1);
+    // Gold Bullion Ingot & Treasure Chest Pedestals + Ceremonial Guards
+    [-35.8, -30.2].forEach(function (bz) {
+      const chestPed = new THREE.Group();
+      chestPed.position.set(-16.2, y4 + 0.02, bz);
+      kit.addMesh(chestPed, kit.g.cushion, kit.palette.mahogany, 1.2, 0.58, 0.72, 0, 0.29, 0);
+      kit.addMesh(chestPed, kit.g.cushion, kit.palette.gold, 1.26, 0.08, 0.78, 0, 0.61, 0);
+      [-0.3, 0, 0.3].forEach(function (gx) {
+        kit.addMesh(chestPed, kit.g.box1, kit.palette.gold, 0.24, 0.12, 0.42, gx, 0.71, 0);
+      });
+      f4G.add(chestPed);
+      tagInteractable(chestPed, 'crown_vault_4f');
+      addBox(f4C, -16.2, bz, 1.3, 0.82);
+    });
+    [-24.6, -19.4].forEach(function (ax) {
+      const armour = new THREE.Group();
+      armour.position.set(ax, y4 + 0.02, -36.8);
+      kit.addMesh(armour, kit.g.cushion, marbleMat, 0.72, 0.36, 0.72, 0, 0.18, 0);
+      kit.addMesh(armour, kit.g.cyl1, kit.palette.gold, 0.26, 0.85, 0.22, 0, 0.82, 0);
+      kit.addMesh(armour, kit.g.capsule1, kit.palette.iron || marbleMat, 0.34, 0.52, 0.24, 0, 1.48, 0);
+      kit.addMesh(armour, kit.g.sphere1, kit.palette.gold, 0.22, 0.26, 0.22, 0, 1.94, 0);
+      f4G.add(armour);
+      addCircle(f4C, ax, -36.8, 0.42);
+    });
     registerSpot({
       id: 'crown_vault_4f',
       title: '4F Royal Crown Treasury Vault',
@@ -262,21 +291,80 @@
           id: 'inspect_jewels_4f',
           label: 'Inspect Dynasty Crown Jewels',
           hint: '+16 Poise & Crown Dispatch Clout',
+          careerTask: 'crown_vault',
           instant: true,
           onInstant: function (actCtx) {
             if (window.CrownNeeds) window.CrownNeeds.applyBoost({ composure: 16, fun: 10 });
             if (actCtx.game && actCtx.game.reputation) actCtx.game.reputation.clout = Math.min(100, (actCtx.game.reputation.clout || 50) + 3);
+            if (window.CrownDynasty && typeof window.CrownDynasty.recordMilestone === 'function') {
+              window.CrownDynasty.recordMilestone('inspectedCrownJewels', actCtx.game);
+            }
             actCtx.toast('The Sapphire Diadem gleams! (+16 Poise, +3 Clout)');
           },
         },
       ],
     });
 
-    placeSofa(f4G, f4C, { id: 'sofa_4f', title: '4F Gala Salon Sofa', floor: 4, x: 0, y: y4 + 0.02, z: -34.2, yaw: 0, tone: 'creamTufted', w: 2.8 });
-    placeArmchair(f4G, f4C, { id: 'chair_4f_w', title: '4F Gala Salon West Chair', floor: 4, x: -2.5, y: y4 + 0.02, z: -31.8, yaw: Math.PI * 0.5, tone: 'champagne' });
-    placeArmchair(f4G, f4C, { id: 'chair_4f_e', title: '4F Gala Salon East Chair', floor: 4, x: 2.5, y: y4 + 0.02, z: -31.8, yaw: -Math.PI * 0.5, tone: 'champagne' });
+    // 4F Privy Council Cabinet Table & 6 Council Chairs (West Half of 4F Central Hall)
+    const privyTbl = new THREE.Group();
+    privyTbl.position.set(-6.6, y4 + 0.02, -31.8);
+    kit.addMesh(privyTbl, kit.g.cushion, kit.palette.mahogany, 2.1, 0.12, 4.4, 0, 0.80, 0);
+    kit.addMesh(privyTbl, kit.g.cushion, kit.palette.gold, 2.16, 0.06, 4.46, 0, 0.88, 0);
+    kit.addMesh(privyTbl, kit.g.cushion, kit.palette.fabricColors.emerald, 1.35, 0.03, 3.4, 0, 0.91, 0);
+    [[-0.78, -1.7], [0.78, -1.7], [-0.78, 1.7], [0.78, 1.7]].forEach(function (lp) {
+      kit.addMesh(privyTbl, kit.g.leg, kit.palette.gold, 1.2, 0.78, 1.2, lp[0], 0, lp[1]);
+    });
+    kit.addMesh(privyTbl, kit.g.box1, kit.palette.fabricColors.crimson, 0.88, 0.04, 1.3, 0, 0.94, 0);
+    kit.addMesh(privyTbl, kit.g.vaseUrn, kit.palette.gold, 0.45, 0.52, 0.45, 0, 0.96, -1.2);
+    f4G.add(privyTbl);
+    tagInteractable(privyTbl, 'privy_council_4f');
+    addBox(f4C, -6.6, -31.8, 2.25, 4.55);
+    [-33.2, -31.8, -30.4].forEach(function (cz) {
+      [-1, 1].forEach(function (side) {
+        const pc = kit.buildDiningChair('emerald', false);
+        pc.position.set(-6.6 + side * 1.48, y4 + 0.02, cz);
+        pc.rotation.y = side < 0 ? Math.PI * 0.5 : -Math.PI * 0.5;
+        f4G.add(pc);
+        tagInteractable(pc, 'privy_council_4f');
+      });
+    });
+    registerSpot({
+      id: 'privy_council_4f',
+      title: '4F Privy Council Cabinet Table',
+      floor: 4,
+      category: 'living',
+      shortcut: true,
+      x: -6.6, y: y4 + 0.02, z: -31.8,
+      radius: 4.0,
+      actions: [
+        {
+          id: 'open_privy_laws_4f',
+          label: 'Convene Privy Council & Enact Kingdom Laws',
+          hint: 'Pass Crown taxation, marriage & press edicts, bestow noble titles & manage staff',
+          instant: true,
+          onInstant: function () {
+            if (window.CrownCommands && typeof window.CrownCommands.openCourtHubSheet === 'function') {
+              window.CrownCommands.openCourtHubSheet('governance');
+            }
+          },
+        },
+        {
+          id: 'sit_privy_council_4f',
+          label: 'Chair Cabinet Strategy Briefing',
+          hint: '+16 Poise/s & +10 Fun/s',
+          pose: 'sit',
+          anchor: { x: -5.12, y: y4 + 0.02, z: -31.8, yaw: -Math.PI * 0.5, rigOffsetY: -0.46, floorY: y4, exitX: -4.2, exitZ: -31.8, exitYaw: Math.PI * 0.5 },
+          rates: { composure: 16, fun: 10 },
+          statusText: 'Reviewing Realm Treaties & Privy Council dispatches...',
+        },
+      ],
+    });
+
+    placeSofa(f4G, f4C, { id: 'sofa_4f', title: '4F Gala Salon Sofa', floor: 4, x: 0.4, y: y4 + 0.02, z: -34.2, yaw: 0, tone: 'creamTufted', w: 2.8 });
+    placeArmchair(f4G, f4C, { id: 'chair_4f_w', title: '4F Gala Salon West Chair', floor: 4, x: -2.0, y: y4 + 0.02, z: -31.8, yaw: Math.PI * 0.5, tone: 'champagne' });
+    placeArmchair(f4G, f4C, { id: 'chair_4f_e', title: '4F Gala Salon East Chair', floor: 4, x: 2.8, y: y4 + 0.02, z: -31.8, yaw: -Math.PI * 0.5, tone: 'champagne' });
     if (typeof kit.buildSideTableLamp === 'function') {
-      [-2.1, 2.1].forEach(function (lx) {
+      [-1.7, 2.5].forEach(function (lx) {
         const sl4 = kit.buildSideTableLamp('creamTufted');
         sl4.position.set(lx, y4 + 0.02, -34.2);
         f4G.add(sl4);
@@ -293,9 +381,9 @@
     }
     if (typeof kit.buildCoffeeTable === 'function') {
       const ct4 = kit.buildCoffeeTable(false, true);
-      ct4.position.set(0, y4 + 0.02, -31.8);
+      ct4.position.set(0.4, y4 + 0.02, -31.8);
       f4G.add(ct4);
-      addBox(f4C, 0, -31.8, 1.95, 1.18);
+      addBox(f4C, 0.4, -31.8, 1.95, 1.18);
     }
     placeBed(f4G, f4C, { id: 'bed_16', title: 'Bedroom #16 (Ruby Regency 4F)', floor: 4, canopy: true, x: 14.8, y: y4 + 0.02, z: -34.2, yaw: 0, tone: 'crimson', w: 2.3, d: 2.8 });
     placeBed(f4G, f4C, { id: 'bed_17', title: 'Bedroom #17 (Diamond State 4F)', floor: 4, x: 26.8, y: y4 + 0.02, z: -34.2, yaw: 0, tone: 'champagne', w: 2.1, d: 2.7 });
@@ -336,7 +424,7 @@
       f4G.add(offPlant4);
       addCircle(f4C, 9.8, -19.2, 0.34);
     }
-    const officeDeskGrp = typeof kit.buildWritingDesk === 'function' ? kit.buildWritingDesk(true) : new THREE.Group();
+    const officeDeskGrp = typeof kit.buildWritingDesk === 'function' ? kit.buildWritingDesk('royal_office_4f', 'emerald') : new THREE.Group();
     officeDeskGrp.position.set(5.8, y4 + 0.02, -21.2);
     officeDeskGrp.rotation.y = Math.PI;
     // Royal Gold Dispatch Seal & Ledger on Desk
@@ -359,7 +447,13 @@
           id: 'draft_decree_4f',
           label: 'Draft Royal Decree & State Correspondence',
           hint: '+16 Poise/s & +8 Fun/s',
+          careerTask: 'royal_decree',
           pose: 'work_station',
+          onStart: function (actCtx) {
+            if (window.CrownDynasty && typeof window.CrownDynasty.recordMilestone === 'function') {
+              window.CrownDynasty.recordMilestone('signedDecree', actCtx.game);
+            }
+          },
           anchor: { x: 5.8, y: y4 + 0.02, z: -20.1, yaw: Math.PI, floorY: y4, exitX: 5.8, exitZ: -19.2, exitYaw: 0 },
           rates: { composure: 16, fun: 8 },
           statusText: 'Signing royal decrees & reviewing state dispatches in your Private Office...',
@@ -368,6 +462,7 @@
           id: 'office_grant_4f',
           label: 'Authorize Crown Treasury Stipend (+₡140)',
           hint: 'Collect Sovereign Governance Stipend & +4 Clout',
+          careerTask: 'royal_decree',
           instant: true,
           onInstant: function (actCtx) {
             if (actCtx.game) {
@@ -375,7 +470,21 @@
               if (actCtx.game.reputation) actCtx.game.reputation.clout = Math.min(100, (actCtx.game.reputation.clout || 50) + 4);
             }
             if (window.CrownNeeds) window.CrownNeeds.applyBoost({ composure: 14, fun: 6 });
+            if (window.CrownDynasty && typeof window.CrownDynasty.recordMilestone === 'function') {
+              window.CrownDynasty.recordMilestone('signedDecree', actCtx.game);
+            }
             actCtx.toast('Signed State Decree! +₡140 Crowns & +4 Clout.');
+          },
+        },
+        {
+          id: 'office_governance_4f',
+          label: 'Open Kingdom Laws, Peerage & Staff Directives',
+          hint: 'Enact royal decrees, adjust Crown taxation & manage palace hierarchy',
+          instant: true,
+          onInstant: function () {
+            if (window.CrownCommands && typeof window.CrownCommands.openCourtHubSheet === 'function') {
+              window.CrownCommands.openCourtHubSheet('governance');
+            }
           },
         },
         {
@@ -521,11 +630,19 @@
         f5G.add(im);
       });
     })();
-    [[-3.0, -32.2, Math.PI * 0.5], [3.0, -32.2, -Math.PI * 0.5], [0, -35.2, 0]].forEach(function (cp) {
-      const dc = kit.buildDiningChair('emerald', false);
-      dc.position.set(cp[0], y5 + 0.02, cp[1]);
-      dc.rotation.y = cp[2];
+    for (let ci = 0; ci < 6; ci++) {
+      const ang = (ci / 6) * Math.PI * 2;
+      const dc = kit.buildDiningChair(ci % 2 === 0 ? 'emerald' : 'champagne', false);
+      dc.position.set(Math.cos(ang) * 2.95, y5 + 0.02, -32.2 + Math.sin(ang) * 2.95);
+      dc.rotation.y = -ang - Math.PI * 0.5;
       f5G.add(dc);
+    }
+    const ch5 = kit.buildChandelier(1.15, true);
+    ch5.position.set(0, y5 + 4.15, -32.2);
+    f5G.add(ch5);
+    [-3.2, 3.2].forEach(function (fx, fi) {
+      kit.addMesh(f5G, kit.g.cyl1, goldMat, 0.08, 3.6, 0.08, fx, y5 + 1.82, -37.2);
+      kit.addMesh(f5G, kit.g.box1, fi === 0 ? kit.palette.fabricColors.sapphire : kit.palette.fabricColors.crimson, 0.08, 1.45, 0.9, fx + (fi === 0 ? 0.45 : -0.45), y5 + 2.8, -37.2, 0, Math.PI * 0.5, 0);
     });
     const spaPlant1 = kit.buildPedestalPlant(true);
     spaPlant1.position.set(-14.0, y5 + 0.02, -37.2);
@@ -584,7 +701,7 @@
     kit.addMesh(rockGrp, kit.g.sphere1, cribIvory, 0.22, 0.18, 0.16, 0.44, 0.80, 0, 0, 0, -0.4);
     kit.addMesh(rockGrp, kit.g.cone1, kit.palette.fabricColors.champagne, 0.14, 0.26, 0.12, -0.38, 0.44, 0, 0, 0, 0.6);
     kit.addMesh(rockGrp, kit.g.pillow, kit.palette.fabricColors.crimson, 0.30, 0.08, 0.26, -0.02, 0.64, 0);
-    kit.addMesh(rockGrp, kit.g.cushion, kit.palette.gold, 0.68, 0.36, 0.44, 3.8, 0.20, -0.4);
+    kit.addMesh(rockGrp, kit.g.cushion, kit.palette.gold, 0.64, 0.34, 0.42, 0.92, 0.17, -0.25);
     f5G.add(rockGrp);
     tagInteractable(rockGrp, 'royal_nursery_5f');
     addBox(f5C, 4.4, -20.2, 1.2, 0.75);
@@ -722,12 +839,16 @@
         },
       ],
     });
-    // Audience Cream Tufted Cinema Armchairs + Ottomans + Champagne & Playbill Sideboard
+    // Audience Cream Tufted Cinema Armchairs (2 Tiers: Front Ottomans + Back Row) & Side Champagne Bar
     [-21.0, -18.0, -15.0].forEach(function (ax, ai) {
-      placeArmchair(f6G, f6C, { id: 'theatre_seat_' + ai, title: 'Royal Theatre Velvet Seat', floor: 6, ottoman: true, x: ax, y: y6 + 0.02, z: -28.6, yaw: Math.PI, tone: 'creamTufted' });
+      placeArmchair(f6G, f6C, { id: 'theatre_seat_' + ai, title: 'Royal Theatre Velvet Seat', floor: 6, ottoman: true, x: ax, y: y6 + 0.02, z: -29.0, yaw: Math.PI, tone: 'creamTufted' });
+    });
+    [-21.8, -19.2, -16.8, -14.2].forEach(function (ax2, ai2) {
+      placeArmchair(f6G, f6C, { id: 'theatre_row2_' + ai2, title: 'Royal Theatre Dress Circle Seat', floor: 6, x: ax2, y: y6 + 0.02, z: -26.5, yaw: Math.PI, tone: 'crimson' });
     });
     const thBar = new THREE.Group();
-    thBar.position.set(-18.0, y6 + 0.02, -26.35);
+    thBar.position.set(-11.4, y6 + 0.02, -26.8);
+    thBar.rotation.y = -Math.PI * 0.5;
     kit.addMesh(thBar, kit.g.cushion, kit.palette.mahogany, 2.2, 0.82, 0.58, 0, 0.41, 0);
     kit.addMesh(thBar, kit.g.cushion, goldMat, 2.26, 0.07, 0.64, 0, 0.85, 0);
     kit.addMesh(thBar, kit.g.vaseUrn, goldMat, 0.9, 0.75, 0.9, -0.55, 0.89, 0);
@@ -735,7 +856,7 @@
     kit.addMesh(thBar, kit.g.cyl1, kit.palette.crystal || ivoryMat, 0.08, 0.16, 0.08, -0.08, 0.96, 0);
     kit.addMesh(thBar, kit.g.cushion, kit.palette.fabricColors.crimson, 0.34, 0.06, 0.26, 0.55, 0.90, 0);
     f6G.add(thBar);
-    addBox(f6C, -18.0, -26.35, 2.3, 0.65);
+    addBox(f6C, -11.4, -26.8, 0.65, 2.3);
 
     placeBed(f6G, f6C, { id: 'bed_20', title: 'Bedroom #20 (Prima Donna Suite 6F)', floor: 6, x: 14.5, y: y6 + 0.02, z: -34.2, yaw: 0, tone: 'lavender', w: 2.3, d: 2.8 });
     placeBed(f6G, f6C, { id: 'bed_21', title: 'Bedroom #21 (Sapphire Loggia 6F)', floor: 6, x: 26.5, y: y6 + 0.02, z: -34.2, yaw: 0, tone: 'sapphire', w: 2.1, d: 2.7 });
@@ -757,7 +878,7 @@
     kit.addMesh(chapelGrp, kit.g.cyl1, goldMat, 2.3, 0.22, 2.3, 0, 2.65, -6.08, Math.PI * 0.5, 0, 0);
     kit.addMesh(chapelGrp, kit.g.cyl1, kit.palette.fabricColors.rose, 1.9, 0.24, 1.9, 0, 2.65, -6.06, Math.PI * 0.5, 0, 0);
     kit.addMesh(chapelGrp, kit.g.cyl1, kit.palette.fabricColors.champagne, 1.0, 0.26, 1.0, 0, 2.65, -6.04, Math.PI * 0.5, 0, 0);
-    // Marble Dais & Gilded High Altar + Altar Candelabras
+    // Marble Dais & Gilded High Altar + Altar Candelabras + Golden Cathedral Pipe Organ + Lectern
     kit.addMesh(chapelGrp, kit.g.cushion, marbleMat, 6.2, 0.24, 2.6, 0, 0.12, -4.9);
     kit.addMesh(chapelGrp, kit.g.cushion, ivoryMat, 2.6, 0.96, 0.95, 0, 0.72, -5.0);
     kit.addMesh(chapelGrp, kit.g.cushion, goldMat, 2.74, 0.09, 1.05, 0, 1.22, -5.0);
@@ -766,8 +887,16 @@
       kit.addMesh(chapelGrp, kit.g.cyl1, goldMat, 0.08, 0.42, 0.08, cx, 1.45, -5.0);
       kit.addMesh(chapelGrp, kit.g.sphere1, kit.palette.warmBulb, 0.09, 0.13, 0.09, cx, 1.72, -5.0);
     });
-    // 4 Carved & Cushioned Chapel Pews flanking the aisle
-    [-1.8, 0.4].forEach(function (pz) {
+    // Golden Cathedral Pipe Organ on East Chancel Wall + Royal Lectern
+    kit.addMesh(chapelGrp, kit.g.cushion, kit.palette.mahogany, 2.2, 1.25, 0.85, 5.1, 0.62, -5.4);
+    [-0.75, -0.45, -0.15, 0.15, 0.45, 0.75].forEach(function (ox, oi) {
+      const ph = 1.65 + (2.5 - Math.abs(oi - 2.5)) * 0.45;
+      kit.addMesh(chapelGrp, kit.g.cyl1, goldMat, 0.13, ph, 0.13, 5.1 + ox, 1.25 + ph * 0.5, -5.4);
+    });
+    kit.addMesh(chapelGrp, kit.g.cyl1, goldMat, 0.22, 1.22, 0.22, -3.1, 0.82, -4.1);
+    kit.addMesh(chapelGrp, kit.g.box1, kit.palette.mahogany, 0.68, 0.10, 0.52, -3.1, 1.46, -4.1, 0.35, 0, 0);
+    // 6 Carved & Cushioned Chapel Pews flanking the aisle
+    [-1.8, 0.4, 2.6].forEach(function (pz) {
       [-2.8, 2.8].forEach(function (px) {
         kit.addMesh(chapelGrp, kit.g.cushion, kit.palette.mahogany, 2.25, 0.10, 0.60, px, 0.42, pz);
         kit.addMesh(chapelGrp, kit.g.cushion, kit.palette.fabricColors.crimson, 2.12, 0.10, 0.50, px, 0.49, pz);
@@ -781,6 +910,7 @@
       });
     });
     addBox(f6C, -0.5, -36.8, 2.8, 1.1);
+    addBox(f6C, 4.6, -37.2, 2.3, 1.0);
     f6G.add(chapelGrp);
     tagInteractable(chapelGrp, 'royal_chapel_6f');
     registerSpot({
@@ -843,7 +973,7 @@
     ch7.position.set(0, y7 + 3.6, -31.8);
     f7G.add(ch7);
 
-    // 7F Starlight Brass Observatory Telescope (Center Sky Lounge x = 0, z = -34)
+    // 7F Starlight Brass Observatory Telescope + Celestial Armillary Sphere (Center Sky Lounge)
     const teleGrp = new THREE.Group();
     teleGrp.position.set(0, y7 + 0.02, -33.5);
     kit.addMesh(teleGrp, kit.g.cyl1, kit.palette.mahogany, 0.09, 1.35, 0.09, -0.32, 0.65, 0.22, 0.25, 0, -0.2);
@@ -854,6 +984,14 @@
     f7G.add(teleGrp);
     tagInteractable(teleGrp, 'telescope_7f');
     addCircle(f7C, 0, -33.5, 0.85);
+    const armillary = new THREE.Group();
+    armillary.position.set(3.4, y7 + 0.02, -34.2);
+    kit.addMesh(armillary, kit.g.cyl1, marbleMat, 0.44, 0.85, 0.44, 0, 0.42, 0);
+    kit.addMesh(armillary, kit.g.torus1, goldMat, 0.66, 0.66, 0.10, 0, 1.24, 0);
+    kit.addMesh(armillary, kit.g.torus1, goldMat, 0.56, 0.56, 0.10, 0, 1.24, 0, Math.PI * 0.35, 0.4, 0);
+    kit.addMesh(armillary, kit.g.sphere1, kit.palette.fabricColors.sapphire, 0.24, 0.24, 0.24, 0, 1.24, 0);
+    f7G.add(armillary);
+    addCircle(f7C, 3.4, -34.2, 0.42);
     registerSpot({
       id: 'telescope_7f',
       title: '7F Royal Starlight Telescope & Lookout',
@@ -1058,13 +1196,8 @@
     });
 
     if (kit && typeof kit.mergeStaticGroup === 'function') {
-      const nonInteractFilter = function (m) {
-        return !(m.userData && (m.userData.interactId || m.userData.noMerge));
-      };
-      [4, 5, 6, 7].forEach(function (f) {
-        kit.mergeStaticGroup(floorGroups[f], { filter: nonInteractFilter });
-        kit.mergeStaticGroup(frontCutaways[f], { filter: nonInteractFilter });
-      });
+      // Allow static interactable props (desks, beds, trim) to merge cleanly by interactId;
+      // castle.js runs dedupeStaticMaterials first then merges floorGroups[4..7] and frontCutaways[4..7].
     }
 
     // Ground height helper strictly for stairs 3->4, 4->5, 5->6, 6->7 + floors 4..7
@@ -1158,6 +1291,8 @@
       setUpperCutaway: setUpperCutaway,
       detectUpperZone: detectUpperZone,
       isInUpperPool: isInUpperPool,
+      floorGroups: floorGroups,
+      frontCutaways: frontCutaways,
     };
   }
 

@@ -15,6 +15,9 @@
     { id: 'pearl-headband', label: 'Padded Pearl Headband', desc: 'Plush satin headband studded with pearls' },
     { id: 'ribbon-barrettes', label: 'Ribbon Barrettes', desc: 'Twin pastel satin ribbon hair clips' },
     { id: 'riviera-sunhat', label: 'Riviera Wide Sunhat', desc: 'Woven straw sunhat with black silk ribbon' },
+    { id: 'plumeria-clip-pink', label: 'Pink Plumeria Hair Clip', desc: 'Glossy translucent pink hibiscus claw clip' },
+    { id: 'plumeria-clip-yellow', label: 'Yellow Plumeria Hair Clip', desc: 'Butter-yellow tropical plumeria hair flower' },
+    { id: 'red-velvet-bow', label: 'Red Satin Bow Hair Clip', desc: 'Oversized cherry-red ribbon bow clip' },
   ];
 
   const EARRINGS = [
@@ -27,6 +30,10 @@
     { id: 'gold-drops', label: 'Gold Pendant Drops' },
     { id: 'chunky-huggies', label: 'Chunky Croissant Hoops' },
     { id: 'heart-dangles', label: 'Coquette Pearl Hearts' },
+    { id: 'pearl-chandelier', label: 'Pearl & Gold Drop Chandeliers' },
+    { id: 'flower-cluster-drops', label: 'Pink Blossom Drop Earrings' },
+    { id: 'red-bow-drops', label: 'Ruby Glitter Bow Earrings' },
+    { id: 'thin-gold-hoops', label: 'Oversized Thin Gold Wire Hoops' },
   ];
 
   const NECKLACES = [
@@ -40,6 +47,12 @@
     { id: 'gold-charm-pendant', label: 'Layered Gold Chains' },
     { id: 'tennis-choker', label: 'Diamond Tennis Necklace' },
     { id: 'cuban-link', label: 'Chunky Cuban Link' },
+    { id: 'spiral-gold-oval', label: 'Oval Pendant Long Gold Chain' },
+    { id: 'heart-cord-pendant', label: 'Black Cord Gold Heart Pendant' },
+    { id: 'orchid-choker', label: 'Silk Orchid Ribbon Choker' },
+    { id: 'pink-scallop-shell', label: 'Pink Shell Gold Chain' },
+    { id: 'layered-shell-coins', label: 'Layered Gold Coin Chains' },
+    { id: 'cross-gold-layered', label: 'Layered Gold Cross Necklaces' },
   ];
 
   const BRACELETS = [
@@ -48,6 +61,8 @@
     { id: 'cobalt-silver-cuffs', label: 'Cobalt & Silver Cuffs' },
     { id: 'layered-pearl-cuffs', label: 'Silver & Pearl Cuffs' },
     { id: 'clover-bracelet', label: 'Gilded Clover Chain' },
+    { id: 'floral-arm-cuff', label: 'Enamel Floral Gold Bangles' },
+    { id: 'tortoise-bangles', label: 'Amber Tortoise & Gold Cuffs' },
   ];
 
   const GLOVES = [
@@ -65,6 +80,7 @@
     { id: 'rimless-tint', label: 'Y2K Rose Tinted' },
     { id: 'couture-square', label: 'Oversized Noir Acetate' },
     { id: 'wire-optical', label: 'Thin Gold Optical' },
+    { id: 'oval-tint-specs', label: 'Rimless Brown-Tint Ovals' },
   ];
 
   const BELTS = [
@@ -74,6 +90,8 @@
     { id: 'obi-corset', label: 'Sculpted Obi Corset Belt', desc: 'Wide waist-cinching satin corset sash' },
     { id: 'studded-grommet', label: 'Double-Grommet Y2K Belt', desc: 'Grunge silver eyelets & hanging chain' },
     { id: 'ribbon-sash', label: 'Coquette Satin Bow Sash', desc: 'Long flowing ribbon tied neatly at waist' },
+    { id: 'gold-coin-belt', label: 'Gold Medallion Coin Hip Belt', desc: 'Y2K linked brass coin hip chain belt' },
+    { id: 'big-silver-buckle', label: 'Distressed Big-Buckle Hip Belt', desc: 'Wide grommet belt with rectangular silver buckle' },
   ];
 
   const BAGS = [
@@ -83,6 +101,15 @@
     { id: 'crystal-clutch', label: 'Crystal Gala Clutch', desc: 'Sparkling faceted evening minaudiere' },
     { id: 'crescent-shoulder', label: 'Noir Crescent Baguette', desc: 'Sleek Y2K underarm baguette purse' },
     { id: 'atelier-tote', label: 'Suede Atelier Tote', desc: 'Relaxed oversized everyday shopper tote' },
+    { id: 'beaded-crescent', label: 'Beaded Floral Crescent', desc: 'Taupe pearl-and-floral embroidered shoulder crescent' },
+    { id: 'tan-croc-bag', label: 'Tan Croc Mini Shoulder', desc: 'Embossed camel-tan crocodile curved shoulder bag' },
+    { id: 'orchid-handbag', label: 'Sculpted Pink Orchid Purse', desc: '3D petal-shaped magenta & cream orchid handbag' },
+    { id: 'yellow-floral-basket', label: 'Yellow Beaded Flower Bag', desc: 'Butter-yellow 3D flower-encrusted basket tote' },
+    { id: 'caramel-bowling-bag', label: 'Caramel Matelasse Bag', desc: 'Ruched cognac leather bowling top-handle bag' },
+    { id: 'leopard-pink-saddle', label: 'Pink Snakeskin & Leopard Saddle', desc: 'Y2K leopard & blush-python saddle bag' },
+    { id: 'denim-buckle-bag', label: 'Light Denim Buckle Bag', desc: 'Washed baby-blue denim ring-buckle shoulder crescent' },
+    { id: 'pink-tiedye-saddle', label: 'Pink Tie-Dye Saddle Bag', desc: 'Sunset pink-coral marbled kidney saddle bag' },
+    { id: 'ivory-beaded-purse', label: 'Ivory & Bronze Beaded Purse', desc: 'Cream mini shoulder bag with bronze floral beadwork' },
   ];
 
   const SHOES = [
@@ -98,6 +125,15 @@
     { id: 'chelsea-boots', label: 'Lugged Chelsea Boots', kind: 'boot' },
     { id: 'white-lace-boots', label: 'White Lace-Up Boots', kind: 'boot' },
     { id: 'thigh-boots', label: 'Noir Thigh-High Boots', kind: 'thighboot' },
+    { id: 'mocha-slouch-boots', label: 'Mocha Slouchy Thigh Boots', kind: 'thighboot' },
+    { id: 'white-chunky-platforms', label: 'White Chunky Platform Heels', kind: 'platform' },
+    { id: 'pink-orchid-heels', label: 'Pink Orchid Stiletto Sandals', kind: 'sandal' },
+    { id: 'yellow-orchid-mules', label: 'Yellow Orchid Heel Mules', kind: 'mule' },
+    { id: 'leopard-shell-heels', label: 'Pink Leopard Seashell Heels', kind: 'sandal' },
+    { id: 'red-bow-heels', label: 'Red Satin Bow Stilettos', kind: 'sandal' },
+    { id: 'coral-feather-heels', label: 'Coral Feather Tie Stilettos', kind: 'sandal' },
+    { id: 'cream-yeti-boots', label: 'Cream Shaggy Yeti Boots', kind: 'boot' },
+    { id: 'gold-gladiator-heels', label: 'Gold Crystal Gladiator Heels', kind: 'sandal' },
     { id: 'chunky-sneakers', label: 'Chunky Street Sneakers', kind: 'sneaker' },
     { id: 'retro-runners', label: 'Retro Suede Trainers', kind: 'sneaker' },
     { id: 'polka-socks', label: 'Cozy Lounge Socks', kind: 'sock' },
@@ -128,6 +164,7 @@
   const NAIL_COLORS = [
     { id: 'bare', label: 'Natural Buff', hex: '#f4d9cf' },
     { id: 'french-tip', label: 'French Tip', hex: '#fff7f4' },
+    { id: 'tortoise-french', label: 'Tortoise Floral Tip', hex: '#7c4625' },
     { id: 'blush-pink', label: 'Ballet Blush', hex: '#eeaec0' },
     { id: 'crimson-red', label: 'Imperial Crimson', hex: '#a61c2c' },
     { id: 'obsidian-noir', label: 'Glossy Noir', hex: '#1c1820' },
@@ -371,29 +408,84 @@
             ctx.lineTo(topX + topHalfW * 0.96, bootTopY + hr * 0.05);
             ctx.stroke();
           }
-        } else if (acc.shoes === 'thigh-boots') {
+        } else if (acc.shoes === 'thigh-boots' || acc.shoes === 'mocha-slouch-boots') {
+          const isMochaSlouch = acc.shoes === 'mocha-slouch-boots';
           const hip = side < 0 ? j.hipL : j.hipR;
           const bootTopY = hip.y + (knee.y - hip.y) * 0.56;
-          ctx.fillStyle = '#18161c';
+          ctx.fillStyle = isMochaSlouch ? '#755c4b' : '#18161c';
           ctx.beginPath();
-          ctx.moveTo(knee.x - f.thighHalf * 0.72, bootTopY);
-          ctx.quadraticCurveTo(knee.x - w * 1.15, knee.y, ank.x - w, ank.y + f.armThickness * 0.94);
+          ctx.moveTo(knee.x - f.thighHalf * 0.76, bootTopY);
+          ctx.quadraticCurveTo(knee.x - w * 1.18, knee.y, ank.x - w, ank.y + f.armThickness * 0.94);
           ctx.quadraticCurveTo(ank.x, footBot, ank.x + w, ank.y + f.armThickness * 0.94);
-          ctx.quadraticCurveTo(knee.x + w * 1.15, knee.y, knee.x + f.thighHalf * 0.72, bootTopY);
+          ctx.quadraticCurveTo(knee.x + w * 1.18, knee.y, knee.x + f.thighHalf * 0.76, bootTopY);
           ctx.closePath();
           ctx.fill();
-          ctx.strokeStyle = '#3b3742';
+          ctx.strokeStyle = isMochaSlouch ? '#4f3a2e' : '#3b3742';
           ctx.lineWidth = Math.max(0.9, hr * 0.028);
           ctx.stroke();
-        } else if (acc.shoes === 'strappy-heels' || acc.shoes === 'riviera-sandals' || acc.shoes === 'platform-heels') {
-          const isPlat = acc.shoes === 'platform-heels';
+          if (isMochaSlouch) {
+            ctx.strokeStyle = 'rgba(232, 206, 184, 0.36)';
+            for (let si = 0; si < 5; si++) {
+              const sy = knee.y + (ank.y - knee.y) * (0.08 + si * 0.17);
+              ctx.beginPath();
+              ctx.moveTo(ank.x - w * 0.88, sy);
+              ctx.quadraticCurveTo(ank.x, sy + hr * 0.09, ank.x + w * 0.88, sy);
+              ctx.stroke();
+            }
+          }
+        } else if (acc.shoes === 'cream-yeti-boots') {
+          const bootTopY = knee.y + (calf.y - knee.y) * 0.32;
+          const topX = knee.x + (calf.x - knee.x) * 0.28;
+          ctx.fillStyle = '#f2eadc';
+          ctx.beginPath();
+          ctx.moveTo(topX - calW * 1.14, bootTopY);
+          ctx.quadraticCurveTo(calf.x - calW * 1.38, (bootTopY + ank.y) * 0.54, ank.x - w * 1.48, ank.y + f.armThickness * 1.04);
+          ctx.quadraticCurveTo(ank.x, footBot + hr * 0.04, ank.x + w * 1.48, ank.y + f.armThickness * 1.04);
+          ctx.quadraticCurveTo(calf.x + calW * 1.38, (bootTopY + ank.y) * 0.54, topX + calW * 1.14, bootTopY);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = '#d4c3a8';
+          ctx.lineWidth = Math.max(0.9, hr * 0.026);
+          ctx.stroke();
+          // Cream leather top buckle cuff
+          ctx.fillStyle = '#e7dbc6';
+          ctx.fillRect(topX - calW * 1.08, bootTopY, calW * 2.16, hr * 0.22);
+          ctx.fillStyle = '#cfa346';
+          ctx.fillRect(topX - hr * 0.07, bootTopY + hr * 0.05, hr * 0.14, hr * 0.12);
+        } else if (
+          acc.shoes === 'strappy-heels' ||
+          acc.shoes === 'riviera-sandals' ||
+          acc.shoes === 'platform-heels' ||
+          acc.shoes === 'white-chunky-platforms' ||
+          acc.shoes === 'pink-orchid-heels' ||
+          acc.shoes === 'leopard-shell-heels' ||
+          acc.shoes === 'red-bow-heels' ||
+          acc.shoes === 'coral-feather-heels' ||
+          acc.shoes === 'gold-gladiator-heels'
+        ) {
+          const isPlat = acc.shoes === 'platform-heels' || acc.shoes === 'white-chunky-platforms';
+          const isWhitePlat = acc.shoes === 'white-chunky-platforms';
           const isWedge = acc.shoes === 'riviera-sandals';
-          const strapCol = isPlat ? '#1b1820' : isWedge ? '#e6c99b' : '#d4af55';
-          const soleCol = isPlat ? '#121016' : isWedge ? '#b88f5c' : '#9e7424';
-          // Sculpted platform or sole base + stiletto silhouette
+          const isGlad = acc.shoes === 'gold-gladiator-heels';
+          const strapCol = isWhitePlat
+            ? '#ffffff'
+            : isPlat
+              ? '#1b1820'
+              : isWedge
+                ? '#e6c99b'
+                : acc.shoes === 'pink-orchid-heels'
+                  ? '#d81e78'
+                  : acc.shoes === 'leopard-shell-heels'
+                    ? '#efb2c8'
+                    : acc.shoes === 'red-bow-heels'
+                      ? '#cc1c28'
+                      : acc.shoes === 'coral-feather-heels'
+                        ? '#e63946'
+                        : '#d4af55';
+          const soleCol = isWhitePlat ? '#f2f0ec' : isPlat ? '#121016' : isWedge ? '#b88f5c' : strapCol;
           ctx.fillStyle = soleCol;
           ctx.beginPath();
-          ctx.roundRect(ank.x - w * 0.94, ank.y + f.armThickness * (isPlat ? 0.68 : 0.76), w * 1.88, f.armThickness * (isPlat ? 0.68 : 0.44), 4);
+          ctx.roundRect(ank.x - w * 0.94, ank.y + f.armThickness * (isPlat ? 0.68 : 0.76), w * 1.88, f.armThickness * (isPlat ? 0.72 : 0.44), 4);
           ctx.fill();
           ctx.strokeStyle = strapCol;
           ctx.lineWidth = Math.max(1.5, hr * 0.044);
@@ -403,6 +495,25 @@
           ctx.moveTo(ank.x - w * 0.86, ank.y + f.armThickness * 0.64);
           ctx.quadraticCurveTo(ank.x, ank.y + f.armThickness * 0.48, ank.x + w * 0.86, ank.y + f.armThickness * 0.64);
           ctx.stroke();
+          if (acc.shoes === 'pink-orchid-heels' || acc.shoes === 'coral-feather-heels' || acc.shoes === 'red-bow-heels') {
+            ctx.fillStyle = acc.shoes === 'pink-orchid-heels' ? '#f72585' : acc.shoes === 'coral-feather-heels' ? '#f25c54' : '#e02430';
+            ctx.beginPath();
+            ctx.ellipse(ank.x - w * 0.28, ank.y + f.armThickness * 0.56, hr * 0.09, hr * 0.06, -0.3, 0, Math.PI * 2);
+            ctx.ellipse(ank.x + w * 0.28, ank.y + f.armThickness * 0.56, hr * 0.09, hr * 0.06, 0.3, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (isGlad) {
+            ctx.strokeStyle = '#e5be58';
+            ctx.lineWidth = Math.max(0.85, hr * 0.025);
+            for (let gi = 0; gi < 4; gi++) {
+              const gy = knee.y + (ank.y - knee.y) * (0.28 + gi * 0.18);
+              ctx.beginPath();
+              ctx.moveTo(ank.x - w * 0.92, gy);
+              ctx.lineTo(ank.x + w * 0.92, gy + hr * 0.09);
+              ctx.moveTo(ank.x + w * 0.92, gy);
+              ctx.lineTo(ank.x - w * 0.92, gy + hr * 0.09);
+              ctx.stroke();
+            }
+          }
         } else if (acc.shoes === 'chunky-loafers' || acc.shoes === 'mary-janes') {
           const isLoafer = acc.shoes === 'chunky-loafers';
           ctx.fillStyle = isLoafer ? '#221d24' : '#18161b';
@@ -439,14 +550,15 @@
           ctx.strokeStyle = isRetro ? '#3b5278' : '#b4b1aa';
           ctx.lineWidth = Math.max(1.0, hr * 0.03);
           ctx.strokeRect(ank.x - w * 1.16, ank.y + f.armThickness * 0.84, w * 2.32, f.armThickness * 0.38);
-        } else if (acc.shoes === 'satin-mules') {
-          ctx.fillStyle = '#e8b6c2';
+        } else if (acc.shoes === 'satin-mules' || acc.shoes === 'yellow-orchid-mules') {
+          const isYel = acc.shoes === 'yellow-orchid-mules';
+          ctx.fillStyle = isYel ? '#f4e37a' : '#e8b6c2';
           ctx.beginPath();
           ctx.ellipse(ank.x, ank.y + f.armThickness * 0.85, w * 1.02, f.armThickness * 0.58, 0, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillStyle = '#fff5f7';
+          ctx.fillStyle = isYel ? '#fff8ec' : '#fff5f7';
           ctx.beginPath();
-          ctx.ellipse(ank.x, ank.y + f.armThickness * 0.56, w * 0.72, f.armThickness * 0.28, 0, 0, Math.PI * 2);
+          ctx.ellipse(ank.x, ank.y + f.armThickness * 0.54, w * 0.82, f.armThickness * 0.34, 0, 0, Math.PI * 2);
           ctx.fill();
         } else if (acc.shoes === 'polka-socks') {
           const sockTopY = ank.y - f.armThickness * 1.15;
@@ -572,6 +684,27 @@
         ctx.ellipse(cx - hr * 0.18, wy, hr * 0.16, hr * 0.09, -0.22, 0, Math.PI * 2);
         ctx.ellipse(cx + hr * 0.18, wy, hr * 0.16, hr * 0.09, 0.22, 0, Math.PI * 2);
         ctx.fill();
+      } else if (acc.belt === 'gold-coin-belt') {
+        const yHip = j.highHipL.y;
+        ctx.strokeStyle = '#d4af55';
+        ctx.lineWidth = Math.max(1.2, hr * 0.036);
+        ctx.beginPath();
+        ctx.moveTo(cx - f.highHipHalf, yHip - hr * 0.04);
+        ctx.quadraticCurveTo(cx, yHip + hr * 0.12, cx + f.highHipHalf, yHip - hr * 0.04);
+        ctx.stroke();
+        ctx.fillStyle = '#e7c56b';
+        for (let ci = -3; ci <= 3; ci++) {
+          ctx.beginPath();
+          ctx.arc(cx + ci * f.highHipHalf * 0.28, yHip + hr * 0.04 - Math.abs(ci) * hr * 0.02, Math.max(2.0, hr * 0.068), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (acc.belt === 'big-silver-buckle') {
+        const yHip = j.highHipL.y;
+        ctx.fillStyle = '#25262c';
+        ctx.fillRect(cx - f.highHipHalf, yHip - hr * 0.08, f.highHipHalf * 2, hr * 0.17);
+        ctx.strokeStyle = '#dce2ec';
+        ctx.lineWidth = Math.max(1.8, hr * 0.056);
+        ctx.strokeRect(cx - hr * 0.18, yHip - hr * 0.14, hr * 0.36, hr * 0.28);
       }
     }
 
@@ -581,11 +714,11 @@
       const elb = j.elbowR;
       const bagX = wr.x + f.armThickness * 0.68;
       const bagY = wr.y + f.armThickness * 1.25;
-      const bagW = hr * (acc.bag === 'atelier-tote' ? 0.62 : acc.bag === 'crystal-clutch' ? 0.36 : 0.44);
+      const bagW = hr * (acc.bag === 'atelier-tote' ? 0.62 : acc.bag === 'caramel-bowling-bag' ? 0.52 : acc.bag === 'crystal-clutch' ? 0.36 : 0.44);
       const bagH = hr * (acc.bag === 'atelier-tote' ? 0.56 : acc.bag === 'crystal-clutch' ? 0.22 : 0.34);
 
-      if (acc.bag === 'atelier-tote' || acc.bag === 'quilted-chain' || acc.bag === 'crescent-shoulder') {
-        ctx.strokeStyle = acc.bag === 'quilted-chain' ? '#d4af55' : '#2a2226';
+      if (acc.bag !== 'crystal-clutch') {
+        ctx.strokeStyle = acc.bag === 'quilted-chain' ? '#d4af55' : acc.bag === 'denim-buckle-bag' ? '#85a9d0' : '#4a3529';
         ctx.lineWidth = Math.max(1.2, hr * 0.036);
         ctx.beginPath();
         ctx.moveTo(bagX - bagW * 0.28, bagY - bagH * 0.42);
@@ -600,14 +733,32 @@
             ? '#eef3fb'
             : acc.bag === 'mini-kelly'
               ? '#5a202d'
-              : '#1e1a21';
+              : acc.bag === 'beaded-crescent'
+                ? '#d7c8b4'
+                : acc.bag === 'tan-croc-bag'
+                  ? '#b88e60'
+                  : acc.bag === 'orchid-handbag'
+                    ? '#e83d84'
+                    : acc.bag === 'yellow-floral-basket'
+                      ? '#f2dd7e'
+                      : acc.bag === 'caramel-bowling-bag'
+                        ? '#a67648'
+                        : acc.bag === 'leopard-pink-saddle'
+                          ? '#f29bc0'
+                          : acc.bag === 'denim-buckle-bag'
+                            ? '#82a7d2'
+                            : acc.bag === 'pink-tiedye-saddle'
+                              ? '#ec7478'
+                              : acc.bag === 'ivory-beaded-purse'
+                                ? '#ede3cd'
+                                : '#1e1a21';
       ctx.beginPath();
       ctx.roundRect(bagX - bagW * 0.5, bagY - bagH * 0.5, bagW, bagH, 4);
       ctx.fill();
-      ctx.strokeStyle = acc.bag === 'crystal-clutch' ? '#cbd5e8' : '#d4af55';
+      ctx.strokeStyle = acc.bag === 'crystal-clutch' || acc.bag === 'denim-buckle-bag' ? '#cbd5e8' : '#d4af55';
       ctx.lineWidth = Math.max(1.0, hr * 0.032);
       ctx.stroke();
-      ctx.fillStyle = '#e2be64';
+      ctx.fillStyle = acc.bag === 'pink-tiedye-saddle' ? '#d4af55' : '#e2be64';
       ctx.beginPath();
       ctx.arc(bagX, bagY - bagH * 0.05, Math.max(1.5, hr * 0.048), 0, Math.PI * 2);
       ctx.fill();
@@ -663,9 +814,10 @@
             ctx.stroke();
           }
         });
-      } else if (acc.necklace === 'black-choker') {
-        const chokerH = hr * 0.16;
-        ctx.fillStyle = '#18151b';
+      } else if (acc.necklace === 'black-choker' || acc.necklace === 'orchid-choker') {
+        const isOrc = acc.necklace === 'orchid-choker';
+        const chokerH = hr * 0.14;
+        ctx.fillStyle = isOrc ? '#f3dce6' : '#18151b';
         ctx.beginPath();
         ctx.moveTo(cx - neckW * 1.02, topNeckY + hr * 0.06);
         ctx.quadraticCurveTo(cx, topNeckY + hr * 0.16, cx + neckW * 1.02, topNeckY + hr * 0.06);
@@ -673,9 +825,9 @@
         ctx.quadraticCurveTo(cx, topNeckY + chokerH + hr * 0.16, cx - neckW * 1.06, topNeckY + chokerH + hr * 0.06);
         ctx.closePath();
         ctx.fill();
-        ctx.fillStyle = '#cfd4de';
+        ctx.fillStyle = isOrc ? '#f06ba6' : '#cfd4de';
         ctx.beginPath();
-        ctx.arc(cx, topNeckY + chokerH * 0.68 + hr * 0.08, Math.max(1.6, hr * 0.05), 0, Math.PI * 2);
+        ctx.arc(cx, topNeckY + chokerH * 0.72 + hr * 0.08, Math.max(1.8, hr * (isOrc ? 0.11 : 0.05)), 0, Math.PI * 2);
         ctx.fill();
       } else if (acc.necklace === 'pearl-choker') {
         const count = 8;
@@ -693,16 +845,16 @@
           ctx.stroke();
         }
       } else {
-        ctx.strokeStyle = '#d4af55';
+        ctx.strokeStyle = acc.necklace === 'heart-cord-pendant' ? '#1c181d' : '#d4af55';
         ctx.lineWidth = Math.max(1.1, hr * 0.032);
         ctx.beginPath();
         ctx.moveTo(cx - neckW * 1.02, j.neckBase.y - hr * 0.02);
-        ctx.quadraticCurveTo(cx, dropY + hr * 0.12, cx + neckW * 1.02, j.neckBase.y - hr * 0.02);
+        ctx.quadraticCurveTo(cx, dropY + hr * (acc.necklace === 'spiral-gold-oval' ? 0.34 : 0.12), cx + neckW * 1.02, j.neckBase.y - hr * 0.02);
         ctx.stroke();
 
-        const py = dropY + hr * 0.16;
-        ctx.fillStyle = '#d4af55';
-        if (acc.necklace === 'gold-charm-pendant') {
+        const py = dropY + hr * (acc.necklace === 'spiral-gold-oval' ? 0.32 : 0.16);
+        ctx.fillStyle = acc.necklace === 'pink-scallop-shell' ? '#f598b4' : '#d4af55';
+        if (acc.necklace === 'gold-charm-pendant' || acc.necklace === 'layered-shell-coins') {
           ctx.beginPath();
           ctx.arc(cx, py, hr * 0.095, 0, Math.PI * 2);
           ctx.fill();
@@ -710,11 +862,14 @@
           ctx.beginPath();
           ctx.arc(cx, py, hr * 0.05, 0, Math.PI * 2);
           ctx.fill();
+        } else if (acc.necklace === 'cross-gold-layered') {
+          ctx.fillRect(cx - hr * 0.02, py - hr * 0.10, hr * 0.04, hr * 0.22);
+          ctx.fillRect(cx - hr * 0.08, py - hr * 0.03, hr * 0.16, hr * 0.04);
         } else {
           ctx.beginPath();
           ctx.ellipse(cx, py, hr * 0.11, hr * 0.14, 0, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillStyle = acc.necklace === 'sapphire-pendant' ? '#2c61b0' : '#f7dc88';
+          ctx.fillStyle = acc.necklace === 'sapphire-pendant' ? '#2c61b0' : acc.necklace === 'pink-scallop-shell' ? '#ffd6e4' : '#f7dc88';
           ctx.beginPath();
           ctx.ellipse(cx, py, hr * 0.068, hr * 0.095, 0, 0, Math.PI * 2);
           ctx.fill();
@@ -732,16 +887,17 @@
         ctx.arc(ex, ey, Math.max(1.3, hr * 0.044), 0, Math.PI * 2);
         ctx.fill();
 
-        if (acc.earrings === 'gold-hoops' || acc.earrings === 'chunky-huggies') {
+        if (acc.earrings === 'gold-hoops' || acc.earrings === 'chunky-huggies' || acc.earrings === 'thin-gold-hoops') {
+          const isBigThin = acc.earrings === 'thin-gold-hoops';
           ctx.strokeStyle = '#e0b956';
-          ctx.lineWidth = Math.max(acc.earrings === 'chunky-huggies' ? 2.4 : 1.4, hr * (acc.earrings === 'chunky-huggies' ? 0.068 : 0.042));
+          ctx.lineWidth = Math.max(acc.earrings === 'chunky-huggies' ? 2.4 : isBigThin ? 1.1 : 1.4, hr * (acc.earrings === 'chunky-huggies' ? 0.068 : isBigThin ? 0.024 : 0.042));
           ctx.beginPath();
-          ctx.arc(ex, ey + hr * (acc.earrings === 'chunky-huggies' ? 0.09 : 0.14), hr * (acc.earrings === 'chunky-huggies' ? 0.1 : 0.15), 0, Math.PI * 2);
+          ctx.arc(ex, ey + hr * (acc.earrings === 'chunky-huggies' ? 0.09 : isBigThin ? 0.22 : 0.14), hr * (acc.earrings === 'chunky-huggies' ? 0.1 : isBigThin ? 0.24 : 0.15), 0, Math.PI * 2);
           ctx.stroke();
-        } else if (acc.earrings === 'gold-drops' || acc.earrings === 'heart-dangles') {
-          ctx.fillStyle = acc.earrings === 'heart-dangles' ? '#fff7f2' : '#e0b956';
+        } else if (acc.earrings === 'gold-drops' || acc.earrings === 'heart-dangles' || acc.earrings === 'flower-cluster-drops' || acc.earrings === 'red-bow-drops') {
+          ctx.fillStyle = acc.earrings === 'heart-dangles' ? '#fff7f2' : acc.earrings === 'flower-cluster-drops' ? '#f472a8' : acc.earrings === 'red-bow-drops' ? '#cc1c28' : '#e0b956';
           ctx.beginPath();
-          ctx.ellipse(ex, ey + hr * 0.2, hr * 0.08, hr * 0.15, 0, 0, Math.PI * 2);
+          ctx.ellipse(ex, ey + hr * 0.2, hr * 0.085, hr * 0.15, 0, 0, Math.PI * 2);
           ctx.fill();
         } else if (acc.earrings === 'sapphire-drops' || acc.earrings === 'diamond-drops' || acc.earrings === 'diamond-hoops') {
           const dropY = ey + hr * 0.17;
@@ -758,15 +914,21 @@
           ctx.beginPath();
           ctx.arc(ex, ey, Math.max(1.8, hr * 0.062), 0, Math.PI * 2);
           ctx.fill();
-        } else if (acc.earrings === 'gold-chandelier') {
+        } else if (acc.earrings === 'gold-chandelier' || acc.earrings === 'pearl-chandelier') {
           ctx.strokeStyle = '#d4af55';
           ctx.lineWidth = Math.max(1.1, hr * 0.032);
           ctx.beginPath();
           ctx.moveTo(ex, ey);
-          ctx.lineTo(ex - hr * 0.06, ey + hr * 0.22);
-          ctx.lineTo(ex + hr * 0.06, ey + hr * 0.22);
+          ctx.lineTo(ex - hr * 0.07, ey + hr * 0.26);
+          ctx.lineTo(ex + hr * 0.07, ey + hr * 0.26);
           ctx.closePath();
           ctx.stroke();
+          if (acc.earrings === 'pearl-chandelier') {
+            ctx.fillStyle = '#fffaf2';
+            ctx.beginPath();
+            ctx.arc(ex, ey + hr * 0.26, hr * 0.05, 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
       });
     }
@@ -786,9 +948,13 @@
           ctx.strokeStyle =
             acc.bracelets === 'gold-bangles' || acc.bracelets === 'clover-bracelet'
               ? (b % 2 === 0 ? '#dfb654' : '#c69334')
-              : acc.bracelets === 'cobalt-silver-cuffs'
-                ? (b % 2 === 0 ? '#2458b8' : '#dde3ee')
-                : (b % 2 === 0 ? '#f8f5ef' : '#cfd5df');
+              : acc.bracelets === 'tortoise-bangles'
+                ? (b % 2 === 0 ? '#a85a1c' : '#58290d')
+                : acc.bracelets === 'floral-arm-cuff'
+                  ? (b % 2 === 0 ? '#f49fc0' : '#dfb654')
+                  : acc.bracelets === 'cobalt-silver-cuffs'
+                    ? (b % 2 === 0 ? '#2458b8' : '#dde3ee')
+                    : (b % 2 === 0 ? '#f8f5ef' : '#cfd5df');
           ctx.lineWidth = Math.max(1.6, hr * 0.048);
           ctx.beginPath();
           ctx.moveTo(bx - halfW, by);
@@ -802,7 +968,7 @@
     if (acc.eyewear !== 'none') {
       const eyeY = hc.y - hr * 0.06;
       const eyeDx = hr * 0.39;
-      const isWire = acc.eyewear === 'wire-optical' || acc.eyewear === 'gold-aviator';
+      const isWire = acc.eyewear === 'wire-optical' || acc.eyewear === 'gold-aviator' || acc.eyewear === 'oval-tint-specs';
       ctx.strokeStyle = isWire ? '#cfa44c' : acc.eyewear === 'rimless-tint' ? '#e88ea8' : '#241a1e';
       ctx.lineWidth = Math.max(1.3, hr * 0.04);
 
@@ -818,12 +984,16 @@
             ? 'rgba(218, 234, 248, 0.24)'
             : acc.eyewear === 'rimless-tint'
               ? 'rgba(226, 126, 160, 0.48)'
-              : acc.eyewear === 'gold-aviator'
-                ? 'rgba(62, 42, 26, 0.56)'
-                : 'rgba(20, 16, 22, 0.78)';
+              : acc.eyewear === 'oval-tint-specs'
+                ? 'rgba(138, 96, 68, 0.42)'
+                : acc.eyewear === 'gold-aviator'
+                  ? 'rgba(62, 42, 26, 0.56)'
+                  : 'rgba(20, 16, 22, 0.78)';
         ctx.beginPath();
         if (acc.eyewear === 'couture-square') {
           ctx.roundRect(lx - hr * 0.34, eyeY - hr * 0.22, hr * 0.68, hr * 0.42, 4);
+        } else if (acc.eyewear === 'oval-tint-specs') {
+          ctx.ellipse(lx, eyeY, hr * 0.30, hr * 0.14, 0, 0, Math.PI * 2);
         } else {
           ctx.ellipse(lx, eyeY, hr * 0.31, hr * 0.2, side * -0.1, 0, Math.PI * 2);
         }
@@ -956,6 +1126,31 @@
           ctx.arc(rx, ry, hr * 0.045, 0, Math.PI * 2);
           ctx.fill();
         });
+      } else if (acc.crown === 'plumeria-clip-pink' || acc.crown === 'plumeria-clip-yellow') {
+        const fx = hc.x + hr * 0.74;
+        const fy = hc.y - hr * 0.62;
+        const colFlower = acc.crown === 'plumeria-clip-yellow' ? '#f5df78' : '#f78fb3';
+        ctx.fillStyle = colFlower;
+        for (let pi = 0; pi < 5; pi++) {
+          const a = (pi / 5) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.ellipse(fx + Math.cos(a) * hr * 0.14, fy + Math.sin(a) * hr * 0.14, hr * 0.14, hr * 0.08, a, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = '#ffd166';
+        ctx.beginPath();
+        ctx.arc(fx, fy, hr * 0.06, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (acc.crown === 'red-velvet-bow') {
+        const rx = hc.x + hr * 0.58;
+        const ry = hc.y - hr * 0.72;
+        ctx.fillStyle = '#b91826';
+        ctx.beginPath();
+        ctx.ellipse(rx - hr * 0.18, ry, hr * 0.22, hr * 0.12, 0.22, 0, Math.PI * 2);
+        ctx.ellipse(rx + hr * 0.18, ry, hr * 0.22, hr * 0.12, -0.22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(rx - hr * 0.10, ry, hr * 0.07, hr * 0.34);
+        ctx.fillRect(rx + hr * 0.03, ry, hr * 0.07, hr * 0.34);
       }
     }
 

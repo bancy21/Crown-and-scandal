@@ -264,7 +264,7 @@
     // -----------------------------------------------------------
     // 1. FLOOR 1 STATE ROOMS (Banquet, Kitchen, Living Salon, Ballroom, Foyer)
     // -----------------------------------------------------------
-    // Foyer Grand Portraits & Flanking Potted Palms + Velvet Drapes
+    // Foyer Grand Portraits, Hall of Mirrors Pier Arches, Statues & Velvet Drapes
     addArt(floor1Group, -5.8, 3.0, -38.1, 0, 0, 1.8, 2.2);
     addArt(floor1Group, 5.8, 3.0, -38.1, 0, 1, 1.8, 2.2);
     addDrapes(floor1Group, -5.8, 0.67, -38.15, 0, 'crimson', 2.4, 4.1);
@@ -273,6 +273,27 @@
     addPlant(floor1Group, floor1Colliders, 3.6, 0.67, -28.0, true);
     addPlant(floor1Group, floor1Colliders, -8.8, 0.67, -18.8, true);
     addPlant(floor1Group, floor1Colliders, 8.8, 0.67, -18.8, true);
+    if (typeof kit.buildClassicalStatue === 'function') {
+      [[-5.2, -22.2], [5.2, -22.2], [-4.2, -37.2], [4.2, -37.2]].forEach(function (sp) {
+        const st1 = kit.buildClassicalStatue(1.95);
+        st1.position.set(sp[0], 0.67, sp[1]);
+        floor1Group.add(st1);
+        addCircle(floor1Colliders, sp[0], sp[1], 0.44);
+      });
+    }
+    // Tall Gilded Hall of Mirrors Wall Arches & Crimson Settees along East/West Gallery Piers
+    [-9.52, 9.52].forEach(function (mx) {
+      const mYaw = mx < 0 ? Math.PI * 0.5 : -Math.PI * 0.5;
+      [-20.0, -27.2].forEach(function (mz) {
+        const mGrp = new THREE.Group();
+        mGrp.position.set(mx, 0.67, mz);
+        mGrp.rotation.y = mYaw;
+        kit.addMesh(mGrp, kit.g.cushion, kit.palette.gold, 1.85, 3.35, 0.12, 0, 2.05, 0);
+        kit.addMesh(mGrp, kit.g.box1, kit.palette.crystal || kit.palette.whiteMarble, 1.52, 2.95, 0.14, 0, 2.05, 0.02);
+        floor1Group.add(mGrp);
+      });
+      addDecorativeArmchair(floor1Group, floor1Colliders, 'gallery_chair_' + (mx < 0 ? 'w' : 'e'), 'Hall of Mirrors Gallery Seat', 1, mx + (mx < 0 ? 0.85 : -0.85), 0.67, -27.2, mYaw, 'crimson');
+    });
 
     // Banquet Dining Setting ON TOP of banquet_table (-15.8, 1.57, -22.2) + Dining Chandelier & Credenza
     const setting = kit.buildBanquetSetting();
@@ -283,11 +304,30 @@
     addArt(floor1Group, -10.22, 3.1, -20.2, -Math.PI * 0.5, 2, 1.7, 1.4);
     addDrapes(floor1Group, -15.8, 0.67, -18.55, Math.PI, 'rose', 3.4, 4.0);
 
-    // Kitchen Marble Island + Pantry/Butler's Illuminated Arches + Sub-Zero Fridge + Triple Crystal Chandeliers
+    // Kitchen Marble Island + Suspended Copper Pot Rack + Bakehouse Counter + China Scullery
     const island = kit.buildKitchenIsland();
     island.position.set(-16.2, 0.67, -32.8);
     floor1Group.add(island);
     addBox(floor1Colliders, -16.2, -32.65, 3.05, 1.95);
+    const potRack = new THREE.Group();
+    potRack.position.set(-16.2, 3.75, -32.8);
+    kit.addMesh(potRack, kit.g.cushion, kit.palette.gold, 2.4, 0.08, 1.15, 0, 0, 0);
+    [[-0.85, -0.38], [0.85, -0.38], [-0.85, 0.38], [0.85, 0.38]].forEach(function (rp) {
+      kit.addMesh(potRack, kit.g.cyl1, kit.palette.iron || kit.palette.gold, 0.03, 1.4, 0.03, rp[0], 0.72, rp[1]);
+    });
+    [-0.75, -0.25, 0.25, 0.75].forEach(function (px, pi) {
+      kit.addMesh(potRack, kit.g.cyl1, kit.palette.brass || kit.palette.gold, 0.26 + (pi % 2) * 0.08, 0.16, 0.26 + (pi % 2) * 0.08, px, -0.28, (pi % 2 === 0 ? 0.22 : -0.22));
+    });
+    floor1Group.add(potRack);
+    const bakeCounter = new THREE.Group();
+    bakeCounter.position.set(-20.95, 0.67, -34.2);
+    kit.addMesh(bakeCounter, kit.g.cushion, kit.palette.mahogany, 0.92, 0.92, 3.4, 0, 0.46, 0);
+    kit.addMesh(bakeCounter, kit.g.cushion, kit.palette.creamMarble, 0.98, 0.08, 3.5, 0, 0.95, 0);
+    kit.addMesh(bakeCounter, kit.g.vaseUrn, kit.palette.gold, 0.52, 0.52, 0.52, 0, 1.0, -0.8);
+    kit.addMesh(bakeCounter, kit.g.cyl1, kit.palette.crystal || kit.palette.whiteMarble, 0.36, 0.24, 0.36, 0, 1.12, 0.7);
+    floor1Group.add(bakeCounter);
+    addBox(floor1Colliders, -20.95, -34.2, 1.0, 3.5);
+    addChest(floor1Group, floor1Colliders, 'kitchen_china_hutch', -12.4, 0.67, -37.2, 0, 'emerald', false);
     if (typeof kit.buildFridge === 'function') {
       const pFridge = kit.buildFridge(false);
       pFridge.position.set(-19.5, 0.67, -37.2);
@@ -365,16 +405,19 @@
     addArt(floor1Group, 30.1, 2.95, -27.5, -Math.PI * 0.5, 1, 1.5, 1.7);
     addChest(floor1Group, floor1Colliders, 'chest_b1', 29.2, 0.67, -24.4, Math.PI, 'rose');
     addVanitySpot(floor1Group, floor1Colliders, 'vanity_b1', 'Suite #1 Dressing Vanity', 1, 23.2, 0.67, -29.8, Math.PI * 0.5, 'rose');
+    addDecorativeArmchair(floor1Group, floor1Colliders, 'chair_b1', 'Suite #1 Silk Chair', 1, 23.2, 0.67, -25.4, 0.55, 'rose');
     addPlant(floor1Group, floor1Colliders, 29.5, 0.67, -30.3, false);
 
     // Bedroom #2 (x: 22..30.4, z: -31.2..-38.4)
     addArt(floor1Group, 30.1, 2.95, -35.0, -Math.PI * 0.5, 2, 1.5, 1.7);
     addChest(floor1Group, floor1Colliders, 'chest_b2', 29.2, 0.67, -37.8, 0, 'champagne');
+    addDeskSpot(floor1Group, floor1Colliders, 'desk_b2', 'Suite #2 Champagne Writing Desk', 1, 23.4, 0.67, -33.0, Math.PI * 0.5, 'champagne');
     addDecorativeArmchair(floor1Group, floor1Colliders, 'chair_b2', 'Suite #2 Reading Chair', 1, 23.2, 0.67, -37.0, 0.5, 'champagne');
     addPlant(floor1Group, floor1Colliders, 29.5, 0.67, -32.2, false);
 
     // Bedroom #3 (x: -30.4..-22, z: -23.6..-38.4)
     addArt(floor1Group, -30.1, 2.95, -31.0, Math.PI * 0.5, 3, 1.6, 1.8);
+    addWardrobeSpot(floor1Group, floor1Colliders, 'wardrobe_b3', 'Suite #3 Lavender Wardrobe (1F)', 1, -23.2, 0.67, -33.2, -Math.PI * 0.5);
     addVanitySpot(floor1Group, floor1Colliders, 'vanity_b3', 'Suite #3 Dressing Vanity', 1, -29.3, 0.67, -36.8, Math.PI * 0.5, 'lavender');
     addDecorativeArmchair(floor1Group, floor1Colliders, 'chair_b3', 'Suite #3 Velvet Chair', 1, -23.2, 0.67, -36.6, -0.5, 'lavender');
     addPlant(floor1Group, floor1Colliders, -29.4, 0.67, -24.6, true);
@@ -450,16 +493,31 @@
 
     // Bedroom #8 (x: 22.8..30.4, z: -38.4..-25.0)
     addArt(floor2Group, 30.1, 8.0, -34.0, -Math.PI * 0.5, 3, 1.5, 1.6);
+    addWardrobeSpot(floor2Group, floor2Colliders, 'wardrobe_b8', 'Suite #8 Emerald Wardrobe (2F)', 2, 23.8, 5.67, -30.6, Math.PI * 0.5);
     addChest(floor2Group, floor2Colliders, 'chest_b8', 29.2, 5.67, -37.6, 0, 'emerald');
     addDecorativeArmchair(floor2Group, floor2Colliders, 'chair_b8', 'Suite #8 Emerald Armchair', 2, 23.8, 5.67, -37.3, 0.4, 'emerald');
 
     // Bedroom #9 (x: 22.4..30.4, z: -24.8..-18.2)
     addArt(floor2Group, 30.1, 7.9, -19.8, -Math.PI * 0.5, 2, 1.4, 1.5);
     addChest(floor2Group, floor2Colliders, 'chest_b9', 24.0, 5.67, -18.8, Math.PI, 'champagne');
+    addDecorativeArmchair(floor2Group, floor2Colliders, 'chair_b9', 'Suite #9 Sunlit Chair', 2, 24.0, 5.67, -23.6, -0.4, 'champagne');
     addPlant(floor2Group, floor2Colliders, 29.4, 5.67, -23.8, false);
 
     // 2F Upper Gallery Salon Finishes
     addChandelier(floor2Group, 0, 9.75, -21.2, 1.15);
+    if (typeof kit.buildRug === 'function') {
+      const galRug2 = kit.buildRug(5.8, 4.2, 'lavender');
+      galRug2.position.set(0, 5.67, -20.8);
+      floor2Group.add(galRug2);
+    }
+    if (typeof kit.buildCoffeeTable === 'function') {
+      const galTbl2 = kit.buildCoffeeTable(false, false);
+      galTbl2.position.set(0, 5.67, -21.0);
+      floor2Group.add(galTbl2);
+      addBox(floor2Colliders, 0, -21.0, 1.4, 0.9);
+    }
+    addDecorativeArmchair(floor2Group, floor2Colliders, 'gallery_2f_w', '2F Gallery Velvet Armchair (West)', 2, -2.4, 5.67, -21.0, Math.PI * 0.5, 'champagne');
+    addDecorativeArmchair(floor2Group, floor2Colliders, 'gallery_2f_e', '2F Gallery Velvet Armchair (East)', 2, 2.4, 5.67, -21.0, -Math.PI * 0.5, 'champagne');
     addPlant(floor2Group, floor2Colliders, -3.8, 5.67, -19.2, true);
     addPlant(floor2Group, floor2Colliders, 3.8, 5.67, -19.2, true);
     const gfClock2 = kit.buildGrandfatherClock();
@@ -530,6 +588,7 @@
 
     // Bedroom #14 (x: 22.8..30.4, z: -38.4..-25.0)
     addArt(floor3Group, 27.6, 12.6, -38.1, 0, 3, 1.5, 1.4);
+    addWardrobeSpot(floor3Group, floor3Colliders, 'wardrobe_b14', 'Suite #14 Dormer Wardrobe (3F)', 3, 24.0, 10.67, -32.4, Math.PI * 0.5);
     addChest(floor3Group, floor3Colliders, 'chest_b14', 24.0, 10.67, -37.4, 0, 'emerald');
     addDecorativeArmchair(floor3Group, floor3Colliders, 'chair_b14', 'Suite #14 Dormer Chair', 3, 24.0, 10.67, -27.4, 0.6, 'emerald');
 
@@ -543,6 +602,17 @@
     gfClock3.position.set(-12.0, 10.67, -24.3);
     floor3Group.add(gfClock3);
     addBox(floor3Colliders, -12.0, -24.3, 0.75, 0.55);
+    // Brass & Mahogany Terrestrial Library Globe Stand in 3F Reading Parlor
+    const globeStand = new THREE.Group();
+    globeStand.position.set(-8.8, 10.67, -21.6);
+    kit.addMesh(globeStand, kit.g.cyl1, kit.palette.mahogany, 0.24, 0.10, 0.24, 0, 0.05, 0);
+    kit.addMesh(globeStand, kit.g.cyl1, kit.palette.gold, 0.06, 0.76, 0.06, 0, 0.44, 0);
+    kit.addMesh(globeStand, kit.g.torus1, kit.palette.gold, 0.56, 0.56, 0.12, 0, 1.08, 0);
+    kit.addMesh(globeStand, kit.g.sphere1, kit.palette.fabricColors.sapphire, 0.48, 0.48, 0.48, 0, 1.08, 0);
+    floor3Group.add(globeStand);
+    addCircle(floor3Colliders, -8.8, -21.6, 0.36);
+    addDecorativeArmchair(floor3Group, floor3Colliders, 'parlor_3f_armchair_w', '3F Parlor Rose Armchair', 3, -3.1, 10.67, -19.6, -Math.PI * 0.35, 'rose');
+    addDecorativeArmchair(floor3Group, floor3Colliders, 'parlor_3f_armchair_e', '3F Parlor Emerald Armchair', 3, 17.2, 10.67, -19.6, Math.PI * 0.35, 'emerald');
 
     const bShelf3 = kit.buildBookshelf('bookshelf_3f', false);
     bShelf3.position.set(10.0, 10.67, -24.4);

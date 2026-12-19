@@ -273,8 +273,19 @@
       const isPaed = Boolean(o.paed);
       addM(g, unitBox, isVip ? M.walnutMat : M.chromeMat, 1.04, 0.14, 1.98, 0, 0.24, 0);
       addM(g, unitBox, M.ivoryMat, 1.12, 0.16, 2.12, 0, 0.40, 0);
-      addM(g, unitBox, isPaed ? M.pastelSkyMat : (isVip ? M.vipSilkMat : M.wardLinenMat), 1.08, 0.16, 1.48, 0, 0.54, 0.24);
-      addM(g, unitBox, M.porcelainMat, 0.72, 0.12, 0.40, 0, 0.56, -0.78);
+      // Contoured lower-torso-to-foot duvet resting naturally atop mattress (chest & pillow remain clear so lying actors never float or clip)
+      const duvetMat = isPaed ? M.pastelSkyMat : (isVip ? M.vipSilkMat : M.wardLinenMat);
+      addM(g, unitBox, duvetMat, 1.08, 0.08, 1.24, 0, 0.50, 0.36);
+      const duvetRoll = new THREE.Mesh(keepGeo(new THREE.CapsuleGeometry(0.052, 0.96, 4, 8)), duvetMat);
+      duvetRoll.rotation.z = Math.PI * 0.5;
+      duvetRoll.position.set(0, 0.515, -0.24);
+      g.add(duvetRoll);
+      const pillowGeo = keepGeo(new THREE.CapsuleGeometry(0.055, 0.56, 4, 8));
+      const pillowMesh = new THREE.Mesh(pillowGeo, M.porcelainMat);
+      pillowMesh.rotation.z = Math.PI * 0.5;
+      pillowMesh.scale.set(0.76, 1.0, 1.85);
+      pillowMesh.position.set(0, 0.51, -0.78);
+      g.add(pillowMesh);
       addM(g, unitBox, isVip ? M.walnutMat : M.oakMat, 1.16, 0.78, 0.10, 0, 0.68, -1.04);
       addM(g, unitBox, isVip ? M.walnutMat : M.oakMat, 1.16, 0.54, 0.10, 0, 0.48, 1.04);
       [-0.56, 0.56].forEach(function (rx) {
@@ -341,24 +352,379 @@
       return g;
     }
 
+    function buildBacklitSupplyCabinet(w, h, d) {
+      const cw = w || 2.35;
+      const ch = h || 2.24;
+      const cd = d || 0.56;
+      const g = new THREE.Group();
+      const sideT = 0.055;
+      const backT = 0.04;
+      // Matte white outer cabinet body + chrome toe kick
+      addM(g, unitBox, M.chromeMat, cw - 0.04, 0.10, cd - 0.05, 0, 0.05, -0.01);
+      addM(g, unitBox, M.ivoryMat, cw, 0.06, cd, 0, 0.13, 0);
+      addM(g, unitBox, M.ivoryMat, cw, 0.08, cd, 0, ch - 0.04, 0);
+      addM(g, unitBox, M.ivoryMat, sideT, ch - 0.16, cd, -cw * 0.5 + sideT * 0.5, ch * 0.5, 0);
+      addM(g, unitBox, M.ivoryMat, sideT, ch - 0.16, cd, cw * 0.5 - sideT * 0.5, ch * 0.5, 0);
+      addM(g, unitBox, M.ivoryMat, sideT * 0.8, ch - 0.20, cd - 0.08, 0, ch * 0.5, -0.02);
+      addM(g, unitBox, M.ivoryMat, cw, ch - 0.10, backT, 0, ch * 0.5, -cd * 0.5 + backT * 0.5);
+      // Warm backlit shelf interior glow panel
+      addM(g, keepGeo(new THREE.PlaneGeometry(cw - 0.14, ch - 0.24)), M.cabinetGlowMat, 1, 1, 1, 0, ch * 0.5 + 0.02, -cd * 0.5 + backT + 0.008);
+
+      // Four interior shelves + dense instanced pharmacy vials, glass bottles, saline & supply packs
+      const sbCab = createStockBatcher(g);
+      const shelfYs = [0.46, 0.92, 1.38, 1.82];
+      const innerW = cw - 0.22;
+      shelfYs.forEach(function (sy, rowIdx) {
+        addM(g, unitBox, M.porcelainMat, innerW, 0.028, cd - 0.12, 0, sy, -0.01);
+        const stepX = 0.21;
+        for (let sx = -innerW * 0.44; sx <= innerW * 0.44; sx += stepX) {
+          if (Math.abs(sx) < 0.08) continue; // clear center divider mullion
+          const colMod = Math.abs(Math.round(sx * 10)) % 4;
+          if (rowIdx === 0) {
+            sbCab.box(colMod % 2 === 0 ? M.pastelSkyMat : M.surgicalMintMat, sx, sy + 0.11, -0.02, 0.15, 0.18, 0.22);
+            sbCab.box(M.porcelainMat, sx, sy + 0.21, -0.02, 0.13, 0.025, 0.19);
+          } else if (rowIdx === 1) {
+            sbCab.cyl(M.ivFluidMat, sx, sy + 0.12, -0.02, 0.11, 0.20, 0.11);
+            sbCab.cyl(M.surgicalBlueMat, sx, sy + 0.23, -0.02, 0.055, 0.035, 0.055);
+          } else if (rowIdx === 2) {
+            sbCab.cyl(colMod === 0 ? SM.amberGlass : M.porcelainMat, sx, sy + 0.11, -0.02, 0.10, 0.19, 0.10);
+            sbCab.cyl(M.darkMetalMat, sx, sy + 0.21, -0.02, 0.05, 0.03, 0.05);
+          } else {
+            sbCab.cyl(SM.amberGlass, sx - 0.04, sy + 0.09, 0.02, 0.07, 0.15, 0.07);
+            sbCab.cyl(SM.amberGlass, sx + 0.04, sy + 0.09, -0.05, 0.07, 0.15, 0.07);
+            sbCab.box(M.ivoryMat, sx, sy + 0.17, 0.02, 0.04, 0.025, 0.04);
+          }
+        }
+      });
+      sbCab.flush();
+
+      // Framed crystal-clear glass double doors + vertical chrome bar handles
+      const doorW = (cw - sideT * 2 - 0.02) * 0.5;
+      const doorH = ch - 0.22;
+      const doorY = ch * 0.5 + 0.02;
+      const frontZ = cd * 0.5 - 0.015;
+      [-1, 1].forEach(function (sd) {
+        const dx = sd * (doorW * 0.5 + 0.006);
+        addM(g, unitBox, M.clearObsGlassMat, doorW - 0.08, doorH - 0.08, 0.016, dx, doorY, frontZ);
+        addM(g, unitBox, M.ivoryMat, doorW, 0.04, 0.03, dx, doorY + doorH * 0.5 - 0.02, frontZ);
+        addM(g, unitBox, M.ivoryMat, doorW, 0.04, 0.03, dx, doorY - doorH * 0.5 + 0.02, frontZ);
+        addM(g, unitBox, M.ivoryMat, 0.04, doorH, 0.03, dx - doorW * 0.5 + 0.02, doorY, frontZ);
+        addM(g, unitBox, M.ivoryMat, 0.04, doorH, 0.03, dx + doorW * 0.5 - 0.02, doorY, frontZ);
+        // Chrome vertical door handle near center
+        addM(g, unitCyl, M.chromeMat, 0.022, 0.24, 0.022, sd * 0.065, doorY - 0.04, frontZ + 0.028);
+      });
+      return g;
+    }
+
+    function emitClinicalScrubStation(parent, cols, x, y, z, ry) {
+      const g = new THREE.Group();
+      // Stainless steel double scrub sink cabinet (0.94m height leaves observation window above crystal clear!)
+      addM(g, unitBox, M.stainlessMat, 1.82, 0.58, 0.62, 0, 0.29, 0);
+      addM(g, unitBox, M.stainlessMat, 1.86, 0.34, 0.66, 0, 0.75, 0);
+      // Recessed deep stainless sink well inset on top
+      addM(g, unitBox, M.darkSlateMat, 1.56, 0.03, 0.44, 0, 0.925, 0.03);
+      addM(g, unitBox, M.stainlessMat, 1.84, 0.16, 0.06, 0, 1.00, -0.29);
+      // Twin gooseneck curved automatic chrome surgical faucets + soap/antiseptic pumps
+      [-0.46, 0.46].forEach(function (ox) {
+        addM(g, unitCyl, M.chromeMat, 0.045, 0.26, 0.045, ox, 1.05, -0.20);
+        const spoutCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(ox, 1.16, -0.20),
+          new THREE.Vector3(ox, 1.25, -0.14),
+          new THREE.Vector3(ox, 1.22, -0.03),
+          new THREE.Vector3(ox, 1.13, 0.02),
+        ]);
+        const spoutGeo = keepGeo(new THREE.TubeGeometry(spoutCurve, 10, 0.014, 7, false));
+        const spout = new THREE.Mesh(spoutGeo, M.chromeMat);
+        g.add(spout);
+        // Chlorhexidine soap dispenser & sensor box
+        addM(g, unitBox, M.pastelSkyMat, 0.11, 0.16, 0.08, ox + 0.18, 1.04, -0.22);
+        addM(g, unitCyl, M.chromeMat, 0.028, 0.06, 0.028, ox + 0.18, 1.14, -0.19);
+      });
+      // Nitrile glove dispenser & sterile hand brush pack on right end
+      addM(g, unitBox, M.surgicalBlueMat, 0.22, 0.10, 0.14, 0.72, 0.98, -0.20);
+      g.position.set(x, y, z);
+      g.rotation.y = ry || 0;
+      parent.add(g);
+      if (cols) {
+        const isRot90 = Math.abs(Math.sin(ry || 0)) > 0.7;
+        addColBox(cols, x, z, isRot90 ? 0.72 : 1.92, isRot90 ? 1.92 : 0.72);
+      }
+      return g;
+    }
+
+    function buildGlazedPartitionX(parent, cols, floorY, wallH, z, x0, x1, doorSpec, glassRange) {
+      const t = 0.18;
+      const sillH = 1.00;
+      const glassTop = 2.68;
+      const doors = Array.isArray(doorSpec) ? doorSpec.slice().sort(function (a, b) { return a.c - b.c; }) : (doorSpec ? [doorSpec] : []);
+      const curMin = Math.min(x0, x1);
+      const curMax = Math.max(x0, x1);
+
+      function emitSpan(sa, sb) {
+        if (sb - sa <= 0.12) return;
+        const gA = glassRange ? Math.max(sa, glassRange[0]) : sb;
+        const gB = glassRange ? Math.min(sb, glassRange[1]) : sb;
+        if (gB - gA > 0.45) {
+          if (gA - sa > 0.12) {
+            addM(parent, unitBox, M.ivoryWallMat, gA - sa, wallH, t, (sa + gA) * 0.5, floorY + wallH * 0.5, z);
+            addColBox(cols, (sa + gA) * 0.5, z, gA - sa, t + 0.08, true);
+          }
+          const gw = gB - gA;
+          const gcx = (gA + gB) * 0.5;
+          // Knee wall (isWall: false so camera sees right through observation glass!)
+          addM(parent, unitBox, M.ivoryWallMat, gw, sillH, t, gcx, floorY + sillH * 0.5, z);
+          addM(parent, unitBox, M.stainlessMat, gw, 0.05, t + 0.04, gcx, floorY + sillH + 0.025, z);
+          addColBox(cols, gcx, z, gw, t + 0.08, false);
+          // Crystal-clear observation glass + aluminum mullions + header beam
+          addM(parent, unitBox, M.clearObsGlassMat, gw - 0.10, glassTop - sillH - 0.06, 0.035, gcx, floorY + (sillH + glassTop) * 0.5, z);
+          addM(parent, unitBox, M.darkSlateMat, 0.06, glassTop - sillH, t * 0.9, gA + 0.03, floorY + (sillH + glassTop) * 0.5, z);
+          addM(parent, unitBox, M.darkSlateMat, 0.06, glassTop - sillH, t * 0.9, gB - 0.03, floorY + (sillH + glassTop) * 0.5, z);
+          if (gw > 2.6) {
+            addM(parent, unitBox, M.darkSlateMat, 0.05, glassTop - sillH, t * 0.78, gcx, floorY + (sillH + glassTop) * 0.5, z);
+          }
+          addM(parent, unitBox, M.ivoryWallMat, gw, Math.max(0.22, wallH - glassTop), t, gcx, floorY + (wallH + glassTop) * 0.5, z);
+          if (sb - gB > 0.12) {
+            addM(parent, unitBox, M.ivoryWallMat, sb - gB, wallH, t, (gB + sb) * 0.5, floorY + wallH * 0.5, z);
+            addColBox(cols, (gB + sb) * 0.5, z, sb - gB, t + 0.08, true);
+          }
+        } else {
+          addM(parent, unitBox, M.ivoryWallMat, sb - sa, wallH, t, (sa + sb) * 0.5, floorY + wallH * 0.5, z);
+          addColBox(cols, (sa + sb) * 0.5, z, sb - sa, t + 0.08, true);
+        }
+      }
+
+      let curX = curMin;
+      for (let i = 0; i < doors.length; i++) {
+        const dr = doors[i];
+        const d0 = Math.max(curX, dr.c - (dr.w || 2.2) * 0.5);
+        const d1 = Math.min(curMax, dr.c + (dr.w || 2.2) * 0.5);
+        emitSpan(curX, d0);
+        if (d1 - d0 > 0.4) {
+          const lintelH = Math.max(0.32, wallH - 2.38);
+          addM(parent, unitBox, M.champagneMat, d1 - d0, lintelH, t + 0.03, (d0 + d1) * 0.5, floorY + wallH - lintelH * 0.5, z);
+          addM(parent, unitBox, M.stainlessMat, 0.07, 2.38, t + 0.04, d0 + 0.035, floorY + 1.19, z);
+          addM(parent, unitBox, M.stainlessMat, 0.07, 2.38, t + 0.04, d1 - 0.035, floorY + 1.19, z);
+        }
+        curX = Math.max(curX, d1);
+      }
+      emitSpan(curX, curMax);
+    }
+
+    function buildGlazedPartitionZ(parent, cols, floorY, wallH, x, z0, z1, glassRange) {
+      const t = 0.18;
+      const sillH = 1.00;
+      const glassTop = 2.68;
+      const minZ = Math.min(z0, z1);
+      const maxZ = Math.max(z0, z1);
+      const gA = glassRange ? Math.max(minZ, glassRange[0]) : maxZ;
+      const gB = glassRange ? Math.min(maxZ, glassRange[1]) : maxZ;
+
+      if (gA - minZ > 0.12) {
+        addM(parent, unitBox, M.tileWallMat, t, wallH, gA - minZ, x, floorY + wallH * 0.5, (minZ + gA) * 0.5);
+        addColBox(cols, x, (minZ + gA) * 0.5, t + 0.08, gA - minZ, true);
+      }
+      if (gB - gA > 0.45) {
+        const gd = gB - gA;
+        const gcz = (gA + gB) * 0.5;
+        addM(parent, unitBox, M.tileWallMat, t, sillH, gd, x, floorY + sillH * 0.5, gcz);
+        addM(parent, unitBox, M.stainlessMat, t + 0.04, 0.05, gd, x, floorY + sillH + 0.025, gcz);
+        addColBox(cols, x, gcz, t + 0.08, gd, false);
+        addM(parent, unitBox, M.clearObsGlassMat, 0.035, glassTop - sillH - 0.06, gd - 0.10, x, floorY + (sillH + glassTop) * 0.5, gcz);
+        addM(parent, unitBox, M.darkSlateMat, t * 0.9, glassTop - sillH, 0.06, x, floorY + (sillH + glassTop) * 0.5, gA + 0.03);
+        addM(parent, unitBox, M.darkSlateMat, t * 0.9, glassTop - sillH, 0.06, x, floorY + (sillH + glassTop) * 0.5, gB - 0.03);
+        if (gd > 2.8) {
+          addM(parent, unitBox, M.darkSlateMat, t * 0.78, glassTop - sillH, 0.05, x, floorY + (sillH + glassTop) * 0.5, gcz);
+        }
+        addM(parent, unitBox, M.tileWallMat, t, Math.max(0.22, wallH - glassTop), gd, x, floorY + (wallH + glassTop) * 0.5, gcz);
+      }
+      if (maxZ - gB > 0.12) {
+        addM(parent, unitBox, M.tileWallMat, t, wallH, maxZ - gB, x, floorY + wallH * 0.5, (gB + maxZ) * 0.5);
+        addColBox(cols, x, (gB + maxZ) * 0.5, t + 0.08, maxZ - gB, true);
+      }
+    }
+
     function buildOperatingTheatre(title, krTitle) {
       const g = new THREE.Group();
-      addM(g, unitBox, M.chromeMat, 0.54, 0.12, 0.84, 0, 0.06, 0);
-      addM(g, unitCyl, M.chromeMat, 0.24, 0.62, 0.24, 0, 0.40, 0);
-      addM(g, unitBox, M.ivoryMat, 0.78, 0.10, 1.92, 0, 0.76, 0);
-      addM(g, unitBox, M.surgicalBlueMat, 0.84, 0.12, 1.42, 0, 0.84, 0.12);
-      addM(g, unitCyl, M.ivoryMat, 0.20, 0.55, 0.20, 0, 2.95, -0.15);
-      [-1, 1].forEach(function (sd) {
-        addM(g, unitBox, M.ivoryMat, 0.82, 0.10, 0.10, sd * 0.42, 2.78, -0.15);
-        addM(g, unitCyl, M.ivoryMat, 0.82, 0.12, 0.82, sd * 0.68, 2.52, 0.18, 0.24, 0, sd * -0.22);
-        addM(g, unitCyl, M.warmGlowMat, 0.68, 0.04, 0.68, sd * 0.68, 2.46, 0.18, 0.24, 0, sd * -0.22);
+      // 1) Sculpted Hydraulic OR Pedestal Table + Rounded Cushioned Segmented Deck + Curved Drape Arch + Padded IV Armboard
+      addM(g, unitCyl, M.stainlessMat, 0.62, 0.06, 0.94, 0, 0.03, 0);
+      addM(g, unitCyl, M.stainlessMat, 0.48, 0.04, 0.78, 0, 0.08, 0);
+      addM(g, unitCyl, M.chromeMat, 0.26, 0.62, 0.26, 0, 0.39, 0);
+      addM(g, unitCyl, M.darkSlateMat, 0.30, 0.24, 0.30, 0, 0.36, 0);
+      const orFrameGeo = keepGeo((function () {
+        const sh = new THREE.Shape();
+        const hw = 0.36, hd = 0.96, r = 0.10;
+        sh.moveTo(-hw + r, -hd); sh.lineTo(hw - r, -hd); sh.quadraticCurveTo(hw, -hd, hw, -hd + r);
+        sh.lineTo(hw, hd - r); sh.quadraticCurveTo(hw, hd, hw - r, hd);
+        sh.lineTo(-hw + r, hd); sh.quadraticCurveTo(-hw, hd, -hw, hd - r);
+        sh.lineTo(-hw, -hd + r); sh.quadraticCurveTo(-hw, -hd, -hw + r, -hd);
+        const eg = new THREE.ExtrudeGeometry(sh, { depth: 0.06, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 2, curveSegments: 8 });
+        eg.rotateX(-Math.PI * 0.5);
+        return eg;
+      })());
+      const orPadGeo = keepGeo((function () {
+        const sh = new THREE.Shape();
+        const hw = 0.38, hd = 0.96, r = 0.12;
+        sh.moveTo(-hw + r, -hd); sh.lineTo(hw - r, -hd); sh.quadraticCurveTo(hw, -hd, hw, -hd + r);
+        sh.lineTo(hw, hd - r); sh.quadraticCurveTo(hw, hd, hw - r, hd);
+        sh.lineTo(-hw + r, hd); sh.quadraticCurveTo(-hw, hd, -hw, hd - r);
+        sh.lineTo(-hw, -hd + r); sh.quadraticCurveTo(-hw, -hd, -hw + r, -hd);
+        const eg = new THREE.ExtrudeGeometry(sh, { depth: 0.075, bevelEnabled: true, bevelThickness: 0.018, bevelSize: 0.018, bevelSegments: 2, curveSegments: 10 });
+        eg.rotateX(-Math.PI * 0.5);
+        return eg;
+      })());
+      const orFrame = new THREE.Mesh(orFrameGeo, M.darkSlateMat);
+      orFrame.position.y = 0.68;
+      const orPad = new THREE.Mesh(orPadGeo, M.ivoryMat);
+      orPad.position.y = 0.745;
+      g.add(orFrame, orPad);
+      // Ergonomic contoured headrest cushion + Padded IV Armboard (+X) for abducted surgical arm
+      const headPad = new THREE.Mesh(keepGeo(new THREE.CapsuleGeometry(0.055, 0.22, 4, 8)), M.ivoryMat);
+      headPad.rotation.z = Math.PI * 0.5;
+      headPad.position.set(0, 0.84, -0.82);
+      const armBoard = new THREE.Mesh(keepGeo(new THREE.CapsuleGeometry(0.085, 0.42, 4, 8)), M.ivoryMat);
+      armBoard.rotation.z = Math.PI * 0.5;
+      armBoard.scale.set(0.55, 1.0, 1.0);
+      armBoard.position.set(0.50, 0.79, -0.26);
+      g.add(headPad, armBoard);
+      [-0.41, 0.41].forEach(function (rx) {
+        addM(g, unitCyl, M.chromeMat, 0.018, 1.56, 0.018, rx, 0.72, 0.04, Math.PI * 0.5, 0, 0);
       });
-      addM(g, unitBox, M.ivoryMat, 0.64, 1.10, 0.52, 0.94, 0.55, -0.45);
-      addM(g, unitBox, M.darkMetalMat, 0.52, 0.36, 0.06, 0.94, 1.42, -0.42);
-      addM(g, keepGeo(new THREE.PlaneGeometry(0.46, 0.30)), M.ecgScreenMat, 1, 1, 1, 0.94, 1.42, -0.385);
-      addM(g, unitBox, M.chromeMat, 0.72, 0.82, 0.48, -0.94, 0.41, 0.22);
-      addM(g, unitBox, M.surgicalBlueMat, 0.66, 0.04, 0.42, -0.94, 0.84, 0.22);
-      if (title) placeSign(g, title, krTitle || '수술실', 0, 2.38, -1.75, 0, '#165b73', '#9ae4f7', 1.85, 0.44);
+      // Arched curved cylindrical sterile blue drape covering hips-to-feet (leaving chest, head & IV arm cleanly exposed!)
+      const drapeArchGeo = keepGeo(new THREE.CylinderGeometry(0.42, 0.42, 1.18, 18, 1, false, -Math.PI * 0.5, Math.PI));
+      const drapeArch = new THREE.Mesh(drapeArchGeo, M.surgicalDrapeMat);
+      drapeArch.rotation.x = Math.PI * 0.5;
+      drapeArch.scale.set(1.06, 1.0, 0.54);
+      drapeArch.position.set(0, 0.81, 0.30);
+      g.add(drapeArch);
+      // Curved stainless anesthesia drape screen bar above patient shoulders
+      const screenCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.42, 0.74, -0.34),
+        new THREE.Vector3(-0.42, 1.18, -0.34),
+        new THREE.Vector3(0.42, 1.18, -0.34),
+        new THREE.Vector3(0.42, 0.74, -0.34),
+      ]);
+      const screenPole = new THREE.Mesh(keepGeo(new THREE.TubeGeometry(screenCurve, 14, 0.013, 6, false)), M.chromeMat);
+      g.add(screenPole);
+
+      // 2) Twin Articulated Ceiling Surgical Light Booms + Circular Multi-Pod LED Dishes
+      addM(g, unitCyl, M.ivoryMat, 0.24, 0.10, 0.24, 0, 3.22, -0.12);
+      addM(g, unitCyl, M.chromeMat, 0.15, 0.44, 0.15, 0, 2.98, -0.12);
+      [-1, 1].forEach(function (sd) {
+        const armCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(0, 2.86, -0.12),
+          new THREE.Vector3(sd * 0.46, 2.82, -0.08),
+          new THREE.Vector3(sd * 0.68, 2.66, 0.14),
+          new THREE.Vector3(sd * 0.64, 2.50, 0.18),
+        ]);
+        const boomArm = new THREE.Mesh(keepGeo(new THREE.TubeGeometry(armCurve, 14, 0.032, 8, false)), M.ivoryMat);
+        g.add(boomArm);
+        // Sculpted domed dish + ring of 6 warm LED emitter pods + green sterile focus handle
+        const dishGrp = new THREE.Group();
+        dishGrp.position.set(sd * 0.64, 2.44, 0.18);
+        dishGrp.rotation.set(0.24, 0, sd * -0.26);
+        const dishDome = new THREE.Mesh(keepGeo(new THREE.SphereGeometry(0.42, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.38)), M.ivoryMat);
+        dishDome.scale.set(1.0, 0.36, 1.0);
+        dishGrp.add(dishDome);
+        addM(dishGrp, unitCyl, M.stainlessMat, 0.84, 0.03, 0.84, 0, -0.015, 0);
+        for (let p = 0; p < 6; p++) {
+          const pa = (p / 6) * Math.PI * 2;
+          addM(dishGrp, unitCyl, M.warmGlowMat, 0.16, 0.025, 0.16, Math.cos(pa) * 0.24, -0.032, Math.sin(pa) * 0.24);
+        }
+        addM(dishGrp, unitCyl, M.surgicalMintMat, 0.045, 0.16, 0.045, 0, -0.10, 0);
+        g.add(dishGrp);
+      });
+
+      // 3) Detailed Anesthesia & Vital-Signs Workstation (-0.98, 0, -1.06) angled toward center
+      const anes = new THREE.Group();
+      anes.position.set(-0.98, 0, -1.06);
+      anes.rotation.y = 0.36;
+      addM(anes, unitBox, M.stainlessMat, 0.72, 0.08, 0.56, 0, 0.07, 0);
+      addM(anes, unitBox, M.ivoryMat, 0.68, 0.96, 0.50, 0, 0.58, 0);
+      [0.28, 0.52, 0.76].forEach(function (dy) {
+        addM(anes, unitBox, M.stainlessMat, 0.58, 0.18, 0.025, 0, dy, 0.255);
+        addM(anes, unitBox, M.chromeMat, 0.24, 0.02, 0.03, 0, dy + 0.04, 0.275);
+      });
+      // Top recessed ventilator bellows + gas flow gauges & oxygen cylinders
+      addM(anes, unitCyl, M.clearObsGlassMat, 0.18, 0.26, 0.18, -0.16, 1.18, 0.06);
+      addM(anes, unitCyl, M.surgicalBlueMat, 0.13, 0.18, 0.13, -0.16, 1.16, 0.06);
+      addM(anes, unitBox, M.darkSlateMat, 0.62, 0.26, 0.18, 0, 1.18, -0.10);
+      addM(anes, unitCyl, M.emeraldMat, 0.11, 0.55, 0.11, -0.40, 0.52, -0.10);
+      addM(anes, unitCyl, M.medicalBlueMat, 0.11, 0.55, 0.11, -0.40, 0.52, 0.06);
+      // Large vibrant telemetry ECG/CO2 monitor angled toward theatre
+      addM(anes, unitCyl, M.chromeMat, 0.045, 0.28, 0.045, 0.04, 1.38, -0.05);
+      addM(anes, unitBox, M.darkMetalMat, 0.64, 0.42, 0.06, 0.04, 1.56, 0.02);
+      addM(anes, keepGeo(new THREE.PlaneGeometry(0.58, 0.36)), M.ecgScreenMat, 1, 1, 1, 0.04, 1.56, 0.055);
+      // Corrugated ventilator breathing circuit loop
+      const hoseCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.32, 0.98, 0.20),
+        new THREE.Vector3(0.54, 0.88, 0.42),
+        new THREE.Vector3(0.68, 0.86, 0.64),
+      ]);
+      anes.add(new THREE.Mesh(keepGeo(new THREE.TubeGeometry(hoseCurve, 12, 0.018, 7, false)), M.surgicalBlueMat));
+      g.add(anes);
+
+      // 4) Rolling Stainless IV Drip Stand + Clear Liquid IV Bag + Tubing to IV Armboard (+0.74, 0, -0.58)
+      const iv = new THREE.Group();
+      iv.position.set(0.74, 0, -0.58);
+      for (let leg = 0; leg < 5; leg++) {
+        const ang = (leg / 5) * Math.PI * 2;
+        addM(iv, unitBox, M.chromeMat, 0.032, 0.032, 0.24, Math.sin(ang) * 0.12, 0.05, Math.cos(ang) * 0.12, 0, ang, 0);
+        addM(iv, unitCyl, M.darkMetalMat, 0.035, 0.035, 0.035, Math.sin(ang) * 0.23, 0.02, Math.cos(ang) * 0.23);
+      }
+      addM(iv, unitCyl, M.chromeMat, 0.04, 1.88, 0.04, 0, 0.98, 0);
+      addM(iv, unitBox, M.chromeMat, 0.26, 0.025, 0.025, 0, 1.91, 0);
+      const ivBagMesh = new THREE.Mesh(keepGeo(new THREE.CapsuleGeometry(0.045, 0.12, 4, 8)), M.ivFluidMat);
+      ivBagMesh.scale.set(1.0, 1.0, 0.48);
+      ivBagMesh.position.set(-0.09, 1.72, 0);
+      iv.add(ivBagMesh);
+      addM(iv, unitCyl, M.clearObsGlassMat, 0.026, 0.075, 0.026, -0.09, 1.56, 0);
+      const ivLineCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.09, 1.52, 0),
+        new THREE.Vector3(-0.14, 1.24, 0.10),
+        new THREE.Vector3(-0.20, 0.98, 0.24),
+        new THREE.Vector3(-0.24, 0.85, 0.34),
+      ]);
+      iv.add(new THREE.Mesh(keepGeo(new THREE.TubeGeometry(ivLineCurve, 12, 0.005, 5, false)), M.clearObsGlassMat));
+      g.add(iv);
+
+      // 5) Rolling Curved Stainless Mayo Instrument Tray Stand (-0.88, 0, +0.82)
+      const mayo = new THREE.Group();
+      mayo.position.set(-0.88, 0, 0.82);
+      mayo.rotation.y = 0.25;
+      addM(mayo, unitBox, M.stainlessMat, 0.54, 0.035, 0.045, 0, 0.03, -0.20);
+      [-0.24, 0.24].forEach(function (ox) {
+        addM(mayo, unitBox, M.stainlessMat, 0.045, 0.035, 0.44, ox, 0.03, 0);
+      });
+      addM(mayo, unitCyl, M.chromeMat, 0.036, 0.84, 0.036, 0, 0.45, -0.18);
+      const mayoTopGeo = keepGeo((function () {
+        const sh = new THREE.Shape();
+        const hw = 0.34, hd = 0.22, r = 0.06;
+        sh.moveTo(-hw + r, -hd); sh.lineTo(hw - r, -hd); sh.quadraticCurveTo(hw, -hd, hw, -hd + r);
+        sh.lineTo(hw, hd - r); sh.quadraticCurveTo(hw, hd, hw - r, hd);
+        sh.lineTo(-hw + r, hd); sh.quadraticCurveTo(-hw, hd, -hw, hd - r);
+        sh.lineTo(-hw, -hd + r); sh.quadraticCurveTo(-hw, -hd, -hw + r, -hd);
+        const eg = new THREE.ExtrudeGeometry(sh, { depth: 0.025, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 2, curveSegments: 8 });
+        eg.rotateX(-Math.PI * 0.5);
+        return eg;
+      })());
+      const mayoDeck = new THREE.Mesh(mayoTopGeo, M.stainlessMat);
+      mayoDeck.position.set(0, 0.87, 0.02);
+      const mayoCloth = new THREE.Mesh(mayoTopGeo, M.surgicalDrapeMat);
+      mayoCloth.scale.set(0.88, 0.65, 0.84);
+      mayoCloth.position.set(0, 0.895, 0.02);
+      mayo.add(mayoDeck, mayoCloth);
+      // Curved kidney basin, scalpels, forceps & folded surgical gauze
+      addM(mayo, unitCyl, M.stainlessMat, 0.16, 0.04, 0.09, 0.16, 0.925, 0.02);
+      [-0.14, -0.08, -0.02].forEach(function (tx, ti) {
+        const sc = new THREE.Mesh(keepGeo(new THREE.CapsuleGeometry(0.006, 0.17, 3, 6)), M.chromeMat);
+        sc.rotation.set(Math.PI * 0.5, 0, (ti - 1) * 0.12);
+        sc.position.set(tx, 0.916, 0.02);
+        mayo.add(sc);
+      });
+      addM(mayo, unitCyl, M.porcelainMat, 0.14, 0.032, 0.12, -0.16, 0.922, -0.09);
+      g.add(mayo);
+
+      if (title) placeSign(g, title, krTitle || '수술실', 0, 2.48, -1.85, 0, '#165b73', '#9ae4f7', 1.85, 0.42);
       return g;
     }
 
@@ -928,6 +1294,7 @@
       if (northRooms && northRooms.length) {
         addColWallX(staticGrp, cols, y, h, -77.8, B1_X0 + 0.2, B1_X1 - 0.2, nDoors, 0, wallMat);
         for (let i = 0; i < northRooms.length - 1; i++) {
+          if (northRooms[i].noDiv) continue;
           const divX = (northRooms[i].x1 !== undefined ? northRooms[i].x1 : (northRooms[i].cx + northRooms[i + 1].cx) * 0.5);
           addColWallZ(staticGrp, cols, y, h, divX, B1_Z0 + 0.2, -77.8, null, 0, wallMat);
         }
@@ -1167,7 +1534,7 @@
           actions: [
             {
               id: erB.id + '_rest', label: 'Rest & Stabilize in ' + erB.lbl, hint: '+20 Energy/s & +12 Poise/s', pose: 'sleep',
-              anchor: { x: erB.x, y: y + 0.62, z: erB.z + 0.80, yaw: 0, rigOffsetY: 0.09, floorY: y, exitX: erB.x + 1.2, exitZ: erB.z + 0.4, exitYaw: 0 },
+              anchor: { x: erB.x, y: y + 0.60, z: erB.z + 0.80, yaw: 0, rigOffsetY: -0.015, floorY: y, exitX: erB.x + 1.2, exitZ: erB.z + 0.4, exitYaw: 0 },
               rates: { energy: 20, composure: 12 }, statusText: 'Recovering inside ' + erB.lbl + '...',
             },
             {
@@ -1303,6 +1670,11 @@
       grp.add(gfOr);
       tagInteractable(gfOr, 'hospital_exam');
       addColBox(cols, 66.5, -78.2, 2.2, 1.8);
+      const gfCab = buildBacklitSupplyCabinet(2.1, 2.18, 0.52);
+      gfCab.position.set(62.55, y, -78.2);
+      gfCab.rotation.y = Math.PI * 0.5;
+      grp.add(gfCab);
+      addColBox(cols, 62.55, -78.2, 0.58, 2.2);
       registerSpot({
         id: 'hospital_exam',
         title: 'Trauma Operating Room (GF) · Skytron Theatre',
@@ -1445,6 +1817,21 @@
               }
             },
           },
+          {
+            id: 'nurse_station_medicine_cup',
+            label: 'Carry Oral Medicine Cup & Water (Hold / Take)',
+            hint: 'Hold 3D medicine cup in hand — take it anytime or give to a patient',
+            instant: true,
+            careerTask: 'ward_care',
+            onInstant: function (actCtx) {
+              if (window.CrownCommands && typeof window.CrownCommands.carryMedicalItem === 'function') {
+                window.CrownCommands.carryMedicalItem('medicineCup', 'Oral Medicine Cup & Water');
+              } else if (actCtx.playerCtrl && typeof actCtx.playerCtrl.setCarriedItem === 'function') {
+                actCtx.playerCtrl.setCarriedItem({ prop: 'medicineCup', label: 'Oral Medicine Cup & Water' });
+              }
+              actCtx.toast('Holding Oral Medicine Cup & Water — tap Take Medicine in the banner or check on a patient!');
+            },
+          },
         ],
       });
 
@@ -1493,10 +1880,10 @@
               id: bd.id + '_rest', label: 'Rest in ' + bd.lbl, hint: '+18 Energy/s & +10 Poise/s', pose: 'sleep',
               anchor: {
                 x: bd.x - (bd.vip ? 0.80 : 0),
-                y: y + 0.62,
+                y: y + 0.60,
                 z: bd.z + (bd.vip ? 0 : 0.80),
                 yaw: bd.vip ? -Math.PI * 0.5 : 0,
-                rigOffsetY: 0.09,
+                rigOffsetY: -0.015,
                 floorY: y,
                 exitX: bd.x + (bd.vip ? -1.45 : 0),
                 exitZ: bd.z + (bd.vip ? 0 : 1.55),
@@ -1793,6 +2180,21 @@
                 }
                 actCtx.toast('Picked up your Outpatient Prescription Pharmacy Bag!');
               }
+            },
+          },
+          {
+            id: 'collect_medicine_cup',
+            label: 'Receive Oral Medicine Cup & Water (Hold / Take)',
+            hint: 'Carry a 3D medicine cup in hand — tap Take Medicine anytime or bring to bedside',
+            instant: true,
+            careerTask: 'pharmacy_dispense',
+            onInstant: function (actCtx) {
+              if (window.CrownCommands && typeof window.CrownCommands.carryMedicalItem === 'function') {
+                window.CrownCommands.carryMedicalItem('medicineCup', 'Oral Medicine Cup & Water');
+              } else if (actCtx.playerCtrl && typeof actCtx.playerCtrl.setCarriedItem === 'function') {
+                actCtx.playerCtrl.setCarriedItem({ prop: 'medicineCup', label: 'Oral Medicine Cup & Water' });
+              }
+              actCtx.toast('Holding Oral Medicine Cup & Water — tap Take Medicine anytime!');
             },
           },
           {
@@ -2110,21 +2512,98 @@
           addM(staticGrp, unitBox, M.medicalBlueMat, 2.46, 0.14, 1.04, px, y + 2.1, -86.5);
           addColBox(cols, px, -86.5, 2.5, 1.1);
         });
-        // Expanded Staff Cafeteria Dining Hall (6 tables x 4 chairs, hot steam counter, salad bar, drink dispensers, tray return!)
+        // Authentic South Korean Hospital Sikdang Dining Hall (Rounded Oak Tables, Sculpted Steam Line, Digital Kiosks, Water Purifier & Tray Return!)
+        const korTableTopGeo = keepGeo((function () {
+          const sh = new THREE.Shape();
+          const hw = 0.96, hd = 0.48, r = 0.14;
+          sh.moveTo(-hw + r, -hd); sh.lineTo(hw - r, -hd); sh.quadraticCurveTo(hw, -hd, hw, -hd + r);
+          sh.lineTo(hw, hd - r); sh.quadraticCurveTo(hw, hd, hw - r, hd);
+          sh.lineTo(-hw + r, hd); sh.quadraticCurveTo(-hw, hd, -hw, hd - r);
+          sh.lineTo(-hw, -hd + r); sh.quadraticCurveTo(-hw, -hd, -hw + r, -hd);
+          const eg = new THREE.ExtrudeGeometry(sh, { depth: 0.045, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 2, curveSegments: 8 });
+          eg.rotateX(-Math.PI * 0.5);
+          return eg;
+        })());
         [89.8, 93.4, 97.0].forEach(function (tx) {
           [-82.8, -85.8].forEach(function (tz) {
-            addM(staticGrp, unitBox, M.oakMat, 1.9, 0.74, 0.96, tx, y + 0.37, tz);
+            const tblTop = new THREE.Mesh(korTableTopGeo, M.oakMat);
+            tblTop.position.set(tx, y + 0.71, tz);
+            staticGrp.add(tblTop);
+            [-0.58, 0.58].forEach(function (lx) {
+              addM(staticGrp, unitCyl, M.chromeMat, 0.055, 0.71, 0.055, tx + lx, y + 0.355, tz);
+              addM(staticGrp, unitCyl, M.chromeMat, 0.36, 0.025, 0.36, tx + lx, y + 0.012, tz);
+            });
             addColBox(cols, tx, tz, 2.0, 1.05);
           });
         });
-        addM(staticGrp, unitBox, M.chromeMat, 5.2, 0.95, 0.75, 93.5, y + 0.475, -89.4);
-        addM(staticGrp, unitBox, M.glassMat, 5.0, 0.45, 0.12, 93.5, y + 1.18, -89.1);
-        addColBox(cols, 93.5, -89.4, 5.3, 0.85);
-        // Beverage & Soup Self-Serve Island + Tray Return Cart
-        addM(staticGrp, unitBox, M.ivoryMat, 1.4, 0.92, 0.72, 88.8, y + 0.46, -89.4);
-        addColBox(cols, 88.8, -89.4, 1.5, 0.82);
-        addM(staticGrp, unitBox, M.chromeMat, 0.95, 1.35, 0.65, 98.4, y + 0.675, -89.2);
+
+        // Curved Glass-Hooded Stainless Korean Cafeteria Serving Counter (배식대) + Soup Cauldrons (국솥) + Tray Slide
+        const steamBase = new THREE.Group();
+        steamBase.position.set(93.5, y, -89.4);
+        addM(steamBase, unitBox, M.stainlessMat, 5.2, 0.88, 0.78, 0, 0.44, 0);
+        addM(steamBase, unitCyl, M.chromeMat, 0.028, 5.2, 0.028, 0, 0.78, 0.46, 0, 0, Math.PI * 0.5);
+        const sneezeArch = new THREE.Mesh(
+          keepGeo(new THREE.CylinderGeometry(0.38, 0.38, 5.0, 14, 1, true, -Math.PI * 0.5, Math.PI)),
+          M.clearObsGlassMat
+        );
+        sneezeArch.rotation.z = Math.PI * 0.5;
+        sneezeArch.position.set(0, 0.92, 0.06);
+        steamBase.add(sneezeArch);
+        [-2.2, 0, 2.2].forEach(function (px) {
+          addM(steamBase, unitCyl, M.chromeMat, 0.024, 0.42, 0.024, px, 1.08, -0.32);
+        });
+        staticGrp.add(steamBase);
+        tagInteractable(steamBase, 'sr_b1_cafeteria_counter');
+        addColBox(cols, 93.5, -89.4, 5.3, 0.88);
+        placeSign(staticGrp, 'SEOUL ROYAL SIKDANG · 배식대', '한식 식단 · 영양식 · 키오스크 주문', 93.5, y + 2.45, -90.45, 0, '#2a3d33', '#f3d19c', 3.4, 0.48);
+
+        // Twin Touchscreen Digital Ordering Kiosks (키오스크) beside Entrance
+        const kioskMenuTex = makeCanvasTex(256, 384, function (c, cw, ch) {
+          c.fillStyle = '#0f172a'; c.fillRect(0, 0, cw, ch);
+          c.fillStyle = '#16a34a'; c.fillRect(14, 14, cw - 28, 46);
+          c.fillStyle = '#fff'; c.font = 'bold 20px sans-serif'; c.textAlign = 'center';
+          c.fillText('식권 키오스크 MENU', cw * 0.5, 44);
+          ['불고기 정식 ₡14', '삼계탕 보양식 ₡18', '연어 영양식판 ₡16', '유자 · 보리차 ₡5'].forEach(function (lbl, idx) {
+            c.fillStyle = idx % 2 === 0 ? '#1e293b' : '#263549';
+            c.fillRect(16, 76 + idx * 66, cw - 32, 54);
+            c.fillStyle = '#fef3c7'; c.font = '600 17px sans-serif';
+            c.fillText(lbl, cw * 0.5, 109 + idx * 66);
+          });
+        });
+        const kioskUiMat = keepMat(new THREE.MeshBasicMaterial({ map: kioskMenuTex }));
+        [-87.6, -86.2].forEach(function (kz) {
+          const ko = new THREE.Group();
+          ko.position.set(87.1, y, kz);
+          ko.rotation.y = Math.PI * 0.5;
+          addM(ko, unitCyl, M.darkSlateMat, 0.44, 0.06, 0.36, 0, 0.03, 0);
+          addM(ko, unitBox, M.ivoryMat, 0.46, 1.48, 0.14, 0, 0.77, 0);
+          addM(ko, unitBox, M.darkMetalMat, 0.42, 0.62, 0.06, 0, 1.24, 0.09, -0.14, 0, 0);
+          addM(ko, keepGeo(new THREE.PlaneGeometry(0.36, 0.54)), kioskUiMat, 1, 1, 1, 0, 1.24, 0.125, -0.14, 0, 0);
+          staticGrp.add(ko);
+          tagInteractable(ko, 'sr_b1_cafeteria_counter');
+          addColBox(cols, 87.1, kz, 0.45, 0.52);
+        });
+
+        // Korean Self-Serve Water Purifier (정수기 + Cup Dispenser) & Tray Return Station (퇴식구)
+        const waterPur = new THREE.Group();
+        waterPur.position.set(88.8, y, -89.4);
+        addM(waterPur, unitBox, M.ivoryMat, 1.32, 0.90, 0.72, 0, 0.45, 0);
+        addM(waterPur, unitBox, M.stainlessMat, 0.42, 0.58, 0.44, -0.24, 1.19, 0);
+        addM(waterPur, unitCyl, M.clearObsGlassMat, 0.18, 0.46, 0.18, -0.24, 1.66, 0);
+        addM(waterPur, unitCyl, M.waterMat, 0.15, 0.38, 0.15, -0.24, 1.63, 0);
+        addM(waterPur, unitCyl, M.porcelainMat, 0.08, 0.36, 0.08, 0.24, 1.08, 0);
+        staticGrp.add(waterPur);
+        addColBox(cols, 88.8, -89.4, 1.45, 0.82);
+
+        const trayRet = new THREE.Group();
+        trayRet.position.set(98.4, y, -89.2);
+        addM(trayRet, unitBox, M.stainlessMat, 0.98, 1.32, 0.66, 0, 0.66, 0);
+        addM(trayRet, unitBox, M.darkSlateMat, 0.68, 0.24, 0.04, 0, 1.02, 0.33);
+        addM(trayRet, unitCyl, M.stainlessMat, 0.32, 0.08, 0.32, 0, 1.36, 0);
+        staticGrp.add(trayRet);
+        placeSign(staticGrp, 'TRAY RETURN · 퇴식구', '식판 반납구', 98.4, y + 1.65, -88.85, 0, '#1e293b', '#93c5fd', 0.96, 0.28);
         addColBox(cols, 98.4, -89.2, 1.05, 0.75);
+
         // Staff Locker Bank & Changing Bench (x=100..105.5, z=-90..-78)
         [100.8, 104.6].forEach(function (lx) {
           addM(staticGrp, unitBox, M.darkSlateMat, 0.75, 2.05, 3.4, lx, y + 1.025, -86.5);
@@ -2143,7 +2622,7 @@
           addColBox(cols, lx, -66.0, 1.7, 1.3);
         });
 
-        // Stock B1 Central Logistics (Pharmacy vaccine trays, Staff Cafeteria 6 tables x 4 chairs + hot trays, Supply crates, Laundry)
+        // Stock B1 Central Logistics (Pharmacy vaccine trays, Korean Sikpan Dining Trays + Banchan & Guk Pots, Supply crates, Laundry)
         const sbB1 = createStockBatcher(grp);
         [78.5, 83.5].forEach(function (px) {
           for (let ox = -0.8; ox <= 0.8; ox += 0.4) {
@@ -2155,18 +2634,29 @@
             [-0.48, 0.48].forEach(function (ox) {
               emitChairAndStool(sbB1, tx + ox, y, tz - 0.66, 0, M.sageWallMat, false);
               emitChairAndStool(sbB1, tx + ox, y, tz + 0.66, Math.PI, M.sageWallMat, false);
-              sbB1.box(M.porcelainMat, tx + ox, y + 0.76, tz, 0.36, 0.04, 0.26);
-              sbB1.cyl(SM.teaGreen, tx + ox + 0.11, y + 0.84, tz + 0.08, 0.07, 0.10, 0.07);
-              sbB1.cyl(SM.coral, tx + ox - 0.08, y + 0.81, tz - 0.04, 0.14, 0.06, 0.14);
+              // Brushed stainless Korean Sikpan tray with round bap bowl, soup bowl & banchan spots
+              sbB1.box(SM.foil, tx + ox, y + 0.745, tz, 0.38, 0.018, 0.27);
+              sbB1.cyl(M.porcelainMat, tx + ox - 0.08, y + 0.78, tz + 0.04, 0.065, 0.04, 0.065);
+              sbB1.cyl(SM.amber, tx + ox + 0.05, y + 0.78, tz + 0.04, 0.060, 0.04, 0.060);
+              sbB1.cyl(SM.coral, tx + ox - 0.10, y + 0.77, tz - 0.06, 0.042, 0.025, 0.042);
+              sbB1.cyl(SM.teaGreen, tx + ox, y + 0.77, tz - 0.06, 0.042, 0.025, 0.042);
+              sbB1.cyl(M.waterMat, tx + ox + 0.12, y + 0.80, tz - 0.05, 0.032, 0.075, 0.032);
             });
           });
         });
-        // Salad & Drink station props on Cafeteria Counter
-        sbB1.cyl(M.chromeMat, 88.5, y + 1.12, -89.4, 0.22, 0.36, 0.22);
-        sbB1.cyl(SM.banana, 89.1, y + 1.08, -89.4, 0.20, 0.26, 0.20);
-        for (let sx = 91.2; sx <= 95.8; sx += 0.65) {
-          sbB1.box(SM.foil, sx, y + 1.00, -89.4, 0.46, 0.10, 0.36);
-        }
+        // Korean Soup Cauldrons (국솥), Rice Warmer & Colorful Banchan Pans under arched sneeze guard
+        sbB1.cyl(SM.foil, 91.4, y + 0.96, -89.4, 0.24, 0.16, 0.24);
+        sbB1.cyl(SM.foil, 92.2, y + 0.96, -89.4, 0.22, 0.16, 0.22);
+        sbB1.cyl(SM.amber, 92.2, y + 1.03, -89.4, 0.19, 0.03, 0.19);
+        [
+          { x: 93.1, m: SM.coral },
+          { x: 93.8, m: SM.teaGreen },
+          { x: 94.5, m: SM.amber },
+          { x: 95.2, m: M.porcelainMat },
+        ].forEach(function (bp) {
+          sbB1.cyl(SM.foil, bp.x, y + 0.93, -89.4, 0.20, 0.09, 0.20);
+          sbB1.cyl(bp.m, bp.x, y + 0.97, -89.4, 0.16, 0.04, 0.16);
+        });
         [78.5, 84.5].forEach(function (mx) {
           sbB1.box(SM.cardboard, mx - 0.45, y + 1.30, -66.0, 0.65, 0.32, 0.55);
           sbB1.box(M.medicalBlueMat, mx + 0.45, y + 1.28, -66.0, 0.58, 0.28, 0.50);
@@ -2175,7 +2665,6 @@
           sbB1.box(M.wardLinenMat, lx - 0.3, y + 1.54, -66.0, 0.55, 0.18, 0.45);
           sbB1.box(M.pastelSkyMat, lx + 0.32, y + 1.52, -66.0, 0.50, 0.14, 0.42);
         });
-        // Enriched B1: CSSD biohazard bins & stainless tray carts, Laundry canvas hampers, Locker mirrors & changing bench
         sbB1.box(M.erRedMat, 63.6, y + 0.48, -88.8, 0.68, 0.92, 0.52);
         sbB1.box(M.chromeMat, 71.2, y + 0.52, -65.5, 0.95, 0.92, 0.58);
         addColBox(cols, 63.6, -88.8, 0.78, 0.62);
@@ -2191,29 +2680,29 @@
         sbB1.box(M.pastelSkyMat, 102.7, y + 1.45, -90.36, 2.24, 1.10, 0.03);
         sbB1.flush();
 
-        // Real B1 Staff Cafeteria Counter (Buy real 3D food tray & carry to any table!)
+        // Real B1 Korean Sikdang Cafeteria Counter (Order at Kiosk / Carry Stainless Sikpan Tray!)
         registerSpot({
           id: 'sr_b1_cafeteria_counter',
-          title: 'B1 Hospital Staff Cafeteria Hot Counter',
+          title: 'B1 Seoul Royal Korean Cafeteria (Sikdang) & Kiosks',
           floor: 0, category: 'town', shortcut: true,
-          x: 93.5, y: y, z: -87.8, radius: 3.4,
+          x: 93.5, y: y, z: -87.8, radius: 4.4,
           actions: [
             {
               id: 'b1_meal_bulgogi',
-              label: 'Buy Bulgogi Rice Tray & Soup (₡14)',
-              hint: 'Receive real 3D food tray · Walk to cafeteria tables & sit to eat (+55 Food)',
+              label: 'Order Korean Bulgogi Sikpan Tray & Doenjang Soup (₡14)',
+              hint: 'Receive 3D stainless sikpan tray · Walk to dining tables or carry to patient',
               instant: true,
               careerTask: 'nutrition_cafe',
               onInstant: function (actCtx) {
                 if (actCtx.orderFood) {
                   actCtx.orderFood({
                     id: 'b1_bulgogi_tray',
-                    name: 'Bulgogi & Rice Platter + Miso Soup',
+                    name: 'Bulgogi Sikpan Tray · Doenjang Guk & Banchan',
                     cost: 14,
                     nutrition: 55,
                     fun: 16,
-                    plateHex: 0xb45309,
-                    soupHex: 0xd97706,
+                    plateHex: 0xf8fafc,
+                    soupHex: 0xb45309,
                     drinkHex: 0x15803d,
                     careerTask: 'nutrition_cafe',
                   }, actCtx);
@@ -2222,20 +2711,20 @@
             },
             {
               id: 'b1_meal_samgyetang',
-              label: 'Buy Ginseng Chicken Samgyetang Tray (₡18)',
-              hint: 'Receive real 3D food tray · Walk with tray or sit at table (+62 Food, +20 Energy)',
+              label: 'Order Samgyetang Ginseng Chicken Sikpan Tray (₡18)',
+              hint: 'Receive nourishing Korean hospital sikpan tray (+62 Food, +20 Energy)',
               instant: true,
               careerTask: 'nutrition_cafe',
               onInstant: function (actCtx) {
                 if (actCtx.orderFood) {
                   actCtx.orderFood({
                     id: 'b1_samgyetang_tray',
-                    name: 'Ginseng Chicken Bowl & Yuja Iced Tea',
+                    name: 'Ginseng Chicken Samgyetang Sikpan Tray',
                     cost: 18,
                     nutrition: 62,
                     fun: 18,
-                    plateHex: 0xfde68a,
-                    soupHex: 0xfef3c7,
+                    plateHex: 0xfef3c7,
+                    soupHex: 0xfde68a,
                     drinkHex: 0xf59e0b,
                     careerTask: 'nutrition_cafe',
                   }, actCtx);
@@ -2244,21 +2733,21 @@
             },
             {
               id: 'b1_meal_salmon_sit',
-              label: 'Buy Salmon Bowl Tray & Sit to Eat Now (₡16)',
-              hint: 'Pick up meal tray and take a seat at the cafeteria table to eat bite-by-bite',
+              label: 'Order Bibimbap & Banchan Tray & Sit to Eat Now (₡16)',
+              hint: 'Pick up sikpan meal tray and sit down at cafeteria table',
               instant: true,
               careerTask: 'nutrition_cafe',
               onInstant: function (actCtx) {
                 if (actCtx.orderFood) {
                   actCtx.orderFood({
                     id: 'b1_salmon_tray',
-                    name: 'Grilled Salmon, Greens & Green Tea',
+                    name: 'Korean Bibimbap, Banchan & Seaweed Soup',
                     cost: 16,
                     nutrition: 58,
                     fun: 18,
-                    plateHex: 0xfb7185,
-                    soupHex: 0x22c55e,
-                    drinkHex: 0x166534,
+                    plateHex: 0xf97316,
+                    soupHex: 0x166534,
+                    drinkHex: 0x78350f,
                     autoSit: true,
                     careerTask: 'nutrition_cafe',
                   }, actCtx);
@@ -2267,7 +2756,7 @@
             },
             {
               id: 'b1_drink_coffee',
-              label: 'Pour Iced Barley Tea / Staff Brewed Coffee (₡5)',
+              label: 'Pour Iced Barley Tea / Hospital Brewed Coffee (₡5)',
               hint: 'Carry drink in hand & sip at any cafeteria table (+18 Food)',
               instant: true,
               careerTask: 'nutrition_cafe',
@@ -2283,6 +2772,18 @@
                     mode: 'drink',
                     careerTask: 'nutrition_cafe',
                   }, actCtx);
+                }
+              },
+            },
+            {
+              id: 'b1_deliver_patient_meal',
+              label: 'Send Dietary Nurse to Deliver Patient Sikpan Meal to Ward',
+              hint: 'Nurse/dietary staff picks up meal tray and walks it up to inpatient bedside!',
+              instant: true,
+              careerTask: 'nutrition_cafe',
+              onInstant: function () {
+                if (window.CrownHospitalGameplay && typeof window.CrownHospitalGameplay.dispatchNurseDelivery === 'function') {
+                  window.CrownHospitalGameplay.dispatchNurseDelivery('meal');
                 }
               },
             },
@@ -2949,8 +3450,8 @@
       const walls = addBaseShell(grp, staticGrp, cols, floorDef, openNavFn, { floorMat: M.clinicalFloorMat });
 
       buildCorridorRooms(staticGrp, cols, y, M.tileWallMat, [
-        { cx: 66.5, x1: 72.5, en: 'OR-2 · ORTHOPAEDIC & SPINE', kr: '정형외과 · 척추수술실', bg: '#165b73', headMat: M.surgicalBlueMat },
-        { cx: 77.5, x1: 82.5, en: 'OR-3 · CARDIOVASCULAR HYBRID', kr: '심장혈관 하이브리드수술실', bg: '#165b73', headMat: M.surgicalBlueMat },
+        { cx: 66.5, x1: 72.5, noDiv: true, en: 'OR-2 · ORTHO & SCRUB SUITE', kr: '정형외과수술실 · 손세척실', bg: '#165b73', headMat: M.surgicalBlueMat },
+        { cx: 77.5, x1: 82.5, en: 'OR-3 · CARDIO HYBRID & GALLERY', kr: '심장혈관수술실 · 참관실', bg: '#165b73', headMat: M.surgicalBlueMat },
         { cx: 86.8, x1: 91.5, en: 'OR-4 · NEUROSURGERY SUITE', kr: '신경외과 뇌수술실', bg: '#165b73', headMat: M.surgicalBlueMat },
         { cx: 101.2, doorX: 104.2, doorW: 2.2, en: 'STERILE CORE & CSSD LIFT', kr: '무균물품보관 · 수술준비실', bg: '#214d43', headMat: M.sageWallMat },
       ], [
@@ -2959,43 +3460,138 @@
         { cx: 100.5, doorX: 95.5, doorW: 2.4, en: 'OR-5 · ROBOTIC & ENT / EYE', kr: '로봇수술 · 이비인후 · 안과', bg: '#165b73', headMat: M.surgicalBlueMat },
       ], 2.95);
 
+      // OR-3 South Glazed Observation & Teaching Gallery Partition along z = -81.0 (doorway East at x = 80.7, crystal glass West)
+      buildGlazedPartitionX(grp, cols, y, 2.95, -81.0, 72.6, 82.4, { c: 80.7, w: 2.4 }, [72.7, 79.2]);
+      placeSign(staticGrp, 'OR-3 OBSERVATION GALLERY · 참관실', '수술 참관 · 의학 교육 갤러리', 75.8, y + 2.82, -80.86, 0, '#133b4a', '#9ce6f7', 2.8, 0.36);
+
+      // OR-2 / OR-3 Scrub-View Glazed Partition along x = 72.5 + Stainless Double Scrub Sink looking straight through glass into OR-3
+      buildGlazedPartitionZ(grp, cols, y, 2.95, 72.5, -90.8, -77.8, [-88.2, -81.6]);
+      emitClinicalScrubStation(grp, cols, 71.92, y, -84.6, -Math.PI * 0.5);
+
+      // 4F Operating Theatres (OR-1..OR-5) — every OR table clickable!
       [
-        { x: 66.5, z: -66.8, en: 'OR-1 GENERAL SURGERY', kr: '일반외과 수술실' },
-        { x: 66.8, z: -84.5, en: 'OR-2 ORTHO & SPINE', kr: '정형외과 수술실' },
-        { x: 77.5, z: -84.5, en: 'OR-3 CARDIO HYBRID', kr: '심장혈관 수술실' },
-        { x: 86.8, z: -84.5, en: 'OR-4 NEUROSURGERY', kr: '신경외과 수술실' },
-        { x: 100.5, z: -66.8, en: 'OR-5 ROBOTIC SURGERY', kr: '로봇수술실' },
+        { id: 'sr_4f_or_1', x: 66.5, z: -66.8, en: 'OR-1 GENERAL SURGERY', kr: '일반외과 수술실' },
+        { id: 'sr_4f_or_2', x: 66.6, z: -84.5, en: 'OR-2 ORTHO & SPINE', kr: '정형외과 수술실' },
+        { id: 'sr_4f_surgery', x: 77.5, z: -84.5, en: 'OR-3 CARDIO HYBRID', kr: '심장혈관 수술실' },
+        { id: 'sr_4f_or_4', x: 86.8, z: -84.5, en: 'OR-4 NEUROSURGERY', kr: '신경외과 수술실' },
+        { id: 'sr_4f_or_5', x: 100.5, z: -66.8, en: 'OR-5 ROBOTIC SURGERY', kr: '로봇수술실' },
       ].forEach(function (o) {
         const th = buildOperatingTheatre(o.en, o.kr);
         th.position.set(o.x, y, o.z);
         grp.add(th);
-        addColBox(cols, o.x, o.z, 2.2, 1.8);
+        tagInteractable(th, o.id);
+        addColBox(cols, o.x, o.z, 2.1, 1.85);
+        if (o.id !== 'sr_4f_surgery') {
+          registerSpot({
+            id: o.id, title: '4F · ' + o.en, floor: 0, category: 'town', x: o.x, y: y, z: o.z, radius: 4.2,
+            actions: [
+              {
+                id: o.id + '_operate', label: 'Operate in ' + o.en + ' (Animated)', hint: 'Perform surgical procedure (+Career XP)',
+                pose: 'operate_surgery', careerTask: 'scrub_or',
+                anchor: { x: o.x - 0.85, y: y, z: o.z, yaw: Math.PI * 0.5, floorY: y, exitX: o.x - 1.35, exitZ: o.z + 1.2, exitYaw: 0 },
+                rates: { composure: 14, energy: -3 }, statusText: 'Performing live surgery inside ' + o.en + '...',
+              },
+              {
+                id: o.id + '_lie', label: 'Lie on ' + o.en + ' Surgical Table', hint: 'Position patient on OR table',
+                pose: 'surgery_supine',
+                anchor: { x: o.x, y: y + 0.95, z: o.z + 0.25, yaw: 0, rigOffsetY: -0.01, floorY: y, exitX: o.x + 1.25, exitZ: o.z + 0.8, exitYaw: 0 },
+                rates: { energy: 10 }, statusText: 'Positioned on ' + o.en + ' operating table...',
+              },
+            ],
+          });
+        }
       });
 
-      [76.0, 79.8, 83.6].forEach(function (px) {
+      // OR-3 Clinical North Wall: Glowing 16:14 Digital OR Wall Clock + Twin Backlit Glass Supply Cabinets + Overhead Telemetry Displays
+      addM(staticGrp, unitBox, M.darkSlateMat, 1.24, 0.50, 0.06, 74.2, y + 2.48, -90.66);
+      addM(staticGrp, keepGeo(new THREE.PlaneGeometry(1.14, 0.40)), M.orClockMat, 1, 1, 1, 74.2, y + 2.48, -90.625);
+      addM(staticGrp, unitBox, M.darkSlateMat, 1.18, 0.62, 0.06, 77.6, y + 2.48, -90.66);
+      addM(staticGrp, keepGeo(new THREE.PlaneGeometry(1.08, 0.52)), M.orFeedScreenMat, 1, 1, 1, 77.6, y + 2.48, -90.625);
+      addM(staticGrp, unitBox, M.darkSlateMat, 1.18, 0.62, 0.06, 80.4, y + 2.48, -90.66);
+      addM(staticGrp, keepGeo(new THREE.PlaneGeometry(1.08, 0.52)), M.ecgScreenMat, 1, 1, 1, 80.4, y + 2.48, -90.625);
+
+      // Twin Backlit Glass-Front Sterile Supply Cabinets along OR-3 North Wall + OR-1 / OR-2 / OR-4 / OR-5 / Prep Bays
+      [
+        { x: 75.7, z: -90.30, ry: 0 },
+        { x: 79.3, z: -90.30, ry: 0 },
+        { x: 66.5, z: -90.30, ry: 0 },
+        { x: 86.8, z: -90.30, ry: 0 },
+        { x: 66.5, z: -61.60, ry: Math.PI },
+        { x: 100.5, z: -61.60, ry: Math.PI },
+      ].forEach(function (cb) {
+        const cab = buildBacklitSupplyCabinet(2.40, 2.18, 0.54);
+        cab.position.set(cb.x, y, cb.z);
+        cab.rotation.y = cb.ry;
+        grp.add(cab);
+        addColBox(cols, cb.x, cb.z, 2.46, 0.60);
+      });
+
+      // Framed Muscular & Vascular Anatomy Charts (Gallery + OR-3 East Teaching Wall)
+      [
+        { x: 82.34, y: y + 1.65, z: -87.4, ry: -Math.PI * 0.5, mat: M.anatomyMuscleMat },
+        { x: 82.34, y: y + 1.65, z: -84.2, ry: -Math.PI * 0.5, mat: M.anatomyVascularMat },
+        { x: 72.70, y: y + 1.62, z: -79.4, ry: Math.PI * 0.5, mat: M.anatomyMuscleMat },
+        { x: 82.32, y: y + 1.62, z: -79.4, ry: -Math.PI * 0.5, mat: M.anatomyVascularMat },
+      ].forEach(function (ch) {
+        addM(staticGrp, unitBox, M.darkSlateMat, 0.96, 1.32, 0.04, ch.x, ch.y, ch.z, 0, ch.ry, 0);
+        const poster = addM(staticGrp, keepGeo(new THREE.PlaneGeometry(0.86, 1.22)), ch.mat, 1, 1, 1,
+          ch.x + Math.sin(ch.ry) * 0.025, ch.y, ch.z + Math.cos(ch.ry) * 0.025, 0, ch.ry, 0);
+        void poster;
+      });
+
+      // Observation Gallery Overhead Twin Live OR Feed Monitors + Ceiling Broadcast Camera + Clinical Cart Table
+      [-1, 1].forEach(function (sd) {
+        const mx = 75.8 + sd * 1.18;
+        addM(staticGrp, unitCyl, M.chromeMat, 0.04, 0.42, 0.04, mx, y + 2.94, -80.42);
+        addM(staticGrp, unitBox, M.darkMetalMat, 2.08, 1.06, 0.06, mx, y + 2.38, -80.42, 0.14, 0, 0);
+        addM(staticGrp, keepGeo(new THREE.PlaneGeometry(1.94, 0.94)), M.orFeedScreenMat, 1, 1, 1, mx, y + 2.38, -80.38, 0.14, 0, 0);
+      });
+      // Ceiling broadcast dome/box camera centered between the twin monitors
+      addM(staticGrp, unitCyl, M.ivoryMat, 0.035, 0.18, 0.035, 75.8, y + 3.04, -80.38);
+      addM(staticGrp, unitBox, M.ivoryMat, 0.14, 0.11, 0.22, 75.8, y + 2.94, -80.36, 0.22, 0, 0);
+      addM(staticGrp, unitCyl, M.darkMetalMat, 0.075, 0.06, 0.075, 75.8, y + 2.92, -80.24, Math.PI * 0.5 + 0.22, 0, 0);
+
+      // PACU Post-Op Recovery Beds (South Wing z = -66.2) — all 3 clickable & grounded!
+      [76.0, 79.8, 83.6].forEach(function (px, pIdx) {
         const b = buildKoreanBed({ noGuardian: true });
         b.position.set(px, y, -66.2);
         grp.add(b);
+        const pacuId = 'sr_4f_pacu_' + (pIdx + 1);
+        tagInteractable(b, pacuId);
         addColBox(cols, px, -66.2, 1.3, 2.2);
+        registerSpot({
+          id: pacuId, title: '4F PACU Post-Op Recovery Bed 0' + (pIdx + 1), floor: 0, category: 'town', x: px, y: y, z: -66.2, radius: 3.2,
+          actions: [
+            {
+              id: pacuId + '_rest', label: 'Rest & Recover in PACU Bed 0' + (pIdx + 1), hint: '+22 Energy/s & +14 Poise/s', pose: 'sleep',
+              anchor: { x: px, y: y + 0.60, z: -65.4, yaw: 0, rigOffsetY: -0.015, floorY: y, exitX: px + 1.1, exitZ: -64.6, exitYaw: 0 },
+              rates: { energy: 22, composure: 14 }, statusText: 'Resting in 4F PACU Recovery Bay 0' + (pIdx + 1) + '...',
+            },
+            {
+              id: pacuId + '_vitals', label: 'Check Post-Op Vitals & Give Meds (Animated)', hint: 'Nurse bedside checkup (+Career XP)', pose: 'give_meds', careerTask: 'nursing_chart',
+              anchor: { x: px + 0.92, y: y, z: -65.85, yaw: -Math.PI * 0.5, floorY: y, exitX: px + 1.25, exitZ: -64.6, exitYaw: 0 },
+              rates: { composure: 10, fun: 6 }, statusText: 'Checking post-op PACU patient recovery...',
+            },
+          ],
+        });
       });
 
-      // Sterile Core supply shelves, pre-op nursing station & stainless scrub sinks
+      // Sterile Core supply shelves & pre-op PACU nursing station
       addM(staticGrp, unitBox, M.chromeMat, 3.2, 2.1, 0.85, 101.2, y + 1.05, -86.2);
       addM(staticGrp, unitBox, M.chromeMat, 2.6, 0.95, 0.65, 96.5, y + 0.475, -89.6);
       addColBox(cols, 101.2, -86.2, 3.3, 0.95);
       addColBox(cols, 96.5, -89.6, 2.7, 0.75);
       addM(staticGrp, unitBox, M.ivoryMat, 2.4, 0.92, 0.72, 87.0, y + 0.46, -65.2);
-      addM(staticGrp, unitBox, M.chromeMat, 1.8, 1.05, 0.55, 74.2, y + 0.525, -89.6);
       addColBox(cols, 87.0, -65.2, 2.5, 0.82);
 
       registerSpot({
-        id: 'sr_4f_surgery', title: '4F Operating Theatres & Robotic Surgery Centre', floor: 0, category: 'town', x: 77.5, y: y, z: -82.6, radius: 5.0,
+        id: 'sr_4f_surgery', title: '4F OR-3 Cardiovascular Hybrid Operating Theatre', floor: 0, category: 'town', x: 77.5, y: y, z: -83.0, radius: 4.8,
         actions: [
           {
             id: '4f_perform_surgery', label: 'Perform Live Micro-Surgery in OR-3 (Animated)', hint: 'Operate beside Dr. Seo & Scrub Nurse Yuna (+45 Career XP)',
             pose: 'operate_surgery',
             careerTask: 'scrub_or',
-            anchor: { x: 77.5, y: y, z: -83.2, yaw: Math.PI, floorY: y, exitX: 77.5, exitZ: -81.4, exitYaw: 0 },
+            anchor: { x: 77.5, y: y, z: -83.2, yaw: Math.PI, floorY: y, exitX: 77.5, exitZ: -81.8, exitYaw: 0 },
             rates: { composure: 14, energy: -3 },
             statusText: 'Performing live precision micro-surgery inside OR-3 Hybrid Theatre...',
           },
@@ -3003,9 +3599,21 @@
             id: '4f_intern_shadow', label: 'Shadow OR-3 Live Surgery as Medical Intern (Animated)', hint: 'Observe surgery & jot operative notes on tablet (+Career XP)',
             pose: 'intern_observe',
             careerTask: 'scrub_or',
-            anchor: { x: 76.2, y: y, z: -82.4, yaw: Math.PI * 0.85, floorY: y, exitX: 76.2, exitZ: -81.0, exitYaw: 0 },
+            anchor: { x: 76.2, y: y, z: -82.4, yaw: Math.PI * 0.85, floorY: y, exitX: 76.2, exitZ: -81.5, exitYaw: 0 },
             rates: { composure: 10, fun: 8 },
             statusText: 'Shadowing live OR-3 surgery & charting operative observations...',
+          },
+          {
+            id: '4f_toggle_ppe', label: 'Put On / Remove Full Surgical PPE (Cap, Mask, Goggles & Gloves)',
+            hint: 'Wear sterile surgical cap, pleated mask, clear goggles, nitrile gloves & white scrub coat',
+            instant: true,
+            onInstant: function (actCtx) {
+              if (window.CrownCommands && typeof window.CrownCommands.toggleSurgicalPpe === 'function') {
+                window.CrownCommands.toggleSurgicalPpe();
+              } else if (actCtx.playerCtrl && typeof actCtx.playerCtrl.setWorkUniform === 'function') {
+                actCtx.playerCtrl.setWorkUniform('surgeon');
+              }
+            },
           },
           {
             id: '4f_lead_surgery', label: 'Lead Robotic & Cardiovascular Surgical Rounds (+₡220)', hint: '+₡220 Crowns, +20 Poise & +4 Clout', instant: true,
@@ -3021,15 +3629,52 @@
       });
 
       registerSpot({
-        id: 'sr_4f_scrub', title: '4F Surgical Antiseptic Scrub Station', floor: 0, category: 'town', x: 63.6, y: y, z: -71.0, radius: 3.0,
+        id: 'sr_4f_obs_gallery', title: '4F OR-3 Glazed Observation & Teaching Gallery', floor: 0, category: 'town', x: 76.0, y: y, z: -79.4, radius: 3.4,
         actions: [
           {
-            id: '4f_scrub_hands', label: 'Surgical Antiseptic Hand Scrub & Gowning (Animated)', hint: '+18 Hygiene/s & +12 Poise/s (+Career XP)',
+            id: '4f_obs_sit', label: 'Sit & Observe OR-3 Live Surgery Through Observation Glass',
+            hint: 'Watch Dr. Seo & Nurse Yuna operate through crystal glass (+12 Poise/s)',
+            pose: 'sit',
+            careerTask: 'scrub_or',
+            anchor: { x: 76.0, y: y + 0.44, z: -79.4, yaw: Math.PI, floorY: y, exitX: 76.0, exitZ: -78.6, exitYaw: 0 },
+            rates: { composure: 12, fun: 8 },
+            statusText: 'Observing OR-3 surgery from the 4F Glazed Teaching Gallery...',
+          },
+          {
+            id: '4f_obs_briefing', label: 'Lead Surgical Anatomy Briefing Beside Wall Charts',
+            hint: 'Discuss muscular & vascular anatomy with residents (+Career XP)',
+            pose: 'converse',
+            careerTask: 'scrub_or',
+            anchor: { x: 79.4, y: y, z: -79.4, yaw: -Math.PI * 0.45, floorY: y, exitX: 79.0, exitZ: -78.5, exitYaw: 0 },
+            rates: { composure: 14, fun: 10 },
+            statusText: 'Delivering surgical anatomy lecture in the 4F Observation Gallery...',
+          },
+        ],
+      });
+
+      registerSpot({
+        id: 'sr_4f_scrub', title: '4F OR-3 Scrub-In Window & Antiseptic Sink', floor: 0, category: 'town', x: 71.1, y: y, z: -84.6, radius: 3.2,
+        actions: [
+          {
+            id: '4f_scrub_hands', label: 'Surgical Hand Scrub Looking Through OR-3 Glass (Animated)', hint: '+18 Hygiene/s & +12 Poise/s (+Career XP)',
             pose: 'wash',
             careerTask: 'scrub_or',
-            anchor: { x: 63.6, y: y, z: -70.6, yaw: Math.PI, floorY: y, exitX: 63.6, exitZ: -69.5, exitYaw: 0 },
+            anchor: { x: 71.05, y: y, z: -84.6, yaw: Math.PI * 0.5, floorY: y, exitX: 70.2, exitZ: -84.6, exitYaw: 0 },
             rates: { hygiene: 18, composure: 12 },
-            statusText: 'Performing 3-minute surgical scrub before theatre entry...',
+            statusText: 'Scrubbing in beside the OR-3 observation glass window...',
+          },
+          {
+            id: '4f_scrub_ppe', label: 'Scrub In & Put On Full Surgical PPE (Cap, Mask, Goggles, Gloves)',
+            hint: 'Equip sterile mint surgical cap, mask, clear goggles, blue nitrile gloves & white scrub coat',
+            instant: true,
+            careerTask: 'scrub_or',
+            onInstant: function (actCtx) {
+              if (window.CrownCommands && typeof window.CrownCommands.toggleSurgicalPpe === 'function') {
+                window.CrownCommands.toggleSurgicalPpe();
+              } else if (actCtx.playerCtrl && typeof actCtx.playerCtrl.setWorkUniform === 'function') {
+                actCtx.playerCtrl.setWorkUniform('surgeon');
+              }
+            },
           },
         ],
       });
@@ -3082,28 +3727,27 @@
         ],
       });
 
-      // Stock 4F Sterile Core Surgical Packs, Mayo Instrument Stands, Anaesthesia Towers & Antiseptic Scrub Stations
+      // Stock 4F Sterile Core Surgical Packs, Observation Gallery Seating, Auxiliary Scrub Sinks & Clinical Supplies
       const sb4 = createStockBatcher(grp);
+      // Observation Gallery: 4 cushioned medical observer chairs facing OR-3 glass + small lecture console
+      [73.6, 74.8, 76.0, 77.2].forEach(function (ox) {
+        emitChairAndStool(sb4, ox, y, -79.4, Math.PI, M.surgicalBlueMat, false);
+        addColBox(cols, ox, -79.4, 0.52, 0.52);
+      });
+      sb4.box(M.ivoryMat, 79.4, y + 0.48, -79.6, 0.58, 0.96, 0.42);
+      sb4.box(M.darkMetalMat, 79.4, y + 1.00, -79.58, 0.34, 0.04, 0.24);
+      addColBox(cols, 79.4, -79.6, 0.64, 0.48);
+
       for (let ox = -1.1; ox <= 1.1; ox += 0.44) {
         sb4.box(M.surgicalBlueMat, 101.2 + ox, y + 2.22, -86.2, 0.34, 0.22, 0.52);
         sb4.box(SM.foil, 101.2 + ox, y + 2.38, -86.2, 0.30, 0.08, 0.42);
       }
-      [74.2, 96.5].forEach(function (sx, si) {
-        sb4.cyl(SM.amberGlass, sx - 0.35, y + 1.12, -89.6, 0.09, 0.22, 0.09);
-        sb4.box(M.pastelSkyMat, sx + 0.25, y + 1.07, -89.6, 0.26, 0.14, 0.16);
-        if (si === 1) sb4.box(M.surgicalBlueMat, sx + 0.72, y + 1.07, -89.6, 0.28, 0.14, 0.18);
-      });
+      sb4.cyl(SM.amberGlass, 96.15, y + 1.12, -89.6, 0.09, 0.22, 0.09);
+      sb4.box(M.pastelSkyMat, 96.75, y + 1.07, -89.6, 0.26, 0.14, 0.16);
+      sb4.box(M.surgicalBlueMat, 97.22, y + 1.07, -89.6, 0.28, 0.14, 0.18);
       sb4.box(M.medicalBlueMat, 86.5, y + 0.96, -65.2, 0.30, 0.06, 0.22);
-      // Mayo stands + anaesthesia carts in all 5 Operating Theatres
-      [
-        { x: 66.5, z: -66.8 }, { x: 66.8, z: -84.5 }, { x: 77.5, z: -84.5 }, { x: 86.8, z: -84.5 }, { x: 100.5, z: -66.8 },
-      ].forEach(function (o) {
-        emitOverbedTable(sb4, o.x + 1.35, y, o.z + 0.4);
-        emitVentilatorCart(sb4, o.x - 1.45, y, o.z - 0.6);
-        emitChairAndStool(sb4, o.x, y, o.z + 1.45, Math.PI, M.surgicalBlueMat, true);
-      });
+      // Auxiliary scrub sinks in OR-1 & PACU corridor
       emitScrubSink(sb4, cols, 63.6, y, -71.5);
-      emitScrubSink(sb4, cols, 74.2, y, -71.5);
       [76.0, 79.8, 83.6].forEach(function (px) {
         emitBedHeadUnit(sb4, px, y, -67.45, 1.9, 0);
         emitOverbedTable(sb4, px + 0.70, y, -65.6);
@@ -3144,11 +3788,28 @@
       [
         { x: 66.8, z: -66.2 }, { x: 77.5, z: -66.2 }, { x: 66.8, z: -85.0 },
         { x: 77.5, z: -85.0 }, { x: 87.2, z: -85.0 }, { x: 100.5, z: -66.2 },
-      ].forEach(function (ic) {
+      ].forEach(function (ic, icIdx) {
         const bay = buildIcuBay();
         bay.position.set(ic.x, y, ic.z);
         grp.add(bay);
+        const icuBedId = 'sr_5f_icu_bed_' + (icIdx + 1);
+        tagInteractable(bay, icuBedId);
         addColBox(cols, ic.x, ic.z, 2.8, 2.4);
+        registerSpot({
+          id: icuBedId, title: '5F Intensive Care Bay 0' + (icIdx + 1), floor: 0, category: 'town', x: ic.x, y: y, z: ic.z, radius: 3.4,
+          actions: [
+            {
+              id: icuBedId + '_rest', label: 'Stabilize in 5F ICU Bed 0' + (icIdx + 1), hint: '+22 Energy/s & +14 Poise/s', pose: 'sleep',
+              anchor: { x: ic.x, y: y + 0.60, z: ic.z + 0.85, yaw: 0, rigOffsetY: -0.015, floorY: y, exitX: ic.x + 1.25, exitZ: ic.z + 1.2, exitYaw: 0 },
+              rates: { energy: 22, composure: 14 }, statusText: 'Monitored inside 5F ICU Bed 0' + (icIdx + 1) + '...',
+            },
+            {
+              id: icuBedId + '_care', label: 'Adjust IV & ICU Ventilator Bedside (Animated)', hint: 'Check critical care telemetry (+Career XP)', pose: 'work_examine', careerTask: 'icu_rounds',
+              anchor: { x: ic.x + 0.95, y: y, z: ic.z + 0.35, yaw: -Math.PI * 0.5, floorY: y, exitX: ic.x + 1.35, exitZ: ic.z + 0.9, exitYaw: 0 },
+              rates: { composure: 12, fun: 6 }, statusText: 'Managing 5F ICU Bed 0' + (icIdx + 1) + ' critical lines...',
+            },
+          ],
+        });
       });
 
       addNursingHub(grp, staticGrp, cols, 88.0, y, -66.5, 'CENTRAL ICU TELEMETRY', '중환자 중앙관제', M.sageWallMat);
@@ -3269,37 +3930,35 @@
           const cw = bc.ry ? 2.2 : 1.5;
           const cd = bc.ry ? 1.5 : 2.2;
           addColBox(cols, bc.x, bc.z, cw, cd);
-          if (bIdx === 0) {
-            const spotId = 'sr_' + floorDef.key + '_bed' + spotSuffix;
-            tagInteractable(b, spotId);
-            const ry = bc.ry || 0;
-            const exOffX = ry ? (ry > 0 ? 1.4 : -1.4) : 1.35;
-            const exOffZ = ry ? 0 : 0.85;
-            const anchX = bc.x + Math.sin(ry) * 0.80;
-            const anchZ = bc.z + Math.cos(ry) * 0.80;
-            registerSpot({
-              id: spotId, title: floorDef.key + ' · ' + roomInfo.en, floor: 0, category: 'town', x: bc.x, y: y, z: bc.z, radius: 3.4,
-              actions: [
-                {
-                  id: spotId + '_rest', label: 'Rest in ' + roomInfo.en, hint: '+20 Energy/s & +14 Poise/s', pose: 'sleep',
-                  anchor: { x: anchX, y: y + 0.62, z: anchZ, yaw: ry, rigOffsetY: 0.09, floorY: y, exitX: bc.x + exOffX, exitZ: bc.z + exOffZ, exitYaw: 0 },
-                  rates: { energy: 20, composure: 14 }, statusText: 'Resting on ' + floorDef.key + ' (' + roomInfo.en + ')...',
-                },
-                {
-                  id: spotId + '_shot', label: 'Administer Bedside Pain Shot (Animated)', hint: 'Give syringe analgesia in ' + roomInfo.en + ' (+Career XP)',
-                  pose: 'give_shot', careerTask: 'ward_care',
-                  anchor: { x: bc.x + exOffX * 0.72, y: y, z: bc.z + 0.35, yaw: ry ? -ry : -Math.PI * 0.5, floorY: y, exitX: bc.x + exOffX, exitZ: bc.z + exOffZ, exitYaw: 0 },
-                  rates: { composure: 10, fun: 6 }, statusText: 'Administering ward shot on ' + floorDef.key + '...',
-                },
-                {
-                  id: spotId + '_meds', label: 'Deliver Ward Oral Meds & Chart (Animated)', hint: 'Give medicine cup & chart bedside (+Career XP)',
-                  pose: 'give_meds', careerTask: 'ward_care',
-                  anchor: { x: bc.x + exOffX * 0.72, y: y, z: bc.z + 0.35, yaw: ry ? -ry : -Math.PI * 0.5, floorY: y, exitX: bc.x + exOffX, exitZ: bc.z + exOffZ, exitYaw: 0 },
-                  rates: { composure: 10, fun: 6 }, statusText: 'Giving ward oral medication on ' + floorDef.key + '...',
-                },
-              ],
-            });
-          }
+          const spotId = 'sr_' + floorDef.key + '_bed' + spotSuffix + (bIdx === 0 ? '' : '_b' + (bIdx + 1));
+          tagInteractable(b, spotId);
+          const ry = bc.ry || 0;
+          const exOffX = ry ? (ry > 0 ? 1.4 : -1.4) : 1.35;
+          const exOffZ = ry ? 0 : 0.85;
+          const anchX = bc.x + Math.sin(ry) * 0.80;
+          const anchZ = bc.z + Math.cos(ry) * 0.80;
+          registerSpot({
+            id: spotId, title: floorDef.key + ' · ' + roomInfo.en + (bIdx > 0 ? ' (Bed ' + (bIdx + 1) + ')' : ''), floor: 0, category: 'town', x: bc.x, y: y, z: bc.z, radius: 3.4,
+            actions: [
+              {
+                id: spotId + '_rest', label: 'Rest in ' + roomInfo.en, hint: '+20 Energy/s & +14 Poise/s', pose: 'sleep',
+                anchor: { x: anchX, y: y + 0.60, z: anchZ, yaw: ry, rigOffsetY: -0.015, floorY: y, exitX: bc.x + exOffX, exitZ: bc.z + exOffZ, exitYaw: 0 },
+                rates: { energy: 20, composure: 14 }, statusText: 'Resting on ' + floorDef.key + ' (' + roomInfo.en + ')...',
+              },
+              {
+                id: spotId + '_shot', label: 'Administer Bedside Pain Shot (Animated)', hint: 'Give syringe analgesia in ' + roomInfo.en + ' (+Career XP)',
+                pose: 'give_shot', careerTask: 'ward_care',
+                anchor: { x: bc.x + exOffX * 0.72, y: y, z: bc.z + 0.35, yaw: ry ? -ry : -Math.PI * 0.5, floorY: y, exitX: bc.x + exOffX, exitZ: bc.z + exOffZ, exitYaw: 0 },
+                rates: { composure: 10, fun: 6 }, statusText: 'Administering ward shot on ' + floorDef.key + '...',
+              },
+              {
+                id: spotId + '_meds', label: 'Deliver Ward Oral Meds & Chart (Animated)', hint: 'Give medicine cup & chart bedside (+Career XP)',
+                pose: 'give_meds', careerTask: 'ward_care',
+                anchor: { x: bc.x + exOffX * 0.72, y: y, z: bc.z + 0.35, yaw: ry ? -ry : -Math.PI * 0.5, floorY: y, exitX: bc.x + exOffX, exitZ: bc.z + exOffZ, exitYaw: 0 },
+                rates: { composure: 10, fun: 6 }, statusText: 'Giving ward oral medication on ' + floorDef.key + '...',
+              },
+            ],
+          });
         });
       }
 
@@ -3500,13 +4159,47 @@
       const ldr = buildOperatingTheatre('DELIVERY & C-SECTION', '분만 · 제왕절개');
       ldr.position.set(67.5, y, -66.5);
       grp.add(ldr);
+      tagInteractable(ldr, 'sr_9f_ldr_bed');
       addColBox(cols, 67.5, -66.5, 2.2, 1.8);
+      registerSpot({
+        id: 'sr_9f_ldr_bed', title: '9F Labour, Delivery & C-Section Suite', floor: 0, category: 'town', x: 67.5, y: y, z: -66.5, radius: 4.0,
+        actions: [
+          {
+            id: '9f_ldr_deliver', label: 'Assist Active Labour & Delivery on 9F (Animated)', hint: 'Coach contractions & deliver healthy newborn (+Career XP)',
+            pose: 'deliver_baby', careerTask: 'maternity_tour',
+            anchor: { x: 67.5, y: y, z: -64.9, yaw: Math.PI, floorY: y, exitX: 67.5, exitZ: -63.5, exitYaw: 0 },
+            rates: { composure: 14, fun: 12 }, statusText: 'Delivering baby inside 9F Maternity Delivery Suite...',
+          },
+          {
+            id: '9f_ldr_rest', label: 'Lie on 9F Delivery Bed (Expectant Mother)', hint: 'Recline gently with fetal monitoring', pose: 'labor_breathe',
+            anchor: { x: 67.5, y: y + 0.95, z: -66.25, yaw: 0, rigOffsetY: -0.012, floorY: y, exitX: 68.9, exitZ: -65.2, exitYaw: 0 },
+            rates: { energy: 12, composure: 10 }, statusText: 'Resting inside 9F Family Delivery Suite...',
+          },
+        ],
+      });
 
-      [80.5, 86.0].forEach(function (mx) {
+      [80.5, 86.0].forEach(function (mx, mIdx) {
         const mb = buildKoreanBed({ vip: true });
         mb.position.set(mx, y, -85.0);
         grp.add(mb);
+        const ppId = 'sr_9f_postpartum_' + (mIdx + 1);
+        tagInteractable(mb, ppId);
         addColBox(cols, mx, -85.0, 2.2, 2.2);
+        registerSpot({
+          id: ppId, title: '9F VIP Postpartum Maternity Suite 0' + (mIdx + 1), floor: 0, category: 'town', x: mx, y: y, z: -85.0, radius: 3.4,
+          actions: [
+            {
+              id: ppId + '_rest', label: 'Rest in Maternity Suite Bed 0' + (mIdx + 1), hint: '+22 Energy/s & +14 Poise/s', pose: 'sleep',
+              anchor: { x: mx, y: y + 0.60, z: -84.2, yaw: 0, rigOffsetY: -0.015, floorY: y, exitX: mx + 1.25, exitZ: -83.4, exitYaw: 0 },
+              rates: { energy: 22, composure: 14 }, statusText: 'Recovering in 9F Postpartum Maternity Suite 0' + (mIdx + 1) + '...',
+            },
+            {
+              id: ppId + '_care', label: 'Check Maternal Vitals & Feed Newborn (Animated)', hint: 'Postpartum obstetric care & swaddled baby (+Career XP)', pose: 'give_meds', careerTask: 'maternity_tour',
+              anchor: { x: mx + 0.95, y: y, z: -84.65, yaw: -Math.PI * 0.5, floorY: y, exitX: mx + 1.35, exitZ: -83.4, exitYaw: 0 },
+              rates: { composure: 12, fun: 8 }, statusText: 'Caring for mother & newborn in 9F Maternity Suite...',
+            },
+          ],
+        });
       });
 
       const preDesk = buildConsultDesk();
@@ -3515,10 +4208,38 @@
       addColBox(cols, 81.5, -66.0, 1.7, 0.9);
       addLoungeSofaGroup(staticGrp, cols, 101.2, y, -85.0, M.creamFabricMat);
 
-      [-64.5, -67.5, -70.5].forEach(function (nz) {
-        addM(staticGrp, unitBox, M.ivoryMat, 0.95, 0.72, 0.65, 101.0, y + 0.36, nz);
-        addM(staticGrp, unitBox, M.glassMat, 0.88, 0.28, 0.58, 101.0, y + 0.86, nz);
+      // Richly Equipped 9F Nursery Bassinets with Rounded Acrylic Dome Hoods + Clickable Tags
+      [-64.5, -67.5, -70.5].forEach(function (nz, nIdx) {
+        const crib = new THREE.Group();
+        crib.position.set(101.0, y, nz);
+        addM(crib, unitBox, M.ivoryMat, 0.95, 0.72, 0.65, 0, 0.36, 0);
+        const tubMesh = new THREE.Mesh(keepGeo(new THREE.CapsuleGeometry(0.24, 0.42, 4, 8)), M.clearObsGlassMat);
+        tubMesh.rotation.z = Math.PI * 0.5;
+        tubMesh.scale.set(0.65, 1.0, 0.96);
+        tubMesh.position.set(0, 0.82, 0);
+        const domeMesh = new THREE.Mesh(keepGeo(new THREE.SphereGeometry(0.42, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.46)), M.clearObsGlassMat);
+        domeMesh.scale.set(1.04, 0.62, 0.74);
+        domeMesh.position.set(0, 0.88, 0);
+        crib.add(tubMesh, domeMesh);
+        grp.add(crib);
+        const nurId = 'sr_9f_nursery_' + (nIdx + 1);
+        tagInteractable(crib, nurId);
         addColBox(cols, 101.0, nz, 1.05, 0.75);
+        registerSpot({
+          id: nurId, title: '9F NICU Warm Bassinet 0' + (nIdx + 1), floor: 0, category: 'town', x: 101.0, y: y, z: nz, radius: 3.0,
+          actions: [
+            {
+              id: nurId + '_tend', label: 'Cradle & Soothe Swaddled Baby 0' + (nIdx + 1), hint: 'Hold newborn & bond (+16 Poise & Fun)', pose: 'tend_baby', careerTask: 'maternity_tour',
+              anchor: { x: 99.6, y: y, z: nz, yaw: Math.PI * 0.5, floorY: y, exitX: 98.4, exitZ: nz, exitYaw: -Math.PI * 0.5 },
+              rates: { composure: 16, fun: 16 }, statusText: 'Cradling & soothing newborn at Nursery Bassinet 0' + (nIdx + 1) + '...',
+            },
+            {
+              id: nurId + '_feed', label: 'Bottle-Feed Swaddled Newborn (Animated)', hint: 'Gentle nursery feeding (+Career XP)', pose: 'feed_baby', careerTask: 'maternity_tour',
+              anchor: { x: 99.6, y: y, z: nz, yaw: Math.PI * 0.5, floorY: y, exitX: 98.4, exitZ: nz, exitYaw: -Math.PI * 0.5 },
+              rates: { composure: 16, fun: 16 }, statusText: 'Bottle-feeding newborn gently on 9F...',
+            },
+          ],
+        });
       });
 
       registerSpot({
@@ -3617,9 +4338,17 @@
       emitBiosafetyCabinet(sb9, cols, 71.0, y, -89.4, false);
       emitChairAndStool(sb9, 66.8, y, -84.0, Math.PI, M.sageWallMat, true);
       emitChairAndStool(sb9, 68.2, y, -84.0, Math.PI, M.sageWallMat, true);
-      // Lactation breast milk prep bar & glider chairs
+      // Lactation breast milk prep bar, mint birthing ball, Fetal CTG telemetry cart & curved nursing gliders
+      const birthBall = new THREE.Mesh(keepGeo(new THREE.SphereGeometry(0.32, 16, 12)), M.pastelMintMat);
+      birthBall.position.set(70.8, y + 0.32, -64.4);
+      grp.add(birthBall);
+      // Fetal CTG Cardiotocograph Monitor beside LDR bed
+      addM(staticGrp, unitBox, M.ivoryMat, 0.44, 0.94, 0.40, 69.2, y + 0.47, -67.5);
+      addM(staticGrp, unitBox, M.darkMetalMat, 0.38, 0.26, 0.05, 69.2, y + 1.08, -67.5);
+      addM(staticGrp, keepGeo(new THREE.PlaneGeometry(0.32, 0.20)), M.ecgScreenMat, 1, 1, 1, 69.2, y + 1.08, -67.47);
       sb9.box(M.oakMat, 101.2, y + 0.45, -89.6, 2.6, 0.90, 0.65);
       sb9.cyl(M.porcelainMat, 100.6, y + 1.02, -89.6, 0.18, 0.22, 0.18);
+      sb9.cyl(M.pastelPinkMat, 101.3, y + 1.00, -89.6, 0.14, 0.18, 0.14);
       addColBox(cols, 101.2, -89.6, 2.7, 0.75);
       emitComputerOnWheels(sb9, cols, 98.4, y, -66.5, Math.PI * 0.5);
       [-64.5, -67.5, -70.5].forEach(function (nz) {
@@ -4703,8 +5432,32 @@
       else if (key === '15F') built = build15F(fd, openNavFn);
 
       if (built) {
+        built.group.userData.staticVisibilityOnly = true;
         built.group.userData.noMerge = true;
         built.group.userData.noFreeze = true;
+        if (built.walls) {
+          ['wallN', 'wallS', 'wallE', 'wallW'].forEach(function (wk) {
+            if (built.walls[wk]) {
+              built.walls[wk].userData.staticVisibilityOnly = true;
+              if (kit && typeof kit.mergeStaticGroup === 'function') {
+                kit.mergeStaticGroup(built.walls[wk], { hitBoxes: hCtx.staticHitBoxes, ownerGroup: built.walls[wk] });
+              }
+              built.walls[wk].userData.noMerge = true;
+            }
+          });
+        }
+        if (kit) {
+          if (typeof kit.dedupeStaticMaterials === 'function') kit.dedupeStaticMaterials(built.group);
+          if (typeof kit.mergeStaticGroup === 'function') {
+            kit.mergeStaticGroup(built.group, {
+              filter: function (m) {
+                return !(m.userData && (m.userData.noMerge || m.userData.rig || m.userData.rotor || m.userData.coverPivot));
+              },
+              hitBoxes: hCtx.staticHitBoxes,
+              ownerGroup: built.group,
+            });
+          }
+        }
         built.def = fd;
         floorCache[key] = built;
       }

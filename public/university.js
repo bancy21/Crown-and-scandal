@@ -1788,7 +1788,7 @@
 
     // Entry/Exit Driveway connecting East Campus Ave (x=120.5) cleanly to Parking Lot
     const pkApron = new THREE.Mesh(keepGeo(new THREE.BoxGeometry(4.4, 0.05, 5.2)), asphaltMat);
-    pkApron.position.set(122.3, 0.015, pkZ);
+    pkApron.position.set(122.3, 0.012, pkZ);
     pkApron.receiveShadow = true;
     townGroup.add(pkApron);
     // Pedestrian crosswalk connecting Lecture Hall <-> University Parking Lot
@@ -1881,16 +1881,22 @@
         gossipText: 'Top-down Riviera convertible turns heads outside the University Parking Lot!',
       });
     }
-    if (typeof kit.buildParkedCar === 'function') {
+    if (typeof registerDrivableCar === 'function') {
       [
-        { x: 139.0, z: pkZ + 4.8, yaw: Math.PI, hex: '#7c2b3c', suv: true },
-        { x: 148.6, z: pkZ + 4.8, yaw: Math.PI, hex: '#385c4e', suv: false },
+        { id: 'uni_dean_suv', title: 'University Dean’s Bordeaux SUV', x: 139.0, z: pkZ + 4.8, yaw: Math.PI, hex: '#7c2b3c', suv: true },
+        { id: 'uni_faculty_sedan', title: 'Faculty Emerald Touring Sedan', x: 148.6, z: pkZ + 4.8, yaw: Math.PI, hex: '#385c4e', suv: false },
       ].forEach(function (dc) {
-        const dCar = kit.buildParkedCar(dc.hex, dc.suv, null, false);
-        dCar.position.set(dc.x, 0.02, dc.z);
-        dCar.rotation.y = dc.yaw;
-        townGroup.add(dCar);
-        addBox(sharedColliders, dc.x, dc.z, 2.2, 4.1);
+        registerDrivableCar({
+          id: dc.id,
+          title: dc.title,
+          paintHex: dc.hex,
+          isSuv: dc.suv,
+          x: dc.x,
+          z: dc.z,
+          yaw: dc.yaw,
+          inDirectory: false,
+          gossipText: dc.title + ' pulls out of the Crown University Parking Lot!',
+        });
       });
     }
 

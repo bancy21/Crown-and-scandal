@@ -557,6 +557,14 @@
           queenMotherFavour: homeland.bonusFavour,
         };
         g.dynasty = buildInitialDynasty(cleanName, homeland.name);
+        g.story = {
+          chapter: 1,
+          completedChapters: {},
+          milestones: {},
+          resolvedPetitions: [],
+          petitionsHeard: 0,
+          coronationUnlockedAt: null,
+        };
         g.saveExists = true;
 
         persistQuickSave();

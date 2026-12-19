@@ -257,6 +257,189 @@
       defaultTheme: 'court-emerald',
     },
     {
+      id: 'mocha-tunic-slouch-boots',
+      category: 'casual',
+      label: 'Mocha Draped Tunic & Boots',
+      desc: 'Off-shoulder balloon-sleeve taupe tunic with spiral gold brooch & slouch suede boots',
+      defaultTheme: 'mocha-taupe',
+      defaultAccessories: {
+        shoes: 'mocha-slouch-boots',
+        bag: 'beaded-crescent',
+        necklace: 'spiral-gold-oval',
+        earrings: 'pearl-chandelier',
+        bracelets: 'layered-pearl-cuffs',
+        rings: 'signet-gold',
+        eyewear: 'none',
+        belt: 'none',
+        crown: 'none',
+        socks: 'none',
+      },
+    },
+    {
+      id: 'striped-shirt-cargo-mini',
+      category: 'casual',
+      label: 'Striped Plunge Shirt & Cargo Mini',
+      desc: 'Vertical-striped unbuttoned shirt, tucked shades, charcoal cargo mini & white platforms',
+      defaultTheme: 'noir-stripe-charcoal',
+      defaultAccessories: {
+        shoes: 'white-chunky-platforms',
+        bag: 'tan-croc-bag',
+        necklace: 'heart-cord-pendant',
+        earrings: 'gold-hoops',
+        bracelets: 'none',
+        eyewear: 'none',
+        belt: 'none',
+        crown: 'none',
+        socks: 'none',
+      },
+    },
+    {
+      id: 'rose-toile-ruffle-gown',
+      category: 'gowns',
+      label: 'Rose Toile Ruffle Mermaid',
+      desc: 'Sweetheart blush & hot-pink toile gown with cascading diagonal ruffles & orchid stilettos',
+      defaultTheme: 'rose-toile',
+      defaultAccessories: {
+        shoes: 'pink-orchid-heels',
+        bag: 'orchid-handbag',
+        necklace: 'orchid-choker',
+        earrings: 'flower-cluster-drops',
+        bracelets: 'floral-arm-cuff',
+        crown: 'plumeria-clip-pink',
+        rings: 'pearl-cluster',
+        eyewear: 'none',
+        belt: 'none',
+        socks: 'none',
+      },
+    },
+    {
+      id: 'butter-leopard-hibiscus-set',
+      category: 'casual',
+      label: 'Butter Leopard & Hibiscus Set',
+      desc: 'Twisted keyhole crop & border maxi skirt in butter yellow leopard hibiscus print',
+      defaultTheme: 'butter-hibiscus',
+      defaultAccessories: {
+        shoes: 'yellow-orchid-mules',
+        bag: 'yellow-floral-basket',
+        necklace: 'pink-scallop-shell',
+        earrings: 'flower-cluster-drops',
+        bracelets: 'floral-arm-cuff',
+        crown: 'plumeria-clip-yellow',
+        rings: 'pearl-cluster',
+        eyewear: 'none',
+        belt: 'none',
+        socks: 'none',
+      },
+    },
+    {
+      id: 'marigold-satin-cross-flares',
+      category: 'casual',
+      label: 'Marigold Satin & Cross Flares',
+      desc: 'Split-front gold satin handkerchief halter over indigo gothic-cross flare jeans',
+      defaultTheme: 'marigold-indigo',
+      defaultAccessories: {
+        shoes: 'yellow-orchid-mules',
+        bag: 'caramel-bowling-bag',
+        necklace: 'layered-shell-coins',
+        eyewear: 'oval-tint-specs',
+        bracelets: 'gold-bangles',
+        crown: 'none',
+        belt: 'none',
+        socks: 'none',
+      },
+    },
+    {
+      id: 'leopard-pink-lace-maxi',
+      category: 'casual',
+      label: 'Leopard & Pink Lace Sarong',
+      desc: 'Leopard column maxi draped with knotted pastel-pink sheer lace hip scarf',
+      defaultTheme: 'leopard-pink-lace',
+      defaultAccessories: {
+        shoes: 'leopard-shell-heels',
+        bag: 'leopard-pink-saddle',
+        necklace: 'cross-gold-layered',
+        bracelets: 'floral-arm-cuff',
+        crown: 'plumeria-clip-pink',
+        earrings: 'gold-hoops',
+        eyewear: 'none',
+        belt: 'none',
+        socks: 'none',
+      },
+    },
+    {
+      id: 'red-gingham-peplum-flares',
+      category: 'casual',
+      label: 'Red Gingham Peplum & Flares',
+      desc: 'Deep-V gingham halter peplum with waist bow & high-rise faded blue flare jeans',
+      defaultTheme: 'red-gingham-denim',
+      defaultAccessories: {
+        shoes: 'red-bow-heels',
+        bag: 'denim-buckle-bag',
+        crown: 'red-velvet-bow',
+        earrings: 'red-bow-drops',
+        bracelets: 'layered-pearl-cuffs',
+        necklace: 'gold-charm-pendant',
+        eyewear: 'none',
+        belt: 'none',
+        socks: 'none',
+      },
+    },
+    {
+      id: 'sunset-hibiscus-oring-skirt',
+      category: 'casual',
+      label: 'Sunset Hibiscus O-Ring & Micro',
+      desc: 'Tropical O-ring split halter tunic with distressed denim micro mini & silver buckle',
+      defaultTheme: 'sunset-hibiscus-denim',
+      defaultAccessories: {
+        shoes: 'coral-feather-heels',
+        bag: 'pink-tiedye-saddle',
+        belt: 'big-silver-buckle',
+        eyewear: 'rimless-tint',
+        earrings: 'thin-gold-hoops',
+        necklace: 'none',
+        bracelets: 'none',
+        crown: 'none',
+        socks: 'none',
+      },
+    },
+    {
+      id: 'champagne-cowl-fur-shorts',
+      category: 'casual',
+      label: 'Champagne Cowl & Fur Shorts',
+      desc: 'Metallic champagne cowl halter with faux-fur trimmed denim shorts & cream yeti boots',
+      defaultTheme: 'champagne-fur-denim',
+      defaultAccessories: {
+        shoes: 'cream-yeti-boots',
+        belt: 'gold-coin-belt',
+        necklace: 'cross-gold-layered',
+        bracelets: 'gold-bangles',
+        bag: 'none',
+        eyewear: 'none',
+        crown: 'none',
+        socks: 'none',
+      },
+    },
+    {
+      id: 'chocolate-beaded-honolulu-gown',
+      category: 'gowns',
+      label: 'Chocolate Beaded Chiffon Gown',
+      desc: 'Twisted keyhole chocolate silk halter gown with tonal bronze beads & godet hem',
+      defaultTheme: 'honolulu-chocolate',
+      defaultAccessories: {
+        shoes: 'gold-gladiator-heels',
+        bag: 'ivory-beaded-purse',
+        bracelets: 'tortoise-bangles',
+        nailColor: 'tortoise-french',
+        nailShape: 'long-coffin',
+        necklace: 'none',
+        earrings: 'gold-drops',
+        crown: 'none',
+        eyewear: 'none',
+        belt: 'none',
+        socks: 'none',
+      },
+    },
+    {
       id: 'foundation-slip',
       category: 'lingerie',
       label: 'Bra & Panties (Body Check)',
@@ -285,6 +468,16 @@
     { id: 'pastel-daisy', label: 'Pastel Blush & Daisy', primary: '#f4b8c8', secondary: '#789ec8', accent: '#fff4c2', trim: '#fffaf4' },
     { id: 'mocha-cream', label: 'Mocha Leather & Oat', primary: '#ede3d7', secondary: '#42291f', accent: '#c59c6c', trim: '#faf5ee' },
     { id: 'cherry-noir', label: 'Cherry Lacquer & Noir', primary: '#6f1423', secondary: '#1a171c', accent: '#e7b5be', trim: '#f7edf0' },
+    { id: 'mocha-taupe', label: 'Mocha Taupe & Gold', primary: '#7c6555', secondary: '#c8a654', accent: '#9e8471', trim: '#ece3d8' },
+    { id: 'noir-stripe-charcoal', label: 'Stripe & Charcoal Denim', primary: '#e9e2d8', secondary: '#333b46', accent: '#1d1c20', trim: '#ffffff' },
+    { id: 'rose-toile', label: 'Rose Toile & Fuchsia', primary: '#f6dbe3', secondary: '#d93878', accent: '#e75890', trim: '#fff5f8' },
+    { id: 'butter-hibiscus', label: 'Butter & Hibiscus', primary: '#f4e58b', secondary: '#ef762e', accent: '#8e5a2b', trim: '#fffbe6' },
+    { id: 'marigold-indigo', label: 'Marigold & Cross Indigo', primary: '#e3ac28', secondary: '#22365e', accent: '#f7d66b', trim: '#f5f5f8' },
+    { id: 'leopard-pink-lace', label: 'Leopard & Pastel Pink', primary: '#b57b45', secondary: '#ff8ebb', accent: '#2c1e16', trim: '#ffd6e8' },
+    { id: 'red-gingham-denim', label: 'Red Gingham & Light Denim', primary: '#c82430', secondary: '#769bc8', accent: '#ffffff', trim: '#ffe9ec' },
+    { id: 'sunset-hibiscus-denim', label: 'Sunset Hibiscus & Blue Denim', primary: '#ea5a28', secondary: '#2b4f82', accent: '#e84878', trim: '#f6b13c' },
+    { id: 'champagne-fur-denim', label: 'Champagne & Fur Denim', primary: '#d7b980', secondary: '#4b6c9e', accent: '#e9d7bb', trim: '#f5efe4' },
+    { id: 'honolulu-chocolate', label: 'Chocolate Silk & Bronze', primary: '#5a341b', secondary: '#9a7144', accent: '#7d4a26', trim: '#e6c999' },
   ];
 
   const OUTFIT_CATEGORIES = [
@@ -2564,6 +2757,327 @@
       drawContouredTop(ctx, rig, gFit, col.primary, { neck: 'sweetheart' });
       ctx.fillStyle = col.secondary;
       ctx.fillRect(cx - gFit.waistW, j.waistL.y - hr * 0.08, gFit.waistW * 2, hr * 0.18);
+
+    // ---------------------------------------------------------
+    // 29. MOCHA DRAPED OFF-SHOULDER TUNIC & GOLD BROOCH
+    // ---------------------------------------------------------
+    } else if (cfg.outfitId === 'mocha-tunic-slouch-boots') {
+      // Balloon sleeves gathered into fitted cuffs
+      drawFittedSleeve(ctx, rig, -1, 0, 0.95, col.primary, col.primaryDark, null, { bell: true, cuffTrimHex: col.primaryDark });
+      drawFittedSleeve(ctx, rig, 1, 0, 0.95, col.primary, col.primaryDark, null, { bell: true, cuffTrimHex: col.primaryDark });
+      // Draped tunic skirt down over upper thighs
+      drawContouredSkirt(ctx, rig, gFit, col.primary, { len: 'short', flare: false });
+      drawContouredTop(ctx, rig, gFit, col.primary, { neck: 'offshoulder', belowWaist: true });
+      // Foldover off-shoulder collar band
+      ctx.fillStyle = mixHex(col.primary, '#ffffff', 0.1);
+      ctx.strokeStyle = col.primaryDark;
+      ctx.lineWidth = Math.max(0.9, hr * 0.025);
+      ctx.beginPath();
+      ctx.moveTo(cx - f.shoulderHalf * 0.88, j.deltoidL.y - hr * 0.04);
+      ctx.quadraticCurveTo(cx, j.clavicleY + hr * 0.36, cx + f.shoulderHalf * 0.88, j.deltoidR.y - hr * 0.04);
+      ctx.lineTo(cx + f.shoulderHalf * 0.84, j.deltoidR.y + hr * 0.18);
+      ctx.quadraticCurveTo(cx, j.clavicleY + hr * 0.56, cx - f.shoulderHalf * 0.84, j.deltoidL.y + hr * 0.18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Diagonal waist ruche lines & left-hip dangling tie tail + spiral gold brooch
+      ctx.strokeStyle = rgba(col.primaryDark, 0.42);
+      ctx.lineWidth = Math.max(0.8, hr * 0.022);
+      for (let i = 0; i < 4; i++) {
+        const sy = j.waistL.y - hr * 0.05 + i * hr * 0.14;
+        ctx.beginPath();
+        ctx.moveTo(cx - gFit.waistW * 0.88, sy + hr * 0.12);
+        ctx.quadraticCurveTo(cx, sy + hr * 0.02, cx + gFit.highHipW * 0.78, sy - hr * 0.04);
+        ctx.stroke();
+      }
+      ctx.fillStyle = mixHex(col.primary, '#1c1510', 0.14);
+      ctx.beginPath();
+      ctx.moveTo(cx + gFit.highHipW * 0.62, j.highHipR.y);
+      ctx.lineTo(cx + gFit.highHipW * 0.92, j.hipR.y + f.thighHalf * 1.6);
+      ctx.lineTo(cx + gFit.highHipW * 0.48, j.hipR.y + f.thighHalf * 1.45);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = col.secondary;
+      ctx.beginPath();
+      ctx.arc(cx + gFit.highHipW * 0.72, j.highHipR.y + hr * 0.02, hr * 0.11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#6c5118';
+      ctx.stroke();
+
+    // ---------------------------------------------------------
+    // 30. STRIPED PLUNGE SHIRT & CHARCOAL CARGO MINI
+    // ---------------------------------------------------------
+    } else if (cfg.outfitId === 'striped-shirt-cargo-mini') {
+      drawContouredSkirt(ctx, rig, gFit, col.secondary, { len: 'short', flare: false });
+      // Cargo pocket flaps & hanging denim strap
+      const pX = cx + gFit.lowerHipW * 0.48;
+      const pY = j.hipR.y + hr * 0.1;
+      ctx.fillStyle = mixHex(col.secondary, '#0e1118', 0.2);
+      ctx.fillRect(pX, pY, hr * 0.28, hr * 0.36);
+      ctx.strokeStyle = col.secondaryDark;
+      ctx.strokeRect(pX, pY, hr * 0.28, hr * 0.36);
+      ctx.fillStyle = col.secondary;
+      ctx.fillRect(cx + gFit.lowerHipW * 0.36, j.hipR.y + f.thighHalf * 0.85, hr * 0.08, hr * 1.35);
+      // Striped plunge shirt & 3/4 cuffed sleeves
+      drawFittedSleeve(ctx, rig, -1, 0, 0.72, col.primary, col.accent, col.trim);
+      drawFittedSleeve(ctx, rig, 1, 0, 0.72, col.primary, col.accent, col.trim);
+      drawContouredTop(ctx, rig, gFit, col.primary, { neck: 'collar', belowWaist: false });
+      ctx.strokeStyle = rgba(col.accent, 0.78);
+      ctx.lineWidth = Math.max(1.2, hr * 0.036);
+      for (let s = -4; s <= 4; s++) {
+        ctx.beginPath();
+        ctx.moveTo(cx + s * gFit.bustW * 0.19, j.clavicleY + hr * 0.24);
+        ctx.lineTo(cx + s * gFit.waistW * 0.18, j.waistL.y + hr * 0.12);
+        ctx.stroke();
+      }
+      // Dark sunglasses tucked into V neckline
+      ctx.fillStyle = '#15151a';
+      ctx.beginPath();
+      ctx.ellipse(cx + hr * 0.03, j.bustY + hr * 0.18, hr * 0.1, hr * 0.16, 0.28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(cx + hr * 0.06, j.bustY + hr * 0.44, hr * 0.1, hr * 0.16, 0.28, 0, Math.PI * 2);
+      ctx.fill();
+
+    // ---------------------------------------------------------
+    // 31. ROSE TOILE RUFFLE MERMAID GOWN
+    // ---------------------------------------------------------
+    } else if (cfg.outfitId === 'rose-toile-ruffle-gown') {
+      drawContouredSkirt(ctx, rig, gFit, col.primary, { len: 'maxi', flare: true, ruffle: true, tiered: true });
+      // Toile rose motifs & diagonal cascading hot-pink ruffles
+      ctx.fillStyle = rgba(col.secondary, 0.48);
+      for (let r = 0; r < 6; r++) {
+        const ry = j.highHipL.y + r * hr * 0.72;
+        const rx = cx + (r % 2 === 0 ? -1 : 1) * gFit.lowerHipW * 0.42;
+        ctx.beginPath();
+        ctx.arc(rx, ry, hr * 0.14, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.strokeStyle = col.secondary;
+      ctx.lineWidth = Math.max(1.5, hr * 0.055);
+      for (let k = 0; k < 4; k++) {
+        const y0 = j.highHipL.y + k * hr * 0.86;
+        ctx.beginPath();
+        ctx.moveTo(cx - gFit.lowerHipW * 0.92, y0);
+        ctx.quadraticCurveTo(cx, y0 + hr * 0.24, cx + gFit.lowerHipW * 1.05, y0 + hr * 0.42);
+        ctx.stroke();
+      }
+      drawContouredTop(ctx, rig, gFit, col.primary, { neck: 'sweetheart' });
+      // Sweetheart neckline rose trim
+      ctx.strokeStyle = col.secondary;
+      ctx.lineWidth = Math.max(1.1, hr * 0.032);
+      ctx.beginPath();
+      ctx.moveTo(cx - gFit.bustW, j.bustY - hr * 0.22);
+      ctx.quadraticCurveTo(cx - gFit.bustW * 0.44, j.bustY - hr * 0.34, cx, j.bustY + hr * 0.14);
+      ctx.quadraticCurveTo(cx + gFit.bustW * 0.44, j.bustY - hr * 0.34, cx + gFit.bustW, j.bustY - hr * 0.22);
+      ctx.stroke();
+
+    // ---------------------------------------------------------
+    // 32. BUTTER YELLOW LEOPARD & HIBISCUS TWO-PIECE SET
+    // ---------------------------------------------------------
+    } else if (cfg.outfitId === 'butter-leopard-hibiscus-set') {
+      drawContouredSkirt(ctx, rig, gFit, col.primary, { len: 'maxi', flare: false });
+      // Leopard + hibiscus border at hip yoke & lower hem
+      ctx.fillStyle = rgba(col.accent, 0.45);
+      for (let sx = -3; sx <= 3; sx++) {
+        ctx.beginPath();
+        ctx.arc(cx + sx * hr * 0.22, j.highHipL.y + hr * 0.18, hr * 0.06, 0, Math.PI * 2);
+        ctx.arc(cx + sx * hr * 0.24, rig.baseY - hr * 0.46, hr * 0.06, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = col.secondary;
+      [-1, 1].forEach(function (side) {
+        ctx.beginPath();
+        ctx.arc(cx + side * gFit.lowerHipW * 0.65, rig.baseY - hr * 0.42, hr * 0.12, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      // Twisted center-knot strapless crop top
+      drawContouredTop(ctx, rig, gFit, col.primary, { neck: 'sweetheart', crop: true });
+      ctx.fillStyle = mixHex(col.primary, '#ffffff', 0.18);
+      ctx.strokeStyle = col.accent;
+      ctx.lineWidth = Math.max(0.8, hr * 0.02);
+      ctx.beginPath();
+      ctx.ellipse(cx, j.bustY + hr * 0.08, hr * 0.12, hr * 0.09, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+    // ---------------------------------------------------------
+    // 33. MARIGOLD SATIN HANDKERCHIEF HALTER & CROSS FLARE JEANS
+    // ---------------------------------------------------------
+    } else if (cfg.outfitId === 'marigold-satin-cross-flares') {
+      drawContouredPants(ctx, rig, gFit, col.secondary, { flare: true, lowRise: true });
+      // White gothic cross accents near pockets
+      ctx.strokeStyle = rgba(col.trim, 0.72);
+      ctx.lineWidth = Math.max(1.0, hr * 0.03);
+      [-1, 1].forEach(function (side) {
+        const px = cx + side * gFit.lowerHipW * 0.56;
+        const py = j.hipL.y + hr * 0.12;
+        ctx.beginPath();
+        ctx.moveTo(px, py - hr * 0.12);
+        ctx.lineTo(px, py + hr * 0.14);
+        ctx.moveTo(px - hr * 0.09, py - hr * 0.02);
+        ctx.lineTo(px + hr * 0.09, py - hr * 0.02);
+        ctx.stroke();
+      });
+      drawContouredTop(ctx, rig, gFit, col.primary, { neck: 'halter', crop: false });
+      // Split-front pointed handkerchief tunic panels
+      [-1, 1].forEach(function (side) {
+        ctx.fillStyle = col.primary;
+        ctx.beginPath();
+        ctx.moveTo(cx + side * hr * 0.03, j.bustY + hr * 0.42);
+        ctx.lineTo(cx + side * gFit.waistW * 0.94, j.waistL.y + hr * 0.12);
+        ctx.lineTo(cx + side * gFit.highHipW * 0.96, j.hipL.y + f.thighHalf * 0.92);
+        ctx.lineTo(cx + side * hr * 0.16, j.waistL.y + hr * 0.36);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = col.primaryDark;
+        ctx.stroke();
+      });
+
+    // ---------------------------------------------------------
+    // 34. LEOPARD MAXI DRESS & KNOTTED PINK LACE SARONG
+    // ---------------------------------------------------------
+    } else if (cfg.outfitId === 'leopard-pink-lace-maxi') {
+      drawContouredSkirt(ctx, rig, gFit, col.primary, { len: 'maxi', flare: false });
+      drawContouredTop(ctx, rig, gFit, col.primary, { neck: 'scoop', sleeveless: true });
+      // Dark espresso leopard rosettes
+      ctx.fillStyle = rgba(col.accent, 0.72);
+      for (let i = 0; i < 16; i++) {
+        const lx = cx + Math.sin(i * 2.1) * gFit.lowerHipW * 0.68;
+        const ly = j.bustY + hr * 0.24 + (i / 15) * (rig.baseY - j.bustY - hr * 0.7);
+        ctx.beginPath();
+        ctx.arc(lx, ly, hr * 0.055, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Sheer pastel pink lace sarong sash knotted at left hip
+      ctx.fillStyle = rgba(col.secondary, 0.78);
+      ctx.beginPath();
+      ctx.moveTo(cx - gFit.highHipW * 1.04, j.highHipL.y);
+      ctx.quadraticCurveTo(cx, j.hipL.y + hr * 0.22, cx + gFit.highHipW * 1.04, j.highHipR.y + hr * 0.08);
+      ctx.lineTo(cx + gFit.lowerHipW * 1.06, j.hipR.y + f.thighHalf * 0.9);
+      ctx.quadraticCurveTo(cx, j.hipL.y + f.thighHalf * 1.32, cx - gFit.lowerHipW * 1.04, j.hipL.y + f.thighHalf * 0.45);
+      ctx.closePath();
+      ctx.fill();
+      // Knotted side lace tail
+      ctx.beginPath();
+      ctx.moveTo(cx + gFit.lowerHipW * 0.85, j.hipR.y + hr * 0.14);
+      ctx.lineTo(cx + gFit.lowerHipW * 1.18, j.kneeR.y + hr * 0.22);
+      ctx.lineTo(cx + gFit.lowerHipW * 0.62, j.kneeR.y + hr * 0.1);
+      ctx.closePath();
+      ctx.fill();
+
+    // ---------------------------------------------------------
+    // 35. RED GINGHAM PEPLUM HALTER & LIGHT FLARE JEANS
+    // ---------------------------------------------------------
+    } else if (cfg.outfitId === 'red-gingham-peplum-flares') {
+      drawContouredPants(ctx, rig, gFit, col.secondary, { flare: true });
+      drawContouredTop(ctx, rig, gFit, col.primary, { neck: 'halter', crop: false });
+      // Flared gingham peplum ruffle skirt over waist
+      ctx.fillStyle = col.primary;
+      ctx.beginPath();
+      ctx.moveTo(cx - gFit.waistW * 0.96, j.waistL.y + hr * 0.05);
+      ctx.lineTo(cx + gFit.waistW * 0.96, j.waistR.y + hr * 0.05);
+      ctx.lineTo(cx + gFit.lowerHipW * 1.08, j.hipR.y + hr * 0.16);
+      ctx.quadraticCurveTo(cx, j.hipL.y + hr * 0.28, cx - gFit.lowerHipW * 1.08, j.hipL.y + hr * 0.16);
+      ctx.closePath();
+      ctx.fill();
+      // Crisp white gingham check lines
+      ctx.strokeStyle = rgba('#ffffff', 0.56);
+      ctx.lineWidth = Math.max(0.8, hr * 0.024);
+      for (let gx = -3; gx <= 3; gx++) {
+        ctx.beginPath();
+        ctx.moveTo(cx + gx * gFit.waistW * 0.24, j.bustY - hr * 0.12);
+        ctx.lineTo(cx + gx * gFit.lowerHipW * 0.26, j.hipL.y + hr * 0.16);
+        ctx.stroke();
+      }
+      // Large gingham center waist bow
+      ctx.fillStyle = col.primary;
+      ctx.strokeStyle = col.primaryDark;
+      [-1, 1].forEach(function (side) {
+        ctx.beginPath();
+        ctx.moveTo(cx, j.waistL.y + hr * 0.06);
+        ctx.lineTo(cx + side * hr * 0.3, j.waistL.y - hr * 0.08);
+        ctx.lineTo(cx + side * hr * 0.28, j.waistL.y + hr * 0.22);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      });
+
+    // ---------------------------------------------------------
+    // 36. SUNSET HIBISCUS O-RING TUNIC & DENIM MICRO MINI
+    // ---------------------------------------------------------
+    } else if (cfg.outfitId === 'sunset-hibiscus-oring-skirt') {
+      drawContouredSkirt(ctx, rig, gFit, col.secondary, { len: 'short', flare: false });
+      drawContouredTop(ctx, rig, gFit, col.primary, { neck: 'halter', crop: true });
+      // Split-front flowing tropical panels
+      [-1, 1].forEach(function (side) {
+        ctx.fillStyle = col.primary;
+        ctx.beginPath();
+        ctx.moveTo(cx + side * hr * 0.05, j.bustY + hr * 0.34);
+        ctx.lineTo(cx + side * gFit.waistW * 0.94, j.waistL.y + hr * 0.1);
+        ctx.lineTo(cx + side * gFit.lowerHipW * 1.04, j.hipL.y + f.thighHalf * 1.25);
+        ctx.lineTo(cx + side * hr * 0.26, j.waistL.y + hr * 0.45);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = rgba(col.accent, 0.72);
+        ctx.beginPath();
+        ctx.arc(cx + side * gFit.bustW * 0.48, j.bustY + hr * 0.12, hr * 0.1, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      // Center underbust gold O-ring
+      ctx.strokeStyle = '#e4c15a';
+      ctx.lineWidth = Math.max(1.5, hr * 0.05);
+      ctx.beginPath();
+      ctx.arc(cx, j.bustY + hr * 0.22, hr * 0.1, 0, Math.PI * 2);
+      ctx.stroke();
+
+    // ---------------------------------------------------------
+    // 37. CHAMPAGNE COWL HALTER & FUR-CUFF DENIM SHORTS
+    // ---------------------------------------------------------
+    } else if (cfg.outfitId === 'champagne-cowl-fur-shorts') {
+      drawContouredShorts(ctx, rig, gFit, col.secondary, { len: 'micro', lowRise: true });
+      // Fluffy tan faux-fur leg cuff rings on shorts hem
+      const furY = j.hipL.y + f.thighHalf * 0.85;
+      [-1, 1].forEach(function (side) {
+        ctx.fillStyle = col.accent;
+        ctx.strokeStyle = '#8b6f4e';
+        ctx.lineWidth = Math.max(0.8, hr * 0.022);
+        ctx.beginPath();
+        ctx.ellipse(cx + side * gFit.lowerHipW * 0.52, furY, gFit.lowerHipW * 0.46, hr * 0.15, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+      // Metallic champagne draped cowl halter
+      drawContouredTop(ctx, rig, gFit, col.primary, { neck: 'halter', belowWaist: false });
+      ctx.strokeStyle = rgba('#fffaf0', 0.6);
+      ctx.lineWidth = Math.max(1.0, hr * 0.028);
+      for (let d = 0; d < 3; d++) {
+        const dy = j.bustY - hr * 0.08 + d * hr * 0.14;
+        ctx.beginPath();
+        ctx.moveTo(cx - gFit.bustW * 0.55, dy);
+        ctx.quadraticCurveTo(cx, dy + hr * 0.18, cx + gFit.bustW * 0.55, dy);
+        ctx.stroke();
+      }
+
+    // ---------------------------------------------------------
+    // 38. CHOCOLATE BEADED HONOLULU CHIFFON MERMAID GOWN
+    // ---------------------------------------------------------
+    } else if (cfg.outfitId === 'chocolate-beaded-honolulu-gown') {
+      drawContouredSkirt(ctx, rig, gFit, col.primary, { len: 'maxi', flare: true, gloss: true });
+      drawContouredTop(ctx, rig, gFit, col.primary, { neck: 'halter', belowWaist: false });
+      // Twisted bust keyhole & tonal bronze beaded vine motifs
+      ctx.fillStyle = col.trim;
+      ctx.beginPath();
+      ctx.ellipse(cx, j.bustY + hr * 0.06, hr * 0.09, hr * 0.07, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = rgba(col.secondary, 0.72);
+      ctx.lineWidth = Math.max(1.0, hr * 0.026);
+      for (let b = 0; b < 6; b++) {
+        const by = j.waistL.y + b * hr * 0.48;
+        ctx.beginPath();
+        ctx.arc(cx + (b % 2 === 0 ? -1 : 1) * gFit.lowerHipW * 0.38, by, hr * 0.07, 0, Math.PI * 2);
+        ctx.stroke();
+      }
     }
 
     ctx.restore();
@@ -2743,7 +3257,14 @@
         btn.className = 'cas-choice' + (item.id === w.outfitId ? ' active' : '');
         btn.innerHTML = '<span>' + item.label + '</span><span class="cas-choice-sub">' + item.desc + '</span>';
         btn.addEventListener('click', function () {
-          updateSlot({ outfitId: item.id, mode: 'fullbody' });
+          const patch = { outfitId: item.id, mode: 'fullbody' };
+          if (item.defaultAccessories) {
+            if (item.defaultTheme) patch.themeId = item.defaultTheme;
+            if (draft.accessories) {
+              Object.assign(draft.accessories, item.defaultAccessories);
+            }
+          }
+          updateSlot(patch);
         });
         grid.appendChild(btn);
       });

@@ -61,7 +61,7 @@
 
     const asphaltMat = kit.keepMat(new THREE.MeshStandardMaterial({ color: 0x3b404b, roughness: 0.86 }));
     const sidewalkMat = kit.keepMat(new THREE.MeshStandardMaterial({ color: 0xded6c8, roughness: 0.68 }));
-    const roadLineMat = kit.keepMat(new THREE.MeshBasicMaterial({ color: 0xf8f1df }));
+    const roadLineMat = kit.keepMat(new THREE.MeshBasicMaterial({ color: 0xf8f1df, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
     const driveMat = kit.keepMat(new THREE.MeshStandardMaterial({ color: 0x8e8c87, roughness: 0.85 }));
     const tileFloorMat = kit.keepMat(new THREE.MeshStandardMaterial({ color: 0xe3dfd8, roughness: 0.52 }));
     const clinicalFloorMat = kit.keepMat(new THREE.MeshStandardMaterial({ color: 0xedf4f7, roughness: 0.44 }));
@@ -84,14 +84,14 @@
     function addStreetStrip(x, z, w, d, isHorizontal) {
       const road = new THREE.Mesh(new THREE.PlaneGeometry(w, d), asphaltMat);
       road.rotation.x = -Math.PI / 2;
-      road.position.set(x, 0.028, z);
+      road.position.set(x, isHorizontal ? 0.024 : 0.028, z);
       road.receiveShadow = true;
       townGroup.add(road);
 
       if (isHorizontal) {
         [-d * 0.5 - 0.55, d * 0.5 + 0.55].forEach(function (dz) {
-          const sw = new THREE.Mesh(new THREE.BoxGeometry(w, 0.07, 1.1), sidewalkMat);
-          sw.position.set(x, 0.035, z + dz);
+          const sw = new THREE.Mesh(new THREE.BoxGeometry(w, 0.072, 1.1), sidewalkMat);
+          sw.position.set(x, 0.036, z + dz);
           sw.receiveShadow = true;
           townGroup.add(sw);
         });
@@ -100,8 +100,8 @@
         }
       } else {
         [-w * 0.5 - 0.55, w * 0.5 + 0.55].forEach(function (dx) {
-          const sw = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.07, d), sidewalkMat);
-          sw.position.set(x + dx, 0.035, z);
+          const sw = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.076, d), sidewalkMat);
+          sw.position.set(x + dx, 0.038, z);
           sw.receiveShadow = true;
           townGroup.add(sw);
         });
@@ -153,7 +153,7 @@
       const dashInst = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), roadLineMat, dashSpecs.length);
       for (let di = 0; di < dashSpecs.length; di++) {
         const sp = dashSpecs[di];
-        dashDummy.position.set(sp[0], 0.035, sp[1]);
+        dashDummy.position.set(sp[0], 0.036, sp[1]);
         dashDummy.rotation.set(-Math.PI / 2, 0, 0);
         dashDummy.scale.set(sp[2], sp[3], 1);
         dashDummy.updateMatrix();
@@ -222,6 +222,22 @@
             vehicleId: cfg.id,
             label: 'Open / Close Car Doors',
             hint: 'Swing driver & passenger doors open or shut',
+            instant: true,
+          },
+          {
+            id: cfg.id + '_headlights',
+            type: 'toggle_car_headlights',
+            vehicleId: cfg.id,
+            label: 'Toggle Headlights ON / OFF',
+            hint: 'Switch forward beam headlights on or off',
+            instant: true,
+          },
+          {
+            id: cfg.id + '_park_bay',
+            type: 'park_nearest_bay',
+            vehicleId: cfg.id,
+            label: 'Park Cleanly in Nearest Lot Stall / Driveway',
+            hint: 'Aligns cleanly into Hospital MD Lot, Visitor Lot, or Home Driveway',
             instant: true,
           },
           {
@@ -1826,6 +1842,7 @@
         townDoors: townDoors,
         dynamicNodes: dynamicNodes,
         spots: ctx.spots,
+        staticHitBoxes: ctx.staticHitBoxes,
       });
     }
 
@@ -3794,7 +3811,7 @@
           isAmbulance: true,
           speed: 8.2,
           emergencySpeed: 11.8,
-          loop: [[77.6, -13.0], [77.6, -52.2], [55.5, -52.2], [55.5, -94.0], [112.5, -94.0], [112.5, -52.2], [81.2, -52.2], [81.2, -13.0]],
+          loop: [[77.6, -13.0], [77.6, -54.0], [55.5, -54.0], [55.5, -160.0], [112.5, -160.0], [112.5, -54.0], [81.2, -54.0], [81.2, -13.0]],
           riders: [
             { seat: 'driver', hex: '#1d4b6e', trim: '#eef6fc', hair: 'wavy-curtain-shag', male: true },
             { seat: 'frontPass', hex: '#225e6e', trim: '#ffd6de', hair: 'riviera-bob', male: false },
@@ -3808,7 +3825,7 @@
           isAmbulance: true,
           speed: 8.8,
           emergencySpeed: 12.4,
-          loop: [[120.5, -10.5], [120.5, 48.0], [79.6, 48.0], [79.6, -10.5], [79.6, -52.2], [112.5, -52.2], [112.5, -10.5]],
+          loop: [[120.5, -10.5], [120.5, 48.0], [67.0, 48.0], [67.0, -10.5], [79.6, -10.5], [79.6, -54.0], [112.5, -54.0], [112.5, -160.0], [55.5, -160.0], [55.5, -54.0], [79.6, -54.0], [79.6, -10.5]],
           riders: [
             { seat: 'driver', hex: '#1d4b6e', trim: '#eef6fc', hair: 'slick-gala', male: true },
             { seat: 'frontPass', hex: '#1d4b6e', trim: '#a6e4ff', hair: 'royal-waves', male: false },
@@ -3870,6 +3887,20 @@
             { seat: 'frontPass', hex: '#e3f1ea', trim: '#1f5446', hair: 'romantic-bun', male: false },
           ],
         },
+        {
+          id: 'boulevard_police_patrol',
+          paintHex: 'police',
+          isSuv: false,
+          isConvertible: false,
+          isPolice: true,
+          speed: 7.4,
+          emergencySpeed: 11.4,
+          loop: [[67.0, 0.0], [-67.0, 0.0], [-67.0, 48.0], [67.0, 48.0]],
+          riders: [
+            { seat: 'driver', hex: '#102242', trim: '#facc15', hair: 'slick-gala', male: true },
+            { seat: 'frontPass', hex: '#102242', trim: '#facc15', hair: 'romantic-bun', male: false },
+          ],
+        },
       ];
       cruiserDefs.forEach(function (cd) {
         const car = kit.buildParkedCar(cd.paintHex, Boolean(cd.isSuv), null, cd.isConvertible);
@@ -3897,6 +3928,29 @@
               { name: cd.id + '_rider_' + rIdx, role: rd.seat === 'driver' ? 'chauffeur' : 'royal', gender: rd.male ? 'male' : 'female', dressHex: rd.hex, trimHex: rd.trim, showPlumbob: false }
             );
             if (!rMesh || !rMesh.root) return;
+            rMesh.root.position.set(0, 0, 0);
+            rMesh.root.rotation.set(0, 0, 0);
+            if (window.CrownAnim && typeof window.CrownAnim.applyPose === 'function') {
+              const rBaseLeg = rMesh.baseLeg || 0.94;
+              window.CrownAnim.applyPose(rMesh, rd.seat === 'driver' ? 'drive' : 'drive_passenger', 0.016, rIdx * 0.7, {
+                steer: 0,
+                rigOffsetY: -rBaseLeg * 0.62,
+              });
+            }
+            if (typeof kit.mergeStaticGroup === 'function') {
+              const hiddenNodes = [];
+              rMesh.root.traverse(function (m) {
+                if (m !== rMesh.root && m.visible === false) { hiddenNodes.push(m); return; }
+                if (m.userData) { delete m.userData.noMerge; delete m.userData.rig; delete m.userData.noFreeze; delete m.userData.noMatDedupe; }
+                if (m.isMesh) m.castShadow = false;
+              });
+              for (let hi = 0; hi < hiddenNodes.length; hi++) {
+                if (hiddenNodes[hi].parent) hiddenNodes[hi].parent.remove(hiddenNodes[hi]);
+              }
+              rMesh.root.updateMatrixWorld(true);
+              if (typeof kit.dedupeStaticMaterials === 'function') kit.dedupeStaticMaterials(rMesh.root);
+              kit.mergeStaticGroup(rMesh.root, { skipKeepGeo: true });
+            }
             rMesh.root.userData.noMerge = true;
             if (typeof seatCoord.add === 'function') {
               rMesh.root.position.set(0, -0.28, 0);
@@ -3906,13 +3960,6 @@
               rMesh.root.position.set(seatCoord.x, (typeof seatCoord.y === 'number' ? seatCoord.y : 0.44) - 0.28, seatCoord.z);
               rMesh.root.rotation.set(0, 0, 0);
               car.add(rMesh.root);
-            }
-            if (window.CrownAnim && typeof window.CrownAnim.applyPose === 'function') {
-              const rBaseLeg = rMesh.baseLeg || 0.94;
-              window.CrownAnim.applyPose(rMesh, rd.seat === 'driver' ? 'drive' : 'drive_passenger', 0.016, rIdx * 0.7, {
-                steer: 0,
-                rigOffsetY: -rBaseLeg * 0.62,
-              });
             }
           });
         }
@@ -3927,6 +3974,7 @@
           maxSpeed: cd.speed,
           emergencySpeed: cd.emergencySpeed || cd.speed,
           isAmbulance: Boolean(cd.isAmbulance),
+          isPolice: Boolean(cd.isPolice),
           curSpeed: cd.speed,
           wheelRot: 0,
           radius: 1.5,
@@ -4070,10 +4118,8 @@
                 }
               );
               if (!sMesh || !sMesh.root) continue;
-              sMesh.root.userData.noMerge = true;
-              sMesh.root.position.set(sc.x, sc.y - 0.14, sc.z);
+              sMesh.root.position.set(0, 0, 0);
               sMesh.root.rotation.set(0, 0, 0);
-              bus.add(sMesh.root);
               if (window.CrownAnim && typeof window.CrownAnim.applyPose === 'function') {
                 const rBaseLeg = sMesh.baseLeg || 0.94;
                 window.CrownAnim.applyPose(sMesh, isDrv ? 'drive' : 'drive_passenger', 0.016, si * 0.6, {
@@ -4081,6 +4127,24 @@
                   rigOffsetY: -rBaseLeg * 0.62,
                 });
               }
+              if (typeof kit.mergeStaticGroup === 'function') {
+                const hiddenNodes = [];
+                sMesh.root.traverse(function (m) {
+                  if (m !== sMesh.root && m.visible === false) { hiddenNodes.push(m); return; }
+                  if (m.userData) { delete m.userData.noMerge; delete m.userData.rig; delete m.userData.noFreeze; delete m.userData.noMatDedupe; }
+                  if (m.isMesh) m.castShadow = false;
+                });
+                for (let hi = 0; hi < hiddenNodes.length; hi++) {
+                  if (hiddenNodes[hi].parent) hiddenNodes[hi].parent.remove(hiddenNodes[hi]);
+                }
+                sMesh.root.updateMatrixWorld(true);
+                if (typeof kit.dedupeStaticMaterials === 'function') kit.dedupeStaticMaterials(sMesh.root);
+                kit.mergeStaticGroup(sMesh.root, { skipKeepGeo: true });
+              }
+              sMesh.root.userData.noMerge = true;
+              sMesh.root.position.set(sc.x, sc.y - 0.14, sc.z);
+              sMesh.root.rotation.set(0, 0, 0);
+              bus.add(sMesh.root);
               riderMeshes.push(sMesh);
             }
           }
@@ -4154,7 +4218,8 @@
 
     const grovePts = [];
     for (let gx = -150; gx <= -68; gx += 12) {
-      grovePts.push([gx, -51.5], [gx, 52.8]);
+      if (Math.abs(gx - -67.0) > 3.5) grovePts.push([gx, -51.5]);
+      grovePts.push([gx, 52.8]);
     }
     for (let gx2 = 68; gx2 <= 148; gx2 += 12) {
       if (gx2 < 52 || gx2 > 118) grovePts.push([gx2, -51.5]);
@@ -4292,6 +4357,112 @@
       });
     }
 
+    let estatesMod = null;
+    if (window.CrownEstatesParking && typeof window.CrownEstatesParking.build === 'function') {
+      estatesMod = window.CrownEstatesParking.build({
+        THREE: THREE,
+        kit: kit,
+        townGroup: townGroup,
+        sharedColliders: sharedColliders,
+        walkableFloors: walkableFloors,
+        cutaways: cutaways,
+        townZones: townZones,
+        townDirectory: townDirectory,
+        townDoors: townDoors,
+        dynamicNodes: dynamicNodes,
+        animatedFlames: animatedFlames,
+        tvScreens: tvScreens,
+        poolZones: poolZones,
+        poolFloatRings: poolFloatRings,
+        ivoryMat: ivoryMat,
+        marbleMat: marbleMat,
+        whiteMarbleMat: whiteMarbleMat,
+        parquetMat: parquetMat,
+        goldMat: goldMat,
+        glassMat: clearWindowMat,
+        clearWindowMat: clearWindowMat,
+        slateRoofMat: slateRoofMat,
+        waterMat: waterMat,
+        boxwoodMat: boxwoodMat,
+        sidewalkMat: sidewalkMat,
+        asphaltMat: asphaltMat,
+        terracottaMat: terracottaMat,
+        brickMat: brickMat,
+        pastelPinkWall: pastelPinkWall,
+        mintWallMat: mintWallMat,
+        skyWallMat: skyWallMat,
+        butterWallMat: butterWallMat,
+        stoneWallMat: stoneWallMat,
+        tileFloorMat: tileFloorMat,
+        addBox: addBox,
+        addCircle: addCircle,
+        addWallX: addWallX,
+        addWallZ: addWallZ,
+        buildPiercedWallX: buildPiercedWallX,
+        buildPiercedWallZ: buildPiercedWallZ,
+        placeBed: placeBed,
+        placeToilet: placeToilet,
+        placeVanitySink: placeVanitySink,
+        placeTub: placeTub,
+        placeShower: placeShower,
+        placeSofa: placeSofa,
+        placeArmchair: placeArmchair,
+        tagInteractable: tagInteractable,
+        registerSpot: registerSpot,
+        addEnterableLot: addEnterableLot,
+        addStreetStrip: addStreetStrip,
+        registerDrivableCar: registerDrivableCar,
+        recordDispatchGossip: recordDispatchGossip,
+      });
+    }
+
+    let policeCourthouseMod = null;
+    if (window.CrownPoliceCourthouse && typeof window.CrownPoliceCourthouse.build === 'function') {
+      policeCourthouseMod = window.CrownPoliceCourthouse.build({
+        THREE: THREE,
+        kit: kit,
+        townGroup: townGroup,
+        sharedColliders: sharedColliders,
+        walkableFloors: walkableFloors,
+        cutaways: cutaways,
+        townZones: townZones,
+        townDirectory: townDirectory,
+        townDoors: townDoors,
+        dynamicNodes: dynamicNodes,
+        tvScreens: tvScreens,
+        estatesMod: estatesMod,
+        ivoryMat: ivoryMat,
+        marbleMat: marbleMat,
+        whiteMarbleMat: whiteMarbleMat,
+        parquetMat: parquetMat,
+        goldMat: goldMat,
+        glassMat: clearWindowMat,
+        clearWindowMat: clearWindowMat,
+        slateRoofMat: slateRoofMat,
+        sidewalkMat: sidewalkMat,
+        asphaltMat: asphaltMat,
+        brickMat: brickMat,
+        tileFloorMat: tileFloorMat,
+        boxwoodMat: boxwoodMat,
+        addBox: addBox,
+        addCircle: addCircle,
+        addWallX: addWallX,
+        addWallZ: addWallZ,
+        buildPiercedWallX: buildPiercedWallX,
+        buildPiercedWallZ: buildPiercedWallZ,
+        placeToilet: placeToilet,
+        placeVanitySink: placeVanitySink,
+        placeShower: placeShower,
+        placeSofa: placeSofa,
+        placeArmchair: placeArmchair,
+        tagInteractable: tagInteractable,
+        registerSpot: registerSpot,
+        addStreetStrip: addStreetStrip,
+        registerDrivableCar: registerDrivableCar,
+        recordDispatchGossip: recordDispatchGossip,
+      });
+    }
+
     // Tag animated nodes and spatially batch static town geometry for low draw calls + frustum culling
     danceFloor.userData.noMerge = true;
     dynamicNodes.push(danceFloor);
@@ -4342,15 +4513,15 @@
     }
 
     if (kit && typeof kit.mergeStaticGroup === 'function') {
-      const nonInteractFilter = function (m) {
-        return !(m.userData && (m.userData.interactId || m.userData.noMerge));
+      const staticMergeFilter = function (m) {
+        return !(m.userData && (m.userData.noMerge || m.userData.rig || m.userData.rotor || m.userData.coverPivot));
       };
+      const hitBoxes = ctx.staticHitBoxes || null;
       const cutawaySet = new Set();
       function registerCutawayBranch(grp) {
         if (!grp || cutawaySet.has(grp)) return;
         cutawaySet.add(grp);
-        kit.mergeStaticGroup(grp, { filter: nonInteractFilter });
-        grp.userData.noMerge = true;
+        grp.userData.staticVisibilityOnly = true;
       }
       function registerWallQuad(wq) {
         if (!wq) return;
@@ -4361,7 +4532,7 @@
       }
       for (let i = 0; i < cutaways.length; i++) {
         const c = cutaways[i];
-        // Merge directional sub-walls BEFORE merging parent floor groups so noMerge keeps them independently toggleable
+        // Mark cutaway branches staticVisibilityOnly BEFORE material dedupe so wall/roof materials coalesce cleanly
         registerCutawayBranch(c.wallN);
         registerCutawayBranch(c.wallS);
         registerCutawayBranch(c.wallE);
@@ -4374,11 +4545,18 @@
         registerCutawayBranch(c.floor3Grp);
         registerCutawayBranch(c.floor4Grp);
       }
+      if (typeof kit.dedupeStaticMaterials === 'function') {
+        kit.dedupeStaticMaterials(townGroup);
+      }
+      cutawaySet.forEach(function (grp) {
+        kit.mergeStaticGroup(grp, { filter: staticMergeFilter, hitBoxes: hitBoxes, ownerGroup: grp });
+        grp.userData.noMerge = true;
+      });
 
       function hasSpecialDescendant(node) {
         if (!node) return false;
         const ud = node.userData;
-        if (ud && (ud.interactId || ud.noMerge || ud.rig || ud.rotor)) return true;
+        if (ud && (ud.noMerge || ud.rig || ud.rotor || ud.coverPivot)) return true;
         if (node.isInstancedMesh || node.isLight) return true;
         const ch = node.children;
         for (let k = 0; k < ch.length; k++) {
@@ -4387,13 +4565,7 @@
         return false;
       }
 
-      const spatialZones = [
-        new THREE.Group(), // 0: West Outer (x < -100)
-        new THREE.Group(), // 1: West Inner (-100 <= x < -45)
-        new THREE.Group(), // 2: Center (-45 <= x <= 45)
-        new THREE.Group(), // 3: East Inner (45 < x <= 100)
-        new THREE.Group(), // 4: East Outer (x > 100)
-      ];
+      const spatialChunkMap = new Map();
       const _tmpBox = new THREE.Box3();
       const _tmpCtr = new THREE.Vector3();
       townGroup.updateMatrixWorld(true);
@@ -4403,24 +4575,28 @@
         if (cutawaySet.has(ch)) continue;
         if (hasSpecialDescendant(ch)) {
           const cud = ch.userData || {};
-          if (!cud.noMerge && !cud.rig && !cud.rotor && !cud.interactId) {
-            kit.mergeStaticGroup(ch, { filter: nonInteractFilter });
+          if (!cud.noMerge && !cud.rig && !cud.rotor && !cud.coverPivot) {
+            kit.mergeStaticGroup(ch, { filter: staticMergeFilter, hitBoxes: hitBoxes, ownerGroup: ch });
           }
           continue;
         }
         _tmpBox.setFromObject(ch);
         if (_tmpBox.isEmpty()) continue;
         _tmpBox.getCenter(_tmpCtr);
-        const bx = _tmpCtr.x;
-        const zi = bx < -100 ? 0 : bx < -45 ? 1 : bx <= 45 ? 2 : bx <= 100 ? 3 : 4;
-        spatialZones[zi].add(ch);
-      }
-      for (let zi = 0; zi < spatialZones.length; zi++) {
-        if (spatialZones[zi].children.length > 0) {
-          townGroup.add(spatialZones[zi]);
-          kit.mergeStaticGroup(spatialZones[zi], { filter: nonInteractFilter });
+        const key = Math.floor(_tmpCtr.x / 84) + ',' + Math.floor(_tmpCtr.z / 84);
+        let chunkGrp = spatialChunkMap.get(key);
+        if (!chunkGrp) {
+          chunkGrp = new THREE.Group();
+          spatialChunkMap.set(key, chunkGrp);
         }
+        chunkGrp.add(ch);
       }
+      spatialChunkMap.forEach(function (chunkGrp) {
+        if (chunkGrp.children.length > 0) {
+          townGroup.add(chunkGrp);
+          kit.mergeStaticGroup(chunkGrp, { filter: staticMergeFilter, hitBoxes: hitBoxes, ownerGroup: chunkGrp });
+        }
+      });
     }
 
     function groundHeightAtTown(x, z, yNow) {
@@ -4451,6 +4627,14 @@
       if (bakeryMod && typeof bakeryMod.groundHeightAtBakery === 'function') {
         const bh = bakeryMod.groundHeightAtBakery(x, z, yNow);
         if (typeof bh === 'number') return bh;
+      }
+      if (estatesMod && typeof estatesMod.groundHeightAtEstates === 'function') {
+        const ehEst = estatesMod.groundHeightAtEstates(x, z, yNow);
+        if (typeof ehEst === 'number') return ehEst;
+      }
+      if (policeCourthouseMod && typeof policeCourthouseMod.groundHeightAtJustice === 'function') {
+        const jh = policeCourthouseMod.groundHeightAtJustice(x, z, yNow);
+        if (typeof jh === 'number') return jh;
       }
       for (let p = 0; p < poolZones.length; p++) {
         const pz = poolZones[p];
@@ -4494,14 +4678,17 @@
           playerPos.z >= c.minZ && playerPos.z <= c.maxZ;
 
         if (!inside) {
-          if (c.roofGrp) c.roofGrp.visible = true;
-          if (c.upperGrp) c.upperGrp.visible = true;
-          if (c.floor3Grp) c.floor3Grp.visible = true;
-          if (c.floor4Grp) c.floor4Grp.visible = true;
-          setWallQuadVisibility(c, false, false, false, false);
-          setWallQuadVisibility(c.upperWalls, false, false, false, false);
-          setWallQuadVisibility(c.floor3Walls, false, false, false, false);
-          setWallQuadVisibility(c.floor4Walls, false, false, false, false);
+          if (c._lastCutKey !== 'out') {
+            c._lastCutKey = 'out';
+            if (c.roofGrp) c.roofGrp.visible = true;
+            if (c.upperGrp) c.upperGrp.visible = true;
+            if (c.floor3Grp) c.floor3Grp.visible = true;
+            if (c.floor4Grp) c.floor4Grp.visible = true;
+            setWallQuadVisibility(c, false, false, false, false);
+            setWallQuadVisibility(c.upperWalls, false, false, false, false);
+            setWallQuadVisibility(c.floor3Walls, false, false, false, false);
+            setWallQuadVisibility(c.floor4Walls, false, false, false, false);
+          }
           continue;
         }
 
@@ -4551,6 +4738,10 @@
           }
         }
 
+        const inKey = activeFloor + ':' + (hideN ? 1 : 0) + (hideS ? 1 : 0) + (hideE ? 1 : 0) + (hideW ? 1 : 0);
+        if (c._lastCutKey === inKey) continue;
+        c._lastCutKey = inKey;
+
         if (c.roofGrp) c.roofGrp.visible = false;
         if (c.upperGrp) c.upperGrp.visible = activeFloor >= 2;
         if (c.floor3Grp) c.floor3Grp.visible = activeFloor >= 3;
@@ -4597,6 +4788,14 @@
         const bz = bakeryMod.detectZone(pos);
         if (bz) return bz;
       }
+      if (estatesMod && typeof estatesMod.detectZone === 'function') {
+        const ezEst = estatesMod.detectZone(pos);
+        if (ezEst) return ezEst;
+      }
+      if (policeCourthouseMod && typeof policeCourthouseMod.detectZone === 'function') {
+        const jz = policeCourthouseMod.detectZone(pos);
+        if (jz) return jz;
+      }
       for (let i = 0; i < townZones.length; i++) {
         const tz = townZones[i];
         if (pos.x >= tz.minX && pos.x <= tz.maxX && pos.z >= tz.minZ && pos.z <= tz.maxZ) {
@@ -4625,6 +4824,12 @@
         return true;
       }
       if (mallMod && typeof mallMod.isOnUpperFloor === 'function' && mallMod.isOnUpperFloor(x, z, yNow)) {
+        return true;
+      }
+      if (estatesMod && typeof estatesMod.isOnUpperFloor === 'function' && estatesMod.isOnUpperFloor(x, z, yNow)) {
+        return true;
+      }
+      if (policeCourthouseMod && typeof policeCourthouseMod.isOnUpperFloor === 'function' && policeCourthouseMod.isOnUpperFloor(x, z, yNow)) {
         return true;
       }
       return Boolean(bakeryMod && typeof bakeryMod.isOnUpperFloor === 'function' && bakeryMod.isOnUpperFloor(x, z, yNow));
@@ -4658,6 +4863,14 @@
       if (bakeryMod && typeof bakeryMod.resolveUpperCollision === 'function') {
         const br = bakeryMod.resolveUpperCollision(nx, nz, radius, yNow);
         if (br) return br;
+      }
+      if (estatesMod && typeof estatesMod.resolveUpperCollision === 'function') {
+        const erEst = estatesMod.resolveUpperCollision(nx, nz, radius, yNow);
+        if (erEst) return erEst;
+      }
+      if (policeCourthouseMod && typeof policeCourthouseMod.resolveUpperCollision === 'function') {
+        const jr = policeCourthouseMod.resolveUpperCollision(nx, nz, radius, yNow);
+        if (jr) return jr;
       }
       return null;
     }
@@ -4693,6 +4906,7 @@
       const activeSpeed = activeTransport ? Math.abs(activeTransport.speed || 0) : 0;
 
       const isLiveEmergency = Boolean(window.CrownEmergencyActiveUntil && performance.now() < window.CrownEmergencyActiveUntil);
+      const isPoliceEmergency = Boolean(window.CrownPoliceEmergencyUntil && performance.now() < window.CrownPoliceEmergencyUntil);
 
       const gWorldClock = (window.CrownGame && window.CrownGame.world) || {};
       const townHour = typeof gWorldClock.hour === 'number' ? gWorldClock.hour : 10.5;
@@ -4806,7 +5020,9 @@
           }
         }
         const approachingBusStop = Boolean(cr.isSchoolBus && targetPt && targetPt.isStop && dist < 12.0);
-        const targetMax = cr.isAmbulance && isLiveEmergency ? cr.emergencySpeed : (approachingBusStop ? cr.maxSpeed * 0.52 : cr.maxSpeed);
+        const targetMax = (cr.isAmbulance && isLiveEmergency) || (cr.isPolice && isPoliceEmergency)
+          ? cr.emergencySpeed
+          : (approachingBusStop ? cr.maxSpeed * 0.52 : cr.maxSpeed);
         const goalSpeed = yieldStop ? 0 : targetMax;
         cr.curSpeed += (goalSpeed - cr.curSpeed) * Math.min(1, dtDoor * 6.0);
         cr.x += nx * cr.curSpeed * dtDoor;
@@ -4848,6 +5064,12 @@
           if (ud.ambulanceLights.redMat) ud.ambulanceLights.redMat.color.setHex(phase ? 0xff2b38 : 0x551218);
           if (ud.ambulanceLights.blueMat) ud.ambulanceLights.blueMat.color.setHex(phase ? 0x163866 : 0x3ba8ff);
         }
+        if (ud && ud.policeLights) {
+          const pdRate = isPoliceEmergency ? 13.0 : 6.0;
+          const pdPhase = Math.sin(elapsedSec * pdRate + ci * 1.7) >= 0;
+          if (ud.policeLights.redMat) ud.policeLights.redMat.color.setHex(pdPhase ? 0xff2238 : 0x551218);
+          if (ud.policeLights.blueMat) ud.policeLights.blueMat.color.setHex(pdPhase ? 0x163866 : 0x3ba8ff);
+        }
       }
 
       for (let v = 0; v < vehicles.length; v++) {
@@ -4862,6 +5084,13 @@
           const phase = Math.sin(elapsedSec * (isLiveEmergency ? 12.0 : 5.0)) >= 0;
           if (ambL.redMat) ambL.redMat.color.setHex(activeAmb ? (phase ? 0xff2b38 : 0x551218) : 0xcf2532);
           if (ambL.blueMat) ambL.blueMat.color.setHex(activeAmb ? (phase ? 0x163866 : 0x3ba8ff) : 0x2679e8);
+        }
+        const polL = vh.group && vh.group.userData && vh.group.userData.policeLights;
+        if (polL) {
+          const activePol = isPoliceEmergency || activeCar === vh;
+          const polPhase = Math.sin(elapsedSec * (isPoliceEmergency ? 13.0 : 5.5)) >= 0;
+          if (polL.redMat) polL.redMat.color.setHex(activePol ? (polPhase ? 0xff2238 : 0x551218) : 0xb91c1c);
+          if (polL.blueMat) polL.blueMat.color.setHex(activePol ? (polPhase ? 0x163866 : 0x3ba8ff) : 0x1d4ed8);
         }
         const cd = vh.group && vh.group.userData && vh.group.userData.carDoors;
         if (cd) {
@@ -5077,6 +5306,12 @@
       if (part2Mod && typeof part2Mod.update === 'function') {
         part2Mod.update(elapsedSec, activeTransport, playerPos, floorMode);
       }
+      if (estatesMod && typeof estatesMod.update === 'function') {
+        estatesMod.update(elapsedSec, activeTransport, playerPos);
+      }
+      if (policeCourthouseMod && typeof policeCourthouseMod.update === 'function') {
+        policeCourthouseMod.update(elapsedSec, activeTransport, playerPos);
+      }
     }
 
     return {
@@ -5102,7 +5337,9 @@
           (hospitalMod && typeof hospitalMod.isExtraDrivable === 'function' && hospitalMod.isExtraDrivable(x, z, r)) ||
           (universityMod && typeof universityMod.isExtraDrivable === 'function' && universityMod.isExtraDrivable(x, z, r)) ||
           (expansionMod && typeof expansionMod.isExtraDrivable === 'function' && expansionMod.isExtraDrivable(x, z, r)) ||
-          (part2Mod && typeof part2Mod.isExtraDrivable === 'function' && part2Mod.isExtraDrivable(x, z, r))
+          (part2Mod && typeof part2Mod.isExtraDrivable === 'function' && part2Mod.isExtraDrivable(x, z, r)) ||
+          (estatesMod && typeof estatesMod.isExtraDrivable === 'function' && estatesMod.isExtraDrivable(x, z, r)) ||
+          (policeCourthouseMod && typeof policeCourthouseMod.isExtraDrivable === 'function' && policeCourthouseMod.isExtraDrivable(x, z, r))
         );
       },
       toggleDoor: toggleDoor,
@@ -5115,6 +5352,8 @@
       poolZones: poolZones,
       dynamicNodes: dynamicNodes,
       hospital: hospitalMod,
+      estates: estatesMod,
+      justice: policeCourthouseMod,
       clipCameraPos: function (focusPos, desiredCamPos) {
         if (hospitalMod && typeof hospitalMod.clipCameraPos === 'function') {
           hospitalMod.clipCameraPos(focusPos, desiredCamPos);
@@ -5131,6 +5370,8 @@
         if (walmartMod && typeof walmartMod.dispose === 'function') walmartMod.dispose();
         if (expansionMod && typeof expansionMod.dispose === 'function') expansionMod.dispose();
         if (part2Mod && typeof part2Mod.dispose === 'function') part2Mod.dispose();
+        if (estatesMod && typeof estatesMod.dispose === 'function') estatesMod.dispose();
+        if (policeCourthouseMod && typeof policeCourthouseMod.dispose === 'function') policeCourthouseMod.dispose();
       },
     };
   }

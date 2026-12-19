@@ -324,6 +324,8 @@
     const shortcutsList = [];
     const interactiveMeshes = [];
     const enterableCottages = [];
+    const staticHitBoxes = [];
+    scene.userData.staticHitBoxes = staticHitBoxes;
 
     function tagInteractable(obj, interactId) {
       if (!obj) return;
@@ -456,55 +458,136 @@
       return 0;
     }
 
-    function resolveList(list, rx, rz, radius, wallsOnly) {
-      let x = rx;
-      let z = rz;
-      for (let pass = 0; pass < 2; pass++) {
-        for (let i = 0; i < list.length; i++) {
-          const c = list[i];
-          if (wallsOnly && !c.isWall) continue;
-          if (c.type === 'circle') {
-            const dx = x - c.x;
-            const dz = z - c.z;
-            const minDist = c.r + radius;
-            const distSq = dx * dx + dz * dz;
-            if (distSq < minDist * minDist) {
-              if (distSq > 0.0001) {
-                const d = Math.sqrt(distSq);
-                x = c.x + (dx / d) * minDist;
-                z = c.z + (dz / d) * minDist;
-              } else {
-                z = c.z + minDist;
-              }
+    let _colliderQueryStamp = 1;
+    function compileColliderGrid(list, cellSize) {
+      if (!Array.isArray(list) || list.length < 32) return null;
+      const cs = cellSize || 16;
+      const buckets = new Map();
+      const large = [];
+      for (let i = 0; i < list.length; i++) {
+        const c = list[i];
+        let minX, maxX, minZ, maxZ;
+        if (c.type === 'circle') {
+          minX = c.x - c.r;
+          maxX = c.x + c.r;
+          minZ = c.z - c.r;
+          maxZ = c.z + c.r;
+        } else {
+          minX = c.minX;
+          maxX = c.maxX;
+          minZ = c.minZ;
+          maxZ = c.maxZ;
+        }
+        const gx0 = Math.floor(minX / cs);
+        const gx1 = Math.floor(maxX / cs);
+        const gz0 = Math.floor(minZ / cs);
+        const gz1 = Math.floor(maxZ / cs);
+        if ((gx1 - gx0 + 1) * (gz1 - gz0 + 1) > 18) {
+          large.push(c);
+          continue;
+        }
+        for (let gx = gx0; gx <= gx1; gx++) {
+          for (let gz = gz0; gz <= gz1; gz++) {
+            const key = ((gx + 2048) << 12) | ((gz + 2048) & 4095);
+            let cell = buckets.get(key);
+            if (!cell) {
+              cell = [];
+              buckets.set(key, cell);
             }
-          } else {
-            const cx = THREE.MathUtils.clamp(x, c.minX, c.maxX);
-            const cz = THREE.MathUtils.clamp(z, c.minZ, c.maxZ);
-            const dx = x - cx;
-            const dz = z - cz;
-            const dSq = dx * dx + dz * dz;
-            if (dSq < radius * radius) {
-              if (dSq > 0.00001) {
-                const d = Math.sqrt(dSq);
-                x = cx + (dx / d) * radius;
-                z = cz + (dz / d) * radius;
-              } else {
-                // Push out along the minimum penetration axis (never teleport across long horizontal walls!)
-                const penLeft = x - c.minX;
-                const penRight = c.maxX - x;
-                const penTop = z - c.minZ;
-                const penBot = c.maxZ - z;
-                const minPen = Math.min(penLeft, penRight, penTop, penBot);
-                if (minPen === penLeft) x = c.minX - radius;
-                else if (minPen === penRight) x = c.maxX + radius;
-                else if (minPen === penTop) z = c.minZ - radius;
-                else z = c.maxZ + radius;
-              }
-            }
+            cell.push(c);
           }
         }
       }
-      return { x: x, z: z };
+      const grid = { cs: cs, buckets: buckets, large: large, count: list.length };
+      list._grid = grid;
+      return grid;
+    }
+
+    function applyColliderPush(c, radius, wallsOnly, pos) {
+      if (wallsOnly && !c.isWall) return;
+      const x = pos.x;
+      const z = pos.z;
+      if (c.type === 'circle') {
+        const dx = x - c.x;
+        const dz = z - c.z;
+        const minDist = c.r + radius;
+        const distSq = dx * dx + dz * dz;
+        if (distSq < minDist * minDist) {
+          if (distSq > 0.0001) {
+            const d = Math.sqrt(distSq);
+            pos.x = c.x + (dx / d) * minDist;
+            pos.z = c.z + (dz / d) * minDist;
+          } else {
+            pos.z = c.z + minDist;
+          }
+        }
+      } else {
+        const cx = THREE.MathUtils.clamp(x, c.minX, c.maxX);
+        const cz = THREE.MathUtils.clamp(z, c.minZ, c.maxZ);
+        const dx = x - cx;
+        const dz = z - cz;
+        const dSq = dx * dx + dz * dz;
+        if (dSq < radius * radius) {
+          if (dSq > 0.00001) {
+            const d = Math.sqrt(dSq);
+            pos.x = cx + (dx / d) * radius;
+            pos.z = cz + (dz / d) * radius;
+          } else {
+            // Push out along the minimum penetration axis (never teleport across long horizontal walls!)
+            const penLeft = x - c.minX;
+            const penRight = c.maxX - x;
+            const penTop = z - c.minZ;
+            const penBot = c.maxZ - z;
+            const minPen = Math.min(penLeft, penRight, penTop, penBot);
+            if (minPen === penLeft) pos.x = c.minX - radius;
+            else if (minPen === penRight) pos.x = c.maxX + radius;
+            else if (minPen === penTop) pos.z = c.minZ - radius;
+            else pos.z = c.maxZ + radius;
+          }
+        }
+      }
+    }
+
+    function resolveList(list, rx, rz, radius, wallsOnly) {
+      const pos = { x: rx, z: rz };
+      const grid = list._grid;
+      if (grid && grid.count === list.length) {
+        const cs = grid.cs;
+        const buckets = grid.buckets;
+        const large = grid.large;
+        for (let pass = 0; pass < 2; pass++) {
+          _colliderQueryStamp = (_colliderQueryStamp + 1) % 1000000000 || 1;
+          const stamp = _colliderQueryStamp;
+          const pad = radius + 0.5;
+          const gx0 = Math.floor((pos.x - pad) / cs);
+          const gx1 = Math.floor((pos.x + pad) / cs);
+          const gz0 = Math.floor((pos.z - pad) / cs);
+          const gz1 = Math.floor((pos.z + pad) / cs);
+          for (let gx = gx0; gx <= gx1; gx++) {
+            const xPrefix = (gx + 2048) << 12;
+            for (let gz = gz0; gz <= gz1; gz++) {
+              const cell = buckets.get(xPrefix | ((gz + 2048) & 4095));
+              if (!cell) continue;
+              for (let i = 0; i < cell.length; i++) {
+                const c = cell[i];
+                if (c._qStamp === stamp) continue;
+                c._qStamp = stamp;
+                applyColliderPush(c, radius, wallsOnly, pos);
+              }
+            }
+          }
+          for (let li = 0; li < large.length; li++) {
+            applyColliderPush(large[li], radius, wallsOnly, pos);
+          }
+        }
+        return pos;
+      }
+      for (let pass = 0; pass < 2; pass++) {
+        for (let i = 0; i < list.length; i++) {
+          applyColliderPush(list[i], radius, wallsOnly, pos);
+        }
+      }
+      return pos;
     }
 
     function resolveSingleStepCollision(nx, nz, radius, currentY, opts) {
@@ -733,10 +816,25 @@
       if (x >= -34.6 - r && x <= -21.4 + r && z >= 28.8 - r && z <= 39.2 + r) {
         return false;
       }
+      // Explicitly keep vehicles OFF all Classrooms, Lecture Halls & School Buildings
+      const blockedBuildings = [
+        [70.6, 88.6, 3.9, 15.1],     // Académie Couronne High School & Classroom
+        [95.7, 117.3, 3.1, 15.9],    // Crown University Main Hall & Classrooms 201-202
+        [97.5, 115.5, -29.5, -16.5], // Crown University Dorms & Clock Hall
+        [96.0, 118.0, -46.0, -31.0], // Amphithéâtre Royal Lecture Hall
+        [-244.0, -222.0, 24.0, 42.0],// Royal Primary Academy Classroom
+        [118.0, 142.0, -86.0, -66.0],// Seoul Royal College of Medicine Classrooms (B5)
+      ];
+      for (let bi = 0; bi < blockedBuildings.length; bi++) {
+        const bb = blockedBuildings[bi];
+        if (x >= bb[0] - r && x <= bb[1] + r && z >= bb[2] - r && z <= bb[3] + r) {
+          return false;
+        }
+      }
       // Waterfront Riviera Boulevard (z = 48.0, width 5.6 + curb lip)
       if (x >= -158.0 && x <= 158.0 && z >= 44.8 && z <= 50.8) return true;
-      // Château Side Lanes (x = -44.0 and x = 44.0)
-      if ((Math.abs(x - -44.0) <= 3.0 || Math.abs(x - 44.0) <= 3.0) && z >= -26.5 && z <= 50.5) return true;
+      // Château Side Lanes (x = -44.0 and x = 44.0 — extending north to Royal Justice & Hospital Blvd at z = -54)
+      if ((Math.abs(x - -44.0) <= 3.0 || Math.abs(x - 44.0) <= 3.0) && z >= -57.0 && z <= 50.5) return true;
       // West & East Auto Pavilions & connecting gravel apron
       if ((x >= -44.8 && x <= -33.2 && z >= -27.2 && z <= -13.0) || (x >= 33.2 && x <= 44.8 && z >= -27.2 && z <= -13.0)) return true;
       // Château Gravel Courtyard (x in [-41, 41], z in [-14.2, 44.6], parterres already excluded above)
@@ -776,12 +874,12 @@
       if (isDrivableSurface(x, z, 0.3)) return { x: x, z: z };
       let best = null;
       let bestDistSq = Infinity;
-      const roadZs = [48.0, 19.2, 0.0, -10.5];
-      const roadXs = [-274.5, -250.0, -218.0, -186.0, -153.5, -123.5, -95.0, -67.0, -44.0, 44.0, 67.0, 92.5, 120.5, 156.5, 190.0, 222.0, 253.0];
+      const roadZs = [48.0, 19.2, 0.0, -10.5, -96.0];
+      const roadXs = [-274.5, -250.0, -218.0, -186.0, -153.5, -123.5, -95.0, -67.0, -44.0, -12.0, 0.25, 44.0, 67.0, 92.5, 120.5, 156.5, 190.0, 222.0, 253.0];
       for (let i = 0; i < roadZs.length; i++) {
         const rz = roadZs[i];
-        const minX = rz === -10.5 ? -154.0 : (rz === 19.2 ? -250.0 : -298.0);
-        const maxX = rz === -10.5 ? 156.0 : 254.0;
+        const minX = rz === -96.0 ? -27.5 : (rz === -10.5 ? -154.0 : (rz === 19.2 ? -250.0 : -298.0));
+        const maxX = rz === -96.0 ? 23.0 : (rz === -10.5 ? 156.0 : 254.0);
         const rx = THREE.MathUtils.clamp(x, minX, maxX);
         if (isDrivableSurface(rx, rz, 0.2)) {
           const dSq = (rx - x) * (rx - x) + (rz - z) * (rz - z);
@@ -790,6 +888,16 @@
       }
       for (let j = 0; j < roadXs.length; j++) {
         const rx = roadXs[j];
+        if (rx === -12.0 || rx === 0.25) {
+          const zMinJ = rx === 0.25 ? -167.5 : -97.5;
+          const zMaxJ = rx === 0.25 ? -95.5 : -53.5;
+          const rzJ = THREE.MathUtils.clamp(z, zMinJ, zMaxJ);
+          if (isDrivableSurface(rx, rzJ, 0.2)) {
+            const dSqJ = (rx - x) * (rx - x) + (rzJ - z) * (rzJ - z);
+            if (dSqJ < bestDistSq) { bestDistSq = dSqJ; best = { x: rx, z: rzJ }; }
+          }
+          continue;
+        }
         if (rx === -274.5) {
           const tzTarget = THREE.MathUtils.clamp(z, 27.2, 48.0);
           if (isDrivableSurface(rx, tzTarget, 0.2)) {
@@ -803,14 +911,14 @@
           }
           continue;
         }
-        const minZ = rx === -250.0 ? -46.0 : (rx <= -180 || rx >= 180) ? 0.0 : (rx === -95.0 || rx === -123.5) ? -10.5 : (Math.abs(rx) === 44.0 ? -22.5 : -38.0);
+        const minZ = rx === -250.0 ? -164.0 : rx === -67.0 ? -164.0 : rx === 253.0 ? -110.0 : (rx <= -180 || rx >= 180) ? 0.0 : (rx === -95.0 || rx === -123.5) ? -10.5 : (Math.abs(rx) === 44.0 ? -22.5 : -38.0);
         const rz = THREE.MathUtils.clamp(z, minZ, 48.0);
         if (isDrivableSurface(rx, rz, 0.2)) {
           const dSq = (rx - x) * (rx - x) + (rz - z) * (rz - z);
           if (dSq < bestDistSq) { bestDistSq = dSq; best = { x: rx, z: rz }; }
         }
       }
-      const lotPts = [[-274.5, 36.0], [-274.5, -10.2], [-111.0, 48.0], [106.5, 48.0]];
+      const lotPts = [[-274.5, 36.0], [-274.5, -10.2], [-111.0, 48.0], [106.5, 48.0], [10.0, -72.0], [55.5, -34.0], [-54.0, -122.0], [-54.0, -166.0], [263.5, -112.0], [0.25, -155.0], [17.5, -101.2], [-21.5, -101.2]];
       for (let lp = 0; lp < lotPts.length; lp++) {
         const lx = lotPts[lp][0];
         const lz = lotPts[lp][1];
@@ -2646,10 +2754,35 @@
       }
       wingGrp.add(sRoofGrp);
 
-      // South Side: Servants' Quarters (2 Staff Beds + Toilet)
+      // South Side: Servants' Quarters (2 Staff Beds, Refectory Table & Toilet)
       placeBed(wingGrp, sharedColliders, { id: 'servants_bed_1', title: 'Staff Suite Bed #1', floor: 0, x: sx - 2.6, y: 0.08, z: sz + 1.8, yaw: 0, tone: 'sapphire', cottage: true, w: 1.5, d: 2.05, noSideTable: true });
       placeBed(wingGrp, sharedColliders, { id: 'servants_bed_2', title: 'Staff Suite Bed #2', floor: 0, x: sx + 0.1, y: 0.08, z: sz + 1.8, yaw: 0, tone: 'champagne', cottage: true, w: 1.5, d: 2.05, noSideTable: true });
       placeToilet(wingGrp, sharedColliders, { id: 'servants_toilet', title: 'Servants’ Wing Toilet', floor: 0, rustic: true, x: sx + 3.2, y: 0.08, z: sz + 2.4, yaw: -Math.PI * 0.5 });
+      if (kit && kit.g && kit.g.cushion) {
+        const refTbl = new THREE.Group();
+        refTbl.position.set(sx + 2.5, 0.08, sz + 0.65);
+        kit.addMesh(refTbl, kit.g.cushion, kit.palette.oak || ivoryMat, 1.35, 0.08, 0.88, 0, 0.74, 0);
+        [[-0.55, -0.34], [0.55, -0.34], [-0.55, 0.34], [0.55, 0.34]].forEach(function (lp) {
+          kit.addMesh(refTbl, kit.g.leg, kit.palette.woodDark || ivoryMat, 0.9, 0.72, 0.9, lp[0], 0, lp[1]);
+        });
+        kit.addMesh(refTbl, kit.g.cyl1, kit.palette.crystal || ivoryMat, 0.22, 0.18, 0.22, -0.22, 0.88, 0);
+        kit.addMesh(refTbl, kit.g.cushion, kit.palette.fabricColors.rose || ivoryMat, 0.34, 0.08, 0.24, 0.25, 0.83, 0);
+        wingGrp.add(refTbl);
+        addBox(sharedColliders, sx + 2.5, sz + 0.65, 1.4, 0.95);
+        if (typeof kit.buildDiningChair === 'function') {
+          [-0.95, 0.95].forEach(function (cxOff, ci) {
+            const sc = kit.buildDiningChair('sapphire', true);
+            sc.position.set(sx + 2.5 + cxOff, 0.08, sz + 0.65);
+            sc.rotation.y = ci === 0 ? Math.PI * 0.5 : -Math.PI * 0.5;
+            wingGrp.add(sc);
+          });
+        }
+        if (typeof kit.buildChandelier === 'function') {
+          const staffLantern = kit.buildChandelier(0.55, false);
+          staffLantern.position.set(sx - 1.2, 2.85, sz + 1.5);
+          wingGrp.add(staffLantern);
+        }
+      }
 
       // North Side: Staff Office & Security Command Monitor Console
       if (kit && typeof kit.buildWritingDesk === 'function') {
@@ -2851,7 +2984,7 @@
 
     palaceRoot.add(floor1Group, floor1FrontCutaway, floor2Group, floor2FrontCutaway, floor3Group, floor3FrontCutaway, roofAndDomesGroup);
 
-    // Plinth & Entrance Steps
+    // Plinth, Entrance Steps & Cour d'Honneur Marble Colonnades
     const terracePlinth = new THREE.Mesh(new THREE.BoxGeometry(66, 0.65, 22.8), ivoryMat);
     terracePlinth.position.set(0, 0.325, -28.0);
     palaceRoot.add(terracePlinth);
@@ -2866,6 +2999,35 @@
       rail.position.set(bx, 1.1, -17.0);
       palaceRoot.add(rail);
       addBox(floor1Colliders, bx, -17.0, 22, 0.6);
+    });
+    // Flanking Versailles Cour d'Honneur Colonnades & Step Candelabras
+    [-28.5, 28.5].forEach(function (colX) {
+      const entab = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.72, 11.4), ivoryMat);
+      entab.position.set(colX, 4.95, -10.8);
+      palaceRoot.add(entab);
+      const entabCap = new THREE.Mesh(new THREE.BoxGeometry(2.45, 0.18, 11.7), goldMat);
+      entabCap.position.set(colX, 5.4, -10.8);
+      palaceRoot.add(entabCap);
+      [-15.2, -12.3, -9.4, -6.5].forEach(function (colZ) {
+        const pillar = kit && typeof kit.buildFlutedColumn === 'function'
+          ? kit.buildFlutedColumn(4.55, false)
+          : new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 4.55, 12), whiteMarbleMat);
+        pillar.position.set(colX, 0.02, colZ);
+        palaceRoot.add(pillar);
+        addCircle(sharedColliders, colX, colZ, 0.42);
+      });
+    });
+    [-10.2, 10.2].forEach(function (lx) {
+      const ped = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.35, 0.95), whiteMarbleMat);
+      ped.position.set(lx, 0.68, -12.6);
+      palaceRoot.add(ped);
+      const urnGold = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 1.45, 10), goldMat);
+      urnGold.position.set(lx, 2.05, -12.6);
+      palaceRoot.add(urnGold);
+      const globe = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 8), kit && kit.palette && kit.palette.warmBulb ? kit.palette.warmBulb : goldMat);
+      globe.position.set(lx, 2.95, -12.6);
+      palaceRoot.add(globe);
+      addBox(sharedColliders, lx, -12.6, 1.05, 1.05);
     });
 
     // ------------------ FLOOR 1 (y = 0.65): STATE ROOMS, LIVING ROOM, KITCHEN, 2 TOILETS, BEDS #1-#3 ------------------
@@ -2997,6 +3159,30 @@
           anchor: { x: 0, y: 0.67, z: -23.0, yaw: 0, floorY: 0.65, exitX: 0, exitZ: -23.0, exitYaw: 0 },
           rates: { composure: 10, fun: 5 }, statusText: 'Practicing your regal court curtsy...',
         },
+        {
+          id: 'ballroom_instant_party',
+          label: 'Throw Instant Party & DJ Music Here',
+          hint: 'Spawn Cake, Drinks, Gift Table, Karaoke & Spin the Crown right on the floor!',
+          instant: true,
+          onInstant: function () {
+            if (window.CrownCommands && typeof window.CrownCommands.launchQuickPartyHere === 'function') {
+              window.CrownCommands.launchQuickPartyHere();
+            } else if (window.CrownCommands && typeof window.CrownCommands.openHostEventSheet === 'function') {
+              window.CrownCommands.openHostEventSheet();
+            }
+          },
+        },
+        {
+          id: 'ballroom_host_event',
+          label: 'Host Royal Ball, Gala or Birthday...',
+          hint: 'Invite up to 16 guests with 3D Cake, Champagne Tower, Gifts & DJ Floor',
+          instant: true,
+          onInstant: function () {
+            if (window.CrownCommands && typeof window.CrownCommands.openHostEventSheet === 'function') {
+              window.CrownCommands.openHostEventSheet();
+            }
+          },
+        },
       ],
     });
 
@@ -3063,13 +3249,41 @@
       floor1Group.add(coffeeTbl);
       addBox(floor1Colliders, 18.2, -22.2, 1.95, 1.18);
 
-      // Concert Grand Piano & Bookshelf in Drawing Salon
+      // Marble Mantel Clock, Candelabra & Silk Tea Trolley in Drawing Salon
+      const mantel = new THREE.Group();
+      mantel.position.set(20.65, 2.08, -22.2);
+      kit.addMesh(mantel, kit.g.box1, goldMat, 0.24, 0.42, 0.38, 0, 0.21, 0);
+      kit.addMesh(mantel, kit.g.cyl1, whiteMarbleMat, 0.22, 0.06, 0.22, -0.09, 0.24, 0, 0, 0, Math.PI * 0.5);
+      [-0.68, 0.68].forEach(function (uz) {
+        kit.addMesh(mantel, kit.g.vaseUrn, goldMat, 0.58, 0.68, 0.58, 0, 0.02, uz);
+      });
+      floor1Group.add(mantel);
+      const teaCart = new THREE.Group();
+      teaCart.position.set(14.3, 0.67, -19.1);
+      kit.addMesh(teaCart, kit.g.cushion, goldMat, 1.02, 0.06, 0.56, 0, 0.78, 0);
+      kit.addMesh(teaCart, kit.g.cushion, kit.palette.mahogany || ivoryMat, 0.96, 0.05, 0.50, 0, 0.34, 0);
+      [[-0.42, -0.22], [0.42, -0.22], [-0.42, 0.22], [0.42, 0.22]].forEach(function (tp) {
+        kit.addMesh(teaCart, kit.g.leg, goldMat, 0.7, 0.76, 0.7, tp[0], 0, tp[1]);
+      });
+      kit.addMesh(teaCart, kit.g.vaseUrn, whiteMarbleMat, 0.42, 0.44, 0.42, -0.22, 0.82, 0);
+      kit.addMesh(teaCart, kit.g.cyl1, kit.palette.crystal || whiteMarbleMat, 0.10, 0.20, 0.10, 0.18, 0.92, 0);
+      floor1Group.add(teaCart);
+      addBox(floor1Colliders, 14.3, -19.1, 1.1, 0.65);
+
+      // Concert Grand Piano, Music Stand & Bookshelf in Drawing Salon
       const piano = kit.buildGrandPiano('piano_living');
       piano.position.set(12.2, 0.67, -20.6);
       piano.rotation.y = 0.25;
       floor1Group.add(piano);
       tagInteractable(piano, 'piano_living');
       addBox(floor1Colliders, 12.2, -20.6, 1.8, 2.2);
+      const musicStand = new THREE.Group();
+      musicStand.position.set(10.8, 0.67, -22.2);
+      musicStand.rotation.y = 0.45;
+      kit.addMesh(musicStand, kit.g.cyl1, goldMat, 0.05, 1.08, 0.05, 0, 0.54, 0);
+      kit.addMesh(musicStand, kit.g.box1, kit.palette.mahogany || ivoryMat, 0.52, 0.36, 0.05, 0, 1.10, 0, -0.45, 0, 0);
+      kit.addMesh(musicStand, kit.g.box1, whiteMarbleMat, 0.44, 0.28, 0.06, 0, 1.11, 0.02, -0.45, 0, 0);
+      floor1Group.add(musicStand);
       const benchSpot = localToWorld(12.2, -20.6, 0.25, 0, 1.15);
       const pianoExit = localToWorld(12.2, -20.6, 0.25, 1.3, 1.15);
       registerSpot({
@@ -3114,10 +3328,26 @@
       });
     }
 
-    // ---- 1F BALLROOM THRONES (x = 12..21, z = -28.5..-38.2) ----
-    const dais = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.35, 3.4), marbleMat);
+    // ---- 1F BALLROOM THRONES, BALDACHIN CANOPY & PRIVY COURT GALLERY (x = 10..21.5, z = -28.0..-38.2) ----
+    const dais = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.35, 3.8), marbleMat);
     dais.position.set(16.0, 0.84, -35.6);
     floor1Group.add(dais);
+    const daisCarpet = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.04, 6.2), kit && kit.palette ? kit.palette.fabricColors.crimson : crestMat);
+    daisCarpet.position.set(16.0, 0.69, -31.8);
+    floor1Group.add(daisCarpet);
+    const daisStep = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.18, 0.8), marbleMat);
+    daisStep.position.set(16.0, 0.75, -33.4);
+    floor1Group.add(daisStep);
+    if (kit && kit.g && kit.g.cushion) {
+      const canopyMat = kit.palette && kit.palette.fabricColors ? kit.palette.fabricColors.crimson : crestMat;
+      [[12.75, -37.25], [19.25, -37.25], [12.75, -34.05], [19.25, -34.05]].forEach(function (cp) {
+        kit.addMesh(floor1Group, kit.g.cyl1, goldMat, 0.12, 3.85, 0.12, cp[0], 2.92, cp[1]);
+        addCircle(floor1Colliders, cp[0], cp[1], 0.22);
+      });
+      kit.addMesh(floor1Group, kit.g.cushion, canopyMat, 6.9, 0.42, 3.6, 16.0, 4.78, -35.65);
+      kit.addMesh(floor1Group, kit.g.cushion, goldMat, 7.1, 0.16, 3.8, 16.0, 5.02, -35.65);
+      kit.addMesh(floor1Group, kit.g.cushion, goldMat, 6.6, 0.16, 3.2, 16.0, 4.54, -35.65);
+    }
     [-1.4, 1.4].forEach(function (tx, ti) {
       const throneGroup = kit ? kit.buildRoyalThrone(ti === 0 ? 'rose' : 'crimson') : new THREE.Group();
       throneGroup.position.set(16.0 + tx, 1.0, -35.8);
@@ -3134,14 +3364,83 @@
         radius: 3.6,
         actions: [
           {
-            id: 'sit_' + tid, label: 'Sit & Hold Royal Court', hint: '+8 Poise/s & +4 Fun/s', pose: 'sit',
+            id: 'sit_' + tid, label: 'Sit & Hold Royal Court', hint: '+8 Poise/s & advances Crown Saga', pose: 'sit',
+            careerTask: 'throne_court',
+            onStart: function (actCtx) {
+              if (window.CrownDynasty && typeof window.CrownDynasty.recordMilestone === 'function') {
+                window.CrownDynasty.recordMilestone('heldThroneCourt', actCtx.game);
+              }
+            },
             anchor: { x: 16.0 + tx, y: 1.0, z: -35.62, yaw: 0, rigOffsetY: -0.45, floorY: 1.0, exitX: 16.0 + tx, exitZ: -33.2, exitYaw: 0 },
             rates: { composure: 8, fun: 4, energy: 3 }, statusText: 'Presiding regally upon the gilded throne...',
+          },
+          {
+            id: 'governance_' + tid,
+            label: 'Enact Kingdom Laws, Taxes & Privy Council',
+            hint: 'Shape national policy, peerage titles & palace staff orders',
+            instant: true,
+            onInstant: function () {
+              if (window.CrownCommands && typeof window.CrownCommands.openCourtHubSheet === 'function') {
+                window.CrownCommands.openCourtHubSheet('governance');
+              } else if (window.CrownCommands && typeof window.CrownCommands.openPetitionSheet === 'function') {
+                window.CrownCommands.openPetitionSheet();
+              }
+            },
+          },
+          {
+            id: 'petitions_' + tid,
+            label: 'Preside & Hear Royal Court Petitions',
+            hint: 'Decide noble petitions, alliances & Crown Dispatch intrigue',
+            instant: true,
+            onInstant: function (actCtx) {
+              if (window.CrownDynasty && typeof window.CrownDynasty.recordMilestone === 'function') {
+                window.CrownDynasty.recordMilestone('heldThroneCourt', actCtx.game);
+              }
+              if (window.CrownCommands && typeof window.CrownCommands.openPetitionSheet === 'function') {
+                window.CrownCommands.openPetitionSheet();
+              } else {
+                actCtx.toast('Royal Court Petitions ledger is opening...');
+              }
+            },
+          },
+          {
+            id: 'summon_court_' + tid,
+            label: 'Summon Royal Family & Courtiers to Throne Room',
+            hint: 'Gather King Henri IV, Queen Mother Célestine, Lady Vivienne & Envoys before the dais',
+            instant: true,
+            onInstant: function (actCtx) {
+              if (window.CrownDynasty && typeof window.CrownDynasty.recordMilestone === 'function') {
+                window.CrownDynasty.recordMilestone('heldThroneCourt', actCtx.game);
+              }
+              if (window.CrownCommands && typeof window.CrownCommands.summonRoyalCourt === 'function') {
+                window.CrownCommands.summonRoyalCourt(true);
+              } else {
+                actCtx.toast('Trumpets sound! Gathering the Royal Court to the dais.');
+              }
+            },
+          },
+          {
+            id: 'coronation_' + tid,
+            label: 'Proclaim Royal Coronation Ceremony',
+            hint: 'Ascend as Queen Sovereign (80+ Clout, 65+ Favour, Scandal <= 25%)',
+            instant: true,
+            onInstant: function (actCtx) {
+              if (window.CrownCommands && typeof window.CrownCommands.attemptCoronation === 'function') {
+                window.CrownCommands.attemptCoronation();
+              } else if (window.CrownDynasty && typeof window.CrownDynasty.attemptCoronation === 'function') {
+                window.CrownDynasty.attemptCoronation(actCtx.game);
+              }
+            },
           },
         ],
       });
     });
-    addBox(floor1Colliders, 16.0, -36.0, 5.0, 2.0);
+    // 6 Flanking Velvet Privy Minister Gallery Armchairs (keeping central x=11.8..19.8 clear for courtiers)
+    [-29.6, -31.8, -34.0].forEach(function (gz, gi) {
+      placeArmchair(floor1Group, floor1Colliders, { id: 'throne_gallery_w_' + gi, title: 'Privy Council Gallery Seat (West)', floor: 1, x: 10.65, y: 0.67, z: gz, yaw: Math.PI * 0.5, tone: 'crimson' });
+      placeArmchair(floor1Group, floor1Colliders, { id: 'throne_gallery_e_' + gi, title: 'Privy Council Gallery Seat (East)', floor: 1, x: 20.95, y: 0.67, z: gz, yaw: -Math.PI * 0.5, tone: 'crimson' });
+    });
+    addBox(floor1Colliders, 16.0, -36.0, 5.2, 2.2);
 
     // ---- 1F WEST DINING ROOM & ROYAL KITCHEN HEARTH (x = -21.5..-10.2) ----
     const banquetGroup = new THREE.Group();
@@ -3178,6 +3477,8 @@
       { x: -17.85, y: 0.67, z: -22.2, yaw: Math.PI * 0.5, rigOffsetY: -0.46, floorY: 0.65, exitX: -19.2, exitZ: -22.2, exitYaw: -Math.PI * 0.5, approachX: -19.25, approachZ: -22.2 },
       { x: -13.75, y: 0.67, z: -24.2, yaw: -Math.PI * 0.5, rigOffsetY: -0.46, floorY: 0.65, exitX: -12.3, exitZ: -24.2, exitYaw: Math.PI * 0.5, approachX: -12.35, approachZ: -24.2 },
       { x: -17.85, y: 0.67, z: -24.2, yaw: Math.PI * 0.5, rigOffsetY: -0.46, floorY: 0.65, exitX: -19.2, exitZ: -24.2, exitYaw: -Math.PI * 0.5, approachX: -19.25, approachZ: -24.2 },
+      { x: -15.8, y: 0.67, z: -25.85, yaw: 0, rigOffsetY: -0.46, floorY: 0.65, exitX: -15.8, exitZ: -27.1, exitYaw: Math.PI, approachX: -15.8, approachZ: -27.0 },
+      { x: -15.8, y: 0.67, z: -18.55, yaw: Math.PI, rigOffsetY: -0.46, floorY: 0.65, exitX: -13.8, exitZ: -18.55, exitYaw: Math.PI * 0.5, approachX: -13.9, approachZ: -18.7 },
     ];
     [
       { x: -13.7, z: -20.2, yaw: -Math.PI * 0.5, id: 'dining_e1' },
@@ -3186,8 +3487,10 @@
       { x: -17.9, z: -20.2, yaw: Math.PI * 0.5, id: 'dining_w1' },
       { x: -17.9, z: -22.2, yaw: Math.PI * 0.5, id: 'dining_w2' },
       { x: -17.9, z: -24.2, yaw: Math.PI * 0.5, id: 'dining_w3' },
+      { x: -15.8, z: -25.85, yaw: 0, id: 'dining_n_head', tone: 'crimson' },
+      { x: -15.8, z: -18.55, yaw: Math.PI, id: 'dining_s_head', tone: 'crimson' },
     ].forEach(function (ch) {
-      const chair = kit ? kit.buildDiningChair('rose', false) : new THREE.Group();
+      const chair = kit ? kit.buildDiningChair(ch.tone || 'rose', false) : new THREE.Group();
       chair.position.set(ch.x, 0.67, ch.z);
       chair.rotation.y = ch.yaw;
       floor1Group.add(chair);
@@ -3227,6 +3530,17 @@
           hint: 'Summons up to 5 members — each takes their own separate chair!',
           type: 'call_to_meal',
           spotId: 'banquet_table',
+        },
+        {
+          id: 'banquet_host_gala',
+          label: 'Host Grand Royal Banquet or Party...',
+          hint: 'Invite up to 16 guests with tiered cake, champagne bar, presents & music',
+          instant: true,
+          onInstant: function () {
+            if (window.CrownCommands && typeof window.CrownCommands.openHostEventSheet === 'function') {
+              window.CrownCommands.openHostEventSheet();
+            }
+          },
         },
       ],
     });
@@ -3552,6 +3866,12 @@
     const eaveCornice = new THREE.Mesh(new THREE.BoxGeometry(63.4, 0.55, 22.8), ivoryMat);
     eaveCornice.position.set(0, 14.3, -28.0);
     roofAndDomesGroup.add(eaveCornice);
+    // Versailles Golden Balustrade Cresting along Roof Cornice
+    [-16.8, -39.2].forEach(function (bz) {
+      const crestBeam = new THREE.Mesh(new THREE.BoxGeometry(61.8, 0.14, 0.18), goldMat);
+      crestBeam.position.set(0, 15.1, bz);
+      roofAndDomesGroup.add(crestBeam);
+    });
     const mansardBody = new THREE.Mesh(new THREE.CylinderGeometry(11.6, 15.2, 3.4, 4), slateRoofMat);
     mansardBody.rotation.y = Math.PI * 0.25;
     mansardBody.scale.set(2.86, 1, 1.0);
@@ -3562,9 +3882,23 @@
       const dFrame = new THREE.Mesh(new THREE.BoxGeometry(1.85, 2.2, 1.6), ivoryMat);
       dFrame.position.set(dx, 16.0, -18.3);
       roofAndDomesGroup.add(dFrame);
+      const dPediment = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 1.15, 0.7, 3), goldMat);
+      dPediment.rotation.y = Math.PI * 0.25;
+      dPediment.scale.set(1.2, 1.0, 0.9);
+      dPediment.position.set(dx, 17.4, -18.2);
+      roofAndDomesGroup.add(dPediment);
       const dGlass = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.4, 1.68), glassMat);
       dGlass.position.set(dx, 15.9, -18.3);
       roofAndDomesGroup.add(dGlass);
+    });
+    // Twin Carved Palace Chimneys with Gold Caps
+    [-19.5, 19.5].forEach(function (chX) {
+      const chim = new THREE.Mesh(new THREE.BoxGeometry(1.5, 3.6, 1.5), ivoryMat);
+      chim.position.set(chX, 18.8, -32.0);
+      roofAndDomesGroup.add(chim);
+      const chimCap = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.22, 1.75), goldMat);
+      chimCap.position.set(chX, 20.65, -32.0);
+      roofAndDomesGroup.add(chimCap);
     });
 
     const centerDrum = new THREE.Mesh(new THREE.BoxGeometry(13.2, 2.2, 13.8), ivoryMat);
@@ -3574,6 +3908,10 @@
     centerDome.scale.set(1.06, 0.92, 1.1);
     centerDome.position.set(0, 17.5, -24.5);
     roofAndDomesGroup.add(centerDome);
+    const centerBand = new THREE.Mesh(new THREE.TorusGeometry(6.95, 0.14, 8, 28), goldMat);
+    centerBand.rotation.x = Math.PI * 0.5;
+    centerBand.position.set(0, 18.1, -24.5);
+    roofAndDomesGroup.add(centerBand);
     const centerLantern = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.65, 2.2, 8), ivoryMat);
     centerLantern.position.set(0, 24.8, -24.5);
     roofAndDomesGroup.add(centerLantern);
@@ -3589,6 +3927,10 @@
       sideDome.scale.set(1.0, 1.04, 1.12);
       sideDome.position.set(dx, 16.8, -24.0);
       roofAndDomesGroup.add(sideDome);
+      const sideBand = new THREE.Mesh(new THREE.TorusGeometry(4.85, 0.12, 8, 24), goldMat);
+      sideBand.rotation.x = Math.PI * 0.5;
+      sideBand.position.set(dx, 17.3, -24.0);
+      roofAndDomesGroup.add(sideBand);
       const sideFinial = new THREE.Mesh(new THREE.ConeGeometry(0.24, 1.7, 6), goldMat);
       sideFinial.position.set(dx, 24.8, -24.0);
       roofAndDomesGroup.add(sideFinial);
@@ -3693,16 +4035,21 @@
         tagInteractable: tagInteractable,
         registerSpot: registerSpot,
         localToWorld: localToWorld,
+        staticHitBoxes: staticHitBoxes,
       });
       if (hedgeMazeMod && hedgeMazeMod.spot && Array.isArray(townMod.townDirectory)) {
         townMod.townDirectory.push(hedgeMazeMod.spot);
       }
     }
 
-    // Merge static geometry across palace floors, cottages, palace shell, and exterior landscape buckets
+    // Compile O(1) spatial hash collider grids for ground & 1F colliders
+    compileColliderGrid(sharedColliders, 16);
+    compileColliderGrid(floor1Colliders, 16);
+
+    // Merge static geometry across palace floors, cottages, palace shell, and 84m 2D exterior landscape chunks
     if (kit && typeof kit.mergeStaticGroup === 'function') {
-      const nonInteractFilter = function (m) {
-        return !(m.userData && (m.userData.interactId || m.userData.noMerge));
+      const staticMergeFilter = function (m) {
+        return !(m.userData && (m.userData.noMerge || m.userData.rig || m.userData.rotor || m.userData.coverPivot));
       };
       [
         floor1Group, floor1FrontCutaway,
@@ -3710,37 +4057,68 @@
         floor3Group, floor3FrontCutaway,
         roofAndDomesGroup,
       ].forEach(function (fg) {
-        kit.mergeStaticGroup(fg, { filter: nonInteractFilter });
+        if (fg) fg.userData.staticVisibilityOnly = true;
       });
+      if (upperFloors && upperFloors.floorGroups && upperFloors.frontCutaways) {
+        [4, 5, 6, 7].forEach(function (f) {
+          if (upperFloors.floorGroups[f]) upperFloors.floorGroups[f].userData.staticVisibilityOnly = true;
+          if (upperFloors.frontCutaways[f]) upperFloors.frontCutaways[f].userData.staticVisibilityOnly = true;
+        });
+      }
+      for (let ci = 0; ci < enterableCottages.length; ci++) {
+        const ct = enterableCottages[ci];
+        if (ct.roofGrp) ct.roofGrp.userData.staticVisibilityOnly = true;
+        if (ct.grp) ct.grp.userData.staticVisibilityOnly = true;
+      }
+
+      if (typeof kit.dedupeStaticMaterials === 'function') {
+        kit.dedupeStaticMaterials(scene);
+      }
+
+      [
+        floor1Group, floor1FrontCutaway,
+        floor2Group, floor2FrontCutaway,
+        floor3Group, floor3FrontCutaway,
+        roofAndDomesGroup,
+      ].forEach(function (fg) {
+        kit.mergeStaticGroup(fg, { filter: staticMergeFilter, hitBoxes: staticHitBoxes, ownerGroup: fg });
+      });
+
+      if (upperFloors && upperFloors.floorGroups && upperFloors.frontCutaways) {
+        [4, 5, 6, 7].forEach(function (f) {
+          if (upperFloors.floorGroups[f]) kit.mergeStaticGroup(upperFloors.floorGroups[f], { filter: staticMergeFilter, hitBoxes: staticHitBoxes, ownerGroup: upperFloors.floorGroups[f] });
+          if (upperFloors.frontCutaways[f]) kit.mergeStaticGroup(upperFloors.frontCutaways[f], { filter: staticMergeFilter, hitBoxes: staticHitBoxes, ownerGroup: upperFloors.frontCutaways[f] });
+        });
+      }
 
       const palaceShellBatch = new THREE.Group();
       const directPalaceChildren = palaceRoot.children.slice();
       for (let pi = 0; pi < directPalaceChildren.length; pi++) {
         const pch = directPalaceChildren[pi];
-        if (pch.isMesh && !pch.isInstancedMesh && nonInteractFilter(pch)) {
+        if (pch.isMesh && !pch.isInstancedMesh && staticMergeFilter(pch)) {
           palaceShellBatch.add(pch);
         }
       }
       if (palaceShellBatch.children.length > 0) {
         palaceRoot.add(palaceShellBatch);
-        kit.mergeStaticGroup(palaceShellBatch, { filter: nonInteractFilter });
+        kit.mergeStaticGroup(palaceShellBatch, { filter: staticMergeFilter, hitBoxes: staticHitBoxes, ownerGroup: palaceShellBatch });
       }
 
       for (let ci = 0; ci < enterableCottages.length; ci++) {
         const ct = enterableCottages[ci];
         if (ct.roofGrp) {
-          kit.mergeStaticGroup(ct.roofGrp, { filter: nonInteractFilter });
+          kit.mergeStaticGroup(ct.roofGrp, { filter: staticMergeFilter, hitBoxes: staticHitBoxes, ownerGroup: ct.roofGrp });
           ct.roofGrp.userData.noMerge = true;
         }
         if (ct.grp) {
-          kit.mergeStaticGroup(ct.grp, { filter: nonInteractFilter });
+          kit.mergeStaticGroup(ct.grp, { filter: staticMergeFilter, hitBoxes: staticHitBoxes, ownerGroup: ct.grp });
         }
       }
 
       function hasSpecialSceneNode(node) {
         if (!node) return false;
         const ud = node.userData;
-        if (ud && (ud.interactId || ud.noMerge || ud.rig || ud.rotor)) return true;
+        if (ud && (ud.noMerge || ud.rig || ud.rotor || ud.coverPivot)) return true;
         if (node.isInstancedMesh || node.isLight) return true;
         const ch = node.children;
         for (let k = 0; k < ch.length; k++) {
@@ -3750,7 +4128,7 @@
       }
 
       const sceneStaticSkip = new Set([palaceRoot, grounds, oceanMod && oceanMod.group]);
-      const extZones = [new THREE.Group(), new THREE.Group(), new THREE.Group()];
+      const extChunkMap = new Map();
       const _extBox = new THREE.Box3();
       const _extCtr = new THREE.Vector3();
       scene.updateMatrixWorld(true);
@@ -3761,15 +4139,37 @@
         _extBox.setFromObject(sch);
         if (_extBox.isEmpty()) continue;
         _extBox.getCenter(_extCtr);
-        const zi = _extCtr.x < -55 ? 0 : _extCtr.x <= 55 ? 1 : 2;
-        extZones[zi].add(sch);
-      }
-      for (let zi = 0; zi < extZones.length; zi++) {
-        if (extZones[zi].children.length > 0) {
-          scene.add(extZones[zi]);
-          kit.mergeStaticGroup(extZones[zi], { filter: nonInteractFilter });
+        const key = Math.floor(_extCtr.x / 84) + ',' + Math.floor(_extCtr.z / 84);
+        let chunkGrp = extChunkMap.get(key);
+        if (!chunkGrp) {
+          chunkGrp = new THREE.Group();
+          extChunkMap.set(key, chunkGrp);
         }
+        chunkGrp.add(sch);
       }
+      extChunkMap.forEach(function (chunkGrp) {
+        if (chunkGrp.children.length > 0) {
+          scene.add(chunkGrp);
+          kit.mergeStaticGroup(chunkGrp, { filter: staticMergeFilter, hitBoxes: staticHitBoxes, ownerGroup: chunkGrp });
+        }
+      });
+
+      // Prune shadow casting on tiny low-profile clutter/props while preserving building walls, canopies, roofs & trees
+      const _shSize = new THREE.Vector3();
+      scene.traverse(function (obj) {
+        if (!obj || !obj.isMesh || obj.isInstancedMesh || !obj.castShadow) return;
+        const ud = obj.userData;
+        if (ud && (ud.noMerge || ud.rig || ud.rotor)) return;
+        if (!obj.geometry) return;
+        if (!obj.geometry.boundingBox) obj.geometry.computeBoundingBox();
+        if (!obj.geometry.boundingBox || obj.geometry.boundingBox.isEmpty()) return;
+        obj.geometry.boundingBox.getSize(_shSize);
+        const worldH = _shSize.y * Math.abs(obj.scale.y || 1);
+        const worldArea = (_shSize.x * Math.abs(obj.scale.x || 1)) * (_shSize.z * Math.abs(obj.scale.z || 1));
+        if (worldH < 1.35 && worldArea < 1.6) {
+          obj.castShadow = false;
+        }
+      });
     }
 
     // -----------------------------------------------------------
@@ -3779,6 +4179,7 @@
       return Math.abs(pos.x) <= 30.8 && pos.z <= -17.2 && pos.z >= -38.8;
     }
 
+    let _lastPalaceCutKey = '';
     function updateCutaway(playerPos, floorMode, camPos) {
       const mode = floorMode || 'auto';
       const inside = isInsidePalace(playerPos);
@@ -3787,11 +4188,15 @@
       for (let i = 0; i < enterableCottages.length; i++) {
         const ct = enterableCottages[i];
         const inCot = playerPos.y < 1.5 && playerPos.x >= ct.minX - 0.5 && playerPos.x <= ct.maxX + 0.5 && playerPos.z >= ct.minZ - 0.5 && playerPos.z <= ct.maxZ + 0.5;
-        ct.roofGrp.visible = !inCot;
+        const wantVis = !inCot;
+        if (ct._lastRoofVis !== wantVis) {
+          ct._lastRoofVis = wantVis;
+          ct.roofGrp.visible = wantVis;
+        }
       }
 
       const isSub = Boolean(townMod && typeof townMod.isInSubterraneanBasement === 'function' && townMod.isInSubterraneanBasement(playerPos));
-      grounds.visible = !isSub;
+      if (grounds.visible !== !isSub) grounds.visible = !isSub;
 
       if (townMod) {
         townMod.updateTownCutaway(playerPos, camPos, mode);
@@ -3801,15 +4206,18 @@
       }
 
       if (mode === 'exterior' || (mode === 'auto' && !inside)) {
-        roofAndDomesGroup.visible = true;
-        floor3Group.visible = true;
-        floor3FrontCutaway.visible = true;
-        floor2Group.visible = true;
-        floor2FrontCutaway.visible = true;
-        floor1FrontCutaway.visible = true;
-        hallPointLight.visible = false;
-        suiteLight.visible = false;
-        if (upperFloors) upperFloors.setUpperCutaway(7, true);
+        if (_lastPalaceCutKey !== 'ext') {
+          _lastPalaceCutKey = 'ext';
+          roofAndDomesGroup.visible = true;
+          floor3Group.visible = true;
+          floor3FrontCutaway.visible = true;
+          floor2Group.visible = true;
+          floor2FrontCutaway.visible = true;
+          floor1FrontCutaway.visible = true;
+          hallPointLight.visible = false;
+          suiteLight.visible = false;
+          if (upperFloors) upperFloors.setUpperCutaway(7, true);
+        }
         return;
       }
 
@@ -3832,6 +4240,9 @@
         activeLevel = 1;
       }
 
+      const lvlKey = 'in_' + activeLevel;
+      if (_lastPalaceCutKey === lvlKey) return;
+      _lastPalaceCutKey = lvlKey;
       roofAndDomesGroup.visible = false;
       floor1FrontCutaway.visible = activeLevel > 1;
       floor2Group.visible = activeLevel >= 2;
@@ -4390,6 +4801,25 @@
       if (kit) kit.dispose();
     }
 
+    // Auto-sync all furniture/prop subtrees carrying userData.interactId into interactiveMeshes for Pass 1 tap detection
+    (function syncTaggedInteractiveMeshes() {
+      const seenRoots = new Set(interactiveMeshes);
+      function walk(node, ancestorId) {
+        if (!node) return;
+        const ownId = node.userData && node.userData.interactId ? node.userData.interactId : null;
+        if (ownId && ownId !== ancestorId && !seenRoots.has(node)) {
+          interactiveMeshes.push(node);
+          seenRoots.add(node);
+        }
+        const nextAncestorId = ownId || ancestorId;
+        const ch = node.children;
+        for (let i = 0; i < ch.length; i++) {
+          walk(ch[i], nextAncestorId);
+        }
+      }
+      walk(scene, null);
+    })();
+
     return {
       groundHeightAt: groundHeightAt,
       resolveCollision: resolveCollision,
@@ -4422,6 +4852,7 @@
       },
       setSeasonTint: setSeasonTint,
       interactiveMeshes: interactiveMeshes,
+      staticHitBoxes: staticHitBoxes,
       spots: spots,
       shortcuts: shortcutsList,
       cottages: enterableCottages,

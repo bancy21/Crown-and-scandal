@@ -1220,29 +1220,30 @@
     tagInteractable(evCharger, 'mall_parking');
     addBox(sharedColliders, 98.4, 34.25, 0.55, 0.45);
 
-    if (typeof kit.buildParkedCar === 'function') {
-      const staticBayCar = kit.buildParkedCar('#304a6e', true, 'mall_parking', false);
-      staticBayCar.position.set(98.3, 0.04, 35.45);
-      staticBayCar.rotation.y = Math.PI * 0.5;
-      mallGroup.add(staticBayCar);
-      addBox(sharedColliders, 98.3, 35.45, 3.8, 1.9);
-
-      if (typeof registerDrivableCar === 'function') {
-        const valetCoupe = kit.buildParkedCar('#a8324c', false, null, true);
-        valetCoupe.position.set(98.3, 0.04, 42.45);
-        valetCoupe.rotation.y = -Math.PI * 0.5;
-        mallGroup.add(valetCoupe);
-        registerDrivableCar({
-          id: 'mall_valet_convertible',
-          title: 'Galerie Royale Valet Spider Convertible',
-          group: valetCoupe,
-          x: 98.3,
-          z: 42.45,
-          yaw: -Math.PI * 0.5,
-          inDirectory: false,
-          gossipText: 'Cruising out of Galerie Royale Valet Garage in a ruby convertible!',
-        });
-      }
+    if (typeof registerDrivableCar === 'function') {
+      registerDrivableCar({
+        id: 'mall_ev_bay_suv',
+        title: 'Galerie Royale Sapphire EV SUV',
+        paintHex: '#304a6e',
+        isSuv: true,
+        x: 98.3,
+        z: 35.45,
+        yaw: Math.PI * 0.5,
+        inDirectory: false,
+        gossipText: 'Electric Sapphire SUV glides out of Galerie Royale EV Charging Bay!',
+      });
+      registerDrivableCar({
+        id: 'mall_valet_convertible',
+        title: 'Galerie Royale Valet Spider Convertible',
+        paintHex: '#a8324c',
+        isSuv: false,
+        isConvertible: true,
+        x: 98.3,
+        z: 42.45,
+        yaw: -Math.PI * 0.5,
+        inDirectory: true,
+        gossipText: 'Cruising out of Galerie Royale Valet Garage in a ruby convertible!',
+      });
     }
 
     registerSpot({

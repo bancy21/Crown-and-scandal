@@ -19,6 +19,62 @@
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#F7EFEA" />
+    <script>
+      (function () {
+        if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+          CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, radii) {
+            var r = [0, 0, 0, 0];
+            if (typeof radii === 'number') {
+              r = [radii, radii, radii, radii];
+            } else if (Array.isArray(radii)) {
+              if (radii.length === 1) r = [radii[0], radii[0], radii[0], radii[0]];
+              else if (radii.length === 2) r = [radii[0], radii[1], radii[0], radii[1]];
+              else if (radii.length === 3) r = [radii[0], radii[1], radii[2], radii[1]];
+              else if (radii.length >= 4) r = [radii[0], radii[1], radii[2], radii[3]];
+            }
+            var rx = w < 0 ? x + w : x;
+            var ry = h < 0 ? y + h : y;
+            var rw = Math.abs(w);
+            var rh = Math.abs(h);
+            var maxR = Math.min(rw, rh) * 0.5;
+            var tl = Math.min(maxR, Math.max(0, Number(r[0]) || 0));
+            var tr = Math.min(maxR, Math.max(0, Number(r[1]) || 0));
+            var br = Math.min(maxR, Math.max(0, Number(r[2]) || 0));
+            var bl = Math.min(maxR, Math.max(0, Number(r[3]) || 0));
+            this.moveTo(rx + tl, ry);
+            this.lineTo(rx + rw - tr, ry);
+            this.quadraticCurveTo(rx + rw, ry, rx + rw, ry + tr);
+            this.lineTo(rx + rw, ry + rh - br);
+            this.quadraticCurveTo(rx + rw, ry + rh, rx + rw - br, ry + rh);
+            this.lineTo(rx + bl, ry + rh);
+            this.quadraticCurveTo(rx, ry + rh, rx, ry + rh - bl);
+            this.lineTo(rx, ry + tl);
+            this.quadraticCurveTo(rx, ry, rx + tl, ry);
+            this.closePath();
+          };
+        }
+        if (!Array.prototype.at) {
+          Array.prototype.at = function (n) {
+            var i = Math.trunc(n) || 0;
+            if (i < 0) i += this.length;
+            return (i < 0 || i >= this.length) ? undefined : this[i];
+          };
+        }
+        if (!String.prototype.replaceAll) {
+          String.prototype.replaceAll = function (str, newStr) {
+            if (Object.prototype.toString.call(str).toLowerCase() === '[object regexp]') {
+              return this.replace(str, newStr);
+            }
+            return this.split(str).join(newStr);
+          };
+        }
+        if (!Object.hasOwn) {
+          Object.hasOwn = function (obj, prop) {
+            return Object.prototype.hasOwnProperty.call(obj, prop);
+          };
+        }
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -1368,40 +1424,46 @@
     </script>
     <!-- Royal Atelier & Court Modules -->
     <script type="module" src="/src/three-bridge.ts"></script>
-    <script src="audio.js?v=11" defer></script>
-    <script src="save.js?v=16" defer></script>
-    <script src="career.js?v=4" defer></script>
+    <script src="audio.js?v=13" defer></script>
+    <script src="save.js?v=19" defer></script>
+    <script src="career.js?v=6" defer></script>
     <script src="menu.js?v=11" defer></script>
-    <script src="household.js?v=10" defer></script>
-    <script src="bodies.js?v=19" defer></script>
+    <script src="household.js?v=11" defer></script>
+    <script src="dynasty.js?v=3" defer></script>
+    <script src="bodies.js?v=21" defer></script>
     <script src="looks.js?v=18" defer></script>
-    <script src="accessories.js?v=12" defer></script>
-    <script src="wardrobe.js?v=13" defer></script>
+    <script src="accessories.js?v=14" defer></script>
+    <script src="wardrobe.js?v=14" defer></script>
     <script src="cas.js?v=23" defer></script>
-    <script src="furniture.js?v=34" defer></script>
-    <script src="palace_rooms.js?v=23" defer></script>
-    <script src="palace_upper.js?v=25" defer></script>
-    <script src="hospital_floors.js?v=9" defer></script>
-    <script src="hospital_campus.js?v=7" defer></script>
-    <script src="hospital.js?v=12" defer></script>
+    <script src="furniture.js?v=38" defer></script>
+    <script src="palace_rooms.js?v=24" defer></script>
+    <script src="palace_upper.js?v=28" defer></script>
+    <script src="hospital_floors.js?v=12" defer></script>
+    <script src="hospital_campus.js?v=8" defer></script>
+    <script src="hospital.js?v=15" defer></script>
     <script src="bakery.js?v=8" defer></script>
     <script src="hotel.js?v=7" defer></script>
-    <script src="kingdom_expansion.js?v=4" defer></script>
-    <script src="kingdom_part2.js?v=11" defer></script>
-    <script src="university.js?v=6" defer></script>
+    <script src="kingdom_expansion.js?v=5" defer></script>
+    <script src="kingdom_part2.js?v=12" defer></script>
+    <script src="university.js?v=7" defer></script>
     <script src="mall.js?v=7" defer></script>
-    <script src="target.js?v=3" defer></script>
+    <script src="target.js?v=4" defer></script>
     <script src="walmart.js?v=3" defer></script>
-    <script src="town.js?v=55" defer></script>
-    <script src="anim.js?v=45" defer></script>
+    <script src="luxury_mansions.js?v=3" defer></script>
+    <script src="estates_parking.js?v=2" defer></script>
+    <script src="police_courthouse.js?v=4" defer></script>
+    <script src="town.js?v=60" defer></script>
+    <script src="anim.js?v=48" defer></script>
     <script src="needs.js?v=13" defer></script>
-    <script src="interact.js?v=33" defer></script>
+    <script src="interact.js?v=34" defer></script>
     <script src="camera.js?v=16" defer></script>
-    <script src="player.js?v=71" defer></script>
+    <script src="player.js?v=83" defer></script>
     <script src="ocean.js?v=8" defer></script>
     <script src="superyacht.js?v=5" defer></script>
-    <script src="castle.js?v=51" defer></script>
-    <script src="events.js?v=1" defer></script>
-    <script src="world.js?v=69" defer></script>
+    <script src="castle.js?v=58" defer></script>
+    <script src="events.js?v=5" defer></script>
+    <script src="hospital_gameplay.js?v=2" defer></script>
+    <script src="phone.js?v=1" defer></script>
+    <script src="world.js?v=82" defer></script>
   </body>
 </html>

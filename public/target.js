@@ -294,6 +294,40 @@
       addCircle(sharedColliders, dxBay, 27.6, 0.25);
       tagInteractable(postGrp, 'target_drive_up');
     });
+    registerSpot({
+      id: 'target_drive_up',
+      title: 'Target Drive-Up & Curbside Pickup Bays',
+      floor: 0,
+      category: 'town',
+      x: -262.0,
+      y: 0.06,
+      z: 27.6,
+      radius: 4.5,
+      actions: [
+        {
+          id: 'target_driveup_collect',
+          label: 'Pick Up Target Drive-Up Order Bag (₡22)',
+          hint: 'Carry packed red Target bags right to your car or home (+20 Fun, +12 Poise)',
+          instant: true,
+          onInstant: function (actCtx) {
+            if (actCtx.shopping && actCtx.shopping.awardStoreBag('target', 'Target Drive-Up Curbside Order', 22, 'mixed', actCtx)) {
+              if (window.CrownNeeds) window.CrownNeeds.applyBoost({ fun: 20, composure: 12 });
+              actCtx.toast('Picked up your packed red Target Drive-Up bag!');
+            }
+          },
+        },
+        {
+          id: 'target_driveup_enter',
+          label: 'Walk Inside Target Main Entrance',
+          hint: 'Step inside Target to push a trolley or browse the aisles',
+          instant: true,
+          onInstant: function (actCtx) {
+            if (actCtx.playerCtrl) actCtx.playerCtrl.teleport(cx, zS - 1.8, Math.PI, yFloor);
+            actCtx.toast('Entered Target Superstore!');
+          },
+        },
+      ],
+    });
 
     // Red Parking Lot Cart Corral + Realistic Wireframe Target Carts (x = -268.5, z = 36.2)
     const corralGrp = new THREE.Group();

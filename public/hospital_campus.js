@@ -236,12 +236,12 @@
       const intGrp = new THREE.Group();
       const intStatic = new THREE.Group();
       const ceilingGrp = new THREE.Group();
-      ceilingGrp.userData.noMerge = true;
+      ceilingGrp.userData.staticVisibilityOnly = true;
       intGrp.add(intStatic, ceilingGrp);
-      intGrp.userData.noMerge = true;
+      intGrp.userData.staticVisibilityOnly = true;
       intGrp.userData.noFreeze = true;
-      shellGrp.userData.noMerge = true;
-      roofGrp.userData.noMerge = true;
+      shellGrp.userData.staticVisibilityOnly = true;
+      roofGrp.userData.staticVisibilityOnly = true;
 
       const cols = [];
       // Floor slab pad + zone registration
@@ -260,7 +260,9 @@
       addWallZ(wallW, sharedColliders, y, wallH, x0, z0, z1, b.doorW || null, 3.2, M.ivoryWallMat, { glazed: true });
       addWallZ(wallE, sharedColliders, y, wallH, x1, z0, z1, b.doorE || null, 3.2, M.ivoryWallMat, { glazed: true });
       [wallN, wallS, wallE, wallW].forEach(function (wg) {
-        kit.mergeStaticGroup(wg);
+        wg.userData.staticVisibilityOnly = true;
+        kit.mergeStaticGroup(wg, { hitBoxes: hCtx.staticHitBoxes, ownerGroup: wg });
+        wg.userData.noMerge = true;
         shellGrp.add(wg);
       });
 
@@ -1216,7 +1218,18 @@
         sb.flush();
       }
 
-      kit.mergeStaticGroup(intStatic);
+      const campusStaticFilter = function (m) {
+        return !(m.userData && (m.userData.noMerge || m.userData.rig || m.userData.rotor || m.userData.coverPivot));
+      };
+      kit.mergeStaticGroup(ceilingGrp, { filter: campusStaticFilter, hitBoxes: hCtx.staticHitBoxes, ownerGroup: ceilingGrp });
+      ceilingGrp.userData.noMerge = true;
+      kit.mergeStaticGroup(intStatic, { filter: campusStaticFilter, hitBoxes: hCtx.staticHitBoxes, ownerGroup: intGrp });
+      kit.mergeStaticGroup(intGrp, { filter: campusStaticFilter, hitBoxes: hCtx.staticHitBoxes, ownerGroup: intGrp });
+      intGrp.userData.noMerge = true;
+      kit.mergeStaticGroup(roofGrp, { filter: campusStaticFilter, hitBoxes: hCtx.staticHitBoxes, ownerGroup: roofGrp });
+      roofGrp.userData.noMerge = true;
+      kit.mergeStaticGroup(shellGrp, { filter: campusStaticFilter, hitBoxes: hCtx.staticHitBoxes, ownerGroup: shellGrp });
+      shellGrp.userData.noMerge = true;
       campusGroup.add(shellGrp, roofGrp, intGrp);
       buildings.push({
         def: b,
@@ -1311,6 +1324,17 @@
       ],
     });
     townZones.push({ minX: hgX - 9.0, maxX: hgX + 9.0, minZ: hgZ - 9.0, maxZ: hgZ + 9.0, label: 'Seoul Royal Healing Courtyard Garden' });
+
+    if (kit && typeof kit.mergeStaticGroup === 'function') {
+      if (typeof kit.dedupeStaticMaterials === 'function') kit.dedupeStaticMaterials(campusGroup);
+      kit.mergeStaticGroup(campusGroup, {
+        filter: function (m) {
+          return !(m.userData && (m.userData.noMerge || m.userData.rig || m.userData.rotor || m.userData.coverPivot));
+        },
+        hitBoxes: hCtx.staticHitBoxes,
+        ownerGroup: campusGroup,
+      });
+    }
 
     // -----------------------------------------------------------
     // SEOUL ROYAL DIGITAL ELEVATOR & 8-BUILDING CAMPUS NAVIGATOR UI
